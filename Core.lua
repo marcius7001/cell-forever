@@ -851,6 +851,7 @@ end
 
 local function UpdateSpecVars()
     if GetSpecialization and GetSpecializationInfo then
+        local _
         Cell.vars.playerSpecID, Cell.vars.playerSpecName, _, Cell.vars.playerSpecIcon, Cell.vars.playerSpecRole = GetSpecializationInfo(GetSpecialization())
     else
         -- Forever (1.60) kennt keine Spezialisierungen. Cell loest das in seinen

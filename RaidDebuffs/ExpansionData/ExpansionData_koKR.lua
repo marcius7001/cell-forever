@@ -5,7 +5,7 @@
 -- Modified: 2024-06-01 19:53 +08:00
 ---------------------------------------------------------------------
 
-if not (GetLocale() == "koKR") then return end
+if GetLocale() ~= "koKR" then return end
 
 Cell_ExpansionData.locale = "koKR"
 

@@ -279,7 +279,8 @@ function L.ForEach(unit, filter, func)
            and e.expirationTime <= jetzt then
             t[kennung] = nil
         elseif gesperrt and L.IstAbsorb(e) then
-            -- absichtlich nichts: siehe ABSORB_BASIS
+            -- Schild bewusst nicht melden: ob er im Kampf schon gebrochen ist,
+            -- laesst sich nicht feststellen (Begruendung bei ABSORB_BASIS).
         else
             local passt = (filter == "HELPFUL" and e.isHelpful)
                        or (filter == "HARMFUL" and e.isHarmful)

@@ -5,7 +5,7 @@
 -- Modified: 2024-06-01 19:49 +08:00
 ---------------------------------------------------------------------
 
-if not (GetLocale() == "zhCN") then return end
+if GetLocale() ~= "zhCN" then return end
 
 Cell_ExpansionData.locale = "zhCN"
 

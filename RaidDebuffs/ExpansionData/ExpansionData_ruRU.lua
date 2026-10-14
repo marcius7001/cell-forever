@@ -5,7 +5,7 @@
 -- Modified: 2024-07-16 10:34 +08:00
 ---------------------------------------------------------------------
 
-if not (GetLocale() == "ruRU") then return end
+if GetLocale() ~= "ruRU" then return end
 
 Cell_ExpansionData.locale = "ruRU"
 

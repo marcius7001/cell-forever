@@ -5,7 +5,7 @@
 -- Modified: 2024-06-01 19:58 +08:00
 ---------------------------------------------------------------------
 
-if not (GetLocale() == "deDE") then return end
+if GetLocale() ~= "deDE" then return end
 
 Cell_ExpansionData.locale = "deDE"
 
