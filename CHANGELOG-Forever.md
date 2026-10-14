@@ -106,3 +106,31 @@ gibt es einen Integrationstest, der `UnitButton_UpdateHealthColor` und
 `F.GetHealthBarColor` gemeinsam aus den echten Dateien lädt und mit den
 gespeicherten Einstellungen fährt. Gegenprobe: mit der Zeile aus f1.1.0
 reproduziert er genau die Meldung aus BugGrabber.
+
+## f1.1.2
+
+**Schildleiste repariert — und damit alles, was in `UpdateAll` danach kommt.**
+
+Die Schildleiste (Indikator) bekam auf Forever den geheimen Absorbwert und
+rechnete in Lua damit (`Built-in.lua: attempt to compare local 'percent'`,
+145-mal in BugGrabber). Weil das mitten in `UnitButton_UpdateAll` passiert,
+fiel bei jedem Frame mit Schild alles danach aus: Reichweite, Rolle,
+Anführer, Bereitschaftscheck, Aggro, Wiederbelebung, Ressource und Auren.
+
+Jetzt füllt eine StatusBar die Leiste; sie nimmt geheime Werte an und rechnet
+in C. Sichtbarer Unterschied zum klassischen Pfad: die Leiste spannt die volle
+Breite des Lebensbalkens auf, die Füllung zeigt den Anteil, und sie hat keinen
+Rahmen und keine Mindestbreite — beides bräuchte einen Vergleich auf dem
+geheimen Wert.
+
+**Aufräumen nach der Code-Prüfung** (kein geändertes Verhalten)
+
+- Zeilenenden: acht Dateien zurück auf CRLF wie im Original.
+- Locales: sechs globale Diagnose-Marken entfernt; `enUS.lua` ist wieder
+  byte-identisch mit dem Original.
+- `Core.lua`: globales `_` in `UpdateSpecVars` jetzt lokal;
+  `ExpansionData_*`: `~=` statt `not (x == y)`.
+- Kommentare: Verweise auf Zeilennummern durch Funktions- und Dateinamen
+  ersetzt (mehrere stimmten schon nicht mehr), Vorgeschichte durch „was und
+  warum" ersetzt. Bei allen Kommentaränderungen ist der ausführbare Code
+  nachweislich identisch.
