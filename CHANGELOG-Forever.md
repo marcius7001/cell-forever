@@ -79,3 +79,30 @@ das Optionsfenster etwas anbot, was im Spiel nichts tat.
 - Addon-weites Audit: alle 450 Methodenaufrufe gegen die vorhandenen
   Definitionen, Restmenge gegen die anderen installierten Addons abgeglichen.
   Kein undefinierter Aufruf mehr vom Typ `CheckThresholdMidnight`.
+
+## f1.1.1
+
+**Fehler aus f1.1.0 behoben — Balken weiß, Namen weg.**
+
+`UnitButton_UpdateHealthColor` rief
+`F.GetHealthBarColor(…, F.GetClassColor(class), gErmittelt)`. `F.GetClassColor`
+liefert drei Werte, aber Lua übergibt alle drei nur, wenn der Aufruf an
+*letzter* Stelle der Argumentliste steht. Durch das angehängte `gErmittelt`
+kam nur der Rotanteil an, `g` wurde zum Bool, und
+`GetHealthBarColor` warf beim Rechnen damit (`Utils.lua:1575`). Das riss
+`UpdateHealthColor` bei jedem Spieler-Frame — und was danach kam, gleich mit.
+
+Betroffen waren **alle** Einstellungen, nicht nur die Schwellenwert-Modi: der
+Fehler saß im Aufruf, nicht in den Kurven.
+
+- Klassenfarbe erst in drei Locals auffangen, dann übergeben.
+- Die Kurvenanwendung läuft jetzt abgesichert in `KurvenFarbeAnwenden` unter
+  `pcall`; scheitert sie einmal, bleibt es bei den berechneten Farben, statt
+  dass die Funktion reißt.
+
+**Warum die Prüfung von f1.1.0 das nicht fand:** Der Kurvenbauer wurde für
+sich gegen die Originalfunktionen getestet, die *Aufrufstelle* nicht. Jetzt
+gibt es einen Integrationstest, der `UnitButton_UpdateHealthColor` und
+`F.GetHealthBarColor` gemeinsam aus den echten Dateien lädt und mit den
+gespeicherten Einstellungen fährt. Gegenprobe: mit der Zeile aus f1.1.0
+reproduziert er genau die Meldung aus BugGrabber.

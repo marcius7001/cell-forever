@@ -3023,6 +3023,37 @@ UnitButton_UpdateHealthTextColor = function(self)
     end
 end
 
+-- Wird false, sobald die Kurvenauswertung einmal scheitert -- dann nicht
+-- bei jedem Lebensereignis erneut versuchen.
+local kurvenFarbeOk
+
+local function KurvenFarbeAnwenden(self, unit, barKurve, lossKurve, barA, lossA)
+    local einheit = self.states.displayedUnit or unit
+    if barKurve then
+        local farbe = UnitHealthPercent(einheit, true, barKurve)
+        if farbe and farbe.GetRGBA then
+            local cr, cg, cb = farbe:GetRGBA()
+            self.widgets.healthBar:SetStatusBarColor(cr, cg, cb, barA)
+            -- Die eingehende Heilung folgt der Balkenfarbe, solange sie keine
+            -- eigene eingestellt hat.
+            if not (Cell.loaded and CellDB["appearance"]["healPrediction"][2]) then
+                if Cell.isMidnight then
+                    self.widgets.incomingHeal:SetStatusBarColor(cr, cg, cb, 0.4)
+                else
+                    self.widgets.incomingHeal:SetVertexColor(cr, cg, cb, 0.4)
+                end
+            end
+        end
+    end
+    if lossKurve then
+        local farbe = UnitHealthPercent(einheit, true, lossKurve)
+        if farbe and farbe.GetRGBA then
+            local cr, cg, cb = farbe:GetRGBA()
+            self.widgets.healthBarLoss:SetVertexColor(cr, cg, cb, lossA)
+        end
+    end
+end
+
 UnitButton_UpdateHealthColor = function(self)
     local unit = self.states.unit
     if not unit then return end
@@ -3057,7 +3088,12 @@ UnitButton_UpdateHealthColor = function(self)
         elseif self.states.inVehicle then
             barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0, 1, 0.2, gErmittelt)
         else
-            barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, F.GetClassColor(self.states.class), gErmittelt)
+            -- F.GetClassColor liefert drei Werte. Steht der Aufruf NICHT an
+            -- letzter Stelle der Argumentliste, kuerzt Lua ihn auf den ersten
+            -- Wert -- dann landete gErmittelt (ein Bool) in g, und
+            -- GetHealthBarColor warf beim Rechnen mit g. Deshalb erst auffangen.
+            local klasseR, klasseG, klasseB = F.GetClassColor(self.states.class)
+            barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, klasseR, klasseG, klasseB, gErmittelt)
         end
     elseif F.IsPet(self.states.guid, self.states.unit) then -- pet
         barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0.5, 0.5, 1, gErmittelt)
@@ -3087,31 +3123,11 @@ UnitButton_UpdateHealthColor = function(self)
     -- Geheimer Prozentwert: die Farben oben sind die fuer 0 %. UnitHealthPercent
     -- wertet die Kurve in C aus und liefert eine Farbe, deren Anteile ungelesen
     -- an den Setter weitergehen.
-    if barKurve or lossKurve then
-        local einheit = self.states.displayedUnit or unit
-        if barKurve then
-            local farbe = UnitHealthPercent(einheit, true, barKurve)
-            if farbe then
-                local cr, cg, cb = farbe:GetRGBA()
-                self.widgets.healthBar:SetStatusBarColor(cr, cg, cb, barA)
-                -- Die eingehende Heilung folgt der Balkenfarbe, solange sie
-                -- keine eigene eingestellt hat.
-                if not (Cell.loaded and CellDB["appearance"]["healPrediction"][2]) then
-                    if Cell.isMidnight then
-                        self.widgets.incomingHeal:SetStatusBarColor(cr, cg, cb, 0.4)
-                    else
-                        self.widgets.incomingHeal:SetVertexColor(cr, cg, cb, 0.4)
-                    end
-                end
-            end
-        end
-        if lossKurve then
-            local farbe = UnitHealthPercent(einheit, true, lossKurve)
-            if farbe then
-                local cr, cg, cb = farbe:GetRGBA()
-                self.widgets.healthBarLoss:SetVertexColor(cr, cg, cb, lossA)
-            end
-        end
+    -- Abgesichert: geht die Auswertung schief, bleibt es bei den Farben oben,
+    -- statt dass UpdateHealthColor reisst und alles danach mitnimmt.
+    if (barKurve or lossKurve) and kurvenFarbeOk ~= false then
+        local ok = pcall(KurvenFarbeAnwenden, self, unit, barKurve, lossKurve, barA, lossA)
+        if not ok then kurvenFarbeOk = false end
     end
 end
 

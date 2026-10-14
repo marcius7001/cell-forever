@@ -1,6 +1,6 @@
 ## Interface: 50504
 ## Title: Cell
-## Version: r277-beta-f1.1.0
+## Version: r277-beta-f1.1.1
 ## Author: enderneko
 ## X-Flavor: Mists
 ## SavedVariables: CellDB, CellDBBackup
