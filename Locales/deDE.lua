@@ -716,7 +716,3 @@ L["You can config debuffs in %s"] = "Du kannst Schwächungszauber in %s konfigur
 L["You can move it in Preview mode"] = "Du kannst es im Vorschau-Modus verschieben"
 L["You can't do that while in combat."] = "Das kann man im Kampf nicht tun."
 L["You don't have permission to do this"] = "Du hasst keine Erlaubnis, das zu tun"
--- Dauerhafte Sichtmarke: belegt, dass diese Datei bis zum Ende durchgelaufen ist.
-_G.ForeverDiag_deDE_ran = GetLocale()
-_G.ForeverDiag_deDE_tbl = tostring(L)
-_G.ForeverDiag_deDE_val = tostring(rawget(L, "General"))

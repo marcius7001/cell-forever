@@ -1720,8 +1720,3 @@ select(2, ...).L = setmetatable({
         end
     end
 })
-
--- Sichtmarke: haelt fest, WANN enUS gelaufen ist und welche Tabelle es angelegt hat.
-_G.ForeverDiag_enUS_n = (_G.ForeverDiag_enUS_n or 0) + 1
-_G.ForeverDiag_enUS_tbl = tostring(select(2, ...).L)
-_G.ForeverDiag_enUS_afterDE = _G.ForeverDiag_deDE_ran and "ja" or "nein"
