@@ -392,19 +392,17 @@ end
 -------------------------------------------------
 --- Aktive Tank-Minderung.
 ---
---- HIER LAGEN ZWEI LISTEN NEBENEINANDER, und nur die leere war angeschlossen:
----   * `tankActiveMitigations` -- vollstaendig auskommentiert, wurde aber von
----     I.IsTankActiveMitigation geprueft. Der Indikator bekam nie einen Treffer.
----   * `tankActiveMitigationNames` -- zur Laufzeit gebaut und gueltig, floss
----     aber nur in den Anzeigetext des Optionsfensters.
---- Jetzt speist EIN Durchlauf beides, sodass Pruefung und Anzeige nicht mehr
---- auseinanderlaufen koennen.
+--- Pruefung und Anzeige speisen sich aus EINEM Durchlauf, damit sie nicht
+--- auseinanderlaufen koennen: `tankActiveMitigations` wird von
+--- I.IsTankActiveMitigation geprueft, `tankActiveMitigationNames` liefert
+--- den Anzeigetext des Optionsfensters. Im Original war die gepruefte Liste
+--- vollstaendig auskommentiert -- der Indikator bekam nie einen Treffer,
+--- waehrend das Optionsfenster Namen zeigte.
 ---
---- WICHTIG, damit niemand mehr darauf hereinfaellt: die sechs Eintraege sind
---- Legion+/Retail-Inhalte. Auf einem 1.60-Client loest F.GetSpellInfo sie
---- nicht auf, sie werden uebersprungen -- und dann bleibt die Pruefung leer,
---- genau wie vorher. Diese Aenderung stellt also die Architektur richtig,
---- sie bringt den Indikator auf Forever noch nicht zum Leben.
+--- WICHTIG: die sechs Eintraege sind Legion+/Retail-Inhalte. Auf einem
+--- 1.60-Client loest F.GetSpellInfo sie nicht auf, sie werden uebersprungen,
+--- und die Pruefung bleibt leer. Zum Leben kommt der Indikator auf Forever
+--- erst mit den Classic-Entsprechungen.
 ---
 --- Dafuer fehlen die Classic-Entsprechungen (Schildblock und Verwandte, je
 --- Rang eine eigene ID). Die werden NICHT aus dem Gedaechtnis eingetragen --

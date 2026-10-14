@@ -120,10 +120,8 @@ end
 --- Die lokalisierten Klassennamen, Schluessel ist das Klassenkuerzel
 --- ("WARRIOR" -> "Krieger").
 ---
---- CLIENT-UPDATE 02.10.2026: `FillLocalizedClassList` ist weg. Hier stand ein
---- unbewachter Aufruf -- und weil zugleich die Flavor-Erkennung kippte, lief
---- Cell ueberhaupt erst in diesen Zweig hinein. Jetzt wird der Reihe nach
---- probiert, was dieser Client bietet, und als letztes selbst gebaut.
+--- `FillLocalizedClassList` gibt es auf Forever nicht. Deshalb wird der Reihe
+--- nach probiert, was dieser Client bietet, und als letztes selbst gebaut.
 local localizedClass = {}
 do
     local fertig = false

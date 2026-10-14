@@ -97,9 +97,9 @@ function L.AbsorbNamen()
     return absorbNamen
 end
 
---- Seit 03.10.2026 nur noch eine Weiterleitung: dieselbe Logik stand hier,
---- in Utils.lua und in UnitButton.lua dreimal nebeneinander. Quelle ist jetzt
---- F.AurenGesperrt in Utils.lua, das frueher geladen wird.
+--- Weiterleitung auf F.AurenGesperrt (Utils.lua), damit es fuer diese Frage
+--- genau EINE Quelle gibt. Der Rueckfall darunter greift nur, falls
+--- AuraLedger einmal vor Utils.lua geladen wird.
 local function Gesperrt()
     if F and F.AurenGesperrt then return F.AurenGesperrt() end
     if not ShouldAurasBeSecret then return false end

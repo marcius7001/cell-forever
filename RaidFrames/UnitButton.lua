@@ -2644,8 +2644,8 @@ local function UeberschildGlanz(glanz, aktiv, geklammert)
     if geklammert ~= nil and glanz.SetAlphaFromBoolean then
         glanz:SetAlphaFromBoolean(geklammert, 1, 0)
     else
-        -- Ohne die Klammer-Information bleibt nur das alte Verhalten:
-        -- sichtbar, sobald ueberhaupt ein Schild anliegt.
+        -- Ohne die Klammer-Information bleibt nur: sichtbar, sobald
+        -- ueberhaupt ein Schild anliegt.
         glanz:SetAlpha(1)
     end
     glanz:Show()
@@ -2671,9 +2671,9 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
         self.widgets.shieldBar:SetValue(absorbs)
         self.widgets.shieldBar:Show()
 
-        -- Ueberschild: der Glanz hing bisher nur an "irgendein Schild liegt
-        -- an" und war damit praktisch immer zu sehen. Jetzt entscheidet der
-        -- geheime Bool aus dem geklammerten Rechner.
+        -- Ueberschild: ob der Glanz zu sehen ist, entscheidet der geheime Bool
+        -- aus dem geklammerten Rechner -- nicht schon, dass irgendein Schild
+        -- anliegt.
         local geklammert = UeberschildGeklammert(self)
 
         if overshieldReverseFillEnabled then
@@ -2997,10 +2997,10 @@ UnitButton_UpdateNameTextColor = function(self)
     if not unit then return end
 
     if enabledIndicators["nameText"] then
-        -- Diese vier Aufrufe standen frueher ungeprueft in einer Bedingung. Weil
-        -- UpdateNameTextColor mitten in UpdateAll steht, riss ein geheimer Wert
-        -- hier ALLES danach mit: Lebensbalkenfarbe, Zielsymbole, Schilde.
-        -- Nicht verbunden nur annehmen, wenn es wirklich lesbar ist.
+        -- Diese vier Werte koennen geheim sein und laufen deshalb ueber
+        -- KlarerBool: UpdateNameTextColor steht mitten in UpdateAll, ein Fehler
+        -- hier risse alles danach mit (Lebensbalkenfarbe, Zielsymbole,
+        -- Schilde). Nicht verbunden nur annehmen, wenn es wirklich lesbar ist.
         local verbunden  = KlarerBool(UnitIsConnected(unit), true)
         local istSpieler = KlarerBool(UnitIsPlayer(unit), false)
         local istKI      = KlarerBool(UnitInPartyIsAI(unit), false)

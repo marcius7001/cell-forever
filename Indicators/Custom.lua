@@ -275,10 +275,10 @@ function I.UpdateCustomIndicators(unitButton, auraInfo)
         duration = 0
     end
     -- Midnight 12.0.0+: sourceUnit ist im Kampf auf fremden Einheiten geheim.
-    -- Frueher galt die Aura dann als "nicht von mir" und fiel aus jedem
-    -- castBy="me"-Indikator heraus. F.IsAuraFromPlayer weicht in dem Fall auf
-    -- das Feld isFromPlayerOrPlayerPet aus. Laesst es sich gar nicht entscheiden
-    -- (nil), zaehlt die Aura weder als "me" noch als "others".
+    -- Ohne Ausweichen gaelte die Aura dann als "nicht von mir" und fiele aus
+    -- jedem castBy="me"-Indikator heraus. F.IsAuraFromPlayer weicht deshalb
+    -- auf das Feld isFromPlayerOrPlayerPet aus. Laesst es sich gar nicht
+    -- entscheiden (nil), zaehlt die Aura weder als "me" noch als "others".
     local fromPlayer = F.IsAuraFromPlayer(auraInfo)
     local castByMe = fromPlayer == true
     local castByOthers = fromPlayer == false

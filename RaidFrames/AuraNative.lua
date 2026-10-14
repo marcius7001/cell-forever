@@ -12,20 +12,18 @@
 --   werden angenommen; initializeFrame wird aufgerufen; der Knopf bietet
 --   SetIcon, SetDurationCooldown, SetDurationText.
 --
--- Das Layout macht der Container selbst. Entscheidend, und der Grund fuer
--- mehrere Fehlversuche: NICHT SetSize aufrufen und NICHT SetAllPoints auf
+-- Das Layout macht der Container selbst. Entscheidend -- und leicht falsch
+-- zu machen: NICHT SetSize aufrufen und NICHT SetAllPoints auf
 -- einen Cell-Rahmen setzen. Der Container wird mit einem einzelnen SetPoint
 -- verankert und ueber SetFlowLayout* eingerichtet; seine Groesse ergibt sich
 -- aus dem Inhalt und kommt als Geheimwert zurueck.
 --
--- ZURUECKGENOMMEN: hier stand, der Container koenne keine Stapelzahlen und
--- keine Entzauber-Raender. Das war falsch und lag an falsch geratenen
--- Methodennamen in meiner Probe. Der Knopf bietet SetApplicationCount,
--- AddDispelTypeTexture und SetDispelTypeText; candidateFilters kennt
--- includeDispelTypes / excludeDispelTypes mit den Schluesseln Magic, Curse,
--- Disease, Poison, Bleed (abgelesen in DandersFrames\Frames\AuraContainer.lua
--- und DandersFrames\Features\Auras.lua). Gegengeprueft wird das mit
--- /fdiag container.
+-- Der Container kann Stapelzahlen und Entzauber-Raender: Der Knopf bietet
+-- SetApplicationCount, AddDispelTypeTexture und SetDispelTypeText;
+-- candidateFilters kennt includeDispelTypes / excludeDispelTypes mit den
+-- Schluesseln Magic, Curse, Disease, Poison, Bleed (abgelesen in
+-- DandersFrames\Frames\AuraContainer.lua und DandersFrames\Features\Auras.lua).
+-- Gegengeprueft wird das mit /fdiag container.
 
 local _, Cell = ...
 local F = Cell.funcs
@@ -42,16 +40,14 @@ local GRUPPE = "cell"
 
 --- Ein Wert, der gefahrlos in string.format darf.
 ---
---- WARUM DAS NOETIG IST -- und warum der frueher hier stehende Kommentar
---- "nur tostring, nie rechnen" falsch war: `tostring` entfernt die
---- Geheimhaltung NICHT. Es liefert eine geheime Zeichenkette zurueck, und
---- `string.format` traegt die Geheimhaltung weiter. Heraus kommt eine Zeile,
---- die sich spaeter nicht einmal mehr durchsuchen laesst -- genau daran ist
---- `/fdiag dispel` gestorben (`attempt to index local 'z' (a secret string
---- value)`). Steht so in Tools\Forever-API-Bibliothek.md, Kapitel 4.
+--- WARUM DAS NOETIG IST: `tostring` entfernt die Geheimhaltung NICHT. Es
+--- liefert eine geheime Zeichenkette zurueck, und `string.format` traegt die
+--- Geheimhaltung weiter. Heraus kommt eine Zeile, die sich spaeter nicht
+--- einmal mehr durchsuchen laesst (`attempt to index local 'z' (a secret
+--- string value)`). Steht so in Tools\Forever-API-Bibliothek.md, Kapitel 4.
 ---
---- Geprueft wird mit Cells eigenem `F.IsValueNonSecret` (Utils.lua Z. 2689),
---- nicht mit einem Nachbau.
+--- Geprueft wird mit Cells eigenem `F.IsValueNonSecret` (Utils.lua), nicht
+--- mit einem Nachbau.
 local function Klartext(v)
     if v == nil then return "nil" end
     if F and F.IsValueNonSecret and not F.IsValueNonSecret(v) then return "geheim" end
@@ -634,7 +630,7 @@ local function EntzauberEnum()
 end
 
 --- Eine Farbe je Entzauberart -- aus Cells eigener Einstellung, damit die
---- Rhomben so aussehen wie bisher.
+--- Rhomben so aussehen wie in Cells eigener Anzeige.
 local function EntzauberFarbe(name)
     local I = Cell.iFuncs
     if I and I.GetDebuffTypeColor then
@@ -1092,9 +1088,9 @@ local function IstVorschau(button)
         return true
     end
     -- NICHT ueber button.states pruefen: I.CreateDebuffs laeuft waehrend des
-    -- Rahmenbaus, da ist states noch nicht gesetzt. Genau daran sind die
-    -- Debuff-Container zuvor gescheitert, waehrend die Custom-Indikatoren
-    -- (spaeter erzeugt) durchkamen.
+    -- Rahmenbaus, da ist states noch nicht gesetzt -- die Debuff-Container
+    -- wuerden dann nie angelegt, waehrend die spaeter erzeugten
+    -- Custom-Indikatoren durchkaemen.
     return false
 end
 
@@ -1558,11 +1554,11 @@ function A.Aktualisieren()
             end
             c._stapelSchrift = Schrift(e, 1)
             c._zeigeStapel = StapelZeigen(e, art)
-            -- Ein Schalter statt mehrerer Netze. Vorher setzten die Zweige
-            -- selbst Hide + Entstummen -- und das Anstupsen zwei Dutzend
-            -- Zeilen spaeter machte beides sofort wieder rueckgaengig
-            -- (Anstupsen ruft ausserhalb des Kampfes Hide(); Show()), ebenso
-            -- das Stummschalten am Ende. Die Netze waren toter Code.
+            -- Ein Schalter statt mehrerer Netze: "stilllegen" sammelt die
+            -- Entscheidung, umgesetzt wird sie einmal am Ende (_stillgelegt).
+            -- Hide und Entstummen direkt in den Zweigen wuerden vom Anstupsen
+            -- weiter unten (ausserhalb des Kampfes Hide(); Show()) und vom
+            -- Stummschalten am Ende sofort wieder aufgehoben.
             local stilllegen = false
             if c._stapel then
                 for _, z in ipairs(c._stapel) do
@@ -1575,14 +1571,12 @@ function A.Aktualisieren()
             if art == "dispels" then
                 local cf, etwas = DispelArten(e)
                 pcall(c.SetAuraGroupFilterString, c, GRUPPE, DispelFilter(e))
-                -- FEHLER, der das Symbol gekostet hat: hier stand
-                -- "cf or { includeDispelTypes = {} }". Sind alle fuenf Arten
-                -- angehakt, liefert DispelArten absichtlich nil -- dann darf
-                -- gar nicht gefiltert werden. Eine LEERE Einschlussliste heisst
-                -- aber "gar keine Art zulassen", also nichts anzeigen. Beim
-                -- Anlegen war es richtig, erst diese Aktualisierung hat es
-                -- kaputtgemacht -- und die laeuft bei jeder Einstellungs-
-                -- aenderung und bei jedem Kampfende.
+                -- NICHT "cf or { includeDispelTypes = {} }": Sind alle fuenf
+                -- Arten angehakt, liefert DispelArten absichtlich nil -- dann
+                -- darf gar nicht gefiltert werden. Eine LEERE Einschlussliste
+                -- hiesse "gar keine Art zulassen", also nichts anzeigen. Diese
+                -- Aktualisierung laeuft bei jeder Einstellungsaenderung und bei
+                -- jedem Kampfende.
                 pcall(c.SetAuraGroupCandidateFilters, c, GRUPPE, cf or {})
                 -- Hervorhebung nachziehen, falls die Art umgestellt wurde
                 local cH = c._leisteContainer
@@ -1603,9 +1597,9 @@ function A.Aktualisieren()
                         pcall(function() cH:Hide() end)
                     else
                         -- Der Hervorhebungs-Container steht nicht in behaelter
-                        -- und wurde deshalb bisher gar nicht nachgefuehrt:
-                        -- weder Filter noch Anstupsen. Nach dem Kampf blieb er
-                        -- auf dem alten Stand stehen.
+                        -- und wird deshalb hier eigens nachgefuehrt -- Filter
+                        -- und Anstupsen --, sonst bliebe er nach dem Kampf auf
+                        -- dem alten Stand stehen.
                         pcall(cH.SetAuraGroupFilterString, cH, GRUPPE, DispelFilter(e))
                         pcall(cH.SetAuraGroupCandidateFilters, cH, GRUPPE, LeisteFilter(cf))
                         Anstupsen(cH)
@@ -1647,11 +1641,10 @@ function A.Aktualisieren()
             else
                 pcall(c.SetAuraGroupFilterString, c, GRUPPE,
                     FilterString(e["auraType"], e["castBy"]))
-                -- IMMER setzen, auch wenn die Liste leer ist. Stand frueher
-                -- unter "if map then" -- streicht der Nutzer den letzten
-                -- Zauber aus einem Custom-Indikator, blieb sonst die alte
-                -- Einschlussliste in Kraft und der Container zeigte sie ueber
-                -- Cells stummgeschalteter Anzeige weiter.
+                -- IMMER setzen, auch wenn die Liste leer ist: streicht der
+                -- Nutzer den letzten Zauber aus einem Custom-Indikator, bliebe
+                -- sonst die alte Einschlussliste in Kraft, und der Container
+                -- zeigte sie ueber Cells stummgeschalteter Anzeige weiter.
                 -- Und zwar als `{ includeSpellIDs = {} }`, nicht als `{}` --
                 -- siehe die Begruendung im Entzauber-Zweig oben.
                 local map = ZauberMenge(auras)
@@ -1997,9 +1990,9 @@ function A.Aktiv(an)
     if an == nil then return aktiv end
     aktiv = an and true or false
     if not aktiv then
-        -- Abschalten heisst: Cell zeichnet wieder. Nur zu verstecken war
-        -- schon vorher unvollstaendig -- ohne Entstummen bleibt Cells Anzeige
-        -- tot, und seit die Hervorhebung mit erfasst wird, auch sie.
+        -- Abschalten heisst: Cell zeichnet wieder. Nur zu verstecken genuegt
+        -- nicht -- ohne Entstummen bliebe Cells Anzeige tot, die
+        -- Hervorhebung eingeschlossen.
         for anker, c in pairs(behaelter) do
             pcall(function() c:Hide() end)
             if c._leisteContainer then pcall(function() c._leisteContainer:Hide() end) end

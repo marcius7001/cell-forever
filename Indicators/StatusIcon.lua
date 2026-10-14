@@ -79,11 +79,9 @@ else
             if not guid then return end
             -- Midnight 12.0.0+: UnitGUID may return secret strings for non-group units
             if issecretvalue and issecretvalue(guid) then return end
-            -- Hier stand ein Aufruf von F.FindAuraByName -- eine Funktion, die
-            -- es im ganzen Addon nicht gibt. Das "and" davor hielt den Fehler
-            -- zurueck, also war hasSoulstone immer falsch und das Symbol nie
-            -- zu sehen. F.FindAuraById liest ueber den Identifikator; das ist
-            -- auf Forever auch bei gesperrten Auren der erlaubte Weg.
+            -- F.FindAuraById steigt bei gesperrten Auren aus und meldet das als
+            -- zweiten Rueckgabewert. Dann bleibt der gemerkte Zustand stehen,
+            -- statt faelschlich geloescht zu werden.
             local liegtAn, gesperrt = F.FindAuraById(unit, "BUFF", SOULSTONE_ID)
             if not gesperrt and F.IsValueNonSecret(liegtAn) then
                 if liegtAn then
