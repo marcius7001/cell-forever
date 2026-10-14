@@ -1663,6 +1663,22 @@ elseif Cell.isVanilla or Cell.isTBC then
     }
 end
 
+-- Forever: Dem Indikator "AoE-Heilung" fehlt die Quelle. Erkannt wurde die
+-- Flaechenheilung ueber COMBAT_LOG_EVENT_UNFILTERED (SPELL_HEAL /
+-- SPELL_PERIODIC_HEAL / SPELL_SUMMON); dieses Event wirft in 12.0 schon beim
+-- Registrieren, weshalb I.EnableAoEHealing auf Midnight sofort aussteigt.
+-- Aus den verbliebenen Quellen UNIT_SPELLCAST_SENT und
+-- UNIT_SPELLCAST_SUCCEEDED laesst sich nicht ableiten, WEN eine
+-- Flaechenheilung getroffen hat -- Kettenheilung springt, Wildwuchs waehlt
+-- selbst, Bluehendes Leben liegt am Boden. Solange es dafuer keine API
+-- gibt, sagt das Fenster das offen, statt Einstellungen ohne Wirkung
+-- anzubieten.
+if Cell.isMidnight and indicatorSettings and indicatorSettings["aoeHealing"] then
+    indicatorSettings["aoeHealing"][1] = "|cffff2727"
+        .. L["Not available on this client."] .. "|r |cffb7b7b7"
+        .. L["The combat log API this indicator relies on was removed."]
+end
+
 local function ShowIndicatorSettings(id)
     -- if selected == id then return end
 
