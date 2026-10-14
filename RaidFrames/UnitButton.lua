@@ -1971,10 +1971,14 @@ local function UnitButton_UpdateHealthStates(self, diff)
         local hpPct = self.widgets.healthCalculator:GetCurrentHealthPercent()
         if F.IsValueNonSecret(hpPct) then
             self.states.healthPercent = hpPct
+            self.states.healthPercentSecret = false
         else
             -- Secret: default to 0 so F.GetHealthBarColor won't trigger fullColor (which checks == 1).
             -- class_color / class_color_dark modes don't use percent, so they still work.
+            -- Der Merker sagt UpdateHealthColor, dass die Schwellenwert-Modi
+            -- und die Vollgesundheitsfarbe ueber Farbkurven laufen muessen.
             self.states.healthPercent = 0
+            self.states.healthPercentSecret = true
         end
         -- Death detection uses non-secret boolean
         self.states.wasDead = self.states.isDead
@@ -3031,6 +3035,10 @@ UnitButton_UpdateHealthColor = function(self)
     self.states.class = UnitClassBase(unit) --! update class
 
     local barR, barG, barB
+    -- Nur gesetzt, wenn der Prozentwert geheim ist und der gewaehlte Modus
+    -- ihn braucht. Dann tragen die Kurven die Farbe, nicht barR/lossR.
+    local barKurve, lossKurve
+    local gErmittelt = Cell.isMidnight and self.states.healthPercentSecret or nil
     local lossR, lossG, lossB
     local barA, lossA = 1, 1
 
@@ -3047,14 +3055,14 @@ UnitButton_UpdateHealthColor = function(self)
             barR, barG, barB, barA = 0.5, 0, 1, 1
             lossR, lossG, lossB, lossA = barR*0.2, barG*0.2, barB*0.2, 1
         elseif self.states.inVehicle then
-            barR, barG, barB, lossR, lossG, lossB = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0, 1, 0.2)
+            barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0, 1, 0.2, gErmittelt)
         else
-            barR, barG, barB, lossR, lossG, lossB = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, F.GetClassColor(self.states.class))
+            barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, F.GetClassColor(self.states.class), gErmittelt)
         end
     elseif F.IsPet(self.states.guid, self.states.unit) then -- pet
-        barR, barG, barB, lossR, lossG, lossB = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0.5, 0.5, 1)
+        barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0.5, 0.5, 1, gErmittelt)
     else -- npc
-        barR, barG, barB, lossR, lossG, lossB = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0, 1, 0.2)
+        barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0, 1, 0.2, gErmittelt)
     end
 
     self.widgets.healthBar:SetStatusBarColor(barR, barG, barB, barA)
@@ -3075,20 +3083,38 @@ UnitButton_UpdateHealthColor = function(self)
             self.widgets.incomingHeal:SetVertexColor(barR, barG, barB, 0.4)
         end
     end
+
+    -- Geheimer Prozentwert: die Farben oben sind die fuer 0 %. UnitHealthPercent
+    -- wertet die Kurve in C aus und liefert eine Farbe, deren Anteile ungelesen
+    -- an den Setter weitergehen.
+    if barKurve or lossKurve then
+        local einheit = self.states.displayedUnit or unit
+        if barKurve then
+            local farbe = UnitHealthPercent(einheit, true, barKurve)
+            if farbe then
+                local cr, cg, cb = farbe:GetRGBA()
+                self.widgets.healthBar:SetStatusBarColor(cr, cg, cb, barA)
+                -- Die eingehende Heilung folgt der Balkenfarbe, solange sie
+                -- keine eigene eingestellt hat.
+                if not (Cell.loaded and CellDB["appearance"]["healPrediction"][2]) then
+                    if Cell.isMidnight then
+                        self.widgets.incomingHeal:SetStatusBarColor(cr, cg, cb, 0.4)
+                    else
+                        self.widgets.incomingHeal:SetVertexColor(cr, cg, cb, 0.4)
+                    end
+                end
+            end
+        end
+        if lossKurve then
+            local farbe = UnitHealthPercent(einheit, true, lossKurve)
+            if farbe then
+                local cr, cg, cb = farbe:GetRGBA()
+                self.widgets.healthBarLoss:SetVertexColor(cr, cg, cb, lossA)
+            end
+        end
+    end
 end
 
--- Configures the health color curve for a button (Midnight 12.0.0+)
--- Called when color settings change (e.g., class color, custom color toggled)
-function B.UpdateHealthColorCurve(button)
-    if not (Cell.isMidnight and button.widgets.healthColorCurve) then return end
-    local curve = button.widgets.healthColorCurve
-    curve:ClearPoints()
-    -- Default green gradient; overridden by class color / custom color settings
-    -- TODO: read from CellDB["appearance"] color settings and build proper curve
-    curve:AddPoint(0.0, {r=1,   g=0,   b=0,   a=1}) -- red at 0%
-    curve:AddPoint(0.5, {r=1,   g=1,   b=0,   a=1}) -- yellow at 50%
-    curve:AddPoint(1.0, {r=0,   g=0.9, b=0,   a=1}) -- green at 100%
-end
 
 -------------------------------------------------
 -- translit names
@@ -4411,10 +4437,6 @@ function CellUnitButton_OnLoad(button)
                 button.widgets.overshieldCalculator = ueber
             end
         end
-    end
-    -- Color curve for health bar coloring (Patch 12.0.0+)
-    if Cell.isMidnight and C_CurveUtil then
-        button.widgets.healthColorCurve = C_CurveUtil.CreateColorCurve()
     end
 
     InitAuraTables(button)

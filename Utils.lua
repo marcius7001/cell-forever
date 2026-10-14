@@ -1356,7 +1356,172 @@ function F.GetPowerBarColor(unit, class)
     return r, g, b, lossR, lossG, lossB, t
 end
 
-function F.GetHealthBarColor(percent, isDeadOrGhost, r, g, b)
+-------------------------------------------------
+-- Farbkurven fuer einen geheimen Gesundheitswert
+-------------------------------------------------
+-- Die Schwellenwert-Modi und die Vollgesundheitsfarbe rechnen mit dem
+-- Prozentwert. Auf Forever ist der geheim; UnitButton setzt
+-- states.healthPercent dann auf 0, womit diese Modi dauerhaft die Farbe
+-- fuer 0 % zeigten und die Vollgesundheitsfarbe nie ausloeste.
+--
+-- Ausweg: dieselbe Zuordnung als Farbkurve hinterlegen und von
+-- UnitHealthPercent(unit, true, kurve) in C auswerten lassen. Der geheime
+-- Wert geht nie durch Lua; heraus kommt eine Farbe, deren Anteile direkt an
+-- SetStatusBarColor weitergereicht werden.
+--
+-- Vorbild: DandersFrames Features/HealthFade.lua:42-53 und
+-- BetterBlizzPlates forever/modules/execute.lua:6-18 -- beide laufen auf
+-- Forever. Stufen werden wie dort mit einem 0.001-Versatz auf einer linearen
+-- Kurve nachgebildet statt mit Enum.LuaCurveType.Step.
+local farbkurven, farbkurvenAnzahl = {}, 0
+
+function F.FarbkurveMoeglich()
+    return (C_CurveUtil and C_CurveUtil.CreateColorCurve and CreateColor
+        and UnitHealthPercent and Enum and Enum.LuaCurveType
+        and Enum.LuaCurveType.Linear ~= nil) and true or false
+end
+
+local function Farbteil(c)
+    if not c then return "-" end
+    return c[1] .. ":" .. c[2] .. ":" .. c[3]
+end
+
+-- c1 unterhalb lowBound, c2 dazwischen, c3 ab highBound; verlauf = weich
+-- ueberblenden statt springen; vollfarbe gilt, wenn gesetzt, genau bei 100 %.
+local function BaueFarbkurve(c1, c2, c3, lowBound, highBound, verlauf, vollfarbe)
+    local kurve = C_CurveUtil.CreateColorCurve()
+    if kurve.SetType then kurve:SetType(Enum.LuaCurveType.Linear) end
+
+    local F1 = CreateColor(c1[1], c1[2], c1[3], 1)
+    local F2 = CreateColor(c2[1], c2[2], c2[3], 1)
+    local F3 = CreateColor(c3[1], c3[2], c3[3], 1)
+
+    lowBound = lowBound or 0
+    highBound = highBound or 1
+
+    local letztesX
+    local function punkt(x, farbe)
+        if x < 0 then x = 0 elseif x > 1 then x = 1 end
+        if letztesX and x <= letztesX then return end
+        kurve:AddPoint(x, farbe)
+        letztesX = x
+    end
+
+    -- Ist eine Vollgesundheitsfarbe gesetzt, endet der normale Verlauf kurz
+    -- vor 100 %, damit der letzte Punkt sie allein tragen kann.
+    local obergrenze = vollfarbe and 0.999 or 1.0
+
+    if highBound <= lowBound then
+        -- Grenzen gleich oder verdreht: beide Originalfunktionen springen dann
+        -- direkt von c1 auf c3, die mittlere Farbe kommt nicht vor.
+        if lowBound > 0.001 then
+            punkt(0.0, F1)
+            punkt(lowBound - 0.001, F1)
+        end
+        punkt(lowBound, F3)
+        punkt(obergrenze, F3)
+    elseif verlauf then
+        -- F.ColorGradient: linear c1 -> c2 -> c3 zwischen den Grenzen
+        punkt(0.0, F1)
+        punkt(lowBound, F1)
+        punkt((lowBound + highBound) / 2, F2)
+        punkt(highBound, F3)
+        punkt(obergrenze, F3)
+    else
+        -- F.ColorThreshold: harte Stufen
+        if lowBound > 0.001 then
+            punkt(0.0, F1)
+            punkt(lowBound - 0.001, F1)
+        end
+        punkt(lowBound, F2)
+        if highBound - 0.001 > lowBound then
+            punkt(highBound - 0.001, F2)
+        end
+        punkt(highBound, F3)
+        punkt(obergrenze, F3)
+    end
+
+    if vollfarbe then
+        punkt(1.0, CreateColor(vollfarbe[1], vollfarbe[2], vollfarbe[3], 1))
+    end
+
+    return kurve
+end
+
+-- Gleiche Einstellungen, gleiche Kurve. Der Schluessel enthaelt alles, was in
+-- die Kurve eingeht, deshalb braucht es kein Verwerfen bei Aenderungen.
+function F.Farbkurve(praefix, c1, c2, c3, lowBound, highBound, verlauf, vollfarbe)
+    local schluessel = table.concat({praefix, Farbteil(c1), Farbteil(c2),
+        Farbteil(c3), tostring(lowBound), tostring(highBound),
+        verlauf and "v" or "s", Farbteil(vollfarbe)}, "|")
+    local k = farbkurven[schluessel]
+    if k == nil then
+        if farbkurvenAnzahl > 64 then
+            -- Nach laengerem Spielen mit den Farbwaehlern aufraeumen.
+            wipe(farbkurven)
+            farbkurvenAnzahl = 0
+        end
+        local ok, neu = pcall(BaueFarbkurve, c1, c2, c3, lowBound, highBound, verlauf, vollfarbe)
+        k = (ok and neu) or false
+        farbkurven[schluessel] = k
+        farbkurvenAnzahl = farbkurvenAnzahl + 1
+    end
+    return k or nil
+end
+
+-- Welche Kurven braucht die aktuelle Einstellung? Nil heisst: der Modus
+-- kommt ohne Prozentwert aus, die Farben oben stimmen schon.
+local function Gesundheitsfarbkurven(isDeadOrGhost, r, g, b)
+    if not F.FarbkurveMoeglich() then return nil, nil end
+
+    local barKurve, lossKurve
+
+    local modus = CellDB["appearance"]["barColor"][1]
+    local voll = Cell.vars.useFullColor and CellDB["appearance"]["fullColor"][2] or nil
+    if modus == "threshold1" or modus == "threshold2" or modus == "threshold3" then
+        local c = CellDB["appearance"]["colorThresholds"]
+        -- threshold2/3 setzen als oberste Stufe die Klassenfarbe ein.
+        local c3 = c[3]
+        if modus == "threshold2" then
+            c3 = {r, g, b}
+        elseif modus == "threshold3" then
+            c3 = {r*0.2, g*0.2, b*0.2}
+        end
+        barKurve = F.Farbkurve("bar", c[1], c[2], c3, c[4], c[5], c[6], voll)
+    elseif voll then
+        -- Nur die Vollgesundheitsfarbe braucht den Prozentwert; darunter
+        -- bleibt die Farbe des gewaehlten Modus unveraendert.
+        local basis
+        if modus == "class_color" then
+            basis = {r, g, b}
+        elseif modus == "class_color_dark" then
+            basis = {r*0.2, g*0.2, b*0.2}
+        else
+            basis = CellDB["appearance"]["barColor"][2]
+        end
+        barKurve = F.Farbkurve("barvoll", basis, basis, basis, 0, 1, false, voll)
+    end
+
+    -- Beim Tod entscheidet kein Prozentwert, sondern der Zustand.
+    if not isDeadOrGhost then
+        local lmodus = CellDB["appearance"]["lossColor"][1]
+        if lmodus == "threshold1" or lmodus == "threshold2" or lmodus == "threshold3" then
+            local c = CellDB["appearance"]["colorThresholdsLoss"]
+            -- threshold2/3 setzen als unterste Stufe die Klassenfarbe ein.
+            local c1 = c[1]
+            if lmodus == "threshold2" then
+                c1 = {r, g, b}
+            elseif lmodus == "threshold3" then
+                c1 = {r*0.2, g*0.2, b*0.2}
+            end
+            lossKurve = F.Farbkurve("loss", c1, c[2], c[3], c[4], c[5], c[6])
+        end
+    end
+
+    return barKurve, lossKurve
+end
+
+function F.GetHealthBarColor(percent, isDeadOrGhost, r, g, b, prozentGeheim)
     if not Cell.loaded then
         return r, g, b, r*0.2, g*0.2, b*0.2
     end
@@ -1430,6 +1595,14 @@ function F.GetHealthBarColor(percent, isDeadOrGhost, r, g, b)
             lossG = CellDB["appearance"]["lossColor"][2][2]
             lossB = CellDB["appearance"]["lossColor"][2][3]
         end
+    end
+
+    -- Ist der Prozentwert geheim, sind barR/lossR oben die Farben fuer 0 %.
+    -- Dann kommen zusaetzlich Kurven zurueck, die der Aufrufer von
+    -- UnitHealthPercent auswerten lassen kann.
+    if prozentGeheim then
+        local barKurve, lossKurve = Gesundheitsfarbkurven(isDeadOrGhost, r, g, b)
+        return barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve
     end
 
     return barR, barG, barB, lossR, lossG, lossB
