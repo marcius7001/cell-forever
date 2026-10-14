@@ -2616,6 +2616,37 @@ local function UnitButton_UpdateHealPrediction(self, skipStateUpdates)
     self.widgets.incomingHeal:SetValue(value / self.states.healthMax, self.states.healthPercent)
 end
 
+-- Liefert den geheimen Bool "Schild deckt mehr ab als an Gesundheit fehlt",
+-- oder nil, wenn der Client die Information nicht hergibt.
+local function UeberschildGeklammert(self)
+    local calc = self.widgets.overshieldCalculator
+    if not (calc and UnitGetDetailedHealPrediction) then return nil end
+    local unit = self.states.displayedUnit
+    if not unit then return nil end
+    if not pcall(UnitGetDetailedHealPrediction, unit, "player", calc) then return nil end
+    -- Vergleich gegen nil ist auch auf geheimen Werten erlaubt.
+    local absorbs, geklammert = calc:GetDamageAbsorbs()
+    if absorbs == nil then return nil end
+    return geklammert
+end
+
+-- Glanz nicht ein- und ausblenden, sondern das Alpha aus dem geheimen Bool
+-- setzen: SetAlphaFromBoolean gibt den Wert an C weiter, ohne ihn zu lesen.
+local function UeberschildGlanz(glanz, aktiv, geklammert)
+    if not aktiv then
+        glanz:Hide()
+        return
+    end
+    if geklammert ~= nil and glanz.SetAlphaFromBoolean then
+        glanz:SetAlphaFromBoolean(geklammert, 1, 0)
+    else
+        -- Ohne die Klammer-Information bleibt nur das alte Verhalten:
+        -- sichtbar, sobald ueberhaupt ein Schild anliegt.
+        glanz:SetAlpha(1)
+    end
+    glanz:Show()
+end
+
 UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
     if Cell.isMidnight and self.widgets.healthCalculator then
         -- MIDNIGHT PATH: use calculator secret values
@@ -2636,37 +2667,36 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
         self.widgets.shieldBar:SetValue(absorbs)
         self.widgets.shieldBar:Show()
 
-        -- Overshield glow and reverse-fill bar
-        -- NOTE: absorbs is a secret value on Midnight â€” we can't compare it to health to detect overshield.
-        -- Show the glow whenever shields are present and overshieldEnabled is on.
-        -- TODO: Use a Curve to map (absorbs + health - maxHealth) to glow visibility for precise overshield detection.
+        -- Ueberschild: der Glanz hing bisher nur an "irgendein Schild liegt
+        -- an" und war damit praktisch immer zu sehen. Jetzt entscheidet der
+        -- geheime Bool aus dem geklammerten Rechner.
+        local geklammert = UeberschildGeklammert(self)
+
         if overshieldReverseFillEnabled then
             self.widgets.shieldBarR:SetValue(absorbs)
             self.widgets.shieldBarR:Show()
-            if overshieldEnabled then
-                self.widgets.overShieldGlowR:Show()
-            else
-                self.widgets.overShieldGlowR:Hide()
-            end
+            UeberschildGlanz(self.widgets.overShieldGlowR, overshieldEnabled, geklammert)
             self.widgets.overShieldGlow:Hide()
         else
-            if overshieldEnabled then
-                self.widgets.overShieldGlow:Show()
-            else
-                self.widgets.overShieldGlow:Hide()
-            end
+            UeberschildGlanz(self.widgets.overShieldGlow, overshieldEnabled, geklammert)
             self.widgets.shieldBarR:Hide()
             self.widgets.overShieldGlowR:Hide()
         end
 
-        -- Update shield indicator (user-configurable indicator on top of health bar)
+        -- Schild-Indikator. Der geheime Absorbwert geht direkt an SetValue;
+        -- dahinter steckt auf Midnight eine StatusBar, die ihn annimmt.
         if enabledIndicators["shieldBar"] then
-            -- On Midnight, we pass the secret absorb value directly; the indicator's SetValue
-            -- accepts secrets since it's backed by a StatusBar on Midnight.
-            -- NOTE: indicatorBooleans["shieldBar"] (onlyShowOvershields) can't be honored with
-            -- secrets since we can't compute overshieldPercent. Show full absorbs instead.
-            self.indicators.shieldBar:Show()
             self.indicators.shieldBar:SetValue(absorbs)
+            -- onlyShowOvershields: die Ueberlauf-MENGE laesst sich ohne Rechnen
+            -- auf geheimen Werten nicht bestimmen, das OB schon. Also volle
+            -- Schildlaenge, aber nur sichtbar, wenn der Schild ueberlaeuft.
+            if indicatorBooleans["shieldBar"] and geklammert ~= nil
+                and self.indicators.shieldBar.SetAlphaFromBoolean then
+                self.indicators.shieldBar:SetAlphaFromBoolean(geklammert, 1, 0)
+            else
+                self.indicators.shieldBar:SetAlpha(1)
+            end
+            self.indicators.shieldBar:Show()
         else
             self.indicators.shieldBar:Hide()
         end
@@ -4362,6 +4392,25 @@ function CellUnitButton_OnLoad(button)
         -- Separate calculator for heal prediction so clamp settings don't
         -- corrupt the shared healthCalculator used by health/absorb reads.
         button.widgets.healPredictionCalculator = CreateUnitHealPredictionCalculator()
+
+        -- Dritter Rechner, ausschliesslich fuer die Ueberschild-Erkennung.
+        -- Mit Klammerung auf die FEHLENDE Gesundheit liefert GetDamageAbsorbs
+        -- als zweiten Rueckgabewert den geheimen Bool "geklammert" -- wahr
+        -- genau dann, wenn der Schild mehr abdeckt als an Gesundheit fehlt.
+        -- Das ist die einzige Ueberschild-Information, die ohne Rechnen auf
+        -- geheimen Werten zu bekommen ist; BetterBlizzFrames macht es auf
+        -- Forever genauso (forever/modules/overshields.lua:80).
+        -- Eigener Rechner, weil der Klammermodus die Schildwerte des
+        -- gemeinsamen healthCalculator veraendern wuerde.
+        local klammer = Enum and Enum.UnitDamageAbsorbClampMode
+            and Enum.UnitDamageAbsorbClampMode.MissingHealth
+        if klammer ~= nil then
+            local ueber = CreateUnitHealPredictionCalculator()
+            if ueber and ueber.SetDamageAbsorbClampMode then
+                ueber:SetDamageAbsorbClampMode(klammer)
+                button.widgets.overshieldCalculator = ueber
+            end
+        end
     end
     -- Color curve for health bar coloring (Patch 12.0.0+)
     if Cell.isMidnight and C_CurveUtil then
