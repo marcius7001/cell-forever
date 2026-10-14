@@ -24,6 +24,7 @@ end
 local rez = {}
 local soulstones = {}
 local SOULSTONE = F.GetSpellInfo(20707)
+local SOULSTONE_ID = 20707
 local RESURRECTING = F.GetSpellInfo(160029)
 
 -- NOTE: The cleuFrame previously relied on COMBAT_LOG_EVENT_UNFILTERED for:
@@ -78,16 +79,21 @@ else
             if not guid then return end
             -- Midnight 12.0.0+: UnitGUID may return secret strings for non-group units
             if issecretvalue and issecretvalue(guid) then return end
-            -- Check if soulstone buff is now absent but was present
-            -- (simple: after UNIT_AURA fires, see if unit still has it)
-            local hasSoulstone = F.FindAuraByName and F.FindAuraByName(unit, "BUFF", SOULSTONE)
-            if not hasSoulstone and soulstones[guid] then
-                -- aura gone; keep window open for death
-                C_Timer.After(0.1, function()
-                    soulstones[guid] = nil
-                end)
-            elseif hasSoulstone then
-                soulstones[guid] = GetTime()
+            -- Hier stand ein Aufruf von F.FindAuraByName -- eine Funktion, die
+            -- es im ganzen Addon nicht gibt. Das "and" davor hielt den Fehler
+            -- zurueck, also war hasSoulstone immer falsch und das Symbol nie
+            -- zu sehen. F.FindAuraById liest ueber den Identifikator; das ist
+            -- auf Forever auch bei gesperrten Auren der erlaubte Weg.
+            local liegtAn, gesperrt = F.FindAuraById(unit, "BUFF", SOULSTONE_ID)
+            if not gesperrt and F.IsValueNonSecret(liegtAn) then
+                if liegtAn then
+                    soulstones[guid] = GetTime()
+                elseif soulstones[guid] then
+                    -- Aura weg: Fenster fuer den Tod kurz offen halten
+                    C_Timer.After(0.1, function()
+                        soulstones[guid] = nil
+                    end)
+                end
             end
             -- Also refresh rez icon in case Resurrecting debuff changed
             F.HandleUnitButton("unit", unit, I.UpdateStatusIcon_Resurrection)
