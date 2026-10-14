@@ -239,9 +239,10 @@ local function QuickAssist_UpdateAuras(self, updateInfo)
     -- (wipe, _buffIconsFound = 0, UpdateSize(0)). Ein Ausstieg danach wuerde
     -- die Anzeige fuer die Dauer des Kampfes LEEREN statt sie einzufrieren.
     --
-    -- Geprueft wird wie auf Cells Hauptpfad (RaidFrames\UnitButton.lua:1135):
-    -- erst die Abfrage, dann ein echter Probezugriff -- auf Forever wirft der
-    -- Zugriff gemessen auch dann, wenn die Abfrage schweigt.
+    -- F.AurenLesbar prueft wie Cells Hauptpfad (AurasReadable in
+    -- RaidFrames/UnitButton.lua): erst die Abfrage, dann ein echter
+    -- Probezugriff -- auf Forever wirft der Zugriff gemessen auch dann, wenn
+    -- die Abfrage schweigt.
     if not F.AurenLesbar(unit, "HELPFUL") then return end
 
     local buffsChanged
@@ -551,8 +552,8 @@ local function QuickAssist_OnEvent(self, event, unit, arg, arg2)
             -- Sperre gefallen: einmal nachziehen. Ohne Merkfeld -- waehrend
             -- des Kampfes faellt ohnehin jede Aurenaenderung aus, also ist
             -- nach jedem Kampf etwas nachzutragen. Dasselbe tun
-            -- BetterBlizzFrames (forever\modules\auras.lua:4094) und
-            -- BetterBlizzPlates (forever\modules\auras.lua:3493).
+            -- BetterBlizzFrames und BetterBlizzPlates in ihren
+            -- PLAYER_REGEN_ENABLED-Zweigen (jeweils forever/modules/auras.lua).
             QuickAssist_UpdateAuras(self)
         end
     end

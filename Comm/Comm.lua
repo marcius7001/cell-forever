@@ -305,18 +305,15 @@ end
 local function filterFunc(self, event, msg, player, arg1, arg2, arg3, flag, channelId, ...)
     local newMsg = ""
 
-    -- TRENNZEICHEN: Cell ERZEUGT die Links mit einem PUNKT
-    -- ("[Cell.Layout: ...]", Modules/Layouts/Layouts.lua:1611 und fuenf
-    -- weitere Stellen in RaidDebuffs), gesucht wurde hier aber mit einem
-    -- DOPPELPUNKT. Der Filter griff deshalb in keinem einzigen Fall -- die
-    -- Weitergabe per Chat war durchgehend toter Text.
+    -- TRENNZEICHEN: Cell erzeugt die Links mit einem PUNKT ("[Cell.Layout: ...]",
+    -- in Modules/Layouts/Layouts.lua und an fuenf Stellen in RaidDebuffs). Das
+    -- Original suchte hier mit einem DOPPELPUNKT, der Filter griff also nie --
+    -- ein Fehler von Cell selbst (r277-beta), nicht von Forever.
     --
-    -- Ein Fehler von Cell selbst (r277-beta), nicht von Forever.
-    --
-    -- Repariert wird die Leseseite, nicht die Schreibseite: vier Muster
-    -- statt sechs Textstellen, und was im Chat steht, bleibt unveraendert.
-    -- Die Zeichenklasse [:.] nimmt beides an -- damit haelt die Reparatur
-    -- auch dann, wenn der Autor spaeter die andere Seite angleicht.
+    -- Angepasst ist die Leseseite, nicht die Schreibseite: vier Muster statt
+    -- sechs Textstellen, und was im Chat steht, bleibt unveraendert. Die
+    -- Zeichenklasse [:.] nimmt beides an -- damit haelt das auch dann, wenn
+    -- der Autor spaeter die andere Seite angleicht.
     local type = msg:match("%[Cell[:.](.+): .+]")
     if type == "Debuffs" then
         local bossName, instanceName, playerName = msg:match("%[Cell[:.]Debuffs: (.+) %((.+)%) %- ([^%s]+%-[^%s]+)%]")

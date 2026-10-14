@@ -167,10 +167,10 @@ A.LayoutEintrag = LayoutEintrag
 --- Die Debuff-Reihe traegt dort {{normal}, {gross}}, alle anderen
 --- Indikatoren {breite, hoehe}.
 ---
---- WARUM ZWEI WERTE: die Cooldown-Reihen stehen auf {12, 20} und sind damit
---- NICHT quadratisch (Defaults\Layout_Defaults.lua, Zeilen 350/368/386).
---- Cell reicht beide getrennt durch (I.Cooldowns_SetSize, Built-in.lua 20-29).
---- Vorher nahm diese Funktion nur s[1] -- aus 12x20 waere 12x12 geworden.
+--- WARUM ZWEI WERTE: die Cooldown-Reihen stehen in Defaults\Layout_Defaults.lua
+--- auf {12, 20} und sind damit NICHT quadratisch. Cell reicht beide getrennt
+--- durch (I.Cooldowns_SetSize in Built-in.lua); nur s[1] zu nehmen, machte
+--- aus 12x20 ein 12x12.
 local function Groesse(e, vorgabe)
     local v = vorgabe or 16
     local s = e and e["size"]
@@ -332,18 +332,18 @@ local function Schrift(e, welche)
 end
 
 --- Die eingebauten Reihen mit Zauberliste. Sie sind gebaut wie die
---- Debuff-Reihe (Frame mit I.CreateAura_BarIcon-Kindern, Built-in.lua
---- 201-275), werden aber aus HandleBuff gefuettert -- also HELPFUL statt
---- HARMFUL (UnitButton.lua 1591-1610).
+--- Debuff-Reihe (Frame mit I.CreateAura_BarIcon-Kindern, siehe
+--- I.CreateDefensiveCooldowns in Built-in.lua), werden aber aus HandleBuff
+--- in UnitButton.lua gefuettert -- also HELPFUL statt HARMFUL.
 --- Die ID-Mengen stehen fertig in Indicator_DefaultSpells.lua
 --- (I.GetDefensiveIds/GetExternalIds), Raenge und Forever-eigene Fassungen
 --- eingerechnet. "allCooldowns" ist die reine Vereinigung der beiden
---- (UnitButton.lua 1606) und hat keine eigene Liste.
+--- (ebenfalls in HandleBuff) und hat keine eigene Liste.
 ---
 --- NICHT dabei: crowdControls. Es ist zwar auch eine Reihe mit Zauberliste,
 --- zeichnet aber I.CreateAura_BorderIcon mit nach Entzauberart gefaerbtem
---- Rand bzw. Wischer (Base.lua 438-462), und sein Treffer wird bei Cell aus
---- der Debuff-Liste gestrichen (UnitButton.lua 1314-1321) -- was unseren
+--- Rand bzw. Wischer (BorderIcon_SetCooldown in Base.lua), und sein Treffer
+--- wird in HandleDebuff aus der Debuff-Liste gestrichen -- was unseren
 --- Debuff-Container gar nicht erreicht. Beides braucht eigene Arbeit und
 --- eine Entscheidung; siehe Tools\Cell-Fahrplan.md.
 local REIHEN = {
@@ -399,9 +399,9 @@ A.ReihenIds = ReihenIds
 
 --- Zeigt Cell bei diesem Indikator die Stapelzahl?
 --- Die eingebaute Debuff-Reihe und die Cooldown-Reihen haben dafuer keinen
---- Schalter: BarIcon_SetCooldown beschriftet frame.stack bedingungslos
---- (Indicators\Base.lua, Zeile 666). Sichtbar wird die Zahl dort erst ab 2,
---- weil _StackText bei 0 und 1 einen Leerstring liefert (Base.lua 23-26) --
+--- Schalter: BarIcon_SetCooldown (Indicators\Base.lua) beschriftet
+--- frame.stack bedingungslos. Sichtbar wird die Zahl dort erst ab 2, weil
+--- _StackText (ebenda) bei 0 und 1 einen Leerstring liefert --
 --- ob Blizzards SetApplicationCount eine "1" schreibt, ist ungemessen.
 --- Custom-Symbolreihen haben "showStack". Die Entzauber-Anzeige kennt keine
 --- Stapelzahl.
@@ -468,13 +468,14 @@ local function KnopfBauen(knopf, breite, hoehe, c)
     local gb, gh = breite or 16, hoehe or breite or 16
     pcall(function() knopf:SetSize(gb, gh) end)
     -- Klicks bleiben aus: Cells Schwarzlisten-Kuerzel braucht die Zauber-ID
-    -- des angeklickten Symbols (Indicators\Built-in.lua, Zeile 465), und die
-    -- gibt der Knopf nicht her. Siehe Tools\Cell-UI-Treue.md.
+    -- des angeklickten Symbols (Debuffs_EnableBlacklistShortcut in
+    -- Indicators\Built-in.lua), und die gibt der Knopf nicht her. Siehe
+    -- Tools\Cell-UI-Treue.md.
     pcall(function() knopf:SetMouseClickEnabled(false) end)
     -- Der Tooltip dagegen kommt vom Knopf selbst, sobald er die Maus
-    -- bemerkt -- genau so schaltet DBM ihn (AuraTracking.lua, Zeile 561:
-    -- SetMouseMotionEnabled(not HideTooltip)). Damit folgt Cells Haken
-    -- "Tooltip anzeigen" wieder.
+    -- bemerkt -- genau so schaltet DBM ihn (DBM-Core/modules/AuraTracking.lua,
+    -- ConfigureButton: SetMouseMotionEnabled(not HideTooltip)). Damit folgt
+    -- Cells Haken "Tooltip anzeigen".
     pcall(function() knopf:SetMouseMotionEnabled(c and c._tooltip or false) end)
 
     local rand = knopf:CreateTexture(nil, "BACKGROUND")
@@ -693,18 +694,15 @@ end
 
 --- Cells eigene Entzauber-Symbole ueber den Stil CustomAsset.
 ---
---- Der frueher gemessene Befund "wird angenommen, zeichnet nichts" war
---- richtig beobachtet und falsch gedeutet: die Karte war nach den
---- ZAHLENWERTEN der Aufzaehlung geschluesselt und die Werte waren blosse
---- Pfad-Zeichenketten. Beides ist falsch. Die arbeitende Form steht in
---- BetterBlizzFrames\\forever\\modules\\auras.lua (UniformDispelMap,
---- Zeile 733-744, und ApplyDispelRegistrations, Zeile 743-828):
+--- Die Karte muss so aussehen wie in BetterBlizzFrames
+--- (forever\\modules\\auras.lua, UniformDispelMap und ApplyDispelRegistrations):
 ---   * geschluesselt nach den NAMEN der Entzauberarten
 ---     "None" "Magic" "Curse" "Disease" "Poison" "Bleed" "Enrage"
 ---   * jeder Wert eine TABELLE { asset = <Atlasname oder Texturpfad> },
 ---     keine nackte Zeichenkette.
---- Dieselbe Schluesselung wie FarbKarte() darueber -- die funktioniert
---- seit jeher, was den Befund zusaetzlich stuetzt.
+--- Nach den Zahlenwerten der Aufzaehlung geschluesselt oder mit nackten
+--- Pfaden wird die Karte angenommen, zeichnet aber nichts. Dieselbe
+--- Schluesselung wie FarbKarte() darueber.
 local CELL_DEBUFF_PFAD = "Interface\\AddOns\\Cell\\Media\\Debuffs\\"
 local symbolKarte
 local function SymbolKarte()
@@ -741,14 +739,14 @@ local function DispelStil(iconStyle)
     end
 
     -- "blizzard" heisst bei Cell NICHT Blizzards Kunst, sondern Cells
-    -- eigene Dateien je Entzauberart (Indicators\\Built-in.lua,
-    -- Dispels_SetDispel_Blizzard, Zeile 624-627: es wird
-    -- Media\\Debuffs\\<Art> gesetzt). Der Stil CustomAsset mit einer nach
-    -- Namen geschluesselten Bildkarte bildet genau das ab.
+    -- eigene Dateien je Entzauberart (Dispels_SetDispel_Blizzard in
+    -- Indicators\\Built-in.lua setzt Media\\Debuffs\\<Art>). Der Stil
+    -- CustomAsset mit einer nach Namen geschluesselten Bildkarte bildet genau
+    -- das ab.
     -- Umschaltbar nur zur Laufzeit ueber /fdiag -- BEWUSST nicht in den
-    -- gespeicherten Daten. Ein gespeicherter Schalter auf einen stummen Weg
-    -- hat schon einmal die Anzeige lautlos abgewuergt; ein Neuladen setzt
-    -- diesen hier garantiert zurueck.
+    -- gespeicherten Daten: ein gespeicherter Schalter auf einen stummen Weg
+    -- wuerde die Anzeige ueber jedes Neuladen hinweg abwuergen; so setzt ein
+    -- Neuladen ihn garantiert zurueck.
     local karte = (A.symbolModus ~= "blizzard") and E.CustomAsset ~= nil
                   and SymbolKarte() or nil
     if karte then
@@ -1129,19 +1127,19 @@ end
 --- Ersatz, nicht an den Symbol-Container.
 ---
 --- Die Hervorhebung haengt nicht am Indikatorrahmen, sondern an
---- parent.widgets.midLevelFrame (Indicators/Built-in.lua:736). Das
---- Stummschalten des Ankers erreicht sie also nicht, und Dispels_SetDispels
---- ruft beim naechsten Aurenereignis self.highlight:Show() wieder auf
---- (Built-in.lua:606) -- ohne Eingriff zeichnen Cells Hervorhebung und unser
---- Hervorhebungs-Container PARALLEL.
+--- parent.widgets.midLevelFrame (I.CreateDispels in Indicators/Built-in.lua).
+--- Das Stummschalten des Ankers erreicht sie also nicht, und
+--- Dispels_SetDispels ruft beim naechsten Aurenereignis
+--- self.highlight:Show() wieder auf -- ohne Eingriff zeichnen Cells
+--- Hervorhebung und unser Hervorhebungs-Container PARALLEL.
 ---
---- ERSTER ENTWURF WAR FALSCH GEBUNDEN: er haengte das Stummschalten an
---- Stummschalten() und damit an den SYMBOL-Container. Kommt der
---- Hervorhebungs-Container nicht zustande -- CreateFrame scheitert,
+--- An den Ersatz gekoppelt, weil der Hervorhebungs-Container ausfallen kann,
+--- waehrend der Symbol-Container steht -- CreateFrame scheitert,
 --- AddAuraGroup wirft, oder der Nutzer stellt von "none" auf einen Stil um,
---- nachdem die Container schon stehen -- waere Cells Hervorhebung bis zum
---- Neuladen tot gewesen, OHNE dass etwas an ihrer Stelle zeichnet.
---- Deshalb: stumm nur, wenn der Ersatz nachweislich steht.
+--- nachdem die Container schon stehen. Hinge das Stummschalten am
+--- Symbol-Container, waere Cells Hervorhebung bis zum Neuladen tot, OHNE
+--- dass etwas an ihrer Stelle zeichnet. Deshalb: stumm nur, wenn der Ersatz
+--- nachweislich steht.
 local function HervorhebungStummschalten(ankerWidget, ersatzSteht)
     if not ankerWidget then return end
     if ersatzSteht then
@@ -1868,12 +1866,13 @@ A.EinheitenAbgleichen = EinheitenAbgleichen
 local function Durchkehren(grund)
     if not aktiv or InCombatLockdown() then return end
 
-    -- Fehlende Container nachlegen. Noetig geworden mit den Cooldown-Reihen:
-    -- deren Filter steht fest, sobald der Container angelegt ist, und die
-    -- ID-Mengen dafuer baut Cell erst in Core.lua Zeile 932-934 -- also NACH
-    -- dem Rahmenbau, der ueber Zeile 901 laeuft. Beim Einloggen waeren die
-    -- Reihen sonst dauerhaft ohne Container, weil danach kein
-    -- UpdateIndicators mehr feuert.
+    -- Fehlende Container nachlegen. Noetig fuer die Cooldown-Reihen: deren
+    -- Filter steht fest, sobald der Container angelegt ist, und die ID-Mengen
+    -- dafuer baut Cell in PLAYER_LOGIN (Core.lua) erst mit
+    -- I.UpdateDefensives/I.UpdateExternals -- also NACH dem Rahmenbau, der
+    -- dort ueber GROUP_ROSTER_UPDATE laeuft. Beim Einloggen waeren die Reihen
+    -- sonst dauerhaft ohne Container, weil danach kein UpdateIndicators mehr
+    -- feuert.
     pcall(Nachziehen)
 
     -- Erst binden, dann anstupsen: ein Container ohne Einheit nuetzt kein

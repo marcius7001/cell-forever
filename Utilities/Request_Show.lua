@@ -311,11 +311,11 @@ local function SR_UpdateRequests(which)
             -- Kampflog nur anmelden, wo es das noch gibt. Auf Midnight-
             -- Unterbau wirft COMBAT_LOG_EVENT_UNFILTERED schon beim
             -- REGISTRIEREN (ADDON_ACTION_FORBIDDEN). Dieselbe Weiche wie in
-            -- Utilities\DeathReport.lua:49.
+            -- Utilities/DeathReport.lua.
             --
-            -- Preis: das Leuchten verschwindet nicht mehr, sobald der Zauber
-            -- sitzt, sondern erst mit srTimeout. Besser als eine verbotene
-            -- Aktion bei jedem Einschalten.
+            -- Preis: das Leuchten verschwindet nicht, sobald der Zauber sitzt,
+            -- sondern erst mit srTimeout. Besser als eine verbotene Aktion bei
+            -- jedem Einschalten.
             if not Cell.isMidnight then
                 SR:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
             end

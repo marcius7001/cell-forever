@@ -15,16 +15,15 @@ Cell.vars.playerFaction = UnitFactionGroup("player")
 local gameLocale = GetLocale()
 Cell.isAsian = gameLocale == "zhCN" or gameLocale == "zhTW" or gameLocale == "koKR"
 
--- CLIENT-UPDATE 02.10.2026: die WOW_PROJECT_*-Konstanten sind verschwunden.
--- WOW_PROJECT_ID traegt noch einen Wert, WOW_PROJECT_MAINLINE ist nil --
--- damit wurde JEDE dieser Abfragen falsch und saemtliche Flavor-Flags standen
--- auf false. Folge: Utils.lua nahm den Classic-Zweig, rief das ebenfalls
--- entfernte FillLocalizedClassList und starb in Zeile 72. Alles, was danach in
--- dieser Datei steht -- also praktisch die gesamte Funktionsbibliothek F.* --
--- wurde nie angelegt, und Indicator_DefaultSpells, ClickCasting_DefaultSpells,
--- StatusIcon und QuickAssist fielen der Reihe nach um.
---
--- Ein einzelnes fehlendes Global darf dieses Addon nicht mehr umwerfen.
+-- PLATTFORMERKENNUNG
+-- Forever meldet eine eigene Projekt-ID (Messwerte weiter unten). Ein
+-- schlichter Vergleich gegen die WOW_PROJECT_*-Konstanten stuft den Client
+-- deshalb als nichts ein: alle Flavor-Flags waeren false, Utils.lua naehme
+-- den Classic-Zweig und braeche am dort fehlenden FillLocalizedClassList ab.
+-- Mit Utils.lua fiele die gesamte Funktionsbibliothek F.* weg, auf der fast
+-- alles andere aufbaut (Indicator_DefaultSpells, ClickCasting_DefaultSpells,
+-- StatusIcon, QuickAssist, ...). Die Erkennung stuetzt sich deshalb auf
+-- mehrere Merkmale, und kein einzelnes fehlendes Global darf sie umwerfen.
 local projektID   = _G.WOW_PROJECT_ID
 local projektMain = _G.WOW_PROJECT_MAINLINE
 
@@ -35,16 +34,11 @@ local function IstProjekt(konstante)
     return projektID == konstante
 end
 
--- NACHTRAG, gleicher Tag: die erste Fassung hat nur den Fall "Konstante ist
--- nil" behandelt. Gemessen am naechsten Absturz (Utils.lua:1962, Zweig fuer
--- NICHT-Retail) stimmt das nicht -- der Vergleich laeuft, liefert aber
--- weiterhin false. Entweder traegt WOW_PROJECT_ID jetzt einen anderen Wert
--- oder die Konstanten meinen etwas anderes. Beides ist egal:
---
--- Die Midnight-APIs sind der verlaessliche Marker. Es gibt sie NUR auf dem
--- Mainline-Unterbau, und auf diesem Client sind sie gemessen vorhanden
--- (siehe Tools\\Forever-API-Befunde.md). Ein echter Classic-Era-Client hat
--- weder issecretvalue noch C_CurveUtil -- die Erkennung bleibt dort richtig.
+-- Verlaesslichster Marker neben der Projekt-ID sind die Midnight-APIs: Es
+-- gibt sie nur auf dem Mainline-Unterbau, und auf diesem Client sind sie
+-- vorhanden (siehe Tools\\Forever-API-Befunde.md). Ein echter
+-- Classic-Era-Client hat weder issecretvalue noch C_CurveUtil -- die
+-- Erkennung bleibt dort richtig.
 local hatMidnightAPI = (_G.issecretvalue ~= nil)
     or (_G.C_CurveUtil ~= nil)
     or (_G.CreateUnitHealPredictionCalculator ~= nil)
@@ -54,17 +48,16 @@ if projektID ~= nil and projektMain ~= nil then
     projektSagtMainline = (projektID == projektMain)
 end
 
---- GEMESSEN 02.10.2026 mit /fdiag update -- und damit ist der alte Befund
---- "fuer Camelot gibt es keinen Laufzeitmarker" ueberholt:
+--- Gemessen auf Forever mit /fdiag update:
 ---
----   WOW_PROJECT_ID       = 18   <-- Forever hat eine EIGENE Projekt-ID
+---   WOW_PROJECT_ID       = 18   <-- eigene Projekt-ID
 ---   WOW_PROJECT_MAINLINE = 1
 ---   WOW_PROJECT_CLASSIC  = 2
 ---   die uebrigen WOW_PROJECT_* = nil
 ---
---- Genau daran ist die Erkennung zerbrochen: 18 ist weder 1 noch 2, also war
---- jede Abfrage falsch. Die 18 ist jetzt der praezise Marker -- besser als
---- jede Heuristik ueber Interface-Version oder vorhandene APIs.
+--- 18 ist weder 1 noch 2 -- deshalb trifft keine der ueblichen Abfragen zu.
+--- Die 18 selbst ist der praeziseste Marker, genauer als jede Heuristik
+--- ueber Interface-Version oder vorhandene APIs.
 local FOREVER_PROJEKT_ID = 18
 Cell.isForever = (projektID == FOREVER_PROJEKT_ID)
 
@@ -90,11 +83,9 @@ Cell.isMidnight = Cell.isRetail and (
 --- Classic-Cell loest das nicht ueber Rangtabellen, sondern indem es Auren ueber
 --- den NAMEN abgleicht (Defaults/Indicator_DefaultSpells_Vanilla.lua: 43 von 46
 --- Eintraegen stehen dort auf trackByName). Genau das gilt hier auch.
---- Erkennung: Midnight-APIs vorhanden, Interface-Version aber im klassischen Bereich.
---- Seit dem 02.10.2026 steht dafuer die Projekt-ID zur Verfuegung (siehe
---- oben). Die alte Heuristik "Midnight-APIs, aber Interface unter 100000"
---- bleibt als Rueckfall -- sie traegt, falls Forever seine Interface-Version
---- anhebt oder die Projekt-ID wechselt.
+--- Erkennung: in erster Linie die Projekt-ID (siehe oben). Die Heuristik
+--- "Midnight-APIs, aber Interface unter 100000" bleibt als Rueckfall,
+--- falls Forever seine Interface-Version anhebt oder die Projekt-ID wechselt.
 Cell.hasSpellRanks = Cell.isForever
     or (Cell.isMidnight and buildVersion > 0 and buildVersion < 100000)
 
@@ -1369,10 +1360,10 @@ end
 -- Wert geht nie durch Lua; heraus kommt eine Farbe, deren Anteile direkt an
 -- SetStatusBarColor weitergereicht werden.
 --
--- Vorbild: DandersFrames Features/HealthFade.lua:42-53 und
--- BetterBlizzPlates forever/modules/execute.lua:6-18 -- beide laufen auf
--- Forever. Stufen werden wie dort mit einem 0.001-Versatz auf einer linearen
--- Kurve nachgebildet statt mit Enum.LuaCurveType.Step.
+-- Vorbild: DandersFrames (Features/HealthFade.lua, BuildHealthFadeCurve) und
+-- BetterBlizzPlates (forever/modules/execute.lua, GetExecuteCurve) -- beide
+-- laufen auf Forever. Stufen werden wie dort mit einem 0.001-Versatz auf
+-- einer linearen Kurve nachgebildet statt mit Enum.LuaCurveType.Step.
 local farbkurven, farbkurvenAnzahl = {}, 0
 
 function F.FarbkurveMoeglich()
@@ -2410,13 +2401,8 @@ local function predicate(...)
 end
 
 function F.FindAuraById(unit, type, spellId)
-    -- Dieser Waechter fehlte als einziger in der Nachbarschaft:
-    -- F.FindDebuffByIds und F.FindAuraByDebuffTypes steigen beide bei
-    -- gesperrten Auren aus, F.FindAuraById nicht.
-    --
-    -- Betroffen ist genau EIN Verbraucher: Utilities/Request_Show.lua:150.
-    -- Der zweite, Indicators/StatusIcon.lua:220, schuetzt sich schon vier
-    -- Zeilen vorher selbst und erreicht den Aufruf hier gar nicht.
+    -- Steigt bei gesperrten Auren aus, wie F.FindDebuffByIds und
+    -- F.FindAuraByDebuffTypes: Die Auren-API wirft dann fuer getainteten Code.
     --
     -- ZWEITER RUECKGABEWERT "gesperrt": ohne ihn kann der Aufrufer
     -- "nicht drauf" nicht von "darf ich nicht wissen" unterscheiden.
@@ -2944,11 +2930,10 @@ end
 --- Recherchiert, nicht geraten: alle drei Addons, die auf diesem Client
 --- nachweislich laufen, fragen dafuer einstimmig und ausschliesslich
 --- C_Secrets.ShouldAurasBeSecret() --
----   BetterBlizzFrames  forever/modules/auras.lua:2340  (AurasAreSecret)
----   BetterBlizzPlates  forever/modules/auras.lua:2821  (AurasAreSecret)
----   DandersFrames      Features/ElementAppearance.lua:1933 (AurasStillSecret)
---- GetRestrictedActionStatus benutzt dort keines -- Cell ist das einzige
---- Addon auf der Platte, das es ueberhaupt kennt.
+---   BetterBlizzFrames  forever/modules/auras.lua        AurasAreSecret
+---   BetterBlizzPlates  forever/modules/auras.lua        AurasAreSecret
+---   DandersFrames      Features/ElementAppearance.lua   AurasStillSecret
+--- GetRestrictedActionStatus benutzt keines davon.
 local ShouldAurasBeSecret = C_Secrets and C_Secrets.ShouldAurasBeSecret
 function F.AurenGesperrt()
     if not ShouldAurasBeSecret then return false end

@@ -4442,7 +4442,8 @@ function CellUnitButton_OnLoad(button)
         -- genau dann, wenn der Schild mehr abdeckt als an Gesundheit fehlt.
         -- Das ist die einzige Ueberschild-Information, die ohne Rechnen auf
         -- geheimen Werten zu bekommen ist; BetterBlizzFrames macht es auf
-        -- Forever genauso (forever/modules/overshields.lua:80).
+        -- Forever genauso (forever/modules/overshields.lua,
+        -- BBF_UnitFrameHealPredictionBars_Update).
         -- Eigener Rechner, weil der Klammermodus die Schildwerte des
         -- gemeinsamen healthCalculator veraendern wuerde.
         local klammer = Enum and Enum.UnitDamageAbsorbClampMode
