@@ -99,7 +99,24 @@ local mouseKeyIDs = {
     ["Button31"] = 31,
 }
 
+-- Forever: Der Client kann sichere Snippets nicht kompilieren
+-- (loadstring_untainted fehlt, siehe Bartender4 #303). Ohne Snippets greifen
+-- Mausrad- und Tastaturbelegungen nicht; nur das Wirken per Mausklick direkt
+-- auf den Frame laeuft, denn das geht ueber type1/macrotext auf dem
+-- SecureActionButton. Die Erklaerung dazu steht weiter unten bei wrapFrame.
+-- Hier oben, weil GetBindingDisplay den Merker schon braucht.
+local canUseSnippets = _G.loadstring_untainted ~= nil
+
+-- Kann diese Taste auf diesem Client ueberhaupt etwas ausloesen?
+local function BelegungMoeglich(bindKey)
+    if canUseSnippets then return true end
+    if not bindKey or bindKey == "notBound" then return true end
+    -- Echte Maustasten laufen ohne Snippet, Mausrad und Tastatur nicht.
+    return mouseKeyIDs[bindKey] ~= nil
+end
+
 local function GetBindingDisplay(modifier, key)
+    local rohKey = key
     modifier = modifier:gsub("%-", "|cff777777+|r")
     modifier = modifier:gsub("alt", "Alt")
     modifier = modifier:gsub("ctrl", "Ctrl")
@@ -112,6 +129,13 @@ local function GetBindingDisplay(modifier, key)
         key = gsub(key, "^Button", L["Button"])
     elseif strlen(key) ~= 1 then
         key = L[key]
+    end
+
+    -- Belegungen, die auf diesem Client nichts ausloesen koennen, werden
+    -- ausgegraut und mit einem Stern markiert, damit das Fenster nicht
+    -- etwas anzeigt, was nie greift.
+    if not BelegungMoeglich(rohKey) then
+        return "|cff808080" .. modifier .. key .. "|r|cffff7727 *|r"
     end
 
     return modifier..key
@@ -213,7 +237,7 @@ end
 -- Ohne Snippets entfaellt das Klick-Wirken per Mouseover, Mausrad und Tastatur.
 -- Das Wirken per Mausklick direkt auf den Frame bleibt: das laeuft ueber
 -- type1/macrotext auf dem SecureActionButton und braucht keine Snippets.
-local canUseSnippets = _G.loadstring_untainted ~= nil
+-- canUseSnippets steht weiter oben, vor GetBindingDisplay.
 
 local wrapFrame = CreateFrame("Frame", "CellWrapFrame", nil, "SecureHandlerStateTemplate")
 if canUseSnippets then
@@ -849,6 +873,17 @@ local function ShowBindingMenu(index, b)
 
     bindingButton:SetFunc(function(modifier, key)
         F.Debug(modifier, key)
+
+        -- Eine Belegung, die dieser Client nicht ausloesen kann, wird nicht
+        -- uebernommen. Stillschweigend zu speichern hiesse, im Fenster etwas
+        -- anzuzeigen, was im Spiel nie passiert.
+        if not BelegungMoeglich(key) then
+            F.Print("|cffff7727" .. L["Click Castings"] .. ":|r "
+                .. L["Mouse wheel and keyboard bindings are not supported on this client."])
+            bindingButton:Hide()
+            return
+        end
+
         b.keyGrid:SetText(GetBindingDisplay(modifier, key))
 
         changed[index] = changed[index] or {b}
