@@ -1,0 +1,13 @@
+# Handgemachte Sicherungen vor einzelnen Eingriffen -- git ersetzt sie.
+*.vor-*
+*.bak
+*.orig
+*.rej
+
+# Archive und Zwischenstaende
+*.zip
+*.7z
+
+# Werkzeug-Abfall
+*.lock
+tmp_obj_*

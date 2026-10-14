@@ -1,0 +1,3 @@
+# Alle Dateien byte-exakt behandeln. Die Lua-Dateien haben CRLF; eine
+# Normalisierung durch git wuerde jeden Diff unlesbar machen.
+* -text
