@@ -2267,8 +2267,38 @@ function I.CreateShieldBar(parent)
 
     shieldBar.parentHealthBar = parent.widgets.healthBar
 
+    -- Midnight: Der Absorbwert ist geheim. ShieldBar_SetHorizontalValue
+    -- vergleicht und multipliziert ihn in Lua und wirft damit. Eine StatusBar
+    -- nimmt geheime Werte an und rechnet in C -- genauso zeichnen
+    -- BetterBlizzFrames (Overshield-Leiste) und DandersFrames (Absorb-Leisten)
+    -- ihre Schilde auf Forever, und Cells eigener widgets.shieldBar ebenso.
+    -- Die Leiste spannt dafuer die volle Breite des Lebensbalkens auf, die
+    -- Fuellung zeigt den Schildanteil. Ohne eigenen Rahmen: ein Rahmen um die
+    -- volle Breite waere auch ohne Schild zu sehen, und ob ueberhaupt ein
+    -- Schild anliegt, laesst sich ohne Vergleich nicht feststellen.
+    if Cell.isMidnight then
+        shieldBar:SetBackdrop(nil)
+        tex:Hide()
+
+        local fuellung = CreateFrame("StatusBar", nil, shieldBar)
+        fuellung:SetAllPoints(shieldBar)
+        fuellung:SetStatusBarTexture(Cell.vars.whiteTexture)
+        fuellung:SetMinMaxValues(0, 1)
+        fuellung:SetValue(0)
+        shieldBar.fuellung = fuellung
+
+        function shieldBar:SetValueMidnight(absorbs, maxHealth)
+            shieldBar:SetWidth(shieldBar.parentHealthBar:GetWidth())
+            fuellung:SetMinMaxValues(0, maxHealth)
+            fuellung:SetValue(absorbs)
+        end
+    end
+
     function shieldBar:SetColor(r, g, b, a)
         tex:SetColorTexture(r, g, b, a)
+        if shieldBar.fuellung then
+            shieldBar.fuellung:SetStatusBarColor(r, g, b, a)
+        end
     end
 
     function shieldBar:UpdatePixelPerfect()

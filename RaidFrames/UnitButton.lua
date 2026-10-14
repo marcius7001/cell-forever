@@ -2687,10 +2687,11 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
             self.widgets.overShieldGlowR:Hide()
         end
 
-        -- Schild-Indikator. Der geheime Absorbwert geht direkt an SetValue;
-        -- dahinter steckt auf Midnight eine StatusBar, die ihn annimmt.
-        if enabledIndicators["shieldBar"] then
-            self.indicators.shieldBar:SetValue(absorbs)
+        -- Schild-Indikator: geheimer Absorbwert und geheime Hoechstgesundheit
+        -- gehen an die StatusBar im Indikator, die in C rechnet. SetValue des
+        -- Indikators selbst rechnet in Lua und darf hier nicht benutzt werden.
+        if enabledIndicators["shieldBar"] and self.indicators.shieldBar.SetValueMidnight then
+            self.indicators.shieldBar:SetValueMidnight(absorbs, self.widgets.healthCalculator:GetMaximumHealth())
             -- onlyShowOvershields: die Ueberlauf-MENGE laesst sich ohne Rechnen
             -- auf geheimen Werten nicht bestimmen, das OB schon. Also volle
             -- Schildlaenge, aber nur sichtbar, wenn der Schild ueberlaeuft.

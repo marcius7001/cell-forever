@@ -302,7 +302,13 @@ local function InitIndicator(indicatorName)
         end)
 
     elseif indicatorName == "shieldBar" then
-        indicator:SetValue(0.5)
+        -- Auf Midnight zeichnet die Fuellung der StatusBar, nicht die Breite
+        -- des Rahmens; die Vorschau muss denselben Weg nehmen.
+        if indicator.SetValueMidnight then
+            indicator:SetValueMidnight(0.5, 1)
+        else
+            indicator:SetValue(0.5)
+        end
 
     elseif indicatorName == "powerWordShield" then
         indicator:SetScript("OnShow", function()
