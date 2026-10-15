@@ -1571,8 +1571,8 @@ local function CreateFrameEffectsPane()
 
     local spalten = {
         {schalter = "roundedCorners", text = L["Rounded Corners"], wert = "cornerRadius", wertText = L["Corner Radius"], min = 2, max = 10},
-        {schalter = "frameShadow", text = L["Drop Shadow"], wert = "shadowStrength", wertText = L["Shadow Strength"], min = 10, max = 100, prozent = true},
-        {schalter = "glossEdge", text = L["Gloss Edge"], wert = "glossStrength", wertText = L["Gloss Strength"], min = 10, max = 100, prozent = true},
+        {schalter = "frameShadow", text = L["Drop Shadow"], wert = "shadowStrength", wertText = L["Shadow Strength"], min = 10, max = 200, prozent = true},
+        {schalter = "glossEdge", text = L["Gloss Edge"], wert = "glossStrength", wertText = L["Gloss Strength"], min = 10, max = 200, prozent = true},
     }
     for i, s in ipairs(spalten) do
         s.regler = Cell.CreateSlider(s.wertText, effectsPane, s.min, s.max, 120, 1, function(value)

@@ -6,9 +6,9 @@ einem Regler darunter:
     CellDB["appearance"]["roundedCorners"]   Ecken runden
         ["cornerRadius"]                     Eckradius 2-10 UI-Einheiten
     CellDB["appearance"]["frameShadow"]      weicher Schatten unter jedem Knopf
-        ["shadowStrength"]                   Deckkraft in Prozent
+        ["shadowStrength"]                   Staerke 10-200 %
     CellDB["appearance"]["glossEdge"]        helle Kante oben am Lebensbalken
-        ["glossStrength"]                    Deckkraft in Prozent
+        ["glossStrength"]                    Staerke 10-200 %
 Der vierte Schalter dort, ["softTextShadow"], gehoert zum Namenstext
 (Indicators/Built-in.lua, nameText:UpdateShadow); hier wird er beim Umschalten
 nur an alle Knoepfe weitergereicht.
@@ -51,6 +51,7 @@ local VERSATZ = 2           -- Schatten nach unten versetzt
 local GEDEHNT = Enum.UITextureSliceMode.Stretched
 local GLANZ_LINIE = 0.7     -- Deckkraft der hellen Linie bei Staerke 100 %
 local GLANZ_SCHIMMER = 0.24 -- Deckkraft des Schimmers an der Oberkante bei 100 %
+-- Bei 200 % ist die Linie voll deckend, der Schimmer doppelt so stark.
 
 -- Balken und Flaechen des Knopfes, die die Innenmaske bekommen. Bei
 -- StatusBars ist es deren Fuelltextur.
@@ -162,6 +163,10 @@ local function Teile(b)
     t.schatten:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", SCHATTEN, -(SCHATTEN + VERSATZ))
     t.schattenTextur = t.schatten:CreateTexture(nil, "BACKGROUND")
     t.schattenTextur:SetAllPoints()
+    -- zweite Lage fuer Staerken ueber 100 %: dieselbe Datei noch einmal
+    -- darueber; bis 100 % bleibt der Schatten damit genau wie bisher
+    t.schattenTextur2 = t.schatten:CreateTexture(nil, "BACKGROUND", nil, 1)
+    t.schattenTextur2:SetAllPoints()
 
     local leben = b.widgets.healthBar
     t.glanzLinie = leben:CreateTexture(nil, "OVERLAY")
@@ -208,10 +213,15 @@ local function Knopf(b)
         -- Neun-Teile-Rand der Schattendatei: SCHATTEN + VERSATZ + ihr Eckradius
         local datei = rund and ("SchattenRund%02d.tga"):format(radius) or "SchattenEckig.tga"
         local m = SCHATTEN + VERSATZ + (rund and radius or 0)
-        t.schattenTextur:SetTexture(ORDNER .. datei)
-        t.schattenTextur:SetTextureSliceMargins(m, m, m, m)
-        t.schattenTextur:SetTextureSliceMode(GEDEHNT)
-        t.schattenTextur:SetAlpha(Einstellung("shadowStrength") / 100)
+        local s = Einstellung("shadowStrength") / 100
+        for lage, alpha in ipairs({math.min(1, s), s - 1}) do
+            local tex = lage == 1 and t.schattenTextur or t.schattenTextur2
+            tex:SetTexture(ORDNER .. datei)
+            tex:SetTextureSliceMargins(m, m, m, m)
+            tex:SetTextureSliceMode(GEDEHNT)
+            tex:SetAlpha(math.max(0, alpha))
+            tex:SetShown(alpha > 0)
+        end
         t.schatten:SetFrameLevel(math.max(0, b:GetFrameLevel() - 1))
         t.schatten:Show()
     else
@@ -220,7 +230,7 @@ local function Knopf(b)
 
     local staerke = Einstellung("glossStrength") / 100
     t.glanzLinie:SetHeight(P.Scale(1))
-    t.glanzLinie:SetVertexColor(1, 1, 1, GLANZ_LINIE * staerke)
+    t.glanzLinie:SetVertexColor(1, 1, 1, math.min(1, GLANZ_LINIE * staerke))
     t.glanzSchimmer:SetGradient("VERTICAL", CreateColor(1, 1, 1, 0), CreateColor(1, 1, 1, GLANZ_SCHIMMER * staerke))
     t.glanzLinie:SetShown(glanz)
     t.glanzSchimmer:SetShown(glanz)

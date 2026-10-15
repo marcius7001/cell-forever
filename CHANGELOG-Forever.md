@@ -309,3 +309,12 @@ gingen beide nur über die Code-Schnipsel (`CELL_BORDER_COLOR`,
 - **Effekte-Bereich neu geordnet:** drei feste Spalten; die Beschriftungen
   überdeckten sich („Weicher Namensschatten“ lag über „Rahmenfarbe“,
   „Abgerundete Ecken“ stieß an „Schlagschatten“).
+
+## f1.11.0
+
+- **Kräftigere Effekte möglich:** *Schattenstärke* und *Glanzstärke* gehen
+  jetzt bis **200 %** (vorher 100 %). Bis 100 % sieht alles aus wie bisher.
+  - Schatten über 100 %: eine zweite Lage derselben Schattengrafik kommt
+    dazu, der Schatten wird dichter (bei 200 % beide Lagen voll).
+  - Glanz über 100 %: die helle Linie wird bis voll deckend, der Schimmer bis
+    doppelt so stark.
