@@ -1069,6 +1069,20 @@ function I.CreateNameText(parent)
 
     nameText.name = nameText:CreateFontString(parent:GetName().."NameText_Name", "OVERLAY", "CELL_FONT_NAME")
 
+    -- Forever: helle Unterkante fuer den Stil "Eingepraegt" -- eine Kopie des
+    -- Namens, 1 Pixel tiefer und hinter ihm. Eine Schrift hat nur einen
+    -- Schatten; die dunkle Oberkante ist der Schatten des Namens selbst. Die
+    -- Kopie folgt jedem SetText des Namens (auch geheimen Namen und Cells
+    -- Kuerzung, die ueber SetText laeuft) und sitzt mittig auf ihm.
+    nameText.praegung = nameText:CreateFontString(nil, "OVERLAY", "CELL_FONT_NAME", -1)
+    nameText.praegung:SetPoint("CENTER", nameText.name, "CENTER", 0, -P.Scale(1))
+    nameText.praegung:SetTextColor(1, 1, 1, 1)
+    nameText.praegung:SetShadowColor(0, 0, 0, 0)
+    nameText.praegung:Hide()
+    hooksecurefunc(nameText.name, "SetText", function(_, text)
+        nameText.praegung:SetText(text)
+    end)
+
     nameText.vehicle = nameText:CreateFontString(parent:GetName().."NameText_Vehicle", "OVERLAY", "CELL_FONT_STATUS")
     nameText.vehicle:SetTextColor(0.8, 0.8, 0.8, 1)
     nameText.vehicle:Hide()
@@ -1082,14 +1096,22 @@ function I.CreateNameText(parent)
         nameText.vehicle:Hide()
     end)
 
-    -- Schatten von Name und Fahrzeugzeile. Forever: "Weicher Namensschatten"
-    -- (Aussehen > Effekte) macht ihn schwaecher und setzt ihn gerade nach unten
-    -- statt hart schraeg; RaidFrames/Rundung.lua ruft das beim Umschalten auf.
+    -- Schatten von Name und Fahrzeugzeile. Forever: Stil unter Aussehen >
+    -- Effekte ("Namensschatten"); RaidFrames/Rundung.lua ruft das beim
+    -- Umschalten auf.
+    --   standard    hart, schraeg nach unten (Cell)
+    --   soft        schwaecher, gerade nach unten
+    --   pressed     eingepraegt: dunkle Kante oben, helle Kante unten
+    -- Aeltere Profile kennen nur den Schalter softTextShadow.
     function nameText:UpdateShadow()
+        local stil = CellDB["appearance"]["nameShadowStyle"]
+                     or (CellDB["appearance"]["softTextShadow"] and "soft") or "standard"
         local x, y, a = 0, 0, 0
         if nameText.shadow then
-            if CellDB["appearance"]["softTextShadow"] then
+            if stil == "soft" then
                 x, y, a = 0, -1, 0.6
+            elseif stil == "pressed" then
+                x, y, a = 0, 1, 0.7
             else
                 x, y, a = 1, -1, 1
             end
@@ -1098,6 +1120,8 @@ function I.CreateNameText(parent)
         nameText.name:SetShadowColor(0, 0, 0, a)
         nameText.vehicle:SetShadowOffset(x, y)
         nameText.vehicle:SetShadowColor(0, 0, 0, a)
+        nameText.praegung:SetAlpha(0.28)
+        nameText.praegung:SetShown(nameText.shadow and stil == "pressed")
     end
 
     function nameText:SetFont(font, size, outline, shadow)
@@ -1113,6 +1137,7 @@ function I.CreateNameText(parent)
         end
 
         nameText.name:SetFont(font, size, flags)
+        nameText.praegung:SetFont(font, size, flags)
         nameText.vehicle:SetFont(font, size-2, flags)
 
         nameText.shadow = shadow

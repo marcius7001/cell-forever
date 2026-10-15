@@ -7,6 +7,10 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.10.0</h1>
+        <p>• Eingeprägte Namen. Der Schalter „Weicher Namensschatten“ ist jetzt die Auswahl Namensschatten (Aussehen &gt; Effekte): Standard, Weich oder Eingeprägt. Eingeprägt legt eine dunkle Kante über und eine helle unter die Schrift — sie wirkt wie in den Balken gedrückt, am deutlichsten auf dunklen Balken. Die helle Kante ist eine Kopie des Namens, die jedem SetText folgt (auch geheimen Namen und Cells Kürzung). Wirkt, wenn beim Namenstext „Schatten“ an ist. Wer bisher „Weich“ eingeschaltet hatte, behält es.</p>
+        <p>• Effekte-Bereich neu geordnet: drei feste Spalten; die Beschriftungen überdeckten sich („Weicher Namensschatten“ lag über „Rahmenfarbe“, „Abgerundete Ecken“ stieß an „Schlagschatten“).</p>
+        <br/>
         <h1>f1.9.0</h1>
         <p>Rahmenfarbe und Rahmenstärke einstellbar (Aussehen &gt; Effekte). Bisher gingen beide nur über die Code-Schnipsel (CELL_BORDER_COLOR, CELL_BORDER_SIZE).</p>
         <p>• Rahmenfarbe mit Deckkraft — wirkt sofort auf Rahmen, runde Ecken und die Trennlinie zwischen Lebens- und Ressourcenbalken.</p>

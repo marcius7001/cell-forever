@@ -42,7 +42,8 @@ Cell.defaults.appearance = {
     ["shadowStrength"] = 90,
     ["glossEdge"] = false,
     ["glossStrength"] = 50,
-    ["softTextShadow"] = false,
+    ["softTextShadow"] = false, -- abgeloest durch nameShadowStyle, fuer aeltere Profile
+    ["nameShadowStyle"] = "standard",
 }
 
 local buttonStyleIndices = {
@@ -75,6 +76,7 @@ local buttonStyleIndices = {
     "glossEdge",
     "glossStrength",
     "softTextShadow",
+    "nameShadowStyle",
     "borderColor", -- ohne Vorgabe: dann gilt der Code-Schnipsel
     "borderSize",
 }

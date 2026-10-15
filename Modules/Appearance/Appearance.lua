@@ -1566,6 +1566,9 @@ local function CreateFrameEffectsPane()
     local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Visual Effects"], 422, 160)
     effectsPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -595)
 
+    -- linke Kante der drei Spalten; "Abgerundete Ecken" braucht etwas mehr Platz
+    local SPALTE_X = {5, 155, 290}
+
     local spalten = {
         {schalter = "roundedCorners", text = L["Rounded Corners"], wert = "cornerRadius", wertText = L["Corner Radius"], min = 2, max = 10},
         {schalter = "frameShadow", text = L["Drop Shadow"], wert = "shadowStrength", wertText = L["Shadow Strength"], min = 10, max = 100, prozent = true},
@@ -1581,16 +1584,29 @@ local function CreateFrameEffectsPane()
             s.regler:SetEnabled(checked)
             Cell.Fire("UpdateAppearance", "rundung")
         end)
-        s.cb:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", 5 + (i - 1) * 140, -27)
+        s.cb:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", SPALTE_X[i], -27)
         s.regler:SetPoint("TOPLEFT", s.cb, "BOTTOMLEFT", 0, -25)
     end
 
     -- Namensschatten (Indicators/Built-in.lua, nameText:UpdateShadow)
-    local textSchattenCB = Cell.CreateCheckButton(effectsPane, L["Soft Name Shadow"], function(checked)
-        CellDB["appearance"]["softTextShadow"] = checked
-        Cell.Fire("UpdateAppearance", "rundung")
-    end, L["Soft Name Shadow"], L["Takes effect when the name text has its shadow enabled."])
-    textSchattenCB:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", 5, -107)
+    local textSchatten = Cell.CreateDropdown(effectsPane, 120)
+    textSchatten:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", SPALTE_X[1], -122)
+    local textSchattenText = effectsPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+    textSchattenText:SetPoint("BOTTOMLEFT", textSchatten, "TOPLEFT", 0, 1)
+    textSchattenText:SetText(L["Name Shadow"])
+    local stile = {}
+    for _, s in ipairs({{"standard", L["Default"]}, {"soft", L["Soft"]}, {"pressed", L["Pressed"]}}) do
+        stile[#stile + 1] = {
+            ["text"] = s[2],
+            ["value"] = s[1],
+            ["onClick"] = function()
+                CellDB["appearance"]["nameShadowStyle"] = s[1]
+                Cell.Fire("UpdateAppearance", "rundung")
+            end,
+        }
+    end
+    textSchatten:SetItems(stile)
+    Cell.SetTooltips(textSchatten, "ANCHOR_TOPLEFT", 0, 3, L["Name Shadow"], L["Takes effect when the name text has its shadow enabled."])
 
     -- Rahmenfarbe (sofort) und -staerke (nach Neuladen: Cell legt Balken und
     -- Symbole beim Aufbau mit CELL_BORDER_SIZE aus). RaidFrames/Rundung.lua,
@@ -1600,11 +1616,11 @@ local function CreateFrameEffectsPane()
         CELL_BORDER_COLOR = {r, g, b, a}
         Cell.Fire("UpdateAppearance", "rundung")
     end)
-    rahmenFarbe:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", 145, -107)
+    rahmenFarbe:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", SPALTE_X[2], -125)
     Cell.SetTooltips(rahmenFarbe, "ANCHOR_TOPLEFT", 0, 3, L["Border Color"], L["Replaces CELL_BORDER_COLOR from the code snippets."])
 
     local rahmenStaerke = Cell.CreateSlider(L["Border Thickness"], effectsPane, 0, 4, 120, 1)
-    rahmenStaerke:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", 285, -122)
+    rahmenStaerke:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", SPALTE_X[3], -122)
     rahmenStaerke.afterValueChangedFn = function(value)
         CellDB["appearance"]["borderSize"] = value
         if value == CELL_BORDER_SIZE then return end
@@ -1624,7 +1640,8 @@ local function CreateFrameEffectsPane()
             s.regler:SetValue(wert)
             s.regler:SetEnabled(an)
         end
-        textSchattenCB:SetChecked(CellDB["appearance"]["softTextShadow"])
+        textSchatten:SetSelectedValue(CellDB["appearance"]["nameShadowStyle"]
+            or (CellDB["appearance"]["softTextShadow"] and "soft") or "standard")
         rahmenFarbe:SetColor(unpack(Cell.RahmenFarbe()))
         rahmenStaerke:SetValue(CellDB["appearance"]["borderSize"] or CELL_BORDER_SIZE)
     end

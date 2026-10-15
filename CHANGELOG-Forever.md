@@ -295,3 +295,17 @@ gingen beide nur über die Code-Schnipsel (`CELL_BORDER_COLOR`,
   beim Aufbau danach aus); nach dem Verstellen wird gefragt.
 - Einmal eingestellt, ersetzen die Werte die aus den Code-Schnipseln. „Alles
   zurücksetzen“ kehrt zu den Schnipsel-Werten zurück.
+
+## f1.10.0
+
+- **Eingeprägte Namen.** Der Schalter „Weicher Namensschatten“ ist jetzt die
+  Auswahl **Namensschatten** (Aussehen → Effekte): *Standard*, *Weich* oder
+  *Eingeprägt*. Eingeprägt legt eine dunkle Kante über und eine helle unter
+  die Schrift — sie wirkt wie in den Balken gedrückt, am deutlichsten auf
+  dunklen Balken. Die helle Kante ist eine Kopie des Namens, die jedem
+  `SetText` folgt (auch geheimen Namen und Cells Kürzung). Wirkt, wenn beim
+  Namenstext „Schatten“ an ist. Wer bisher „Weich“ eingeschaltet hatte,
+  behält es.
+- **Effekte-Bereich neu geordnet:** drei feste Spalten; die Beschriftungen
+  überdeckten sich („Weicher Namensschatten“ lag über „Rahmenfarbe“,
+  „Abgerundete Ecken“ stieß an „Schlagschatten“).
