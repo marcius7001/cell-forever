@@ -138,7 +138,8 @@ geheimen Wert.
 ## f1.2.0
 
 **Neu: abgerundete Ecken und Schlagschatten** — zwei Schalter unter
-*Aussehen → Einheitenknopf-Stil* (unten im Bereich), beide aus als Vorgabe.
+*Aussehen → Einheitenknopf-Stil* (links unter „Highlight Größe“), beide aus
+als Vorgabe.
 
 - *Abgerundete Ecken*: Rahmen, Hintergrund, Balken, Schilde, Leuchten,
   Aggro- und Debuff-Hervorhebung sowie Ziel- und Mouseover-Hervorhebung
@@ -153,3 +154,9 @@ Neun-Teile-Grafik); die Grafiken sind selbst erzeugt
 (`Media/Rund/Grafiken_erzeugen.py`). Neues Modul `RaidFrames/Rundung.lua`
 hängt sich hinter Cells eigene Funktionen, Cells Code bleibt unverändert.
 Sind beide Schalter aus, legt es nichts an.
+
+## f1.2.1
+
+- Einstellungen: Die Schalter *Abgerundete Ecken* und *Schlagschatten*
+  überdeckten unten rechts *Überschild-Textur*. Sie stehen jetzt links unter
+  „Highlight Größe“; der Bereich hat wieder seine ursprüngliche Höhe.

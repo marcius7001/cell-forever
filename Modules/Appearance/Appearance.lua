@@ -927,7 +927,7 @@ local function UpdateColorPickers()
 end
 
 local function CreateUnitButtonStylePane()
-    local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 422, 440)
+    local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 422, 410)
     unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -160)
 
     -- texture
@@ -1539,18 +1539,18 @@ local function CreateUnitButtonStylePane()
     oversColorPicker:SetPoint("TOPLEFT", oversCB, "TOPRIGHT", 5, 0)
 
     -- Forever: abgerundete Ecken und Schlagschatten (RaidFrames/Rundung.lua),
-    -- in einer eigenen Zeile am unteren Rand des Bereichs
+    -- links unter der Highlight-Groesse (die rechte Spalte reicht bis unten)
     rundungCB.ecken = Cell.CreateCheckButton(unitButtonPane, L["Rounded Corners"], function(checked)
         CellDB["appearance"]["roundedCorners"] = checked
         Cell.Fire("UpdateAppearance", "rundung")
     end)
-    rundungCB.ecken:SetPoint("BOTTOMLEFT", unitButtonPane, "BOTTOMLEFT", 5, 10)
+    rundungCB.ecken:SetPoint("TOPLEFT", highlightSize, "BOTTOMLEFT", 0, -35)
 
     rundungCB.schatten = Cell.CreateCheckButton(unitButtonPane, L["Drop Shadow"], function(checked)
         CellDB["appearance"]["frameShadow"] = checked
         Cell.Fire("UpdateAppearance", "rundung")
     end)
-    rundungCB.schatten:SetPoint("BOTTOMLEFT", unitButtonPane, "BOTTOMLEFT", 222, 10)
+    rundungCB.schatten:SetPoint("TOPLEFT", rundungCB.ecken, "BOTTOMLEFT", 0, -8)
 
     -- reset
     local resetBtn = Cell.CreateButton(unitButtonPane, L["Reset All"], "accent", {77, 17}, nil, nil, nil, nil, nil, L["Reset All"], L["[Ctrl+Left-Click] to reset these settings"])
@@ -1576,7 +1576,7 @@ local curseCP, diseaseCP, magicCP, poisonCP, bleedCP
 
 local function CreateDebuffTypeColorPane()
     local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 422, 60)
-    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -625)
+    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -595)
 
     -- curse
     curseCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"], false, nil, function(r, g, b)
