@@ -1,18 +1,23 @@
 --[[
 Abgerundete Ecken, Schlagschatten und Glanzkante fuer die Einheitenknoepfe.
 
-Drei Schalter unter Aussehen > Rahmen-Effekte, alle aus als Vorgabe:
+Drei Schalter unter Aussehen > Rahmen-Effekte, alle aus als Vorgabe, je mit
+einem Regler darunter:
     CellDB["appearance"]["roundedCorners"]   Ecken runden
+        ["cornerRadius"]                     Eckradius 2-10 UI-Einheiten
     CellDB["appearance"]["frameShadow"]      weicher Schatten unter jedem Knopf
+        ["shadowStrength"]                   Deckkraft in Prozent
     CellDB["appearance"]["glossEdge"]        helle Kante oben am Lebensbalken
+        ["glossStrength"]                    Deckkraft in Prozent
 
 Technik wie in ForeverUnitFrames (Core/Corners.lua) und DandersUI
 (Round.lua), die beide auf diesem Client laufen: Masken und Texturen als
 Neun-Teile-Grafik (SetTextureSliceMargins, gedehnt). Der Client zeichnet eine
 Eckzelle so viele UI-Einheiten gross, wie der Rand in Texeln angibt -- daher
-eine Datei je Radius. Die Grafiken in Media/Rund erzeugt
-Media/Rund/Grafiken_erzeugen.py; RADIUS, SCHATTEN und VERSATZ hier muessen zu
-den Werten dort passen.
+eine Datei je Radius (auch fuer den Schatten, damit er der Rundung folgt). Die
+Grafiken in Media/Rund erzeugt Media/Rund/Grafiken_erzeugen.py; RADIUS_MAX,
+KNOPF_RADIUS_MIN/-MAX, SCHATTEN und VERSATZ hier muessen zu den Werten dort
+passen.
 
 Cells eigener Code bleibt unveraendert. Dieses Modul haengt sich hinter
 B.UpdateBackdrop, B.SetTexture und B.UpdateHighlightColor/-Size und legt nur
@@ -35,16 +40,14 @@ local B = Cell.bFuncs
 local P = Cell.pixelPerfectFuncs
 
 local ORDNER = "Interface\\AddOns\\Cell\\Media\\Rund\\"
-local RADIUS = 6        -- Eckradius des Knopfes in UI-Einheiten
-local RADIUS_MAX = 14   -- groesster Radius mit eigener Datei (RundNN, LochNN)
-local SCHATTEN = 7      -- Schattenbreite
-local VERSATZ = 2       -- Schatten nach unten versetzt
--- Neun-Teile-Rand der Schattendateien: SCHATTEN + VERSATZ + Eckradius der Datei
-local SCHATTEN_RAND_RUND = SCHATTEN + VERSATZ + RADIUS
-local SCHATTEN_RAND_ECKIG = SCHATTEN + VERSATZ
+local RADIUS_MAX = 16       -- groesster Radius mit eigener Datei (RundNN, LochNN)
+local KNOPF_RADIUS_MIN = 2  -- einstellbarer Eckradius; je Wert gibt es
+local KNOPF_RADIUS_MAX = 10 -- eine Datei SchattenRundNN.tga
+local SCHATTEN = 7          -- Schattenbreite
+local VERSATZ = 2           -- Schatten nach unten versetzt
 local GEDEHNT = Enum.UITextureSliceMode.Stretched
-local GLANZ_LINIE = 0.35     -- Deckkraft der hellen Linie
-local GLANZ_SCHIMMER = 0.12  -- Deckkraft des Schimmers an der Oberkante
+local GLANZ_LINIE = 0.7     -- Deckkraft der hellen Linie bei Staerke 100 %
+local GLANZ_SCHIMMER = 0.24 -- Deckkraft des Schimmers an der Oberkante bei 100 %
 
 -- Balken und Flaechen des Knopfes, die die Innenmaske bekommen. Bei
 -- StatusBars ist es deren Fuelltextur.
@@ -61,6 +64,18 @@ local hervorhebungen = setmetatable({}, {__mode = "k"})
 
 local function Radius(r)
     return math.max(0, math.min(RADIUS_MAX, r))
+end
+
+-- Einstellbarer Wert; fehlt er in einem aelteren Profil, gilt die Vorgabe aus
+-- Defaults/Appearance_Defaults.lua.
+local function Einstellung(key)
+    local wert = CellDB["appearance"][key]
+    if wert == nil then wert = Cell.defaults.appearance[key] end
+    return wert
+end
+
+local function KnopfRadius()
+    return math.max(KNOPF_RADIUS_MIN, math.min(KNOPF_RADIUS_MAX, Einstellung("cornerRadius")))
 end
 
 -- Form einer Maske: Datei art (Rund/Loch) mit Radius radius, Rand rand.
@@ -148,12 +163,10 @@ local function Teile(b)
     local leben = b.widgets.healthBar
     t.glanzLinie = leben:CreateTexture(nil, "OVERLAY")
     t.glanzLinie:SetTexture(Cell.vars.whiteTexture)
-    t.glanzLinie:SetVertexColor(1, 1, 1, GLANZ_LINIE)
     t.glanzLinie:SetPoint("TOPLEFT", leben, "TOPLEFT")
     t.glanzLinie:SetPoint("TOPRIGHT", leben, "TOPRIGHT")
     t.glanzSchimmer = leben:CreateTexture(nil, "OVERLAY")
     t.glanzSchimmer:SetTexture(Cell.vars.whiteTexture)
-    t.glanzSchimmer:SetGradient("VERTICAL", CreateColor(1, 1, 1, 0), CreateColor(1, 1, 1, GLANZ_SCHIMMER))
     t.glanzSchimmer:SetPoint("TOPLEFT", leben, "TOPLEFT")
     t.glanzSchimmer:SetPoint("BOTTOMRIGHT", leben, "RIGHT")
     b._rundung = t
@@ -170,8 +183,9 @@ local function Knopf(b)
     if not (rund or schatten or glanz or b._rundung) then return end
     local t = Teile(b)
 
+    local radius = KnopfRadius()
     local rand = CELL_BORDER_SIZE == 0 and 0 or P.Scale(CELL_BORDER_SIZE)
-    local innen = Radius(math.floor(RADIUS - rand + 0.5))
+    local innen = Radius(math.floor(radius - rand + 0.5))
     local maskeAn = rund and innen > 0
     t.innen:ClearAllPoints()
     t.innen:SetPoint("TOPLEFT", b, "TOPLEFT", rand, -rand)
@@ -181,25 +195,30 @@ local function Knopf(b)
     InhalteMaskieren(b, t.innen, maskeAn)
 
     if rund and rand > 0 then
-        RingFormen(t.ring, b, rand, RADIUS, unpack(CELL_BORDER_COLOR))
+        RingFormen(t.ring, b, rand, radius, unpack(CELL_BORDER_COLOR))
         b:SetBackdropBorderColor(0, 0, 0, 0)
     else
         t.ring:Hide()
     end
 
     if schatten then
-        local datei = rund and "SchattenRund.tga" or "SchattenEckig.tga"
-        local m = rund and SCHATTEN_RAND_RUND or SCHATTEN_RAND_ECKIG
+        -- Neun-Teile-Rand der Schattendatei: SCHATTEN + VERSATZ + ihr Eckradius
+        local datei = rund and ("SchattenRund%02d.tga"):format(radius) or "SchattenEckig.tga"
+        local m = SCHATTEN + VERSATZ + (rund and radius or 0)
         t.schattenTextur:SetTexture(ORDNER .. datei)
         t.schattenTextur:SetTextureSliceMargins(m, m, m, m)
         t.schattenTextur:SetTextureSliceMode(GEDEHNT)
+        t.schattenTextur:SetAlpha(Einstellung("shadowStrength") / 100)
         t.schatten:SetFrameLevel(math.max(0, b:GetFrameLevel() - 1))
         t.schatten:Show()
     else
         t.schatten:Hide()
     end
 
+    local staerke = Einstellung("glossStrength") / 100
     t.glanzLinie:SetHeight(P.Scale(1))
+    t.glanzLinie:SetVertexColor(1, 1, 1, GLANZ_LINIE * staerke)
+    t.glanzSchimmer:SetGradient("VERTICAL", CreateColor(1, 1, 1, 0), CreateColor(1, 1, 1, GLANZ_SCHIMMER * staerke))
     t.glanzLinie:SetShown(glanz)
     t.glanzSchimmer:SetShown(glanz)
     Maskieren(t.glanzLinie, t.innen, maskeAn)
@@ -207,13 +226,13 @@ local function Knopf(b)
 end
 
 -- Ziel- und Mouseover-Hervorhebung: Ring statt eckigem Rahmen. Bei positiver
--- Groesse liegt sie aussen um den Knopf (Radius RADIUS + Groesse, Loch passt
--- auf den Knopf), bei negativer innen am Rand (Radius RADIUS).
+-- Groesse liegt sie aussen um den Knopf (Eckradius + Groesse, Loch passt auf
+-- den Knopf), bei negativer innen am Rand (Eckradius des Knopfes).
 local function Hervorhebung(b)
     hervorhebungen[b] = true
     local groesse = CellDB["appearance"]["highlightSize"]
     local an = CellDB["appearance"]["roundedCorners"] and groesse ~= 0
-    local radius = Radius(groesse > 0 and RADIUS + groesse or RADIUS)
+    local radius = Radius(groesse > 0 and KnopfRadius() + groesse or KnopfRadius())
     local dicke = P.Scale(math.abs(groesse))
 
     for rahmen, farbe in pairs({

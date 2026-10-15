@@ -187,3 +187,19 @@ drei Schaltern (Abgerundete Ecken, Schlagschatten, Glanzkante). Vorher
 standen zwei davon unter „Highlight Größe“ — bei Balken- oder Verlustfarbe
 „Farbschwellen“ wächst die linke Spalte dort aber um bis zu 50 Pixel und
 die Schalter wären über „Debuff Typ Farbe“ gerutscht.
+
+## f1.5.0
+
+**Rahmen-Effekte einstellbar.** Unter jedem Schalter im Bereich
+„Rahmen-Effekte“ sitzt jetzt ein Regler; er ist nur bei eingeschaltetem
+Effekt bedienbar:
+
+- *Eckenradius* 2–10 (Vorgabe 6)
+- *Schattenstärke* 10–100 % (Vorgabe 90 %, entspricht dem bisherigen Schatten)
+- *Glanzstärke* 10–100 % (Vorgabe 50 %, entspricht der bisherigen Glanzkante)
+
+Damit der Schatten jeder Rundung folgt, gibt es je Radius eine eigene
+Schattendatei (`SchattenRund02`–`10.tga`, 48 × 48, volle Deckkraft; die
+Stärke setzt `Rundung.lua`). Masken jetzt bis Radius 16 (Hervorhebung bei
+Radius 10 und Größe 5). Ältere Profile ohne die neuen Werte nutzen die
+Vorgaben.

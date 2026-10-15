@@ -567,9 +567,9 @@ local textureDropdown, barColorDropdown, barColorPicker, fullColorCB, fullColorP
 local gradientCB, thresholdCP1, thresholdCP2, thresholdCP3, thresholdDropdown, colorThresholdDropdown2
 local gradientLossCB, thresholdLossCP1, thresholdLossCP2, thresholdLossCP3, thresholdLossDropdown1, thresholdLossDropdown2
 local barAlpha, lossAlpha, bgAlpha, oorAlpha, predCB, absorbCB, invertColorCB, shieldCB, oversCB, reverseCB
--- Forever: die Schalter aus RaidFrames/Rundung.lua in einer Tabelle -- Lua 5.1
--- erlaubt 60 Upvalues je Funktion, und LoadButtonStyle steht damit genau an
--- der Grenze.
+-- Forever: Ladefunktion der Rahmen-Effekte (RaidFrames/Rundung.lua) in einer
+-- Tabelle -- Lua 5.1 erlaubt 60 Upvalues je Funktion, und LoadButtonStyle
+-- steht damit genau an der Grenze.
 local rundungCB = {}
 local predCustomCB, predColorPicker, absorbColorPicker, shieldColorPicker, oversColorPicker
 local iconOptionsBtn, iconOptionsFrame, iconAnimationDropdown, durationRoundUpCB, durationDecimalText1, durationDecimalText2, durationDecimalDropdown, durationColorCB, durationNormalCP, durationPercentCP, durationSecondCP, durationPercentDD, durationSecondEB, durationSecondText
@@ -1559,22 +1559,43 @@ end
 -- Forever: Rahmen-Effekte (RaidFrames/Rundung.lua)
 -------------------------------------------------
 -- Eigener Bereich unter dem Einheitenknopf-Stil: dessen linke Spalte waechst
--- mit den Farbschwellen-Optionen bis an seinen unteren Rand.
+-- mit den Farbschwellen-Optionen bis an seinen unteren Rand. Je Effekt eine
+-- Spalte: Schalter, darunter der Regler; der Regler ist nur bei
+-- eingeschaltetem Effekt bedienbar.
 local function CreateFrameEffectsPane()
-    local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Frame Effects"], 422, 45)
+    local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Frame Effects"], 422, 100)
     effectsPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -595)
 
-    local function Schalter(key, text, x)
-        local cb = Cell.CreateCheckButton(effectsPane, text, function(checked)
-            CellDB["appearance"][key] = checked
+    local spalten = {
+        {schalter = "roundedCorners", text = L["Rounded Corners"], wert = "cornerRadius", wertText = L["Corner Radius"], min = 2, max = 10},
+        {schalter = "frameShadow", text = L["Drop Shadow"], wert = "shadowStrength", wertText = L["Shadow Strength"], min = 10, max = 100, prozent = true},
+        {schalter = "glossEdge", text = L["Gloss Edge"], wert = "glossStrength", wertText = L["Gloss Strength"], min = 10, max = 100, prozent = true},
+    }
+    for i, s in ipairs(spalten) do
+        s.regler = Cell.CreateSlider(s.wertText, effectsPane, s.min, s.max, 120, 1, function(value)
+            CellDB["appearance"][s.wert] = value
+            Cell.Fire("UpdateAppearance", "rundung")
+        end, nil, s.prozent)
+        s.cb = Cell.CreateCheckButton(effectsPane, s.text, function(checked)
+            CellDB["appearance"][s.schalter] = checked
+            s.regler:SetEnabled(checked)
             Cell.Fire("UpdateAppearance", "rundung")
         end)
-        cb:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", x, -27)
-        return cb
+        s.cb:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", 5 + (i - 1) * 140, -27)
+        s.regler:SetPoint("TOPLEFT", s.cb, "BOTTOMLEFT", 0, -25)
     end
-    rundungCB.ecken = Schalter("roundedCorners", L["Rounded Corners"], 5)
-    rundungCB.schatten = Schalter("frameShadow", L["Drop Shadow"], 145)
-    rundungCB.glanz = Schalter("glossEdge", L["Gloss Edge"], 285)
+
+    -- aufgerufen aus LoadButtonStyle; fehlende Werte aelterer Profile -> Vorgabe
+    function rundungCB.Laden()
+        for _, s in ipairs(spalten) do
+            local an = CellDB["appearance"][s.schalter] and true or false
+            local wert = CellDB["appearance"][s.wert]
+            if wert == nil then wert = Cell.defaults.appearance[s.wert] end
+            s.cb:SetChecked(an)
+            s.regler:SetValue(wert)
+            s.regler:SetEnabled(an)
+        end
+    end
 end
 
 -------------------------------------------------
@@ -1584,7 +1605,7 @@ local curseCP, diseaseCP, magicCP, poisonCP, bleedCP
 
 local function CreateDebuffTypeColorPane()
     local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 422, 60)
-    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -665)
+    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -720)
 
     -- curse
     curseCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"], false, nil, function(r, g, b)
@@ -1694,9 +1715,7 @@ LoadButtonStyle = function()
     shieldCB:SetChecked(CellDB["appearance"]["shield"][1])
     oversCB:SetChecked(CellDB["appearance"]["overshield"][1])
     reverseCB:SetChecked(CellDB["appearance"]["overshieldReverseFill"])
-    rundungCB.ecken:SetChecked(CellDB["appearance"]["roundedCorners"])
-    rundungCB.schatten:SetChecked(CellDB["appearance"]["frameShadow"])
-    rundungCB.glanz:SetChecked(CellDB["appearance"]["glossEdge"])
+    rundungCB.Laden()
 
     predCustomCB:SetChecked(CellDB["appearance"]["healPrediction"][2])
     predColorPicker:SetColor(unpack(CellDB["appearance"]["healPrediction"][3]))

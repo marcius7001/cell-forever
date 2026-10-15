@@ -2,7 +2,7 @@
 
 Aufruf (im Ordner Media/Rund):  python3 Grafiken_erzeugen.py
 
-Alle Dateien sind 32 x 32 Texel, TGA unkomprimiert, 32 Bit, Ursprung unten
+Masken sind 32 x 32, Schatten 48 x 48 Texel, TGA unkomprimiert, 32 Bit, Ursprung unten
 links -- dasselbe Format wie Cells uebrige Medien. Benutzt werden sie als
 Neun-Teile-Grafik (SetTextureSliceMargins): Die Eckzellen behalten ihre Form
 bei jeder Rahmengroesse, nur Kanten und Mitte werden gedehnt. Der Client
@@ -13,24 +13,27 @@ angibt -- deshalb gibt es je Radius eine eigene Datei.
   LochNN.tga   1 Texel deckender Rahmen um ein Loch mit Radius NN
                (Maske: zeigt nur ausserhalb des Lochs; der Rahmen sorgt mit
                CLAMP dafuer, dass auch alles jenseits der Maske sichtbar bleibt)
-  SchattenRund.tga / SchattenEckig.tga
-               weicher Schatten um einen Kasten, nach unten versetzt; innen
-               leer, damit durchscheinende Balken unveraendert bleiben
+  SchattenRundNN.tga / SchattenEckig.tga
+               weicher Schatten um einen Kasten mit Eckradius NN bzw. eckig,
+               nach unten versetzt; innen leer, damit durchscheinende Balken
+               unveraendert bleiben. Volle Deckkraft -- die eingestellte
+               Staerke setzt RaidFrames/Rundung.lua per SetAlpha.
   Balken.tga   fast flache Balkentextur "Cell Modern" (64 x 32): weiss, nach
                unten leicht dunkler; Cell faerbt sie ein
 
-Die Werte RADIUS, SCHATTEN und VERSATZ muessen mit RaidFrames/Rundung.lua
-uebereinstimmen.
+Die Werte RADIUS_MAX, KNOPF_RADIEN, SCHATTEN und VERSATZ muessen mit
+RaidFrames/Rundung.lua uebereinstimmen.
 """
 import struct
 import numpy as np
 
 GROESSE = 32
-RADIUS_MAX = 14
-RADIUS = 6          # Rahmenradius, mit dem SchattenRund.tga gebaut wird
+RADIUS_MAX = 16             # groesster Radius fuer RundNN/LochNN
+KNOPF_RADIEN = range(2, 11) # einstellbare Eckradien, je eine Schattendatei
+SCHATTEN_GROESSE = 48       # Rand bis 7 + 2 + 10 = 19 Texel je Seite
 SCHATTEN = 7        # Breite des Schattens in UI-Einheiten
 VERSATZ = 2         # Schatten nach unten versetzt
-DECKKRAFT = 0.9     # staerkste Deckung des Schattens
+DECKKRAFT = 1.0     # staerkste Deckung des Schattens
 AUSDEHNUNG = 1      # Schattenform ragt so weit ueber den Kasten hinaus
 UEBER = 8           # Ueberabtastung fuer glatte Kanten
 
@@ -108,9 +111,10 @@ def schatten(name, r):
     loch = abgerundet(gross, gross, kx0, ky0, kx1, ky1, r)
     alpha_gross = DECKKRAFT * weich * (1.0 - loch)
 
-    # In die 32er-Datei: Ecken aus den Ecken, Kanten aus der Mitte jeder Seite
-    a = np.zeros((GROESSE, GROESSE))
-    m, g, G = rand, GROESSE, gross
+    # In die Datei: Ecken aus den Ecken, Kanten aus der Mitte jeder Seite
+    g = SCHATTEN_GROESSE
+    a = np.zeros((g, g))
+    m, G = rand, gross
     mitte_g = G // 2
     a[:m, :m] = alpha_gross[:m, :m]
     a[:m, g - m:] = alpha_gross[:m, G - m:]
@@ -120,7 +124,7 @@ def schatten(name, r):
     a[g - m:, m:g - m] = alpha_gross[G - m:, mitte_g][:, None]
     a[m:g - m, :m] = alpha_gross[mitte_g, :m][None, :]
     a[m:g - m, g - m:] = alpha_gross[mitte_g, G - m:][None, :]
-    rgba = np.zeros((GROESSE, GROESSE, 4))
+    rgba = np.zeros((g, g, 4))
     rgba[..., 3] = a
     tga_schreiben(name, rgba)
     return rand
@@ -137,5 +141,6 @@ def balken():
 if __name__ == "__main__":
     masken()
     balken()
-    print("Rand SchattenRund :", schatten("SchattenRund.tga", RADIUS))
+    for r in KNOPF_RADIEN:
+        print("Rand SchattenRund%02d:" % r, schatten("SchattenRund%02d.tga" % r, r))
     print("Rand SchattenEckig:", schatten("SchattenEckig.tga", 0))
