@@ -5,6 +5,14 @@ local P = Cell.pixelPerfectFuncs
 
 local changelogsFrame
 
+-- Forever: das Fenster zeigt zuerst die Forever-Aenderungen
+-- (ForeverChangelog.lua, erzeugt aus CHANGELOG-Forever.md); von dort und
+-- zurueck fuehren Links zu den Aenderungen des Original-Cell.
+local function ZurueckZuForever()
+    if not Cell.FOREVER_CHANGELOG then return "" end
+    return '<p><a href="forever">' .. L["Back to the Forever changes"] .. '</a></p><br/>'
+end
+
 local function CreateChangelogsFrame()
     changelogsFrame = Cell.CreateMovableFrame("Cell "..L["Changelogs"], "CellChangelogsFrame", 400, 450, "DIALOG", 1, true)
     Cell.frames.changelogsFrame = changelogsFrame
@@ -33,7 +41,7 @@ local function CreateChangelogsFrame()
     content:SetHyperlinkFormat("|H%s|h|cFFFFD100%s|r|h")
 
     changelogsFrame:SetScript("OnShow", function()
-        content:SetText("<html><body>" .. L["CHANGELOGS"] .. "</body></html>")
+        content:SetText("<html><body>" .. (Cell.FOREVER_CHANGELOG or L["CHANGELOGS"]) .. "</body></html>")
         C_Timer.After(0, function()
             local height = content:GetContentHeight()
             content:SetHeight(height)
@@ -46,7 +54,9 @@ local function CreateChangelogsFrame()
         if linkData == "older" then
             content:SetText("<html><body>" .. L["OLDER_CHANGELOGS"] .. "</body></html>")
         elseif linkData == "recent" then
-            content:SetText("<html><body>" .. L["CHANGELOGS"] .. "</body></html>")
+            content:SetText("<html><body>" .. ZurueckZuForever() .. L["CHANGELOGS"] .. "</body></html>")
+        elseif linkData == "forever" then
+            content:SetText("<html><body>" .. Cell.FOREVER_CHANGELOG .. "</body></html>")
         end
 
         C_Timer.After(0, function()

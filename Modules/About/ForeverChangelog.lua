@@ -1,0 +1,100 @@
+-- Erzeugt von ForeverChangelog_erzeugen.py aus CHANGELOG-Forever.md --
+-- nicht von Hand bearbeiten.
+local _, Cell = ...
+
+Cell.FOREVER_CHANGELOG = [[
+        <h1>Cell auf Forever</h1>
+        <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
+        <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
+        <br/>
+        <h1>f1.8.0</h1>
+        <p>• Forever-Änderungen im Spiel: Das Fenster „Änderungsprotokoll“ (Über &gt; Änderungsprotokoll, erscheint auch nach jedem Update) zeigt zuerst diesen Verlauf, neueste Version oben. Ein Link führt zu den Änderungen des Original-Cell und von dort wieder zurück.</p>
+        <p>• Die Anzeige erzeugt Modules/About/ForeverChangelog_erzeugen.py aus dieser Datei; nach Änderungen hier das Skript erneut ausführen.</p>
+        <br/>
+        <h1>f1.7.1</h1>
+        <p>• AFK wird wieder angezeigt (Statustext). Cell hat AFK auf Forever bisher immer übersprungen, weil UnitIsAFK geheim sein kann. Das ist aber nur während Begegnungen so (Chat-Sperre); sonst ist der Wert lesbar. Jetzt zeigt Cell AFK, wenn der Wert lesbar ist — wie ForeverUnitFrames und DandersFrames.</p>
+        <p>• Fehler aus dem Original behoben (Utilities/BuffTracker.lua): local fl function Reset machte Reset zu einer globalen Funktion, die mit anderen Addons kollidieren konnte. Jetzt lokal.</p>
+        <p>• Aufgeräumt: 36 alte Sicherungsdateien *.vor-* aus dem Addon-Ordner nach AddOn-Backups/Cell-vor-Dateien verschoben (Git ersetzt sie).</p>
+        <p>• Geprüft: „bei leer/voll ausblenden“ beim Lebens- und Ressourcentext kann keinen Fehler auslösen — bei geheimen Werten wird die Option übergangen (sie wirkt dann nur nicht).</p>
+        <br/>
+        <h1>f1.7.0</h1>
+        <p>Charakterbezogene Profile (Über &gt; Profile). Ein Profil umfasst alle Einstellungen von Cell; jeder Charakter nutzt eines.</p>
+        <p>• Deine bisherigen Einstellungen sind das Profil „Standard“ — nichts geht verloren, alle Charaktere starten darauf.</p>
+        <p>• Neu: Name eingeben, Vorlage wählen — Cell-Vorgaben (wie eine frische Installation) oder Kopie von einem vorhandenen Profil. Der Charakter wechselt sofort hinein.</p>
+        <p>• Wechseln: Profil im Auswahlfeld wählen.</p>
+        <p>• Löschen: nicht „Standard“ und nicht das aktive Profil; die Zahl in Klammern zeigt, wie viele Charaktere es nutzen — sie fallen auf „Standard“ zurück.</p>
+        <p>• Wechseln und Neuanlegen laden die Oberfläche neu, weil Cell beim Laden alles aus den Einstellungen aufbaut.</p>
+        <p>Technik (Profile.lua): neue accountweite SavedVariable CellProfiles. Cell arbeitet weiter mit CellDB; beim Laden (Core.lua, ADDON_LOADED) wird das Profil des Charakters nach CellDB getauscht. Jedes Profil steht genau einmal in der Datei, beim Ausloggen wird nichts getauscht. Import und Sicherung wiederherstellen wirken auf das aktive Profil.</p>
+        <br/>
+        <h1>f1.6.0</h1>
+        <p>Schrift Inter für Namen und andere Texte. Die Schriften Inter und Inter Medium lagen schon in Media/Fonts (bisher nur für die Einstellungsfenster) und stehen jetzt in jeder Schriftauswahl, z. B. Indikatoren &gt; Namenstext. Lizenz: SIL OFL 1.1, Angaben in den Schriftdateien.</p>
+        <p>Weicher Namensschatten (Aussehen &gt; Effekte, Vorgabe aus): Der Schatten des Namens ist schwächer (60 %) und liegt gerade unter der Schrift statt hart schräg. Wirkt, wenn beim Namenstext „Schatten“ eingeschaltet ist.</p>
+        <p>Der Bereich „Rahmen-Effekte“ heißt jetzt „Effekte“.</p>
+        <br/>
+        <h1>f1.5.0</h1>
+        <p>Rahmen-Effekte einstellbar. Unter jedem Schalter im Bereich „Rahmen-Effekte“ sitzt jetzt ein Regler; er ist nur bei eingeschaltetem Effekt bedienbar:</p>
+        <p>• Eckenradius 2–10 (Vorgabe 6)</p>
+        <p>• Schattenstärke 10–100 % (Vorgabe 90 %, entspricht dem bisherigen Schatten)</p>
+        <p>• Glanzstärke 10–100 % (Vorgabe 50 %, entspricht der bisherigen Glanzkante)</p>
+        <p>Damit der Schatten jeder Rundung folgt, gibt es je Radius eine eigene Schattendatei (SchattenRund02–10.tga, 48 × 48, volle Deckkraft; die Stärke setzt Rundung.lua). Masken jetzt bis Radius 16 (Hervorhebung bei Radius 10 und Größe 5). Ältere Profile ohne die neuen Werte nutzen die Vorgaben.</p>
+        <br/>
+        <h1>f1.4.0</h1>
+        <p>Neu: Glanzkante — eine 1 Pixel helle Linie an der Oberkante des Lebensbalkens und darunter ein Schimmer, der zur Mitte hin ausläuft. Mit runden Ecken folgt sie der Rundung.</p>
+        <p>Eigener Bereich „Rahmen-Effekte“ unter dem Einheitenknopf-Stil mit allen drei Schaltern (Abgerundete Ecken, Schlagschatten, Glanzkante). Vorher standen zwei davon unter „Highlight Größe“ — bei Balken- oder Verlustfarbe „Farbschwellen“ wächst die linke Spalte dort aber um bis zu 50 Pixel und die Schalter wären über „Debuff Typ Farbe“ gerutscht.</p>
+        <br/>
+        <h1>f1.3.0</h1>
+        <p>Weich gleitende Balken. Balkenanimation „Smooth“ (Aussehen &gt; Einheitenknopf-Stil) wirkt jetzt auch auf Forever: Lebens- und Ressourcenbalken gleiten zum neuen Wert. Der Client erledigt das selbst (StatusBar:SetValue mit Enum.StatusBarInterpolation.ExponentialEaseOut, nimmt geheime Werte an; so auch in DandersFrames und BetterBlizzFrames). Bisher war „Smooth“ hier wirkungslos, weil Cells eigener Weg in Lua rechnet. Bei Vollaktualisierung (z. B. Einheitenwechsel) springt der Balken, damit nichts vom alten Wert herübergleitet.</p>
+        <p>Neue Balkentextur „Cell Modern“: fast flach, nach unten hin leicht dunkler (Media/Rund/Balken.tga, erzeugt von Grafiken_erzeugen.py). Ganz flach bleibt „Solid“.</p>
+        <br/>
+        <h1>f1.2.1</h1>
+        <p>• Einstellungen: Die Schalter Abgerundete Ecken und Schlagschatten überdeckten unten rechts Überschild-Textur. Sie stehen jetzt links unter „Highlight Größe“; der Bereich hat wieder seine ursprüngliche Höhe.</p>
+        <br/>
+        <h1>f1.2.0</h1>
+        <p>Neu: abgerundete Ecken und Schlagschatten — zwei Schalter unter Aussehen &gt; Einheitenknopf-Stil (links unter „Highlight Größe“), beide aus als Vorgabe.</p>
+        <p>• Abgerundete Ecken: Rahmen, Hintergrund, Balken, Schilde, Leuchten, Aggro- und Debuff-Hervorhebung sowie Ziel- und Mouseover-Hervorhebung bekommen runde Ecken (Radius 6). Rahmenfarbe und -stärke bleiben die aus den Code-Schnipseln (CELL_BORDER_COLOR, CELL_BORDER_SIZE).</p>
+        <p>• Schlagschatten: weicher, leicht nach unten versetzter Schatten unter jedem Knopf; er liegt eine Ebene unter den Knöpfen, Nachbarn überdecken ihn also. Funktioniert mit und ohne runde Ecken.</p>
+        <p>Technik wie in ForeverUnitFrames und DandersUI (Masken und Texturen als Neun-Teile-Grafik); die Grafiken sind selbst erzeugt (Media/Rund/Grafiken_erzeugen.py). Neues Modul RaidFrames/Rundung.lua hängt sich hinter Cells eigene Funktionen, Cells Code bleibt unverändert. Sind beide Schalter aus, legt es nichts an.</p>
+        <br/>
+        <h1>f1.1.2</h1>
+        <p>**Schildleiste repariert — und damit alles, was in UpdateAll danach kommt.**</p>
+        <p>Die Schildleiste (Indikator) bekam auf Forever den geheimen Absorbwert und rechnete in Lua damit (Built-in.lua: attempt to compare local 'percent', 145-mal in BugGrabber). Weil das mitten in UnitButton_UpdateAll passiert, fiel bei jedem Frame mit Schild alles danach aus: Reichweite, Rolle, Anführer, Bereitschaftscheck, Aggro, Wiederbelebung, Ressource und Auren.</p>
+        <p>Jetzt füllt eine StatusBar die Leiste; sie nimmt geheime Werte an und rechnet in C. Sichtbarer Unterschied zum klassischen Pfad: die Leiste spannt die volle Breite des Lebensbalkens auf, die Füllung zeigt den Anteil, und sie hat keinen Rahmen und keine Mindestbreite — beides bräuchte einen Vergleich auf dem geheimen Wert.</p>
+        <p>Aufräumen nach der Code-Prüfung (kein geändertes Verhalten)</p>
+        <p>• Zeilenenden: acht Dateien zurück auf CRLF wie im Original.</p>
+        <p>• Locales: sechs globale Diagnose-Marken entfernt; enUS.lua ist wieder byte-identisch mit dem Original.</p>
+        <p>• Core.lua: globales _ in UpdateSpecVars jetzt lokal; ExpansionData_*: ~= statt not (x == y).</p>
+        <p>• Kommentare: Verweise auf Zeilennummern durch Funktions- und Dateinamen ersetzt (mehrere stimmten schon nicht mehr), Vorgeschichte durch „was und warum" ersetzt. Bei allen Kommentaränderungen ist der ausführbare Code nachweislich identisch.</p>
+        <br/>
+        <h1>f1.1.1</h1>
+        <p>Fehler aus f1.1.0 behoben — Balken weiß, Namen weg.</p>
+        <p>UnitButton_UpdateHealthColor rief F.GetHealthBarColor(…, F.GetClassColor(class), gErmittelt). F.GetClassColor liefert drei Werte, aber Lua übergibt alle drei nur, wenn der Aufruf an letzter Stelle der Argumentliste steht. Durch das angehängte gErmittelt kam nur der Rotanteil an, g wurde zum Bool, und GetHealthBarColor warf beim Rechnen damit (Utils.lua:1575). Das riss UpdateHealthColor bei jedem Spieler-Frame — und was danach kam, gleich mit.</p>
+        <p>Betroffen waren alle Einstellungen, nicht nur die Schwellenwert-Modi: der Fehler saß im Aufruf, nicht in den Kurven.</p>
+        <p>• Klassenfarbe erst in drei Locals auffangen, dann übergeben.</p>
+        <p>• Die Kurvenanwendung läuft jetzt abgesichert in KurvenFarbeAnwenden unter pcall; scheitert sie einmal, bleibt es bei den berechneten Farben, statt dass die Funktion reißt.</p>
+        <p>Warum die Prüfung von f1.1.0 das nicht fand: Der Kurvenbauer wurde für sich gegen die Originalfunktionen getestet, die Aufrufstelle nicht. Jetzt gibt es einen Integrationstest, der UnitButton_UpdateHealthColor und F.GetHealthBarColor gemeinsam aus den echten Dateien lädt und mit den gespeicherten Einstellungen fährt. Gegenprobe: mit der Zeile aus f1.1.0 reproduziert er genau die Meldung aus BugGrabber.</p>
+        <br/>
+        <h1>f1.1.0</h1>
+        <p>Die losen Enden aus der Bestandsaufnahme vom 14.10.2026 — Stellen, an denen das Optionsfenster etwas anbot, was im Spiel nichts tat.</p>
+        <p>Wiederhergestellt</p>
+        <p>• Schwellenwertfarben und Vollgesundheitsfarbe (threshold1/2/3, „volle Gesundheit", auch für den Verlustteil). Sie rechneten mit dem Prozentwert, der bei Geheimhaltung auf 0 gesetzt wird — der Balken zeigte dauerhaft die Farbe für 0 %. Jetzt über Farbkurven, die UnitHealthPercent(unit, true, kurve) in C auswertet. Zahlenvergleich gegen die Originalfunktionen: 0 Abweichungen über 1001 Stützstellen in sieben Konfigurationen.</p>
+        <p>• Überschild: Der Glanz hing an „irgendein Schild liegt an" und war damit praktisch immer zu sehen; die Checkbox „Nur Überschilde anzeigen" wurde ignoriert. Beide nutzen jetzt den geheimen Bool clamped aus einem eigenen Rechner mit SetDamageAbsorbClampMode(MissingHealth). Die Überlaufmenge selbst bleibt unbestimmbar, das Ob nicht.</p>
+        <p>• Seelenstein-Statussymbol: Der Midnight-Pfad rief F.FindAuraByName — eine Funktion, die es nicht gibt. Durch das vorangestellte and blieb der Fehler stumm, das Symbol erschien nie. Jetzt F.FindAuraById(unit, "BUFF", 20707).</p>
+        <p>Ehrlich gemacht statt stillschweigend kaputt</p>
+        <p>• Klick-Zauber: Mausrad- und Tastaturbelegungen können ohne kompilierbare Snippets nichts auslösen. Neue werden abgelehnt (mit Meldung), bereits gespeicherte erscheinen ausgegraut und mit Stern.</p>
+        <p>• AoE-Heilung: Die Quelle (Kampflog) ist weg, und aus UNIT_SPELLCAST_SENT/SUCCEEDED lässt sich nicht ableiten, wen eine Flächenheilung getroffen hat. Der Indikator ist im Fenster als „Auf diesem Client nicht verfügbar" gekennzeichnet. Die Zeichenlogik bleibt vollständig; sobald es eine taugliche API gibt, sind nur I.EnableAoEHealing und der Hinweisblock in Modules/Indicators/Indicators.lua anzufassen.</p>
+        <p>Entfernt</p>
+        <p>• B.UpdateHealthColorCurve und widgets.healthColorCurve: pro Button angelegt, Funktion definiert, nie aufgerufen — ein festverdrahteter rot-gelb-grün Verlauf mit TODO. Durch die echte Umsetzung ersetzt.</p>
+        <p>Geprüft</p>
+        <p>• Jeder Eingriff mit luac5.1 -p und luacheck (0 Fehler), Logik-Trockenläufe in lua5.1 gegen einen Platzhalter, der bei Indexzugriff, Rechnung, Vergleich und Gleichheit wirft.</p>
+        <p>• Addon-weites Audit: alle 450 Methodenaufrufe gegen die vorhandenen Definitionen, Restmenge gegen die anderen installierten Addons abgeglichen. Kein undefinierter Aufruf mehr vom Typ CheckThresholdMidnight.</p>
+        <br/>
+        <h1>f1.0.0</h1>
+        <p>Ausgangsstand. Alles, was bis zum 13.10.2026 angepasst wurde:</p>
+        <p>• Typografie des Optionsfensters auf Inter umgestellt</p>
+        <p>• Geheimwert-Wächter in F.IsInRange, F.UpdateTextWidth, Indicator_DefaultSpells</p>
+        <p>• Namensfarbe gegen geheime Bools abgesichert (UnitButton_UpdateNameTextColor)</p>
+        <p>• AuraLedger: Namensvergleich gegen geheime Namen abgesichert</p>
+        <p>• Nachname wird angezeigt (GetUnitName statt UnitName)</p>
+        <p>• healthThresholds:CheckThresholdMidnight implementiert — der Aufruf stand im Code, die Methode fehlte</p>
+        <br/>
+]]

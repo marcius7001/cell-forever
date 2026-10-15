@@ -255,3 +255,12 @@ Sicherung wiederherstellen wirken auf das aktive Profil.
 - Geprüft: „bei leer/voll ausblenden“ beim Lebens- und Ressourcentext kann
   keinen Fehler auslösen — bei geheimen Werten wird die Option übergangen
   (sie wirkt dann nur nicht).
+
+## f1.8.0
+
+- **Forever-Änderungen im Spiel:** Das Fenster „Änderungsprotokoll“ (Über →
+  Änderungsprotokoll, erscheint auch nach jedem Update) zeigt zuerst diesen
+  Verlauf, neueste Version oben. Ein Link führt zu den Änderungen des
+  Original-Cell und von dort wieder zurück.
+- Die Anzeige erzeugt `Modules/About/ForeverChangelog_erzeugen.py` aus dieser
+  Datei; nach Änderungen hier das Skript erneut ausführen.
