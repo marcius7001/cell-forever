@@ -36,6 +36,8 @@ Cell.defaults.appearance = {
     ["shield"] = {not (Cell.isTBC or Cell.isVanilla), {1, 1, 1, 0.4}},
     ["overshield"] = {not (Cell.isTBC or Cell.isVanilla), {1, 1, 1, 1}},
     ["overshieldReverseFill"] = false,
+    ["roundedCorners"] = false, -- Forever: RaidFrames/Rundung.lua
+    ["frameShadow"] = false,
 }
 
 local buttonStyleIndices = {
@@ -60,7 +62,9 @@ local buttonStyleIndices = {
     "healAbsorbInvertColor",
     "shield",
     "overshield",
-    "overshieldReverseFill"
+    "overshieldReverseFill",
+    "roundedCorners",
+    "frameShadow",
 }
 
 function F.ResetButtonStyle()

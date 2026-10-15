@@ -1,0 +1,224 @@
+--[[
+Abgerundete Ecken und Schlagschatten fuer die Einheitenknoepfe.
+
+Zwei Schalter unter Aussehen > Einheitenknopf-Stil, beide aus als Vorgabe:
+    CellDB["appearance"]["roundedCorners"]   Ecken runden
+    CellDB["appearance"]["frameShadow"]      weicher Schatten unter jedem Knopf
+
+Technik wie in ForeverUnitFrames (Core/Corners.lua) und DandersUI
+(Round.lua), die beide auf diesem Client laufen: Masken und Texturen als
+Neun-Teile-Grafik (SetTextureSliceMargins, gedehnt). Der Client zeichnet eine
+Eckzelle so viele UI-Einheiten gross, wie der Rand in Texeln angibt -- daher
+eine Datei je Radius. Die Grafiken in Media/Rund erzeugt
+Media/Rund/Grafiken_erzeugen.py; RADIUS, SCHATTEN und VERSATZ hier muessen zu
+den Werten dort passen.
+
+Cells eigener Code bleibt unveraendert. Dieses Modul haengt sich hinter
+B.UpdateBackdrop, B.SetTexture und B.UpdateHighlightColor/-Size und legt nur
+eigene Texturen, Masken und einen Schattenrahmen an:
+  - Inhalt (Hintergrund, Balken, Schilde, Leuchten, Aggro- und
+    Debuff-Hervorhebung): eine abgerundete Maske auf dem Innenkasten
+  - Rahmen: ein Ring -- weisse Flaeche, aussen gerundet, innen mit einer
+    Lochmaske ausgeschnitten; Cells eckiger Rahmen wird dafuer durchsichtig
+  - Ziel- und Mouseover-Hervorhebung: derselbe Ring auf ihrem Rahmen
+  - Schatten: eigener Rahmen eine Ebene unter dem Knopf, damit benachbarte
+    Knoepfe ihn ueberdecken
+Solange beide Schalter aus sind, legt das Modul nichts an.
+]]
+local _, Cell = ...
+---@class CellUnitButtonFuncs
+local B = Cell.bFuncs
+---@type PixelPerfectFuncs
+local P = Cell.pixelPerfectFuncs
+
+local ORDNER = "Interface\\AddOns\\Cell\\Media\\Rund\\"
+local RADIUS = 6        -- Eckradius des Knopfes in UI-Einheiten
+local RADIUS_MAX = 14   -- groesster Radius mit eigener Datei (RundNN, LochNN)
+local SCHATTEN = 7      -- Schattenbreite
+local VERSATZ = 2       -- Schatten nach unten versetzt
+-- Neun-Teile-Rand der Schattendateien: SCHATTEN + VERSATZ + Eckradius der Datei
+local SCHATTEN_RAND_RUND = SCHATTEN + VERSATZ + RADIUS
+local SCHATTEN_RAND_ECKIG = SCHATTEN + VERSATZ
+local GEDEHNT = Enum.UITextureSliceMode.Stretched
+
+-- Balken und Flaechen des Knopfes, die die Innenmaske bekommen. Bei
+-- StatusBars ist es deren Fuelltextur.
+local INHALTE = {
+    "healthBar", "healthBarLoss", "powerBar", "powerBarLoss",
+    "incomingHeal", "shieldBar", "shieldBarR", "absorbsBar",
+    "overShieldGlow", "overShieldGlowR", "overAbsorbGlow", "damageFlashTex",
+}
+
+-- Alle Knoepfe, die durch B.UpdateBackdrop bzw. die Hervorhebung gelaufen
+-- sind (auch Vorschauknoepfe); fuer das Umschalten in den Einstellungen.
+local knoepfe = setmetatable({}, {__mode = "k"})
+local hervorhebungen = setmetatable({}, {__mode = "k"})
+
+local function Radius(r)
+    return math.max(0, math.min(RADIUS_MAX, r))
+end
+
+-- Form einer Maske: Datei art (Rund/Loch) mit Radius radius, Rand rand.
+-- CLAMP setzt die Randtexel jenseits des Maskenrechtecks fort.
+local function MaskeFormen(maske, art, radius, rand)
+    maske:SetTexture(("%s%s%02d.tga"):format(ORDNER, art, radius), "CLAMP", "CLAMP")
+    maske:SetTextureSliceMargins(rand, rand, rand, rand)
+    maske:SetTextureSliceMode(GEDEHNT)
+end
+
+-- Haengt maske an textur (an) oder nimmt sie wieder ab; nie doppelt.
+local function Maskieren(textur, maske, an)
+    if not textur then return end
+    if an and textur._rundMaske ~= maske then
+        textur:AddMaskTexture(maske)
+        textur._rundMaske = maske
+    elseif not an and textur._rundMaske == maske then
+        textur:RemoveMaskTexture(maske)
+        textur._rundMaske = nil
+    end
+end
+
+local function InhalteMaskieren(b, maske, an)
+    for _, name in ipairs(INHALTE) do
+        local w = b.widgets[name]
+        if w and w.GetStatusBarTexture then w = w:GetStatusBarTexture() end
+        Maskieren(w, maske, an)
+    end
+    Maskieren(b.Center, maske, an)
+
+    local indikatoren = b.indicators or {}
+    local dispels = indikatoren.dispels
+    if dispels and dispels.highlight then
+        Maskieren(dispels.highlight, maske, an)
+    end
+    local aggro = indikatoren.aggroBorder
+    if aggro then
+        for _, region in ipairs({aggro:GetRegions()}) do
+            Maskieren(region, maske, an)
+        end
+    end
+end
+
+-- Ring am Rand von owner: weisse Flaeche, aussen gerundet, innen per
+-- Lochmaske ausgeschnitten.
+local function NeuerRing(owner)
+    local ring = owner:CreateTexture(nil, "BORDER", nil, 1)
+    ring:SetTexture(Cell.vars.whiteTexture)
+    ring:SetAllPoints(owner)
+    ring.aussen = owner:CreateMaskTexture()
+    ring.aussen:SetAllPoints(owner)
+    ring.loch = owner:CreateMaskTexture()
+    ring:AddMaskTexture(ring.aussen)
+    ring:AddMaskTexture(ring.loch)
+    return ring
+end
+
+-- Aussenradius radius, Dicke dicke (UI-Einheiten). Das Loch hat den Radius
+-- radius - dicke; seine Maske liegt eine UI-Einheit groesser als das Loch,
+-- denn LochNN.tga hat einen deckenden Rand von einem Texel.
+local function RingFormen(ring, owner, dicke, radius, r, g, b, a)
+    local innen = Radius(math.floor(radius - dicke + 0.5))
+    MaskeFormen(ring.aussen, "Rund", radius, radius)
+    MaskeFormen(ring.loch, "Loch", innen, innen + 1)
+    local d = dicke - 1
+    ring.loch:ClearAllPoints()
+    ring.loch:SetPoint("TOPLEFT", owner, "TOPLEFT", d, -d)
+    ring.loch:SetPoint("BOTTOMRIGHT", owner, "BOTTOMRIGHT", -d, d)
+    ring:SetVertexColor(r, g, b, a)
+    ring:Show()
+end
+
+-- Eigene Teile eines Knopfes, beim ersten Bedarf angelegt.
+local function Teile(b)
+    if b._rundung then return b._rundung end
+    local t = {}
+    t.innen = b:CreateMaskTexture()
+    t.ring = NeuerRing(b)
+    t.schatten = CreateFrame("Frame", nil, b)
+    t.schatten:SetPoint("TOPLEFT", b, "TOPLEFT", -SCHATTEN, SCHATTEN - VERSATZ)
+    t.schatten:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", SCHATTEN, -(SCHATTEN + VERSATZ))
+    t.schattenTextur = t.schatten:CreateTexture(nil, "BACKGROUND")
+    t.schattenTextur:SetAllPoints()
+    b._rundung = t
+    return t
+end
+
+-- Knopf: Innenmaske, Rahmenring, Schatten. Laeuft hinter B.UpdateBackdrop
+-- (dort setzt Cell den Rahmen samt Farbe neu) und hinter B.SetTexture.
+local function Knopf(b)
+    knoepfe[b] = true
+    local rund = CellDB["appearance"]["roundedCorners"]
+    local schatten = CellDB["appearance"]["frameShadow"]
+    if not (rund or schatten or b._rundung) then return end
+    local t = Teile(b)
+
+    local rand = CELL_BORDER_SIZE == 0 and 0 or P.Scale(CELL_BORDER_SIZE)
+    local innen = Radius(math.floor(RADIUS - rand + 0.5))
+    local maskeAn = rund and innen > 0
+    t.innen:ClearAllPoints()
+    t.innen:SetPoint("TOPLEFT", b, "TOPLEFT", rand, -rand)
+    t.innen:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -rand, rand)
+    if maskeAn then MaskeFormen(t.innen, "Rund", innen, innen) end
+    t.innen:SetShown(maskeAn)
+    InhalteMaskieren(b, t.innen, maskeAn)
+
+    if rund and rand > 0 then
+        RingFormen(t.ring, b, rand, RADIUS, unpack(CELL_BORDER_COLOR))
+        b:SetBackdropBorderColor(0, 0, 0, 0)
+    else
+        t.ring:Hide()
+    end
+
+    if schatten then
+        local datei = rund and "SchattenRund.tga" or "SchattenEckig.tga"
+        local m = rund and SCHATTEN_RAND_RUND or SCHATTEN_RAND_ECKIG
+        t.schattenTextur:SetTexture(ORDNER .. datei)
+        t.schattenTextur:SetTextureSliceMargins(m, m, m, m)
+        t.schattenTextur:SetTextureSliceMode(GEDEHNT)
+        t.schatten:SetFrameLevel(math.max(0, b:GetFrameLevel() - 1))
+        t.schatten:Show()
+    else
+        t.schatten:Hide()
+    end
+end
+
+-- Ziel- und Mouseover-Hervorhebung: Ring statt eckigem Rahmen. Bei positiver
+-- Groesse liegt sie aussen um den Knopf (Radius RADIUS + Groesse, Loch passt
+-- auf den Knopf), bei negativer innen am Rand (Radius RADIUS).
+local function Hervorhebung(b)
+    hervorhebungen[b] = true
+    local groesse = CellDB["appearance"]["highlightSize"]
+    local an = CellDB["appearance"]["roundedCorners"] and groesse ~= 0
+    local radius = Radius(groesse > 0 and RADIUS + groesse or RADIUS)
+    local dicke = P.Scale(math.abs(groesse))
+
+    for rahmen, farbe in pairs({
+        [b.widgets.targetHighlight] = CellDB["appearance"]["targetColor"],
+        [b.widgets.mouseoverHighlight] = CellDB["appearance"]["mouseoverColor"],
+    }) do
+        if an then
+            rahmen._rundRing = rahmen._rundRing or NeuerRing(rahmen)
+            RingFormen(rahmen._rundRing, rahmen, dicke, radius, unpack(farbe))
+            rahmen:SetBackdropBorderColor(0, 0, 0, 0)
+        elseif rahmen._rundRing then
+            rahmen._rundRing:Hide()
+        end
+    end
+end
+
+hooksecurefunc(B, "UpdateBackdrop", Knopf)
+hooksecurefunc(B, "SetTexture", Knopf)
+hooksecurefunc(B, "UpdateHighlightSize", Hervorhebung)
+hooksecurefunc(B, "UpdateHighlightColor", Hervorhebung)
+
+-- Schalter in den Einstellungen und "Alles zuruecksetzen": Cells eigene
+-- Funktionen setzen Rahmen und Farben zurueck, die Hooks oben runden danach.
+Cell.RegisterCallback("UpdateAppearance", "Rundung_UpdateAppearance", function(which)
+    if which ~= "rundung" and which ~= "reset" then return end
+    for b in pairs(knoepfe) do
+        B.UpdateBackdrop(b)
+    end
+    for b in pairs(hervorhebungen) do
+        B.UpdateHighlightColor(b)
+    end
+end)

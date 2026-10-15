@@ -1,6 +1,6 @@
 ## Interface: 120005
 ## Title: Cell
-## Version: r277-beta-f1.1.2
+## Version: r277-beta-f1.2.0
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup
@@ -43,6 +43,7 @@ RaidDebuffs\LoadRaidDebuffs.xml
 RaidFrames\AuraLedger.lua
 RaidFrames\UnitButton.lua
 RaidFrames\UnitButton.xml
+RaidFrames\Rundung.lua
 RaidFrames\Groups\SoloFrame.lua
 RaidFrames\Groups\PartyFrame.lua
 RaidFrames\Groups\RaidFrame.lua

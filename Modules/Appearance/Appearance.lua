@@ -567,6 +567,10 @@ local textureDropdown, barColorDropdown, barColorPicker, fullColorCB, fullColorP
 local gradientCB, thresholdCP1, thresholdCP2, thresholdCP3, thresholdDropdown, colorThresholdDropdown2
 local gradientLossCB, thresholdLossCP1, thresholdLossCP2, thresholdLossCP3, thresholdLossDropdown1, thresholdLossDropdown2
 local barAlpha, lossAlpha, bgAlpha, oorAlpha, predCB, absorbCB, invertColorCB, shieldCB, oversCB, reverseCB
+-- Forever: die Schalter aus RaidFrames/Rundung.lua in einer Tabelle -- Lua 5.1
+-- erlaubt 60 Upvalues je Funktion, und LoadButtonStyle steht damit genau an
+-- der Grenze.
+local rundungCB = {}
 local predCustomCB, predColorPicker, absorbColorPicker, shieldColorPicker, oversColorPicker
 local iconOptionsBtn, iconOptionsFrame, iconAnimationDropdown, durationRoundUpCB, durationDecimalText1, durationDecimalText2, durationDecimalDropdown, durationColorCB, durationNormalCP, durationPercentCP, durationSecondCP, durationPercentDD, durationSecondEB, durationSecondText
 
@@ -923,7 +927,7 @@ local function UpdateColorPickers()
 end
 
 local function CreateUnitButtonStylePane()
-    local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 422, 410)
+    local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 422, 440)
     unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -160)
 
     -- texture
@@ -1534,6 +1538,20 @@ local function CreateUnitButtonStylePane()
     end)
     oversColorPicker:SetPoint("TOPLEFT", oversCB, "TOPRIGHT", 5, 0)
 
+    -- Forever: abgerundete Ecken und Schlagschatten (RaidFrames/Rundung.lua),
+    -- in einer eigenen Zeile am unteren Rand des Bereichs
+    rundungCB.ecken = Cell.CreateCheckButton(unitButtonPane, L["Rounded Corners"], function(checked)
+        CellDB["appearance"]["roundedCorners"] = checked
+        Cell.Fire("UpdateAppearance", "rundung")
+    end)
+    rundungCB.ecken:SetPoint("BOTTOMLEFT", unitButtonPane, "BOTTOMLEFT", 5, 10)
+
+    rundungCB.schatten = Cell.CreateCheckButton(unitButtonPane, L["Drop Shadow"], function(checked)
+        CellDB["appearance"]["frameShadow"] = checked
+        Cell.Fire("UpdateAppearance", "rundung")
+    end)
+    rundungCB.schatten:SetPoint("BOTTOMLEFT", unitButtonPane, "BOTTOMLEFT", 222, 10)
+
     -- reset
     local resetBtn = Cell.CreateButton(unitButtonPane, L["Reset All"], "accent", {77, 17}, nil, nil, nil, nil, nil, L["Reset All"], L["[Ctrl+Left-Click] to reset these settings"])
     resetBtn:SetPoint("TOPRIGHT")
@@ -1558,7 +1576,7 @@ local curseCP, diseaseCP, magicCP, poisonCP, bleedCP
 
 local function CreateDebuffTypeColorPane()
     local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 422, 60)
-    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -595)
+    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -625)
 
     -- curse
     curseCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"], false, nil, function(r, g, b)
@@ -1668,6 +1686,8 @@ LoadButtonStyle = function()
     shieldCB:SetChecked(CellDB["appearance"]["shield"][1])
     oversCB:SetChecked(CellDB["appearance"]["overshield"][1])
     reverseCB:SetChecked(CellDB["appearance"]["overshieldReverseFill"])
+    rundungCB.ecken:SetChecked(CellDB["appearance"]["roundedCorners"])
+    rundungCB.schatten:SetChecked(CellDB["appearance"]["frameShadow"])
 
     predCustomCB:SetChecked(CellDB["appearance"]["healPrediction"][2])
     predColorPicker:SetColor(unpack(CellDB["appearance"]["healPrediction"][3]))

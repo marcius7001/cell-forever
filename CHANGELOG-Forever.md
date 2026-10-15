@@ -134,3 +134,22 @@ geheimen Wert.
   ersetzt (mehrere stimmten schon nicht mehr), Vorgeschichte durch „was und
   warum" ersetzt. Bei allen Kommentaränderungen ist der ausführbare Code
   nachweislich identisch.
+
+## f1.2.0
+
+**Neu: abgerundete Ecken und Schlagschatten** — zwei Schalter unter
+*Aussehen → Einheitenknopf-Stil* (unten im Bereich), beide aus als Vorgabe.
+
+- *Abgerundete Ecken*: Rahmen, Hintergrund, Balken, Schilde, Leuchten,
+  Aggro- und Debuff-Hervorhebung sowie Ziel- und Mouseover-Hervorhebung
+  bekommen runde Ecken (Radius 6). Rahmenfarbe und -stärke bleiben die aus
+  den Code-Schnipseln (`CELL_BORDER_COLOR`, `CELL_BORDER_SIZE`).
+- *Schlagschatten*: weicher, leicht nach unten versetzter Schatten unter
+  jedem Knopf; er liegt eine Ebene unter den Knöpfen, Nachbarn überdecken
+  ihn also. Funktioniert mit und ohne runde Ecken.
+
+Technik wie in ForeverUnitFrames und DandersUI (Masken und Texturen als
+Neun-Teile-Grafik); die Grafiken sind selbst erzeugt
+(`Media/Rund/Grafiken_erzeugen.py`). Neues Modul `RaidFrames/Rundung.lua`
+hängt sich hinter Cells eigene Funktionen, Cells Code bleibt unverändert.
+Sind beide Schalter aus, legt es nichts an.
