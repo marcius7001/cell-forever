@@ -318,3 +318,24 @@ gingen beide nur über die Code-Schnipsel (`CELL_BORDER_COLOR`,
     dazu, der Schatten wird dichter (bei 200 % beide Lagen voll).
   - Glanz über 100 %: die helle Linie wird bis voll deckend, der Schimmer bis
     doppelt so stark.
+
+## f1.12.0
+
+**Neues Einstellungsfenster, Teil 1a: Aufbau.**
+
+- **Seitenleiste** links mit allen Bereichen (statt zwei Reihen Reiter
+  oben); der aktive Bereich mit Akzentstrich. Oben „Cell“ und die Version,
+  unten das aktive Profil — ein Klick darauf öffnet „Über“.
+- **Kopfzeile** mit Name und kurzer Beschreibung des Bereichs, Schließen
+  rechts.
+- **Hülle** mit runden Ecken, feinem Rand und Schatten um Seitenleiste,
+  Kopf und Inhalt.
+- **Bereiche als Karten**: jede Gruppe von Einstellungen liegt auf einer
+  abgerundeten Fläche, Titel hell statt in Akzentfarbe, ohne Unterstrich.
+- **Scrollen**: Ist ein Bereich höher als der Bildschirm (bei 1440 Pixel
+  Höhe z. B. „Aussehen“ und „Über“), begrenzt sich das Fenster und der
+  Inhalt scrollt mit dem Mausrad; rechts zeigt ein schmaler Balken die
+  Position. Vorschaufenster rechts neben dem Fenster bleiben sichtbar.
+- „Utilities“ heißt auf Deutsch jetzt „Werkzeuge“.
+
+Teil 1b (Schieber, Auswahlfelder, Häkchen und Knöpfe im neuen Look) folgt.

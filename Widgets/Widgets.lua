@@ -342,6 +342,31 @@ function Cell.CreateTitledPane(parent, text, width, height, color)
     title:SetText(text)
     title:SetPoint("BOTTOMLEFT", line, "TOPLEFT", 0, P.Scale(2))
 
+    -- Forever: Bereich als Karte -- runde Flaeche mit feinem Rand hinter dem
+    -- Bereich (Neun-Teile-Grafik aus Media/Rund), Titel hell und etwas
+    -- eingerueckt, der Unterstrich entfaellt. Die Linie bleibt als Anker
+    -- erhalten, weil Titel und manche Module an ihr haengen.
+    local function Karte(ebene, radius, r, g, b)
+        local k = pane:CreateTexture(nil, "BACKGROUND", nil, ebene)
+        k:SetTexture(("Interface\\AddOns\\Cell\\Media\\Rund\\Rund%02d.tga"):format(radius))
+        k:SetTextureSliceMargins(radius, radius, radius, radius)
+        k:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
+        k:SetVertexColor(r, g, b, 1)
+        return k
+    end
+    local px = P.Scale(1)
+    local kartenRand = Karte(-8, 7, 0.157, 0.173, 0.204)
+    kartenRand:SetPoint("TOPLEFT", -P.Scale(4), P.Scale(8))
+    kartenRand:SetPoint("BOTTOMRIGHT", P.Scale(4), -P.Scale(6))
+    local kartenGrund = Karte(-7, 6, 0.098, 0.110, 0.133)
+    kartenGrund:SetPoint("TOPLEFT", kartenRand, "TOPLEFT", px, -px)
+    kartenGrund:SetPoint("BOTTOMRIGHT", kartenRand, "BOTTOMRIGHT", -px, px)
+    line:SetAlpha(0)
+    shadow:SetAlpha(0)
+    title:SetTextColor(0.94, 0.95, 0.96)
+    title:ClearAllPoints()
+    title:SetPoint("BOTTOMLEFT", line, "TOPLEFT", P.Scale(5), P.Scale(2))
+
     -- func
     function pane:SetTitle(t)
         title:SetText(t)

@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.12.0</h1>
+        <p>Neues Einstellungsfenster, Teil 1a: Aufbau.</p>
+        <p>• Seitenleiste links mit allen Bereichen (statt zwei Reihen Reiter oben); der aktive Bereich mit Akzentstrich. Oben „Cell“ und die Version, unten das aktive Profil — ein Klick darauf öffnet „Über“.</p>
+        <p>• Kopfzeile mit Name und kurzer Beschreibung des Bereichs, Schließen rechts.</p>
+        <p>• Hülle mit runden Ecken, feinem Rand und Schatten um Seitenleiste, Kopf und Inhalt.</p>
+        <p>• Bereiche als Karten: jede Gruppe von Einstellungen liegt auf einer abgerundeten Fläche, Titel hell statt in Akzentfarbe, ohne Unterstrich.</p>
+        <p>• Scrollen: Ist ein Bereich höher als der Bildschirm (bei 1440 Pixel Höhe z. B. „Aussehen“ und „Über“), begrenzt sich das Fenster und der Inhalt scrollt mit dem Mausrad; rechts zeigt ein schmaler Balken die Position. Vorschaufenster rechts neben dem Fenster bleiben sichtbar.</p>
+        <p>• „Utilities“ heißt auf Deutsch jetzt „Werkzeuge“.</p>
+        <p>Teil 1b (Schieber, Auswahlfelder, Häkchen und Knöpfe im neuen Look) folgt.</p>
+        <br/>
         <h1>f1.11.0</h1>
         <p>• Kräftigere Effekte möglich: Schattenstärke und Glanzstärke gehen jetzt bis 200 % (vorher 100 %). Bis 100 % sieht alles aus wie bisher.</p>
         <p>• Schatten über 100 %: eine zweite Lage derselben Schattengrafik kommt dazu, der Schatten wird dichter (bei 200 % beide Lagen voll).</p>
