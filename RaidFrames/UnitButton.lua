@@ -73,6 +73,11 @@ local UnitClassBase = function(unit)
 end
 
 local barAnimationType, highlightEnabled, predictionEnabled
+-- Midnight: Balkenanimation "Smooth" ueber den Client -- StatusBar:SetValue mit
+-- Interpolation gleitet zum neuen Wert und nimmt geheime Werte an (wie in
+-- DandersFrames, Frames/Core.lua, und BetterBlizzFrames, shared/smoothBars.lua).
+-- Cells eigenes SetSmoothedValue rechnet in Lua und geht mit geheimen Werten nicht.
+local WEICH = Enum.StatusBarInterpolation and Enum.StatusBarInterpolation.ExponentialEaseOut
 local shieldEnabled, overshieldEnabled, overshieldReverseFillEnabled
 local absorbEnabled, absorbInvertColor
 
@@ -2411,13 +2416,18 @@ UnitButton_UpdatePowerMax = function(self)
     end
 end
 
-UnitButton_UpdatePower = function(self)
+-- weich: Aufruf aus UNIT_POWER_FREQUENT; nur dann gleitet der Balken bei "Smooth".
+UnitButton_UpdatePower = function(self, weich)
     if not (self._shouldShowPowerBar and self.states.power) then return end
 
     -- Same reason as UpdatePowerMax: always use native SetValue on Midnight to stay
-    -- off the SmoothStatusBar tick, mirroring what the health bar does at line 2395.
+    -- off the SmoothStatusBar tick, mirroring what the health bar does in UnitButton_UpdateHealth.
     if Cell.isMidnight then
-        self.widgets.powerBar:SetValue(self.states.power)
+        if WEICH and weich and barAnimationType == "Smooth" then
+            self.widgets.powerBar:SetValue(self.states.power, WEICH)
+        else
+            self.widgets.powerBar:SetValue(self.states.power)
+        end
     else
         self.widgets.powerBar:SetBarValue(self.states.power)
     end
@@ -2496,7 +2506,14 @@ local function UnitButton_UpdateHealth(self, diff, skipStateUpdates)
         local health = calc:GetCurrentHealth()
         -- Always use native SetValue on Midnight — SetSmoothedValue (SetBarValue in Smooth mode)
         -- is a Lua mixin that does Clamp() arithmetic, which fails on secret values.
-        self.widgets.healthBar:SetValue(health)
+        -- "Smooth" gleitet nur bei UNIT_HEALTH (ohne skipStateUpdates); bei
+        -- Vollaktualisierung und neuem Maximum springt der Balken, damit ein
+        -- Einheitenwechsel nicht vom alten Wert heruebergleitet.
+        if WEICH and barAnimationType == "Smooth" and not skipStateUpdates then
+            self.widgets.healthBar:SetValue(health, WEICH)
+        else
+            self.widgets.healthBar:SetValue(health)
+        end
         if barAnimationType == "Flash" then
             -- Flash: we can't compute exact diff without arithmetic on secrets, so skip precise flash
             B.HideFlash(self)
@@ -3400,7 +3417,7 @@ local function UnitButton_OnEvent(self, event, unit, arg)
 
         elseif event == "UNIT_POWER_FREQUENT" then
             UnitButton_UpdatePowerStates(self)
-            UnitButton_UpdatePower(self)
+            UnitButton_UpdatePower(self, true)
             UnitButton_UpdatePowerText(self)
 
         elseif event == "UNIT_DISPLAYPOWER" then

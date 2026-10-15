@@ -1850,6 +1850,8 @@ Cell.vars.whiteTexture = "Interface\\AddOns\\Cell\\Media\\white.tga"
 
 local LSM = LibStub("LibSharedMedia-3.0", true)
 LSM:Register("statusbar", "Cell ".._G.DEFAULT, Cell.vars.texture)
+-- Forever: fast flache Balkentextur (Media/Rund/Grafiken_erzeugen.py)
+LSM:Register("statusbar", "Cell Modern", [[Interface\AddOns\Cell\Media\Rund\Balken.tga]])
 LSM:Register("font", "Visitor", [[Interface\Addons\Cell\Media\Fonts\visitor.ttf]], 255)
 
 function F.GetBarTexture()

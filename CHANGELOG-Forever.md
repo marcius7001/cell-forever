@@ -160,3 +160,18 @@ Sind beide Schalter aus, legt es nichts an.
 - Einstellungen: Die Schalter *Abgerundete Ecken* und *Schlagschatten*
   überdeckten unten rechts *Überschild-Textur*. Sie stehen jetzt links unter
   „Highlight Größe“; der Bereich hat wieder seine ursprüngliche Höhe.
+
+## f1.3.0
+
+**Weich gleitende Balken.** Balkenanimation „Smooth“ (Aussehen →
+Einheitenknopf-Stil) wirkt jetzt auch auf Forever: Lebens- und
+Ressourcenbalken gleiten zum neuen Wert. Der Client erledigt das selbst
+(`StatusBar:SetValue` mit `Enum.StatusBarInterpolation.ExponentialEaseOut`,
+nimmt geheime Werte an; so auch in DandersFrames und BetterBlizzFrames).
+Bisher war „Smooth“ hier wirkungslos, weil Cells eigener Weg in Lua rechnet.
+Bei Vollaktualisierung (z. B. Einheitenwechsel) springt der Balken, damit
+nichts vom alten Wert herübergleitet.
+
+**Neue Balkentextur „Cell Modern“:** fast flach, nach unten hin leicht
+dunkler (`Media/Rund/Balken.tga`, erzeugt von `Grafiken_erzeugen.py`).
+Ganz flach bleibt „Solid“.

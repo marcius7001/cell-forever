@@ -16,6 +16,8 @@ angibt -- deshalb gibt es je Radius eine eigene Datei.
   SchattenRund.tga / SchattenEckig.tga
                weicher Schatten um einen Kasten, nach unten versetzt; innen
                leer, damit durchscheinende Balken unveraendert bleiben
+  Balken.tga   fast flache Balkentextur "Cell Modern" (64 x 32): weiss, nach
+               unten leicht dunkler; Cell faerbt sie ein
 
 Die Werte RADIUS, SCHATTEN und VERSATZ muessen mit RaidFrames/Rundung.lua
 uebereinstimmen.
@@ -124,7 +126,16 @@ def schatten(name, r):
     return rand
 
 
+def balken():
+    hoehe, breite = 32, 64
+    hell = 1.0 - 0.16 * np.linspace(0.0, 1.0, hoehe)   # oben 100 %, unten 84 %
+    rgba = np.ones((hoehe, breite, 4))
+    rgba[..., :3] = hell[:, None, None]
+    tga_schreiben("Balken.tga", rgba)
+
+
 if __name__ == "__main__":
     masken()
+    balken()
     print("Rand SchattenRund :", schatten("SchattenRund.tga", RADIUS))
     print("Rand SchattenEckig:", schatten("SchattenEckig.tga", 0))
