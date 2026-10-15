@@ -239,3 +239,19 @@ Cell arbeitet weiter mit `CellDB`; beim Laden (Core.lua, ADDON_LOADED) wird
 das Profil des Charakters nach `CellDB` getauscht. Jedes Profil steht genau
 einmal in der Datei, beim Ausloggen wird nichts getauscht. Import und
 Sicherung wiederherstellen wirken auf das aktive Profil.
+
+## f1.7.1
+
+- **AFK wird wieder angezeigt** (Statustext). Cell hat AFK auf Forever bisher
+  immer übersprungen, weil `UnitIsAFK` geheim sein kann. Das ist aber nur
+  während Begegnungen so (Chat-Sperre); sonst ist der Wert lesbar. Jetzt
+  zeigt Cell AFK, wenn der Wert lesbar ist — wie ForeverUnitFrames und
+  DandersFrames.
+- **Fehler aus dem Original behoben** (`Utilities/BuffTracker.lua`):
+  `local fl function Reset` machte `Reset` zu einer globalen Funktion, die mit
+  anderen Addons kollidieren konnte. Jetzt lokal.
+- **Aufgeräumt:** 36 alte Sicherungsdateien `*.vor-*` aus dem Addon-Ordner
+  nach `AddOn-Backups/Cell-vor-Dateien` verschoben (Git ersetzt sie).
+- Geprüft: „bei leer/voll ausblenden“ beim Lebens- und Ressourcentext kann
+  keinen Fehler auslösen — bei geheimen Werten wird die Option übergangen
+  (sie wirkt dann nur nicht).

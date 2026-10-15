@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Cell
-## Version: r277-beta-f1.7.0
+## Version: r277-beta-f1.7.1
 ## Author: enderneko
 ## X-Flavor: Camelot
 ## SavedVariables: CellDB, CellDBBackup, CellProfiles

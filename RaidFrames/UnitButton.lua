@@ -2925,6 +2925,14 @@ local function UnitButton_UpdateVehicleStatus(self)
     end
 end
 
+-- AFK nur, wenn der Wert lesbar ist: UnitIsAFK ist auf Forever nur waehrend
+-- Begegnungen (Chat-Sperre) geheim, dann gibt es keine Anzeige. So auch
+-- ForeverUnitFrames (Texts.AwayState) und DandersFrames (StatusIcons.lua).
+local function IstAFK(unit)
+    local ok, afk = pcall(UnitIsAFK, unit)
+    return ok and F.IsValueNonSecret(afk) and afk and true or false
+end
+
 UnitButton_UpdateStatusText = function(self)
     local statusText = self.indicators.statusText
     if not enabledIndicators["statusText"] then
@@ -2943,8 +2951,7 @@ UnitButton_UpdateStatusText = function(self)
         statusText:Show()
         statusText:SetStatus("OFFLINE")
         statusText:ShowTimer()
-    -- Midnight 12.0.0+: UnitIsAFK may return a secret boolean â€” skip on Midnight
-    elseif not Cell.isMidnight and UnitIsAFK(unit) then
+    elseif IstAFK(unit) then
         statusText:Show()
         statusText:SetStatus("AFK")
         statusText:ShowTimer()
