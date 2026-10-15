@@ -31,11 +31,10 @@ local function CreateChangelogsFrame()
     content:SetSpacing("p", 5)
     content:SetFontObject("h1", "CELL_FONT_CLASS_TITLE")
     content:SetFontObject("h2", "CELL_FONT_CLASS")
-    if (GetLocale() == "zhCN") then
-        content:SetFontObject("p", "CELL_FONT_WIDGET")
-    else
-        content:SetFontObject("p", "CELL_FONT_CHINESE")
-    end
+    -- Forever: Fliesstext immer in CELL_FONT_WIDGET (Inter). Die chinesische
+    -- Schrift, die Cell sonst ausserhalb von zhCN nimmt, hat keine deutschen
+    -- Umlaute, Anfuehrungszeichen und Aufzaehlungspunkte.
+    content:SetFontObject("p", "CELL_FONT_WIDGET")
     content:SetPoint("TOP", 0, -10)
     content:SetWidth(changelogsFrame:GetWidth() - 30)
     content:SetHyperlinkFormat("|H%s|h|cFFFFD100%s|r|h")

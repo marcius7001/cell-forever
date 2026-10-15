@@ -264,3 +264,10 @@ Sicherung wiederherstellen wirken auf das aktive Profil.
   Original-Cell und von dort wieder zurück.
 - Die Anzeige erzeugt `Modules/About/ForeverChangelog_erzeugen.py` aus dieser
   Datei; nach Änderungen hier das Skript erneut ausführen.
+
+## f1.8.1
+
+- **Änderungsprotokoll: Umlaute repariert.** Cell setzt den Fließtext dort in
+  einer chinesischen Schrift, der ä, ö, „ und • fehlen. Jetzt nimmt das
+  Fenster Cells Inter-Schrift; alle Sonderzeichen des Protokolls sind darin
+  enthalten (geprüft an der Zeichentabelle der Schriftdatei).

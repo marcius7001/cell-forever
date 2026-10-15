@@ -7,6 +7,9 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.8.1</h1>
+        <p>• Änderungsprotokoll: Umlaute repariert. Cell setzt den Fließtext dort in einer chinesischen Schrift, der ä, ö, „ und • fehlen. Jetzt nimmt das Fenster Cells Inter-Schrift; alle Sonderzeichen des Protokolls sind darin enthalten (geprüft an der Zeichentabelle der Schriftdatei).</p>
+        <br/>
         <h1>f1.8.0</h1>
         <p>• Forever-Änderungen im Spiel: Das Fenster „Änderungsprotokoll“ (Über &gt; Änderungsprotokoll, erscheint auch nach jedem Update) zeigt zuerst diesen Verlauf, neueste Version oben. Ein Link führt zu den Änderungen des Original-Cell und von dort wieder zurück.</p>
         <p>• Die Anzeige erzeugt Modules/About/ForeverChangelog_erzeugen.py aus dieser Datei; nach Änderungen hier das Skript erneut ausführen.</p>
