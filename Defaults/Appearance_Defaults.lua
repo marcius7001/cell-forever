@@ -42,6 +42,7 @@ Cell.defaults.appearance = {
     ["shadowStrength"] = 90,
     ["glossEdge"] = false,
     ["glossStrength"] = 50,
+    ["softTextShadow"] = false,
 }
 
 local buttonStyleIndices = {
@@ -73,6 +74,7 @@ local buttonStyleIndices = {
     "shadowStrength",
     "glossEdge",
     "glossStrength",
+    "softTextShadow",
 }
 
 function F.ResetButtonStyle()

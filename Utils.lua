@@ -1853,6 +1853,10 @@ LSM:Register("statusbar", "Cell ".._G.DEFAULT, Cell.vars.texture)
 -- Forever: fast flache Balkentextur (Media/Rund/Grafiken_erzeugen.py)
 LSM:Register("statusbar", "Cell Modern", [[Interface\AddOns\Cell\Media\Rund\Balken.tga]])
 LSM:Register("font", "Visitor", [[Interface\Addons\Cell\Media\Fonts\visitor.ttf]], 255)
+-- Forever: Inter (SIL OFL 1.1, Lizenzangaben in den Dateien) -- bisher nur in
+-- den Einstellungsfenstern, jetzt auch fuer Namen und andere Texte waehlbar
+LSM:Register("font", "Inter", [[Interface\AddOns\Cell\Media\Fonts\Inter-Regular.ttf]])
+LSM:Register("font", "Inter Medium", [[Interface\AddOns\Cell\Media\Fonts\Inter-Medium.ttf]])
 
 function F.GetBarTexture()
     --! update Cell.vars.texture for further use in UnitButton_OnLoad

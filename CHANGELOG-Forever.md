@@ -203,3 +203,16 @@ Schattendatei (`SchattenRund02`–`10.tga`, 48 × 48, volle Deckkraft; die
 Stärke setzt `Rundung.lua`). Masken jetzt bis Radius 16 (Hervorhebung bei
 Radius 10 und Größe 5). Ältere Profile ohne die neuen Werte nutzen die
 Vorgaben.
+
+## f1.6.0
+
+**Schrift Inter für Namen und andere Texte.** Die Schriften `Inter` und
+`Inter Medium` lagen schon in `Media/Fonts` (bisher nur für die
+Einstellungsfenster) und stehen jetzt in jeder Schriftauswahl, z. B.
+Indikatoren → Namenstext. Lizenz: SIL OFL 1.1, Angaben in den Schriftdateien.
+
+**Weicher Namensschatten** (Aussehen → Effekte, Vorgabe aus): Der Schatten
+des Namens ist schwächer (60 %) und liegt gerade unter der Schrift statt hart
+schräg. Wirkt, wenn beim Namenstext „Schatten“ eingeschaltet ist.
+
+Der Bereich „Rahmen-Effekte“ heißt jetzt „Effekte“.

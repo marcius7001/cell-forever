@@ -1,7 +1,7 @@
 --[[
 Abgerundete Ecken, Schlagschatten und Glanzkante fuer die Einheitenknoepfe.
 
-Drei Schalter unter Aussehen > Rahmen-Effekte, alle aus als Vorgabe, je mit
+Drei Schalter unter Aussehen > Effekte, alle aus als Vorgabe, je mit
 einem Regler darunter:
     CellDB["appearance"]["roundedCorners"]   Ecken runden
         ["cornerRadius"]                     Eckradius 2-10 UI-Einheiten
@@ -9,6 +9,9 @@ einem Regler darunter:
         ["shadowStrength"]                   Deckkraft in Prozent
     CellDB["appearance"]["glossEdge"]        helle Kante oben am Lebensbalken
         ["glossStrength"]                    Deckkraft in Prozent
+Der vierte Schalter dort, ["softTextShadow"], gehoert zum Namenstext
+(Indicators/Built-in.lua, nameText:UpdateShadow); hier wird er beim Umschalten
+nur an alle Knoepfe weitergereicht.
 
 Technik wie in ForeverUnitFrames (Core/Corners.lua) und DandersUI
 (Round.lua), die beide auf diesem Client laufen: Masken und Texturen als
@@ -260,6 +263,8 @@ Cell.RegisterCallback("UpdateAppearance", "Rundung_UpdateAppearance", function(w
     if which ~= "rundung" and which ~= "reset" then return end
     for b in pairs(knoepfe) do
         B.UpdateBackdrop(b)
+        local name = b.indicators and b.indicators.nameText
+        if name and name.UpdateShadow then name:UpdateShadow() end
     end
     for b in pairs(hervorhebungen) do
         B.UpdateHighlightColor(b)

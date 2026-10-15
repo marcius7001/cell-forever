@@ -567,7 +567,7 @@ local textureDropdown, barColorDropdown, barColorPicker, fullColorCB, fullColorP
 local gradientCB, thresholdCP1, thresholdCP2, thresholdCP3, thresholdDropdown, colorThresholdDropdown2
 local gradientLossCB, thresholdLossCP1, thresholdLossCP2, thresholdLossCP3, thresholdLossDropdown1, thresholdLossDropdown2
 local barAlpha, lossAlpha, bgAlpha, oorAlpha, predCB, absorbCB, invertColorCB, shieldCB, oversCB, reverseCB
--- Forever: Ladefunktion der Rahmen-Effekte (RaidFrames/Rundung.lua) in einer
+-- Forever: Ladefunktion des Bereichs Effekte (RaidFrames/Rundung.lua) in einer
 -- Tabelle -- Lua 5.1 erlaubt 60 Upvalues je Funktion, und LoadButtonStyle
 -- steht damit genau an der Grenze.
 local rundungCB = {}
@@ -1556,14 +1556,14 @@ local function CreateUnitButtonStylePane()
 end
 
 -------------------------------------------------
--- Forever: Rahmen-Effekte (RaidFrames/Rundung.lua)
+-- Forever: Effekte (RaidFrames/Rundung.lua, Namensschatten in Built-in.lua)
 -------------------------------------------------
 -- Eigener Bereich unter dem Einheitenknopf-Stil: dessen linke Spalte waechst
 -- mit den Farbschwellen-Optionen bis an seinen unteren Rand. Je Effekt eine
 -- Spalte: Schalter, darunter der Regler; der Regler ist nur bei
 -- eingeschaltetem Effekt bedienbar.
 local function CreateFrameEffectsPane()
-    local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Frame Effects"], 422, 100)
+    local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Visual Effects"], 422, 125)
     effectsPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -595)
 
     local spalten = {
@@ -1585,6 +1585,13 @@ local function CreateFrameEffectsPane()
         s.regler:SetPoint("TOPLEFT", s.cb, "BOTTOMLEFT", 0, -25)
     end
 
+    -- Namensschatten (Indicators/Built-in.lua, nameText:UpdateShadow)
+    local textSchattenCB = Cell.CreateCheckButton(effectsPane, L["Soft Name Shadow"], function(checked)
+        CellDB["appearance"]["softTextShadow"] = checked
+        Cell.Fire("UpdateAppearance", "rundung")
+    end, L["Soft Name Shadow"], L["Takes effect when the name text has its shadow enabled."])
+    textSchattenCB:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", 5, -107)
+
     -- aufgerufen aus LoadButtonStyle; fehlende Werte aelterer Profile -> Vorgabe
     function rundungCB.Laden()
         for _, s in ipairs(spalten) do
@@ -1595,6 +1602,7 @@ local function CreateFrameEffectsPane()
             s.regler:SetValue(wert)
             s.regler:SetEnabled(an)
         end
+        textSchattenCB:SetChecked(CellDB["appearance"]["softTextShadow"])
     end
 end
 
@@ -1605,7 +1613,7 @@ local curseCP, diseaseCP, magicCP, poisonCP, bleedCP
 
 local function CreateDebuffTypeColorPane()
     local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 422, 60)
-    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -720)
+    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -745)
 
     -- curse
     curseCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"], false, nil, function(r, g, b)

@@ -1082,6 +1082,24 @@ function I.CreateNameText(parent)
         nameText.vehicle:Hide()
     end)
 
+    -- Schatten von Name und Fahrzeugzeile. Forever: "Weicher Namensschatten"
+    -- (Aussehen > Effekte) macht ihn schwaecher und setzt ihn gerade nach unten
+    -- statt hart schraeg; RaidFrames/Rundung.lua ruft das beim Umschalten auf.
+    function nameText:UpdateShadow()
+        local x, y, a = 0, 0, 0
+        if nameText.shadow then
+            if CellDB["appearance"]["softTextShadow"] then
+                x, y, a = 0, -1, 0.6
+            else
+                x, y, a = 1, -1, 1
+            end
+        end
+        nameText.name:SetShadowOffset(x, y)
+        nameText.name:SetShadowColor(0, 0, 0, a)
+        nameText.vehicle:SetShadowOffset(x, y)
+        nameText.vehicle:SetShadowColor(0, 0, 0, a)
+    end
+
     function nameText:SetFont(font, size, outline, shadow)
         font = F.GetFont(font)
 
@@ -1097,18 +1115,8 @@ function I.CreateNameText(parent)
         nameText.name:SetFont(font, size, flags)
         nameText.vehicle:SetFont(font, size-2, flags)
 
-        if shadow then
-            nameText.name:SetShadowOffset(1, -1)
-            nameText.name:SetShadowColor(0, 0, 0, 1)
-            nameText.vehicle:SetShadowOffset(1, -1)
-            nameText.vehicle:SetShadowColor(0, 0, 0, 1)
-        else
-            nameText.name:SetShadowOffset(0, 0)
-            nameText.name:SetShadowColor(0, 0, 0, 0)
-            nameText.vehicle:SetShadowOffset(0, 0)
-            nameText.vehicle:SetShadowColor(0, 0, 0, 0)
-        end
         nameText.shadow = shadow
+        nameText:UpdateShadow()
 
         nameText:UpdateName()
         if parent.states.inVehicle or nameText.isPreview then
