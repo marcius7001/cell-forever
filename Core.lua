@@ -591,6 +591,8 @@ function eventFrame:ADDON_LOADED(arg1)
         F.Revise()
         F.CheckWhatsNew()
         F.RunSnippets()
+        -- Forever: Rahmenfarbe/-staerke aus den Einstellungen (RaidFrames/Rundung.lua)
+        Cell.RahmenUebernehmen()
 
         -- validation -----------------------------------------------------------------------------
         -- validate layout

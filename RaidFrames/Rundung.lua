@@ -259,10 +259,35 @@ hooksecurefunc(B, "UpdateHighlightColor", Hervorhebung)
 
 -- Schalter in den Einstellungen und "Alles zuruecksetzen": Cells eigene
 -- Funktionen setzen Rahmen und Farben zurueck, die Hooks oben runden danach.
+-- Rahmenfarbe und -staerke aus den Einstellungen (Aussehen > Effekte,
+-- appearance.borderColor / borderSize). Ohne Eintrag gilt, was die
+-- Code-Schnipsel in CELL_BORDER_COLOR / CELL_BORDER_SIZE gesetzt haben.
+-- Core.lua ruft das direkt nach F.RunSnippets auf, also bevor Cell die
+-- Knoepfe auslegt. Die Schnipsel-Farbe wird gemerkt, damit "Alles
+-- zuruecksetzen" ohne Neuladen dorthin zurueckkehrt.
+local schnipselFarbe = {0, 0, 0, 1}
+
+-- Die Farbe, die gelten soll: aus den Einstellungen, sonst die der Schnipsel.
+function Cell.RahmenFarbe()
+    local farbe = CellDB["appearance"]["borderColor"]
+    return type(farbe) == "table" and farbe or schnipselFarbe
+end
+
+function Cell.RahmenUebernehmen()
+    schnipselFarbe = {unpack(CELL_BORDER_COLOR)}
+    CELL_BORDER_COLOR = {unpack(Cell.RahmenFarbe())}
+    local staerke = CellDB["appearance"]["borderSize"]
+    if type(staerke) == "number" then CELL_BORDER_SIZE = staerke end
+end
+
 Cell.RegisterCallback("UpdateAppearance", "Rundung_UpdateAppearance", function(which)
     if which ~= "rundung" and which ~= "reset" then return end
+    if which == "reset" then CELL_BORDER_COLOR = {unpack(Cell.RahmenFarbe())} end
     for b in pairs(knoepfe) do
         B.UpdateBackdrop(b)
+        -- Trennlinie zwischen Lebens- und Ressourcenbalken in Rahmenfarbe
+        local luecke = b.widgets and b.widgets.gapTexture
+        if luecke then luecke:SetColorTexture(unpack(CELL_BORDER_COLOR)) end
         local name = b.indicators and b.indicators.nameText
         if name and name.UpdateShadow then name:UpdateShadow() end
     end

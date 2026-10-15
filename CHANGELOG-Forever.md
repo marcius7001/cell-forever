@@ -282,3 +282,16 @@ Sicherung wiederherstellen wirken auf das aktive Profil.
   Symbolen (`P.Scale`), der Rand ist genau 1 Pixel.
 - Zuschnitt der Symbole über Cells `F.GetTexCoord`: gleicher Rand wie bisher
   (12 %), aber bei nicht quadratischen Symbolen ohne Verzerrung.
+
+## f1.9.0
+
+**Rahmenfarbe und Rahmenstärke einstellbar** (Aussehen → Effekte). Bisher
+gingen beide nur über die Code-Schnipsel (`CELL_BORDER_COLOR`,
+`CELL_BORDER_SIZE`).
+
+- *Rahmenfarbe* mit Deckkraft — wirkt sofort auf Rahmen, runde Ecken und die
+  Trennlinie zwischen Lebens- und Ressourcenbalken.
+- *Rahmenstärke* 0–4 — wirkt nach dem Neuladen (Cell legt Balken und Symbole
+  beim Aufbau danach aus); nach dem Verstellen wird gefragt.
+- Einmal eingestellt, ersetzen die Werte die aus den Code-Schnipseln. „Alles
+  zurücksetzen“ kehrt zu den Schnipsel-Werten zurück.

@@ -1563,7 +1563,7 @@ end
 -- Spalte: Schalter, darunter der Regler; der Regler ist nur bei
 -- eingeschaltetem Effekt bedienbar.
 local function CreateFrameEffectsPane()
-    local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Visual Effects"], 422, 125)
+    local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Visual Effects"], 422, 160)
     effectsPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -595)
 
     local spalten = {
@@ -1592,6 +1592,28 @@ local function CreateFrameEffectsPane()
     end, L["Soft Name Shadow"], L["Takes effect when the name text has its shadow enabled."])
     textSchattenCB:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", 5, -107)
 
+    -- Rahmenfarbe (sofort) und -staerke (nach Neuladen: Cell legt Balken und
+    -- Symbole beim Aufbau mit CELL_BORDER_SIZE aus). RaidFrames/Rundung.lua,
+    -- Cell.RahmenUebernehmen.
+    local rahmenFarbe = Cell.CreateColorPicker(effectsPane, L["Border Color"], true, function(r, g, b, a)
+        CellDB["appearance"]["borderColor"] = {r, g, b, a}
+        CELL_BORDER_COLOR = {r, g, b, a}
+        Cell.Fire("UpdateAppearance", "rundung")
+    end)
+    rahmenFarbe:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", 145, -107)
+    Cell.SetTooltips(rahmenFarbe, "ANCHOR_TOPLEFT", 0, 3, L["Border Color"], L["Replaces CELL_BORDER_COLOR from the code snippets."])
+
+    local rahmenStaerke = Cell.CreateSlider(L["Border Thickness"], effectsPane, 0, 4, 120, 1)
+    rahmenStaerke:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", 285, -122)
+    rahmenStaerke.afterValueChangedFn = function(value)
+        CellDB["appearance"]["borderSize"] = value
+        if value == CELL_BORDER_SIZE then return end
+        local popup = Cell.CreateConfirmPopup(appearanceTab, 200, L["Border thickness takes effect after a reload. Reload now?"], function()
+            ReloadUI()
+        end, nil, true)
+        popup:SetPoint("BOTTOM", effectsPane, "TOP", 0, 5)
+    end
+
     -- aufgerufen aus LoadButtonStyle; fehlende Werte aelterer Profile -> Vorgabe
     function rundungCB.Laden()
         for _, s in ipairs(spalten) do
@@ -1603,6 +1625,8 @@ local function CreateFrameEffectsPane()
             s.regler:SetEnabled(an)
         end
         textSchattenCB:SetChecked(CellDB["appearance"]["softTextShadow"])
+        rahmenFarbe:SetColor(unpack(Cell.RahmenFarbe()))
+        rahmenStaerke:SetValue(CellDB["appearance"]["borderSize"] or CELL_BORDER_SIZE)
     end
 end
 
@@ -1613,7 +1637,7 @@ local curseCP, diseaseCP, magicCP, poisonCP, bleedCP
 
 local function CreateDebuffTypeColorPane()
     local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 422, 60)
-    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -745)
+    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -780)
 
     -- curse
     curseCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"], false, nil, function(r, g, b)

@@ -75,6 +75,8 @@ local buttonStyleIndices = {
     "glossEdge",
     "glossStrength",
     "softTextShadow",
+    "borderColor", -- ohne Vorgabe: dann gilt der Code-Schnipsel
+    "borderSize",
 }
 
 function F.ResetButtonStyle()

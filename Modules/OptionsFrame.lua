@@ -80,7 +80,7 @@ local function CreateTabButtons()
 
     local tabHeight = {
         ["general"] = 535,
-        ["appearance"] = 815,
+        ["appearance"] = 850,
         ["layouts"] = 550,
         ["clickCastings"] = 592,
         ["indicators"] = 607,

@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.9.0</h1>
+        <p>Rahmenfarbe und Rahmenstärke einstellbar (Aussehen &gt; Effekte). Bisher gingen beide nur über die Code-Schnipsel (CELL_BORDER_COLOR, CELL_BORDER_SIZE).</p>
+        <p>• Rahmenfarbe mit Deckkraft — wirkt sofort auf Rahmen, runde Ecken und die Trennlinie zwischen Lebens- und Ressourcenbalken.</p>
+        <p>• Rahmenstärke 0–4 — wirkt nach dem Neuladen (Cell legt Balken und Symbole beim Aufbau danach aus); nach dem Verstellen wird gefragt.</p>
+        <p>• Einmal eingestellt, ersetzen die Werte die aus den Code-Schnipseln. „Alles zurücksetzen“ kehrt zu den Schnipsel-Werten zurück.</p>
+        <br/>
         <h1>f1.8.2</h1>
         <p>• Schärfere Aurensymbole. Die nativen Symbole (RaidFrames/AuraNative.lua) bekamen Größe, Abstand und Versatz in UI-Einheiten, der Rand lag 1 Einheit daneben. Liegt das zwischen zwei Bildschirmpixeln, verteilt der Client das Bild auf Nachbarpixel — sichtbar an einem Rand, der oben 2 und sonst 1 Pixel dick war. Jetzt wird alles auf ganze Pixel gerundet wie bei Cells eigenen Symbolen (P.Scale), der Rand ist genau 1 Pixel.</p>
         <p>• Zuschnitt der Symbole über Cells F.GetTexCoord: gleicher Rand wie bisher (12 %), aber bei nicht quadratischen Symbolen ohne Verzerrung.</p>
