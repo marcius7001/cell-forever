@@ -202,6 +202,9 @@ function eventFrame:ADDON_LOADED(arg1)
         -- cellLoaded = true
         eventFrame:UnregisterEvent("ADDON_LOADED")
 
+        -- Forever: Profil dieses Charakters nach CellDB holen (Profile.lua)
+        Cell.Profile.Laden()
+
         if type(CellDB) ~= "table" then CellDB = {} end
         if type(CellDBBackup) ~= "table" then CellDBBackup = {} end
 

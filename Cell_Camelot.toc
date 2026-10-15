@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Cell
-## Version: r277-beta-f1.6.0
+## Version: r277-beta-f1.7.0
 ## Author: enderneko
 ## X-Flavor: Camelot
-## SavedVariables: CellDB, CellDBBackup
+## SavedVariables: CellDB, CellDBBackup, CellProfiles
 ## AddonCompartmentFunc: Cell_OnAddonCompartmentClick
 ## IconTexture: Interface\AddOns\Cell\Media\icon.tga
 
@@ -18,6 +18,7 @@ Libs\LoadLibs.xml
 Core.lua
 Utils.lua
 Revise.lua
+Profile.lua
 Comm\LoadComm.xml
 Widgets\LoadWidgets.xml
 Defaults\LoadDefaults.xml

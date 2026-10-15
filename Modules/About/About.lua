@@ -541,6 +541,89 @@ local function CreateImportExportPane()
 end
 
 -------------------------------------------------
+-- Forever: Profile (Profile.lua)
+-------------------------------------------------
+local function CreateProfilePane()
+    local Profile = Cell.Profile
+    local profilePane = Cell.CreateTitledPane(aboutTab, L["Profiles"], 422, 50)
+    profilePane:SetPoint("TOPLEFT", 5, -650)
+
+    local profilDropdown = Cell.CreateDropdown(profilePane, 230)
+    profilDropdown:SetPoint("TOPLEFT", 5, -27)
+
+    -- Auswahl im Dropdown: nachfragen, dann wechseln (laedt neu)
+    local function ListeLaden()
+        local items = {}
+        for _, name in ipairs(Profile.Namen()) do
+            items[#items + 1] = {
+                ["text"] = name,
+                ["onClick"] = function()
+                    if name == Profile.Aktiv() then return end
+                    local popup = Cell.CreateConfirmPopup(aboutTab, 200, L["Switch to profile \"%s\"?"]:format(name) .. "\n|cFFB7B7B7" .. L["The UI will be reloaded."], function()
+                        Profile.Wechseln(name)
+                    end, function()
+                        profilDropdown:SetSelected(Profile.Aktiv())
+                    end, true)
+                    popup:SetPoint("BOTTOM", profilePane, "TOP", 0, 5)
+                end,
+            }
+        end
+        profilDropdown:SetItems(items)
+        profilDropdown:SetSelected(Profile.Aktiv())
+    end
+    ListeLaden()
+
+    local newBtn = Cell.CreateButton(profilePane, L["New"], "green-hover", {85, 20})
+    newBtn:SetPoint("TOPLEFT", profilDropdown, "TOPRIGHT", 5, 0)
+    newBtn:SetScript("OnClick", function()
+        local popup = Cell.CreateConfirmPopup(aboutTab, 200, L["New profile"] .. "\n|cFFB7B7B7" .. L["The UI will be reloaded."], function(self)
+            local name = strtrim(self.editBox:GetText())
+            local vorlage = self.dropdown1:GetSelected()
+            if vorlage == "" then vorlage = nil end
+            if not Profile.Neu(name, vorlage) then
+                F.Print(L["Invalid or existing profile name."])
+            end
+        end, nil, true, true, 1)
+        popup:SetPoint("BOTTOM", profilePane, "TOP", 0, 5)
+
+        local vorlagen = {{["text"] = L["Cell defaults"], ["value"] = ""}}
+        for _, name in ipairs(Profile.Namen()) do
+            vorlagen[#vorlagen + 1] = {["text"] = L["Copy of: %s"]:format(name), ["value"] = name}
+        end
+        popup.dropdown1:SetItems(vorlagen)
+        popup.dropdown1:SetSelectedItem(1)
+    end)
+    Cell.RegisterForCloseDropdown(newBtn)
+
+    local deleteBtn = Cell.CreateButton(profilePane, L["Delete"], "red-hover", {85, 20})
+    deleteBtn:SetPoint("TOPLEFT", newBtn, "TOPRIGHT", 5, 0)
+    deleteBtn:SetScript("OnClick", function()
+        local loeschbar = {}
+        for _, name in ipairs(Profile.Namen()) do
+            if name ~= Profile.STANDARD and name ~= Profile.Aktiv() then
+                local nutzer = Profile.Nutzer(name)
+                loeschbar[#loeschbar + 1] = {["text"] = #nutzer > 0 and ("%s (%d)"):format(name, #nutzer) or name, ["value"] = name}
+            end
+        end
+        if #loeschbar == 0 then
+            F.Print(L["No profile to delete (Standard and the active profile cannot be deleted)."])
+            return
+        end
+        local popup = Cell.CreateConfirmPopup(aboutTab, 200, L["Delete profile"] .. "\n|cFFB7B7B7" .. L["Characters using it switch to Standard."], function(self)
+            local name = self.dropdown1:GetSelected()
+            if Profile.Loeschen(name) then
+                F.Print(L["Profile deleted: %s."]:format(name))
+                ListeLaden()
+            end
+        end, nil, true, nil, 1)
+        popup:SetPoint("BOTTOM", profilePane, "TOP", 0, 5)
+        popup.dropdown1:SetItems(loeschbar)
+        popup.dropdown1:SetSelectedItem(1)
+    end)
+    Cell.RegisterForCloseDropdown(deleteBtn)
+end
+
+-------------------------------------------------
 -- functions
 -------------------------------------------------
 local init
@@ -555,6 +638,7 @@ local function ShowTab(tab)
             CreateTranslatorsPane()
             CreateLinksPane()
             CreateImportExportPane()
+            CreateProfilePane()
             CreateSupportersPane()
         end
         aboutTab:Show()

@@ -216,3 +216,26 @@ des Namens ist schwächer (60 %) und liegt gerade unter der Schrift statt hart
 schräg. Wirkt, wenn beim Namenstext „Schatten“ eingeschaltet ist.
 
 Der Bereich „Rahmen-Effekte“ heißt jetzt „Effekte“.
+
+## f1.7.0
+
+**Charakterbezogene Profile** (Über → Profile). Ein Profil umfasst alle
+Einstellungen von Cell; jeder Charakter nutzt eines.
+
+- Deine bisherigen Einstellungen sind das Profil **„Standard“** — nichts geht
+  verloren, alle Charaktere starten darauf.
+- **Neu:** Name eingeben, Vorlage wählen — *Cell-Vorgaben* (wie eine frische
+  Installation) oder *Kopie von* einem vorhandenen Profil. Der Charakter
+  wechselt sofort hinein.
+- **Wechseln:** Profil im Auswahlfeld wählen.
+- **Löschen:** nicht „Standard“ und nicht das aktive Profil; die Zahl in
+  Klammern zeigt, wie viele Charaktere es nutzen — sie fallen auf „Standard“
+  zurück.
+- Wechseln und Neuanlegen laden die Oberfläche neu, weil Cell beim Laden
+  alles aus den Einstellungen aufbaut.
+
+Technik (`Profile.lua`): neue accountweite SavedVariable `CellProfiles`.
+Cell arbeitet weiter mit `CellDB`; beim Laden (Core.lua, ADDON_LOADED) wird
+das Profil des Charakters nach `CellDB` getauscht. Jedes Profil steht genau
+einmal in der Datei, beim Ausloggen wird nichts getauscht. Import und
+Sicherung wiederherstellen wirken auf das aktive Profil.
