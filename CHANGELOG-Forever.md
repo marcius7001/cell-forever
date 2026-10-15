@@ -175,3 +175,15 @@ nichts vom alten Wert herübergleitet.
 **Neue Balkentextur „Cell Modern“:** fast flach, nach unten hin leicht
 dunkler (`Media/Rund/Balken.tga`, erzeugt von `Grafiken_erzeugen.py`).
 Ganz flach bleibt „Solid“.
+
+## f1.4.0
+
+**Neu: Glanzkante** — eine 1 Pixel helle Linie an der Oberkante des
+Lebensbalkens und darunter ein Schimmer, der zur Mitte hin ausläuft. Mit
+runden Ecken folgt sie der Rundung.
+
+**Eigener Bereich „Rahmen-Effekte“** unter dem Einheitenknopf-Stil mit allen
+drei Schaltern (Abgerundete Ecken, Schlagschatten, Glanzkante). Vorher
+standen zwei davon unter „Highlight Größe“ — bei Balken- oder Verlustfarbe
+„Farbschwellen“ wächst die linke Spalte dort aber um bis zu 50 Pixel und
+die Schalter wären über „Debuff Typ Farbe“ gerutscht.

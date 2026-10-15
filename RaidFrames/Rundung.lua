@@ -1,9 +1,10 @@
 --[[
-Abgerundete Ecken und Schlagschatten fuer die Einheitenknoepfe.
+Abgerundete Ecken, Schlagschatten und Glanzkante fuer die Einheitenknoepfe.
 
-Zwei Schalter unter Aussehen > Einheitenknopf-Stil, beide aus als Vorgabe:
+Drei Schalter unter Aussehen > Rahmen-Effekte, alle aus als Vorgabe:
     CellDB["appearance"]["roundedCorners"]   Ecken runden
     CellDB["appearance"]["frameShadow"]      weicher Schatten unter jedem Knopf
+    CellDB["appearance"]["glossEdge"]        helle Kante oben am Lebensbalken
 
 Technik wie in ForeverUnitFrames (Core/Corners.lua) und DandersUI
 (Round.lua), die beide auf diesem Client laufen: Masken und Texturen als
@@ -23,7 +24,9 @@ eigene Texturen, Masken und einen Schattenrahmen an:
   - Ziel- und Mouseover-Hervorhebung: derselbe Ring auf ihrem Rahmen
   - Schatten: eigener Rahmen eine Ebene unter dem Knopf, damit benachbarte
     Knoepfe ihn ueberdecken
-Solange beide Schalter aus sind, legt das Modul nichts an.
+  - Glanzkante: zwei Texturen auf dem Lebensbalken -- eine 1 Pixel helle
+    Linie an der Oberkante und ein Schimmer, der zur Mitte hin auslaeuft
+Solange alle Schalter aus sind, legt das Modul nichts an.
 ]]
 local _, Cell = ...
 ---@class CellUnitButtonFuncs
@@ -40,6 +43,8 @@ local VERSATZ = 2       -- Schatten nach unten versetzt
 local SCHATTEN_RAND_RUND = SCHATTEN + VERSATZ + RADIUS
 local SCHATTEN_RAND_ECKIG = SCHATTEN + VERSATZ
 local GEDEHNT = Enum.UITextureSliceMode.Stretched
+local GLANZ_LINIE = 0.35     -- Deckkraft der hellen Linie
+local GLANZ_SCHIMMER = 0.12  -- Deckkraft des Schimmers an der Oberkante
 
 -- Balken und Flaechen des Knopfes, die die Innenmaske bekommen. Bei
 -- StatusBars ist es deren Fuelltextur.
@@ -139,17 +144,30 @@ local function Teile(b)
     t.schatten:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", SCHATTEN, -(SCHATTEN + VERSATZ))
     t.schattenTextur = t.schatten:CreateTexture(nil, "BACKGROUND")
     t.schattenTextur:SetAllPoints()
+
+    local leben = b.widgets.healthBar
+    t.glanzLinie = leben:CreateTexture(nil, "OVERLAY")
+    t.glanzLinie:SetTexture(Cell.vars.whiteTexture)
+    t.glanzLinie:SetVertexColor(1, 1, 1, GLANZ_LINIE)
+    t.glanzLinie:SetPoint("TOPLEFT", leben, "TOPLEFT")
+    t.glanzLinie:SetPoint("TOPRIGHT", leben, "TOPRIGHT")
+    t.glanzSchimmer = leben:CreateTexture(nil, "OVERLAY")
+    t.glanzSchimmer:SetTexture(Cell.vars.whiteTexture)
+    t.glanzSchimmer:SetGradient("VERTICAL", CreateColor(1, 1, 1, 0), CreateColor(1, 1, 1, GLANZ_SCHIMMER))
+    t.glanzSchimmer:SetPoint("TOPLEFT", leben, "TOPLEFT")
+    t.glanzSchimmer:SetPoint("BOTTOMRIGHT", leben, "RIGHT")
     b._rundung = t
     return t
 end
 
--- Knopf: Innenmaske, Rahmenring, Schatten. Laeuft hinter B.UpdateBackdrop
+-- Knopf: Innenmaske, Rahmenring, Schatten, Glanzkante. Laeuft hinter B.UpdateBackdrop
 -- (dort setzt Cell den Rahmen samt Farbe neu) und hinter B.SetTexture.
 local function Knopf(b)
     knoepfe[b] = true
     local rund = CellDB["appearance"]["roundedCorners"]
     local schatten = CellDB["appearance"]["frameShadow"]
-    if not (rund or schatten or b._rundung) then return end
+    local glanz = CellDB["appearance"]["glossEdge"]
+    if not (rund or schatten or glanz or b._rundung) then return end
     local t = Teile(b)
 
     local rand = CELL_BORDER_SIZE == 0 and 0 or P.Scale(CELL_BORDER_SIZE)
@@ -180,6 +198,12 @@ local function Knopf(b)
     else
         t.schatten:Hide()
     end
+
+    t.glanzLinie:SetHeight(P.Scale(1))
+    t.glanzLinie:SetShown(glanz)
+    t.glanzSchimmer:SetShown(glanz)
+    Maskieren(t.glanzLinie, t.innen, maskeAn)
+    Maskieren(t.glanzSchimmer, t.innen, maskeAn)
 end
 
 -- Ziel- und Mouseover-Hervorhebung: Ring statt eckigem Rahmen. Bei positiver
