@@ -27,6 +27,7 @@
 
 local _, Cell = ...
 local F = Cell.funcs
+local P = Cell.pixelPerfectFuncs
 
 local A = {}
 Cell.auraNative = A
@@ -170,12 +171,14 @@ A.LayoutEintrag = LayoutEintrag
 local function Groesse(e, vorgabe)
     local v = vorgabe or 16
     local s = e and e["size"]
-    if type(s) ~= "table" then return v, v end
+    if type(s) ~= "table" then return P.Scale(v), P.Scale(v) end
     local b, h = s[1], s[2]
     if type(b) == "table" then b, h = b[1], b[2] end
     b = tonumber(b) or v
     h = tonumber(h) or b
-    return b, h
+    -- Auf ganze Bildschirmpixel runden wie Cells eigene Symbole (P.Size).
+    -- Sonst liegen Symbol und Rand zwischen Pixeln und wirken unscharf.
+    return P.Scale(b), P.Scale(h)
 end
 
 
@@ -195,6 +198,7 @@ local function Abstand(e)
     local s = e and e["spacing"]
     local x = (type(s) == "table" and tonumber(s[1])) or 0
     local y = (type(s) == "table" and tonumber(s[2])) or x
+    x, y = P.Scale(x), P.Scale(y)   -- auf Pixel, wie Groesse
     local _, _, _, waagerecht = Fluss(e and e["orientation"])
     if waagerecht then
         return { laengs = x, quer = y, x = x, y = y }
@@ -474,14 +478,19 @@ local function KnopfBauen(knopf, breite, hoehe, c)
     -- Cells Haken "Tooltip anzeigen".
     pcall(function() knopf:SetMouseMotionEnabled(c and c._tooltip or false) end)
 
+    -- Rand genau 1 Bildschirmpixel, nicht 1 UI-Einheit
+    local px = P.Scale(1)
     local rand = knopf:CreateTexture(nil, "BACKGROUND")
-    rand:SetPoint("TOPLEFT", -1, 1)
-    rand:SetPoint("BOTTOMRIGHT", 1, -1)
+    rand:SetPoint("TOPLEFT", -px, px)
+    rand:SetPoint("BOTTOMRIGHT", px, -px)
     rand:SetColorTexture(0, 0, 0, 1)
 
+    -- Zuschnitt wie Cells eigene Symbole (F.GetTexCoord): 12 % Rand weg und
+    -- bei nicht quadratischen Symbolen das Seitenverhaeltnis ausgeglichen.
     local symbol = knopf:CreateTexture(nil, "ARTWORK")
     symbol:SetAllPoints(knopf)
-    symbol:SetTexCoord(0.12, 0.88, 0.12, 0.88)
+    symbol:SetTexCoord(unpack(F.GetTexCoord(gb, gh)))
+    knopf._cellSymbol = symbol
     pcall(knopf.SetIcon, knopf, symbol)
 
     local ok, cd = pcall(CreateFrame, "Cooldown", nil, knopf, "CooldownFrameTemplate")
@@ -1035,8 +1044,11 @@ local function Einrichten(c, button, e, symB, symH, abstand, anzahl)
 
     pcall(function()
         c:ClearAllPoints()
+        -- Versatz auf Pixel gerundet (wie Cells P.Point); dx/dy koennen bei
+        -- mittiger Verankerung halbe Symbolbreiten sein
         c:SetPoint(flowEcke, anker, (pos and pos[3]) or "TOPLEFT",
-                   ((pos and pos[4]) or 0) + dx, ((pos and pos[5]) or 0) + dy)
+                   P.Scale((pos and pos[4]) or 0) + P.Scale(dx),
+                   P.Scale((pos and pos[5]) or 0) + P.Scale(dy))
     end)
 
     if c.SetFlowLayoutAnchorPoint then
@@ -1670,6 +1682,9 @@ function A.Aktualisieren()
             if c._knoepfe then
                 for _, k in ipairs(c._knoepfe) do
                     pcall(function() k:SetSize(breite, hoehe) end)
+                    if k._cellSymbol then
+                        k._cellSymbol:SetTexCoord(unpack(F.GetTexCoord(breite, hoehe)))
+                    end
                     pcall(function() k:SetMouseMotionEnabled(c._tooltip) end)
                 end
             end

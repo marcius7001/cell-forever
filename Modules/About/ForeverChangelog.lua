@@ -7,6 +7,10 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.8.2</h1>
+        <p>• Schärfere Aurensymbole. Die nativen Symbole (RaidFrames/AuraNative.lua) bekamen Größe, Abstand und Versatz in UI-Einheiten, der Rand lag 1 Einheit daneben. Liegt das zwischen zwei Bildschirmpixeln, verteilt der Client das Bild auf Nachbarpixel — sichtbar an einem Rand, der oben 2 und sonst 1 Pixel dick war. Jetzt wird alles auf ganze Pixel gerundet wie bei Cells eigenen Symbolen (P.Scale), der Rand ist genau 1 Pixel.</p>
+        <p>• Zuschnitt der Symbole über Cells F.GetTexCoord: gleicher Rand wie bisher (12 %), aber bei nicht quadratischen Symbolen ohne Verzerrung.</p>
+        <br/>
         <h1>f1.8.1</h1>
         <p>• Änderungsprotokoll: Umlaute repariert. Cell setzt den Fließtext dort in einer chinesischen Schrift, der ä, ö, „ und • fehlen. Jetzt nimmt das Fenster Cells Inter-Schrift; alle Sonderzeichen des Protokolls sind darin enthalten (geprüft an der Zeichentabelle der Schriftdatei).</p>
         <br/>
