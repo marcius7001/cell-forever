@@ -402,3 +402,15 @@ hinausragen oder andere Elemente überdecken.
   Buff-Überwachung“ und „Diese Einstellungen gelten je Spezialisierung“.
   Zweiter Prüflauf mit `/fdiag texte`: sonst keine abgeschnittenen oder
   überdeckten Texte mehr.
+
+## f1.14.0
+
+- **Aggro (blinken) einstellbar:** Indikatoren → Aggro (blinken) hat jetzt
+  *Effekt* und *Tempo* (25–300 %).
+  - **Blinken** — Cells bisheriges Verhalten (Vorgabe).
+  - **Pulsieren** — weiches Ein- und Ausblenden hin und zurück.
+  - **Lauflicht** — wie das Auge der Zylonen: ein weich auslaufender
+    Fleck gleitet in einer dunklen Leiste hin und her, beides in der
+    Bedrohungsfarbe. Am besten breit und flach einstellen (z. B. 60 × 4).
+  Gespeichert je Layout als `aggroEffect`; ohne Eintrag bleibt alles wie
+  bisher. Animationen mit denselben Bausteinen wie Cells Aktionen.

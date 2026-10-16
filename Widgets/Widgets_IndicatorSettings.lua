@@ -3219,6 +3219,52 @@ local function CreateSetting_NameClassColors(parent)
     return widget
 end
 
+-- Forever: Effekt und Tempo des Aggro-Blinkens (Indicators/Built-in.lua,
+-- aggroBlink:SetEffect). Wert: {Effekt, Tempo in %}.
+local function CreateSetting_AggroEffect(parent)
+    local widget
+
+    if not settingWidgets["aggroEffect"] then
+        widget = Cell.CreateFrame("CellIndicatorSettings_AggroEffect", parent, 240, 50)
+        settingWidgets["aggroEffect"] = widget
+
+        local function Melden()
+            widget.func({widget.effekt:GetSelected() or "blink", widget.tempo:GetValue()})
+        end
+
+        widget.effekt = Cell.CreateDropdown(widget, 110)
+        widget.effekt:SetPoint("TOPLEFT", 5, -20)
+        widget.effekt:SetItems({
+            {["text"] = L["Blink"], ["value"] = "blink", ["onClick"] = Melden},
+            {["text"] = L["Pulse"], ["value"] = "pulse", ["onClick"] = Melden},
+            {["text"] = L["Scanner"], ["value"] = "scanner", ["onClick"] = Melden},
+        })
+
+        local text = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+        text:SetPoint("BOTTOMLEFT", widget.effekt, "TOPLEFT", 0, 1)
+        text:SetText(L["Effect"])
+
+        widget.tempo = Cell.CreateSlider(L["Speed"], widget, 25, 300, 110, 5, nil, Melden, true)
+        widget.tempo:SetPoint("TOPLEFT", widget.effekt, "TOPRIGHT", 25, 0)
+
+        -- callback
+        function widget:SetFunc(func)
+            widget.func = func
+        end
+
+        -- show db value (nil = Cells Blinken mit 100 %)
+        function widget:SetDBValue(wert)
+            widget.effekt:SetSelectedValue(wert and wert[1] or "blink")
+            widget.tempo:SetValue(wert and wert[2] or 100)
+        end
+    else
+        widget = settingWidgets["aggroEffect"]
+    end
+
+    widget:Show()
+    return widget
+end
+
 local function CreateSetting_PowerColor(parent)
     local widget
 
@@ -6841,6 +6887,7 @@ local builders = {
     ["customColors"] = CreateSetting_CustomColors,
     ["color-class"] = CreateSetting_ClassColor,
     ["nameClassColors"] = CreateSetting_NameClassColors,
+    ["aggroEffect"] = CreateSetting_AggroEffect,
     ["color-power"] = CreateSetting_PowerColor,
     ["statusColors"] = CreateSetting_StatusColors,
     ["duration"] = CreateSetting_Duration,

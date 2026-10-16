@@ -396,6 +396,10 @@ local function HandleIndicators(b)
         if t["speed"] then
             indicator:SetSpeed(t["speed"])
         end
+        -- Forever: Effekt und Tempo des Aggro-Blinkens (nil = Cells Blinken)
+        if t["indicatorName"] == "aggroBlink" then
+            indicator:SetEffect(t["aggroEffect"])
+        end
         -- privateAuraOptions
         if t["privateAuraOptions"] then
             indicator:UpdateOptions(t["privateAuraOptions"])
@@ -730,6 +734,10 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             F.IterateAllUnitButtons(function(b)
                 local indicator = b.indicators[indicatorName]
                 indicator:SetThickness(value)
+            end, true)
+        elseif setting == "aggroEffect" then
+            F.IterateAllUnitButtons(function(b)
+                b.indicators[indicatorName]:SetEffect(value)
             end, true)
         elseif setting == "height" then
             F.IterateAllUnitButtons(function(b)

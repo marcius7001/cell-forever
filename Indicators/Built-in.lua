@@ -2197,6 +2197,17 @@ end
 -------------------------------------------------
 -- aggro blink
 -------------------------------------------------
+-- Forever: Effekt und Tempo einstellbar, gespeichert als
+-- aggroEffect = {Effekt, Tempo in %} (fehlt es: Cells Blinken, 100 %)
+--   blink    Cells Blinken: an, dann ausblenden
+--   pulse    weiches Pulsieren hin und zurueck
+--   scanner  Lauflicht wie das Auge der Zylonen: ein heller Fleck gleitet
+--            in einer dunklen Leiste hin und her -- am besten breit und
+--            flach einstellen (z. B. 60 x 4)
+-- Animationen wie in Indicators/Actions.lua (Translation, IN_OUT, Verlauf)
+-- und Widgets/Animation.lua (BOUNCE).
+local AGGRO_DAUER = {blink = 0.5, pulse = 0.6, scanner = 0.8} -- Sekunden bei 100 %
+
 function I.CreateAggroBlink(parent)
     local aggroBlink = CreateFrame("Frame", parent:GetName().."AggroBlink", parent.widgets.indicatorFrame, "BackdropTemplate")
     parent.indicators.aggroBlink = aggroBlink
@@ -2206,7 +2217,10 @@ function I.CreateAggroBlink(parent)
     aggroBlink:SetBackdropColor(1, 0, 0, 1)
     aggroBlink:SetBackdropBorderColor(0, 0, 0, 1)
     aggroBlink:Hide()
+    aggroBlink.art = "blink"
+    aggroBlink.farbe = {1, 0, 0}
 
+    -- blinken / pulsieren: Deckkraft des ganzen Indikators
     local blink = aggroBlink:CreateAnimationGroup()
     aggroBlink.blink = blink
     blink:SetLooping("REPEAT")
@@ -2217,16 +2231,94 @@ function I.CreateAggroBlink(parent)
     alpha:SetToAlpha(0)
     alpha:SetDuration(0.5)
 
-    aggroBlink:SetScript("OnShow", function(self)
-        self.blink:Play()
-    end)
+    -- Lauflicht: Auge aus zwei Verlaufshaelften, gleitet in der Leiste hin und her
+    local auge = CreateFrame("Frame", nil, aggroBlink)
+    auge:Hide()
+    local links = auge:CreateTexture(nil, "ARTWORK")
+    links:SetTexture(Cell.vars.whiteTexture)
+    links:SetPoint("TOPLEFT")
+    links:SetPoint("BOTTOMRIGHT", auge, "BOTTOM")
+    local rechts = auge:CreateTexture(nil, "ARTWORK")
+    rechts:SetTexture(Cell.vars.whiteTexture)
+    rechts:SetPoint("TOPLEFT", auge, "TOP")
+    rechts:SetPoint("BOTTOMRIGHT")
+
+    local lauf = auge:CreateAnimationGroup()
+    lauf:SetLooping("BOUNCE")
+    local weg = lauf:CreateAnimation("Translation")
+    weg:SetSmoothing("IN_OUT")
+
+    -- Auge und Weg passend zur Groesse der Leiste
+    local function Formen()
+        local w, h = aggroBlink:GetSize()
+        local rand = P.Scale(1)
+        local innen = math.max(1, w - 2 * rand)
+        local breite = math.min(innen, math.max(h * 2, w * 0.25))
+        auge:ClearAllPoints()
+        auge:SetPoint("TOPLEFT", rand, -rand)
+        auge:SetPoint("BOTTOMLEFT", rand, rand)
+        auge:SetWidth(breite)
+        weg:SetOffset(innen - breite, 0)
+    end
+
+    local function Farben()
+        local r, g, b = unpack(aggroBlink.farbe)
+        if aggroBlink.art == "scanner" then
+            aggroBlink:SetBackdropColor(r * 0.15, g * 0.15, b * 0.15, 0.9)
+            links:SetGradient("HORIZONTAL", CreateColor(r, g, b, 0), CreateColor(r, g, b, 1))
+            rechts:SetGradient("HORIZONTAL", CreateColor(r, g, b, 1), CreateColor(r, g, b, 0))
+        else
+            aggroBlink:SetBackdropColor(r, g, b)
+        end
+    end
+
+    local function Starten()
+        if aggroBlink.art == "scanner" then lauf:Play() else blink:Play() end
+    end
+
+    aggroBlink:SetScript("OnShow", Starten)
 
     aggroBlink:SetScript("OnHide", function(self)
         self.blink:Stop()
+        lauf:Stop()
     end)
 
+    -- OnSizeChanged gehoert dem Backdrop -- nur anhaengen
+    aggroBlink:HookScript("OnSizeChanged", function()
+        if aggroBlink.art ~= "scanner" then return end
+        Formen()
+        if lauf:IsPlaying() then
+            lauf:Stop()
+            lauf:Play()
+        end
+    end)
+
+    function aggroBlink:SetEffect(effekt)
+        local art = effekt and AGGRO_DAUER[effekt[1]] and effekt[1] or "blink"
+        local tempo = math.max(0.1, ((effekt and effekt[2]) or 100) / 100)
+        local dauer = AGGRO_DAUER[art] / tempo
+        aggroBlink.art = art
+        blink:Stop()
+        lauf:Stop()
+        if art == "scanner" then
+            auge:Show()
+            weg:SetDuration(dauer)
+            Formen()
+        else
+            auge:Hide()
+            local puls = art == "pulse"
+            blink:SetLooping(puls and "BOUNCE" or "REPEAT")
+            alpha:SetToAlpha(puls and 0.15 or 0)
+            alpha:SetSmoothing(puls and "IN_OUT" or "NONE")
+            alpha:SetDuration(dauer)
+        end
+        Farben()
+        if aggroBlink:IsVisible() then Starten() end
+    end
+
     function aggroBlink:ShowAggro(r, g, b)
-        aggroBlink:SetBackdropColor(r, g, b)
+        aggroBlink.farbe[1], aggroBlink.farbe[2], aggroBlink.farbe[3] = r, g, b
+        Farben()
         aggroBlink:Show()
     end
 
@@ -2234,8 +2326,9 @@ function I.CreateAggroBlink(parent)
         P.Resize(aggroBlink)
         P.Repoint(aggroBlink)
         aggroBlink:SetBackdrop({bgFile = Cell.vars.whiteTexture, edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
-        aggroBlink:SetBackdropColor(1, 0, 0, 1)
         aggroBlink:SetBackdropBorderColor(0, 0, 0, 1)
+        Farben()
+        if aggroBlink.art == "scanner" then Formen() end
     end
 end
 

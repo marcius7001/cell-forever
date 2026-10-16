@@ -638,6 +638,10 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                         P.Size(indicator, t["size"][1], t["size"][2])
                     end
                 end
+                -- Forever: Effekt des Aggro-Blinkens
+                if t["indicatorName"] == "aggroBlink" then
+                    indicator:SetEffect(t["aggroEffect"])
+                end
                 -- update thickness
                 if t["thickness"] then
                     indicator:SetThickness(t["thickness"])
@@ -851,6 +855,8 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
         elseif setting == "size-border" then
             P.Size(indicator, value[1], value[2])
             indicator:SetBorder(value[3])
+        elseif setting == "aggroEffect" then
+            indicator:SetEffect(value)
         elseif setting == "thickness" then
             indicator:SetThickness(value)
             if indicatorName == "healthThresholds" then
@@ -1569,7 +1575,7 @@ if Cell.isRetail or Cell.isMists then
         ["readyCheckIcon"] = {"enabled", "size-square", "position", "frameLevel"},
         ["playerRaidIcon"] = {"enabled", "size-square", "alpha", "position", "frameLevel"},
         ["targetRaidIcon"] = {"enabled", "size-square", "alpha", "position", "frameLevel"},
-        ["aggroBlink"] = {"enabled", "size", "position", "frameLevel"},
+        ["aggroBlink"] = {"enabled", "aggroEffect", "size", "position", "frameLevel"},
         ["aggroBorder"] = {"enabled", "thickness", "frameLevel"},
         ["aggroBar"] = {"enabled", "size", "position", "frameLevel"},
         ["shieldBar"] = {"enabled", "checkbutton:onlyShowOvershields", "color-alpha", "height", "shieldBarPosition", "frameLevel"},
@@ -1613,7 +1619,7 @@ elseif Cell.isCata or Cell.isWrath then
         ["readyCheckIcon"] = {"enabled", "size-square", "position", "frameLevel"},
         ["playerRaidIcon"] = {"enabled", "size-square", "alpha", "position", "frameLevel"},
         ["targetRaidIcon"] = {"enabled", "size-square", "alpha", "position", "frameLevel"},
-        ["aggroBlink"] = {"enabled", "size", "position", "frameLevel"},
+        ["aggroBlink"] = {"enabled", "aggroEffect", "size", "position", "frameLevel"},
         ["aggroBorder"] = {"enabled", "thickness", "frameLevel"},
         ["aggroBar"] = {"enabled", "size", "position", "frameLevel"},
         ["shieldBar"] = {"enabled", "checkbutton:onlyShowOvershields", "color-alpha", "height", "shieldBarPosition", "frameLevel"},
@@ -1651,7 +1657,7 @@ elseif Cell.isVanilla or Cell.isTBC then
         ["readyCheckIcon"] = {"enabled", "size-square", "position", "frameLevel"},
         ["playerRaidIcon"] = {"enabled", "size-square", "alpha", "position", "frameLevel"},
         ["targetRaidIcon"] = {"enabled", "size-square", "alpha", "position", "frameLevel"},
-        ["aggroBlink"] = {"enabled", "size", "position", "frameLevel"},
+        ["aggroBlink"] = {"enabled", "aggroEffect", "size", "position", "frameLevel"},
         ["aggroBorder"] = {"enabled", "thickness", "frameLevel"},
         ["aggroBar"] = {"enabled", "size", "position", "frameLevel"},
         ["aoeHealing"] = {"|cffb7b7b7"..L["Display a gradient texture when the unit receives a heal from your certain healing spells."], "enabled", "builtInAoEHealings", "customAoEHealings", "color", "height"},

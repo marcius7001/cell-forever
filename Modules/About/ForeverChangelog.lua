@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.14.0</h1>
+        <p>• Aggro (blinken) einstellbar: Indikatoren &gt; Aggro (blinken) hat jetzt Effekt und Tempo (25–300 %).</p>
+        <p>• Blinken — Cells bisheriges Verhalten (Vorgabe).</p>
+        <p>• Pulsieren — weiches Ein- und Ausblenden hin und zurück.</p>
+        <p>• Lauflicht — wie das Auge der Zylonen: ein weich auslaufender Fleck gleitet in einer dunklen Leiste hin und her, beides in der Bedrohungsfarbe. Am besten breit und flach einstellen (z. B. 60 × 4). Gespeichert je Layout als aggroEffect; ohne Eintrag bleibt alles wie bisher. Animationen mit denselben Bausteinen wie Cells Aktionen.</p>
+        <br/>
         <h1>f1.13.2</h1>
         <p>• Schnellhilfe / Schnellzauber: Der Hinweis oben lief über den Rand des Bereichs hinaus. Jetzt „Tasten für schnelles Zaubern und Buff-Überwachung“ und „Diese Einstellungen gelten je Spezialisierung“. Zweiter Prüflauf mit /fdiag texte: sonst keine abgeschnittenen oder überdeckten Texte mehr.</p>
         <br/>
