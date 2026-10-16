@@ -36,11 +36,13 @@ end
 -- runden Ecken und Schatten (Grafiken aus Media/Rund).
 --
 -- Ist ein Reiter hoeher, als der Bildschirm erlaubt, scrollt er mit dem
--- Mausrad. Er liegt dazu in "ansicht", die oben und unten abschneidet, nach
--- rechts aber Platz laesst: Aussehen, Indikatoren, Layouts, Raid-Debuffs und
--- Ueber legen Vorschauen RECHTS neben das Fenster, an den Reiter verankert.
+-- Mausrad. Er liegt dazu in "ansicht", die oben und unten abschneidet, zu
+-- den Seiten aber Platz laesst: Aussehen, Indikatoren, Layouts, Raid-Debuffs
+-- und Ueber legen Vorschauen RECHTS neben das Fenster, Layouts zusaetzlich
+-- eine LINKS neben die Seitenleiste -- alle an den Reiter verankert.
 -- Abgeschnitten wird nur, solange gescrollt wird.
 local SEITE = 140          -- Breite der Seitenleiste
+Cell.vars.optionsSidebarWidth = SEITE   -- fuer Vorschauen links neben dem Fenster (Layouts.lua)
 local KOPF = 52            -- Hoehe der Kopfzeile
 local KNOPF_H = 30         -- Hoehe eines Reiterknopfes
 local RAND_UNTEN = 60      -- Abstand zum Bildschirmrand beim Begrenzen
@@ -407,9 +409,9 @@ end
 
 local function AnsichtBauen()
     ansicht = CreateFrame("Frame", nil, optionsFrame)
-    ansicht:SetPoint("TOPLEFT")
-    ansicht:SetPoint("BOTTOMLEFT")
-    ansicht:SetWidth(P.Scale(432 + 1200))
+    ansicht:SetPoint("TOPLEFT", -P.Scale(800), 0)
+    ansicht:SetPoint("BOTTOMLEFT", -P.Scale(800), 0)
+    ansicht:SetWidth(P.Scale(800 + 432 + 1200))
     ansicht:SetFrameLevel(optionsFrame:GetFrameLevel() + 1)
 
     for _, name in pairs(REITER) do

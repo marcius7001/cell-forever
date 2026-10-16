@@ -7,6 +7,9 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.12.1</h1>
+        <p>• Layouts: Die Vorschau lag links neben dem Fenster — genau dort, wo jetzt die Seitenleiste sitzt. Sie steht jetzt links an der Seitenleiste vorbei, und der Scrollbereich lässt auch links Platz, damit sie beim Scrollen nicht abgeschnitten wird.</p>
+        <br/>
         <h1>f1.12.0</h1>
         <p>Neues Einstellungsfenster, Teil 1a: Aufbau.</p>
         <p>• Seitenleiste links mit allen Bereichen (statt zwei Reihen Reiter oben); der aktive Bereich mit Akzentstrich. Oben „Cell“ und die Version, unten das aktive Profil — ein Klick darauf öffnet „Über“.</p>

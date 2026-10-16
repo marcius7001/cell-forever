@@ -22,7 +22,8 @@ local previewButton
 local function CreatePreviewButton()
     previewButton = CreateFrame("Button", "CellLayoutsPreviewButton", layoutsTab, "CellPreviewButtonTemplate")
     B.UpdateBackdrop(previewButton)
-    previewButton:SetPoint("TOPRIGHT", layoutsTab, "TOPLEFT", -5, -20)
+    -- Forever: links an der Seitenleiste des Einstellungsfensters vorbei
+    previewButton:SetPoint("TOPRIGHT", layoutsTab, "TOPLEFT", -5 - (Cell.vars.optionsSidebarWidth or 0), -20)
     previewButton:UnregisterAllEvents()
     previewButton:SetScript("OnEnter", nil)
     previewButton:SetScript("OnLeave", nil)

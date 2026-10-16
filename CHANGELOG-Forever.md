@@ -339,3 +339,10 @@ gingen beide nur über die Code-Schnipsel (`CELL_BORDER_COLOR`,
 - „Utilities“ heißt auf Deutsch jetzt „Werkzeuge“.
 
 Teil 1b (Schieber, Auswahlfelder, Häkchen und Knöpfe im neuen Look) folgt.
+
+## f1.12.1
+
+- **Layouts:** Die Vorschau lag links neben dem Fenster — genau dort, wo
+  jetzt die Seitenleiste sitzt. Sie steht jetzt links an der Seitenleiste
+  vorbei, und der Scrollbereich lässt auch links Platz, damit sie beim
+  Scrollen nicht abgeschnitten wird.
