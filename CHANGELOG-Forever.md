@@ -414,3 +414,13 @@ hinausragen oder andere Elemente überdecken.
     Bedrohungsfarbe. Am besten breit und flach einstellen (z. B. 60 × 4).
   Gespeichert je Layout als `aggroEffect`; ohne Eintrag bleibt alles wie
   bisher. Animationen mit denselben Bausteinen wie Cells Aktionen.
+
+## f1.15.0
+
+- **Indikatoren in der Vorschau ziehen:** Den gewählten Indikator mit
+  gedrückter linker Maustaste direkt auf dem Vorschauknopf verschieben.
+  Es ändern sich die Versätze X/Y (beim Statustext nur Y), Anker und Bezug
+  bleiben. Während des Ziehens folgt die Vorschau, beim Loslassen wird
+  gespeichert — die Regler zeigen die neuen Werte, alle Rahmen übernehmen
+  sie. Die Skalierung der Vorschau wird eingerechnet, Grenzen wie bei den
+  Reglern (-150 bis 150).

@@ -1691,6 +1691,85 @@ if Cell.isMidnight and indicatorSettings and indicatorSettings["aoeHealing"] the
         .. L["The combat log API this indicator relies on was removed."]
 end
 
+-------------------------------------------------
+-- Forever: Indikator in der Vorschau ziehen
+-------------------------------------------------
+-- Mit gedrueckter linker Maustaste verschiebt man den gewaehlten Indikator
+-- direkt in der Vorschau. Es aendern sich nur die Versaetze (X/Y, beim
+-- Statustext nur Y); Anker und Bezug bleiben. Waehrend des Ziehens folgt nur
+-- die Vorschau, beim Loslassen wird gespeichert wie bei den Schiebereglern
+-- (Einstellung, Regler und alle Rahmen).
+local ziehen = {}   -- widget, name: Positions-Einstellung des gewaehlten Indikators
+
+local function ZiehenMoeglich(pos, name)
+    if type(pos) ~= "table" then return false end
+    if name == "statusText" then return type(pos[2]) == "number" end
+    return type(pos[4]) == "number" and type(pos[5]) == "number"
+end
+
+local function ZiehPosition(start, dx, dy, name)
+    local pos = F.Copy(start)
+    local function Klemmen(v) return math.max(-150, math.min(150, v)) end
+    if name == "statusText" then
+        pos[2] = Klemmen(start[2] + dy)
+    else
+        pos[4] = Klemmen(start[4] + dx)
+        pos[5] = Klemmen(start[5] + dy)
+    end
+    return pos
+end
+
+local function ZiehflaecheAnlegen()
+    local flaeche = CreateFrame("Frame", nil, previewButton)
+    flaeche:SetAllPoints(previewButton)
+    flaeche:SetFrameLevel(previewButton:GetFrameLevel() + 100)
+    flaeche:EnableMouse(true)
+
+    flaeche:SetScript("OnEnter", function(self)
+        if not ziehen.widget then return end
+        CellTooltip:SetOwner(self, "ANCHOR_NONE")
+        CellTooltip:SetPoint("BOTTOMLEFT", previewButtonBG, "TOPLEFT", 0, 3)
+        CellTooltip:AddLine(L["Drag to move the selected indicator"])
+        CellTooltip:Show()
+    end)
+    flaeche:SetScript("OnLeave", function()
+        CellTooltip:Hide()
+    end)
+
+    local function Loslassen(self)
+        if not self.ziehen then return end
+        local z = self.ziehen
+        self.ziehen = nil
+        self:SetScript("OnUpdate", nil)
+        if z.pos ~= z.start and ziehen.widget then
+            ziehen.widget.func(z.pos)
+            ziehen.widget:SetDBValue(z.pos)
+        end
+    end
+
+    flaeche:SetScript("OnMouseDown", function(self, knopf)
+        if knopf ~= "LeftButton" or not ziehen.widget then return end
+        local t = currentLayoutTable["indicators"][selected]
+        if not t or t["indicatorName"] ~= ziehen.name or not ZiehenMoeglich(t["position"], ziehen.name) then return end
+        CellTooltip:Hide()
+        local x, y = GetCursorPosition()
+        local skala = self:GetEffectiveScale()
+        local z = {start = F.Copy(t["position"])}
+        z.pos = z.start
+        self.ziehen = z
+        self:SetScript("OnUpdate", function()
+            local cx, cy = GetCursorPosition()
+            local neu = ZiehPosition(z.start, math.floor((cx - x) / skala + 0.5), math.floor((cy - y) / skala + 0.5), ziehen.name)
+            if neu[2] ~= z.pos[2] or neu[4] ~= z.pos[4] or neu[5] ~= z.pos[5] then
+                z.pos = neu
+                UpdateIndicators(currentLayout, ziehen.name, "position", neu)
+            end
+        end)
+    end)
+    flaeche:SetScript("OnMouseUp", Loslassen)
+    flaeche:SetScript("OnHide", Loslassen)
+end
+
 local function ShowIndicatorSettings(id)
     -- if selected == id then return end
 
@@ -1760,6 +1839,7 @@ local function ShowIndicatorSettings(id)
     end
 
     local widgets = Cell.CreateIndicatorSettings(settingsFrame.scrollFrame.content, settingsTable)
+    ziehen.widget, ziehen.name = nil, indicatorName
 
     local last
     for i, w in pairs(widgets) do
@@ -1778,6 +1858,7 @@ local function ShowIndicatorSettings(id)
         if currentSetting == "customColors" or currentSetting == "overlayColors" or currentSetting == "blockColors" then currentSetting = "colors" end
         if currentSetting == "size-square" or currentSetting == "size-normal-big" then currentSetting = "size" end
         if currentSetting == "statusPosition" or currentSetting == "position-noHCenter" or currentSetting == "shieldBarPosition" then currentSetting = "position" end
+        if currentSetting == "position" then ziehen.widget = w end
         if currentSetting == "barOrientation" then currentSetting = "orientation" end
         if currentSetting == "durationVisibility" then currentSetting = "showDuration" end
         if currentSetting == "powerFormat" then currentSetting = "format" end
@@ -2296,6 +2377,7 @@ local function ShowTab(tab)
         if not init then
             init = true
             CreatePreviewButton()
+            ZiehflaecheAnlegen()
             CreateLayoutPane()
             CreateSyncPane()
             CreateListPane()

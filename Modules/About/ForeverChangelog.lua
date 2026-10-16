@@ -7,6 +7,9 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.15.0</h1>
+        <p>• Indikatoren in der Vorschau ziehen: Den gewählten Indikator mit gedrückter linker Maustaste direkt auf dem Vorschauknopf verschieben. Es ändern sich die Versätze X/Y (beim Statustext nur Y), Anker und Bezug bleiben. Während des Ziehens folgt die Vorschau, beim Loslassen wird gespeichert — die Regler zeigen die neuen Werte, alle Rahmen übernehmen sie. Die Skalierung der Vorschau wird eingerechnet, Grenzen wie bei den Reglern (-150 bis 150).</p>
+        <br/>
         <h1>f1.14.0</h1>
         <p>• Aggro (blinken) einstellbar: Indikatoren &gt; Aggro (blinken) hat jetzt Effekt und Tempo (25–300 %).</p>
         <p>• Blinken — Cells bisheriges Verhalten (Vorgabe).</p>
