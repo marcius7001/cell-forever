@@ -291,7 +291,7 @@ local function CreateSRPane()
     ---------------------------------------------------------------------------------
 
     -- spells -----------------------------------------------------------------------
-    srSpellsDD = Cell.CreateDropdown(srPane, 268)
+    srSpellsDD = Cell.CreateDropdown(srPane, 255)
     srSpellsDD:SetPoint("TOPLEFT", srResponseDD, "BOTTOMLEFT", 0, -37)
 
     srSpellsText = srPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
@@ -300,7 +300,7 @@ local function CreateSRPane()
     ---------------------------------------------------------------------------------
 
     -- create -----------------------------------------------------------------------
-    srAddBtn = Cell.CreateButton(srPane, L["Add"], "green-hover", {65, 20}, nil, nil, nil, nil, nil,
+    srAddBtn = Cell.CreateButton(srPane, L["Add"], "green-hover", {78, 20}, nil, nil, nil, nil, nil,
         L["Add new spell"], L["[Alt+LeftClick] to edit"], L["The spell is required to apply a buff on the target"], L["SpellId and BuffId are the same in most cases"])
     srAddBtn:SetPoint("TOPLEFT", srSpellsDD, "TOPRIGHT", 7, 0)
     srAddBtn:SetScript("OnUpdate", function(self, elapsed)

@@ -346,3 +346,42 @@ Teil 1b (Schieber, Auswahlfelder, Häkchen und Knöpfe im neuen Look) folgt.
   jetzt die Seitenleiste sitzt. Sie steht jetzt links an der Seitenleiste
   vorbei, und der Scrollbereich lässt auch links Platz, damit sie beim
   Scrollen nicht abgeschnitten wird.
+
+## f1.13.0
+
+**Neues Einstellungsfenster, Teil 1b: Bedienelemente.**
+
+- **Knöpfe, Eingabefelder, Auswahllisten und Bildlaufleisten** mit runden
+  Ecken und feinem 1-Pixel-Rand, Grund leicht bläulich passend zur Hülle.
+  Gebaut zentral in `Widgets/Widgets.lua` mit denselben Masken wie die
+  Einheitenknöpfe (`Media/Rund`); Cells Farbaufrufe (Hover, Auswahl,
+  Gruppen) wirken weiter. Sichere Knöpfe bleiben unverändert.
+- **Auswahllisten:** ein einziges rundes Feld mit schlankem Pfeil statt
+  Kasten mit Extra-Knopf; beim Zeigen leuchtet der Rand in Akzentfarbe.
+- **Kontrollkästchen:** angehakt in Akzentfarbe gefüllt mit weißem Haken.
+- **Schieberegler:** schmale runde Spur, der Teil bis zum Wert in
+  Akzentfarbe, runder weißer Griff.
+- Neue Grafiken `Haken.tga` und `Pfeil.tga`, erzeugt von
+  `Media/Rund/Grafiken_erzeugen.py`.
+
+**Eigene Namensfarbe je Klasse.** Indikatoren → Namenstext → „Eigene Farbe
+je Klasse“: für einzelne Klassen eine eigene Schriftfarbe, die Vorrang vor
+der normalen Farbe hat — etwa dunkle Schrift für Priester auf weißem
+Balken. Nur für Spieler; offline, bezaubert oder im Fahrzeug gilt weiter
+Cells Farbe. Gespeichert je Layout.
+
+**Deutsche Texte vollständig lesbar.** Gemessen im Spiel mit
+`/fdiag texte` (!ForeverDiag): Schriften, die gekürzt sind, über ihre Karte
+hinausragen oder andere Elemente überdecken.
+
+- Kürzere Übersetzungen, u. a. „Blizzard-Gruppe verbergen“, „Eigene
+  Spitznamen“, „Abstand X/Y“, „Gruppenabstand“, „Schlachtzug Welt“,
+  „Trennzeichen“, „Nur von mir bannbare Debuffs“, „Zeitlimit“,
+  „Zurücksetzen“; Indikatorliste z. B. „LP-Schwellen“, „Externe CDs“,
+  „Defensiv-CDs“, „Marker (Spieler)“, „Fehlende Buffs“; Zusammensetzungen
+  wie „Kampfsymbol“, „Namenstext“. Tippfehler „Spezalisierung“ behoben.
+- Breiter, wo Kürzen nicht reichte: „Relativ zu“, „Ressourcenfarbe“,
+  „Zurücksetzen“, „Hinzufügen“.
+- Entzauberungs-Hervorhebung: „Gesundheitsleiste“ steht einmal im Titel
+  statt in jedem Eintrag.
+- Effekte-Regler ohne Grenzwerte — „200 %“ lag unter dem Wertfeld.

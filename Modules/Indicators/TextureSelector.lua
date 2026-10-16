@@ -22,7 +22,7 @@ local function CreateTextureSelector()
     textureSelector:SetHeight(235)
 
     -- add
-    local addEB = Cell.CreateEditBox(textureSelector, 355, 20)
+    local addEB = Cell.CreateEditBox(textureSelector, 341, 20)
     addEB:SetPoint("TOPLEFT", 5, -5)
     addEB.tip = addEB:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     addEB.tip:SetTextColor(0.4, 0.4, 0.4, 1)
@@ -39,7 +39,7 @@ local function CreateTextureSelector()
         end
     end)
 
-    local addBtn = Cell.CreateButton(textureSelector, L["Add"], "accent", {66, 20})
+    local addBtn = Cell.CreateButton(textureSelector, L["Add"], "accent", {80, 20})
     addBtn:SetPoint("TOPLEFT", addEB, "TOPRIGHT", -1, 0)
     addBtn:SetScript("OnClick", function()
         local path = strtrim(addEB:GetText())

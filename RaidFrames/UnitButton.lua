@@ -202,6 +202,10 @@ local function ResetIndicators()
         if t["indicatorName"] == "powerText" then
             indicatorCustoms[t["indicatorName"]] = t["filters"]
         end
+        -- Forever: eigene Namensfarbe je Klasse ({PRIEST = {r, g, b}, ...})
+        if t["indicatorName"] == "nameText" then
+            indicatorCustoms["nameClassColors"] = t["nameClassColors"]
+        end
         if t["indicatorName"] == "dispels" then
             indicatorBooleans["dispels"] = t["filters"]
         end
@@ -771,6 +775,11 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                     B.UpdatePowerText(b)
                 end, true)
             end
+        elseif setting == "nameClassColors" then
+            indicatorCustoms["nameClassColors"] = value
+            F.IterateAllUnitButtons(function(b)
+                UnitButton_UpdateNameTextColor(b)
+            end, true)
         elseif setting == "color" then
             if indicatorName == "nameText" then
                 indicatorColors[indicatorName] = value
@@ -3030,7 +3039,16 @@ UnitButton_UpdateNameTextColor = function(self)
         local istKI      = KlarerBool(UnitInPartyIsAI(unit), false)
         local bezaubert  = KlarerBool(UnitIsCharmed(unit), false)
 
-        if indicatorColors["nameText"][1] == "class_color" or not verbunden
+        -- Forever: eigene Farbe je Klasse hat Vorrang (nur Spieler, verbunden,
+        -- nicht bezaubert, nicht im Fahrzeug) -- etwa dunkle Schrift fuer
+        -- Priester, deren Balken weiss ist
+        local eigene = indicatorCustoms["nameClassColors"]
+        local klasse = eigene and (istSpieler or istKI) and UnitClassBase(unit)
+        eigene = klasse and F.IsValueNonSecret(klasse) and eigene[klasse]
+
+        if eigene and verbunden and not bezaubert and not self.states.inVehicle then
+            self.indicators.nameText:SetColor(eigene[1], eigene[2], eigene[3])
+        elseif indicatorColors["nameText"][1] == "class_color" or not verbunden
         or ((istSpieler or istKI) and bezaubert) or self.states.inVehicle then
             self.indicators.nameText:SetColor(F.GetUnitClassColor(unit))
         else

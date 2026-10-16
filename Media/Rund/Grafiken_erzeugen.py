@@ -20,6 +20,9 @@ angibt -- deshalb gibt es je Radius eine eigene Datei.
                Staerke setzt RaidFrames/Rundung.lua per SetAlpha.
   Balken.tga   fast flache Balkentextur "Cell Modern" (64 x 32): weiss, nach
                unten leicht dunkler; Cell faerbt sie ein
+  Haken.tga / Pfeil.tga
+               Haken der Kontrollkaestchen und Pfeil der Auswahllisten
+               (32 x 32, weiss, Widgets/Widgets.lua faerbt sie)
 
 Die Werte RADIUS_MAX, KNOPF_RADIEN, SCHATTEN und VERSATZ muessen mit
 RaidFrames/Rundung.lua uebereinstimmen.
@@ -138,9 +141,30 @@ def balken():
     tga_schreiben("Balken.tga", rgba)
 
 
+def linienzug(punkte, breite, groesse=32):
+    """Deckung (0..1) eines Linienzugs mit runden Enden, Strichbreite breite."""
+    ys = (np.arange(groesse * UEBER) + 0.5) / UEBER
+    X, Y = np.meshgrid(ys, ys)
+    abstand = np.full(X.shape, np.inf)
+    for (ax, ay), (bx, by) in zip(punkte, punkte[1:]):
+        dx, dy = bx - ax, by - ay
+        t = np.clip(((X - ax) * dx + (Y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+        abstand = np.minimum(abstand, np.hypot(X - (ax + t * dx), Y - (ay + t * dy)))
+    fein = (abstand <= breite / 2).astype(np.float64)
+    return fein.reshape(groesse, UEBER, groesse, UEBER).mean(axis=(1, 3))
+
+
+def zeichen():
+    """Haken (Kontrollkaestchen) und Pfeil (Auswahlliste), weiss, 32 x 32.
+    Gezeichnet werden sie etwa 10 x 10 UI-Einheiten gross; Cell faerbt sie."""
+    tga_schreiben("Haken.tga", weiss_mit(linienzug([(6, 17), (13, 24), (26, 9)], 4.5)))
+    tga_schreiben("Pfeil.tga", weiss_mit(linienzug([(7, 12), (16, 21), (25, 12)], 3.5)))
+
+
 if __name__ == "__main__":
     masken()
     balken()
+    zeichen()
     for r in KNOPF_RADIEN:
         print("Rand SchattenRund%02d:" % r, schatten("SchattenRund%02d.tga" % r, r))
     print("Rand SchattenEckig:", schatten("SchattenEckig.tga", 0))

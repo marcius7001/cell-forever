@@ -387,6 +387,121 @@ function Cell.StylizeFrame(frame, color, borderColor)
     frame:SetBackdropBorderColor(unpack(borderColor))
 end
 
+-----------------------------------------
+-- Forever: runde Bedienelemente
+-----------------------------------------
+-- Knoepfe, Eingabefelder, Auswahllisten, Kontrollkaestchen und Bildlaufleisten
+-- bekommen runde Ecken und einen 1-Pixel-Rand. Technik wie in
+-- RaidFrames/Rundung.lua: Neun-Teile-Masken aus Media/Rund (RundNN aussen,
+-- LochNN fuer den Ring). Wie DandersUI (Round.lua) wird dafuer das Backdrop
+-- abgeschaltet und durch eigene Texturen ersetzt.
+--
+-- Cells Code faerbt diese Rahmen weiter ueber SetBackdropColor und
+-- SetBackdropBorderColor (Hover, Auswahl, Gruppen). Die Methoden werden je
+-- Rahmen auf Flaeche und Ring umgelenkt; ein spaeteres SetBackdrop (etwa aus
+-- UpdatePixelPerfect) formt nur den Ring neu.
+local RUND = "Interface\\AddOns\\Cell\\Media\\Rund\\"
+local GEDEHNT = Enum.UITextureSliceMode.Stretched
+local FARBE = {
+    flaeche = {0.133, 0.149, 0.180, 1},     -- Grund der Bedienelemente
+    hover   = {0.180, 0.200, 0.239, 1},
+    rand    = {0.204, 0.224, 0.267, 1},     -- Rand von Feldern und Knoepfen
+    kasten  = {0.275, 0.298, 0.353, 1},     -- Rand leerer Kontrollkaestchen
+    spur    = {0.173, 0.192, 0.227, 1},     -- Schieberegler, leerer Teil
+    pfeil   = {0.627, 0.655, 0.706, 1},
+}
+
+local function MaskeFormen(maske, art, radius, rand)
+    maske:SetTexture(("%s%s%02d.tga"):format(RUND, art, radius), "CLAMP", "CLAMP")
+    maske:SetTextureSliceMargins(rand, rand, rand, rand)
+    maske:SetTextureSliceMode(GEDEHNT)
+end
+
+-- Textur als runde Flaeche (Spur des Schiebereglers)
+local function RundeTextur(tex, radius)
+    tex:SetTexture(("%sRund%02d.tga"):format(RUND, radius))
+    tex:SetTextureSliceMargins(radius, radius, radius, radius)
+    tex:SetTextureSliceMode(GEDEHNT)
+end
+
+-- Ring von einem physischen Pixel; Lochmaske wie RingFormen in Rundung.lua
+local function RingFormen(f)
+    local r = f._rund
+    local dicke = P.Scale(1)
+    local innen = math.max(0, math.floor(r.radius - dicke + 0.5))
+    MaskeFormen(r.loch, "Loch", innen, innen + 1)
+    local d = dicke - 1
+    r.loch:ClearAllPoints()
+    r.loch:SetPoint("TOPLEFT", f, "TOPLEFT", d, -d)
+    r.loch:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -d, d)
+end
+
+local function Rund_SetBackdrop(self, info)
+    local r = self._rund
+    r.flaeche:SetShown(info ~= nil and info.bgFile ~= nil)
+    r.ring:SetShown(info ~= nil and info.edgeFile ~= nil)
+    RingFormen(self)
+end
+local function Rund_SetBackdropColor(self, r, g, b, a)
+    self._rund.flaeche:SetVertexColor(r or 0, g or 0, b or 0, a or 1)
+end
+local function Rund_GetBackdropColor(self)
+    return self._rund.flaeche:GetVertexColor()
+end
+local function Rund_SetBackdropBorderColor(self, r, g, b, a)
+    self._rund.ring:SetVertexColor(r or 0, g or 0, b or 0, a or 1)
+end
+local function Rund_GetBackdropBorderColor(self)
+    return self._rund.ring:GetVertexColor()
+end
+
+-- Backdrop von f durch runde Flaeche und Ring ersetzen. radius in
+-- UI-Einheiten, hoechstens die halbe kurze Seite.
+function Cell.RundMachen(f, radius)
+    if f._rund then return end
+    local info = f.backdropInfo
+    local fr, fg, fb, fa, rr, rg, rb, ra
+    if info then
+        fr, fg, fb, fa = f:GetBackdropColor()
+        rr, rg, rb, ra = f:GetBackdropBorderColor()
+    end
+    f:SetBackdrop(nil)
+
+    local w, h = f:GetSize()
+    if w > 0 and h > 0 then radius = math.min(radius, math.floor(math.min(w, h) / 2)) end
+    local r = {radius = math.max(0, math.min(16, radius))}
+    f._rund = r
+    r.aussen = f:CreateMaskTexture()
+    r.aussen:SetAllPoints()
+    MaskeFormen(r.aussen, "Rund", r.radius, r.radius)
+    r.loch = f:CreateMaskTexture()
+    r.flaeche = f:CreateTexture(nil, "BACKGROUND", nil, -7)
+    r.flaeche:SetTexture(Cell.vars.whiteTexture)
+    r.flaeche:SetAllPoints()
+    r.flaeche:AddMaskTexture(r.aussen)
+    r.ring = f:CreateTexture(nil, "BACKGROUND", nil, -6)
+    r.ring:SetTexture(Cell.vars.whiteTexture)
+    r.ring:SetAllPoints()
+    r.ring:AddMaskTexture(r.aussen)
+    r.ring:AddMaskTexture(r.loch)
+    if f.bg then f.bg:AddMaskTexture(r.aussen) end
+
+    f.SetBackdrop = Rund_SetBackdrop
+    f.SetBackdropColor = Rund_SetBackdropColor
+    f.GetBackdropColor = Rund_GetBackdropColor
+    f.SetBackdropBorderColor = Rund_SetBackdropBorderColor
+    f.GetBackdropBorderColor = Rund_GetBackdropBorderColor
+
+    f:SetBackdrop(info)
+    f:SetBackdropColor(fr, fg, fb, fa)
+    f:SetBackdropBorderColor(rr, rg, rb, ra)
+end
+
+-- weitere Textur von f (Hervorhebung, Haken ...) in dieselbe runde Form legen
+function Cell.RundMaskieren(f, tex)
+    if f._rund then tex:AddMaskTexture(f._rund.aussen) end
+end
+
 function Cell.CreateFrame(name, parent, width, height, isTransparent, template)
     local f = CreateFrame("Frame", name, parent, template and template..",BackdropTemplate" or "BackdropTemplate")
     f:Hide()
@@ -552,13 +667,13 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
         color = {0.6, 0.1, 0.1, 0.6}
         hoverColor = {0.6, 0.1, 0.1, 1}
     elseif buttonColor == "red-hover" then
-        color = {0.115, 0.115, 0.115, 1}
+        color = {0.133, 0.149, 0.180, 1}
         hoverColor = {0.6, 0.1, 0.1, 1}
     elseif buttonColor == "green" then
         color = {0.1, 0.6, 0.1, 0.6}
         hoverColor = {0.1, 0.6, 0.1, 1}
     elseif buttonColor == "green-hover" then
-        color = {0.115, 0.115, 0.115, 1}
+        color = {0.133, 0.149, 0.180, 1}
         hoverColor = {0.1, 0.6, 0.1, 1}
     elseif buttonColor == "cyan" then
         color = {0, 0.9, 0.9, 0.6}
@@ -567,13 +682,13 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
         color = {0, 0.5, 0.8, 0.6}
         hoverColor = {0, 0.5, 0.8, 1}
     elseif buttonColor == "blue-hover" then
-        color = {0.115, 0.115, 0.115, 1}
+        color = {0.133, 0.149, 0.180, 1}
         hoverColor = {0, 0.5, 0.8, 1}
     elseif buttonColor == "yellow" then
         color = {0.7, 0.7, 0, 0.6}
         hoverColor = {0.7, 0.7, 0, 1}
     elseif buttonColor == "yellow-hover" then
-        color = {0.115, 0.115, 0.115, 1}
+        color = {0.133, 0.149, 0.180, 1}
         hoverColor = {0.7, 0.7, 0, 1}
     elseif buttonColor == "accent" then
         if class == "PRIEST" and not accentColorOverride then
@@ -584,7 +699,7 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
             hoverColor = {accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.6}
         end
     elseif buttonColor == "accent-hover" then
-        color = {0.115, 0.115, 0.115, 1}
+        color = {0.133, 0.149, 0.180, 1}
         if class == "PRIEST" and not accentColorOverride then
             hoverColor = {accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.5}
         else
@@ -615,8 +730,8 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
     elseif buttonColor == "none" then
         color = {0, 0, 0, 0}
     else
-        color = {0.115, 0.115, 0.115, 1}
-        hoverColor = {0.23, 0.23, 0.23, 1}
+        color = {0.133, 0.149, 0.180, 1}
+        hoverColor = {0.180, 0.200, 0.239, 1}
     end
 
     -- keep color & hoverColor
@@ -658,15 +773,19 @@ function Cell.CreateButton(parent, text, buttonColor, size, noBorder, noBackgrou
             bg:SetDrawLayer("BACKGROUND", -8)
             b.bg = bg
             bg:SetAllPoints(b)
-            bg:SetColorTexture(0.115, 0.115, 0.115, 1)
+            bg:SetColorTexture(unpack(FARBE.flaeche))
         end
 
-        b:SetBackdropBorderColor(0, 0, 0, 1)
+        b:SetBackdropBorderColor(unpack(FARBE.rand))
         b:SetPushedTextOffset(0, -1)
     end
 
 
     b:SetBackdropColor(unpack(color))
+    -- Forever: runde Ecken; sichere Vorlagen bleiben unangetastet
+    if not (template and strfind(template, "Secure")) then
+        Cell.RundMachen(b, (buttonColor and strfind(buttonColor, "transparent")) and 3 or 4)
+    end
     b:SetDisabledFontObject(fontDisable or font_disable)
     b:SetNormalFontObject(fontNormal or font)
     b:SetHighlightFontObject(fontNormal or font)
@@ -872,33 +991,46 @@ function Cell.CreateCheckButton(parent, label, onClick, ...)
     end
 
     cb:SetBackdrop({bgFile = Cell.vars.whiteTexture, edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
-    cb:SetBackdropColor(0.115, 0.115, 0.115, 0.9)
-    cb:SetBackdropBorderColor(0, 0, 0, 1)
+    Cell.RundMachen(cb, 3)
 
+    -- Forever: angehakt = Kasten in Akzentfarbe mit weissem Haken
     local checkedTexture = cb:CreateTexture(nil, "ARTWORK")
-    checkedTexture:SetColorTexture(accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.7)
-    checkedTexture:SetPoint("TOPLEFT", P.Scale(1), P.Scale(-1))
-    checkedTexture:SetPoint("BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
+    checkedTexture:SetTexture(RUND .. "Haken.tga")
+    checkedTexture:SetPoint("CENTER")
+    P.Size(checkedTexture, 10, 10)
 
     local highlightTexture = cb:CreateTexture(nil, "ARTWORK")
-    highlightTexture:SetColorTexture(accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.1)
-    highlightTexture:SetPoint("TOPLEFT", P.Scale(1), P.Scale(-1))
-    highlightTexture:SetPoint("BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
+    highlightTexture:SetColorTexture(1, 1, 1, 0.08)
+    highlightTexture:SetAllPoints()
+    Cell.RundMaskieren(cb, highlightTexture)
 
     cb:SetCheckedTexture(checkedTexture)
     cb:SetHighlightTexture(highlightTexture, "ADD")
-    -- cb:SetDisabledCheckedTexture([[Interface\AddOns\Cell\Media\CheckBox\CheckBox-DisabledChecked-16x16]])
+
+    local function Kasten()
+        local an, aktiv = cb:GetChecked(), cb:IsEnabled()
+        local a = aktiv and 1 or 0.4
+        if an then
+            cb:SetBackdropColor(accentColor.t[1], accentColor.t[2], accentColor.t[3], a)
+            cb:SetBackdropBorderColor(accentColor.t[1], accentColor.t[2], accentColor.t[3], a)
+        else
+            cb:SetBackdropColor(unpack(FARBE.flaeche))
+            cb:SetBackdropBorderColor(FARBE.kasten[1], FARBE.kasten[2], FARBE.kasten[3], a)
+        end
+        checkedTexture:SetVertexColor(1, 1, 1, aktiv and 1 or 0.5)
+    end
+    hooksecurefunc(cb, "SetChecked", Kasten)
+    cb:HookScript("OnClick", Kasten)
+    Kasten()
 
     cb:SetScript("OnEnable", function()
         cb.label:SetTextColor(1, 1, 1)
-        checkedTexture:SetColorTexture(accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.7)
-        cb:SetBackdropBorderColor(0, 0, 0, 1)
+        Kasten()
     end)
 
     cb:SetScript("OnDisable", function()
         cb.label:SetTextColor(0.4, 0.4, 0.4)
-        checkedTexture:SetColorTexture(0.4, 0.4, 0.4)
-        cb:SetBackdropBorderColor(0, 0, 0, 0.4)
+        Kasten()
     end)
 
     function cb:SetText(text)
@@ -1080,7 +1212,10 @@ end
 
 function Cell.CreateEditBox(parent, width, height, isTransparent, isMultiLine, isNumeric, font)
     local eb = CreateFrame("EditBox", nil, parent, "BackdropTemplate")
-    if not isTransparent then Cell.StylizeFrame(eb, {0.115, 0.115, 0.115, 0.9}) end
+    if not isTransparent then
+        Cell.StylizeFrame(eb, FARBE.flaeche, FARBE.rand)
+        Cell.RundMachen(eb, 3)
+    end
     eb:SetFontObject(font or font_name)
     eb:SetMultiLine(isMultiLine)
     eb:SetMaxLetters(0)
@@ -1178,7 +1313,28 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
     P.Size(slider, width, 10)
     local unit = isPercentage and "%" or ""
 
-    Cell.StylizeFrame(slider, {0.115, 0.115, 0.115, 1})
+    -- Forever: Spur und gefuellter Anteil statt Kasten (Muster: DandersUI
+    -- CreateSlider -- Anteil per Breite, nachgefuehrt bei Wert und Groesse)
+    local GRIFF = 12
+    local spur = slider:CreateTexture(nil, "BACKGROUND")
+    spur:SetPoint("LEFT")
+    spur:SetPoint("RIGHT")
+    P.Height(spur, 4)
+    RundeTextur(spur, 2)
+    spur:SetVertexColor(unpack(FARBE.spur))
+
+    local anteil = slider:CreateTexture(nil, "BORDER")
+    anteil:SetPoint("LEFT")
+    P.Height(anteil, 4)
+    RundeTextur(anteil, 2)
+    anteil:SetVertexColor(accentColor.t[1], accentColor.t[2], accentColor.t[3], 1)
+
+    local function AnteilSetzen()
+        local lo, hi = slider:GetMinMaxValues()
+        local p = (hi and lo and hi > lo) and (slider:GetValue() - lo) / (hi - lo) or 0
+        anteil:SetWidth(math.max(0.01, GRIFF / 2 + p * (slider:GetWidth() - GRIFF)))
+    end
+    slider:HookScript("OnSizeChanged", AnteilSetzen)
 
     local label = slider:CreateFontString(nil, "OVERLAY", font_name)
     label:SetText(name)
@@ -1229,13 +1385,14 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
     highText:SetPoint("BOTTOM", currentEditBox)
 
     local tex = slider:CreateTexture(nil, "ARTWORK")
-    tex:SetColorTexture(accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.7)
-    tex:SetSize(8, 8)
+    tex:SetTexture(RUND .. "Rund16.tga")    -- Radius 16 auf 32 Texeln: ein Kreis
+    tex:SetVertexColor(0.9, 0.91, 0.93, 1)
+    tex:SetSize(GRIFF, GRIFF)
     slider:SetThumbTexture(tex)
 
     local valueBeforeClick
     slider.onEnter = function()
-        tex:SetColorTexture(accentColor.t[1], accentColor.t[2], accentColor.t[3], 1)
+        tex:SetVertexColor(1, 1, 1, 1)
         valueBeforeClick = slider:GetValue()
         if #tooltips > 0 then
             ShowTooltips(slider, "ANCHOR_TOPLEFT", 0, 3, tooltips)
@@ -1243,7 +1400,7 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
     end
     slider:SetScript("OnEnter", slider.onEnter)
     slider.onLeave = function()
-        tex:SetColorTexture(accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.7)
+        tex:SetVertexColor(0.9, 0.91, 0.93, 1)
         CellTooltip:Hide()
     end
     slider:SetScript("OnLeave", slider.onLeave)
@@ -1255,6 +1412,7 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
 
     local oldValue
     slider:SetScript("OnValueChanged", function(self, value, userChanged)
+        AnteilSetzen()
         if oldValue == value then return end
         oldValue = value
 
@@ -1318,7 +1476,8 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
         currentEditBox:SetEnabled(false)
         slider:SetScript("OnEnter", nil)
         slider:SetScript("OnLeave", nil)
-        tex:SetColorTexture(0.4, 0.4, 0.4, 0.7)
+        tex:SetVertexColor(0.4, 0.4, 0.4, 1)
+        anteil:SetVertexColor(0.4, 0.4, 0.4, 1)
         lowText:SetTextColor(0.4, 0.4, 0.4)
         highText:SetTextColor(0.4, 0.4, 0.4)
     end)
@@ -1328,7 +1487,8 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
         currentEditBox:SetEnabled(true)
         slider:SetScript("OnEnter", slider.onEnter)
         slider:SetScript("OnLeave", slider.onLeave)
-        tex:SetColorTexture(accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.7)
+        tex:SetVertexColor(0.9, 0.91, 0.93, 1)
+        anteil:SetVertexColor(accentColor.t[1], accentColor.t[2], accentColor.t[3], 1)
         lowText:SetTextColor(unpack(colors.grey.t))
         highText:SetTextColor(unpack(colors.grey.t))
     end)
@@ -1339,6 +1499,7 @@ function Cell.CreateSlider(name, parent, low, high, width, step, onValueChangedF
         slider.high = maxV
         lowText:SetText(minV..unit)
         highText:SetText(maxV..unit)
+        AnteilSetzen()
     end
     slider:UpdateMinMaxValues(low, high)
 
@@ -2683,6 +2844,7 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
     scrollbar:SetPoint("BOTTOMRIGHT", scrollFrame, 7, 0)
     scrollbar:Hide()
     Cell.StylizeFrame(scrollbar, {0.1, 0.1, 0.1, 0.8})
+    Cell.RundMachen(scrollbar, 2)
     scrollFrame.scrollbar = scrollbar
 
     -- scrollbar thumb
@@ -2691,6 +2853,7 @@ function Cell.CreateScrollFrame(parent, top, bottom, color, border)
     scrollThumb:SetHeight(scrollbar:GetHeight())
     scrollThumb:SetPoint("TOP")
     Cell.StylizeFrame(scrollThumb, {accentColor.t[1], accentColor.t[2], accentColor.t[3], 0.8})
+    Cell.RundMachen(scrollThumb, 2)
     scrollThumb:EnableMouse(true)
     scrollThumb:SetMovable(true)
     scrollThumb:SetHitRectInsets(-5, -5, 0, 0) -- Frame:SetHitRectInsets(left, right, top, bottom)
@@ -2927,7 +3090,8 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
     P.Size(menu, width, 20)
     menu:EnableMouse(true)
     -- menu:SetFrameLevel(5)
-    Cell.StylizeFrame(menu, {0.115, 0.115, 0.115, 1})
+    Cell.StylizeFrame(menu, FARBE.flaeche, FARBE.rand)
+    Cell.RundMachen(menu, 4)
 
     -- label
     function menu:SetLabel(label)
@@ -2956,16 +3120,28 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
         menu.text:SetJustifyH("CENTER")
     else
         menu.button = Cell.CreateButton(menu, "", "transparent-accent", {18 ,20})
-        Cell.StylizeFrame(menu.button, {0.115, 0.115, 0.115, 1})
         menu.button:SetPoint("TOPRIGHT")
         menu.button:SetFrameLevel(menu:GetFrameLevel()+1)
-        menu.button:SetNormalTexture([[Interface\AddOns\Cell\Media\Icons\dropdown-normal]])
-        menu.button:SetPushedTexture([[Interface\AddOns\Cell\Media\Icons\dropdown-pushed]])
-
+        -- Forever: kein eigener Kasten, nur der Pfeil; beim Zeigen leuchtet
+        -- der Rand der ganzen Liste in der Akzentfarbe
+        menu.button.hoverColor = menu.button.color
+        menu.button:SetNormalTexture(RUND .. "Pfeil.tga")
+        menu.button:SetPushedTexture(RUND .. "Pfeil.tga")
         local disabledTexture = menu.button:CreateTexture(nil, "OVERLAY")
-        disabledTexture:SetTexture([[Interface\AddOns\Cell\Media\Icons\dropdown-normal]])
-        disabledTexture:SetVertexColor(0.4, 0.4, 0.4, 1)
+        disabledTexture:SetTexture(RUND .. "Pfeil.tga")
         menu.button:SetDisabledTexture(disabledTexture)
+        for i, t in ipairs({menu.button:GetNormalTexture(), menu.button:GetPushedTexture(), disabledTexture}) do
+            t:ClearAllPoints()
+            t:SetPoint("CENTER", P.Scale(-2), i == 2 and P.Scale(-1) or 0)
+            P.Size(t, 10, 10)
+            if i == 3 then t:SetVertexColor(0.4, 0.4, 0.4, 1) else t:SetVertexColor(unpack(FARBE.pfeil)) end
+        end
+        menu.button:HookScript("OnEnter", function()
+            menu:SetBackdropBorderColor(accentColor.t[1], accentColor.t[2], accentColor.t[3], 1)
+        end)
+        menu.button:HookScript("OnLeave", function()
+            menu:SetBackdropBorderColor(unpack(FARBE.rand))
+        end)
         -- selected item
         menu.text = menu:CreateFontString(nil, "OVERLAY", font_name)
         menu.text:SetPoint("TOPLEFT", P.Scale(5), P.Scale(-1))
@@ -3091,9 +3267,11 @@ function Cell.CreateDropdown(parent, width, dropdownType, isMini, isHorizontal)
             listInit = true
             Cell.CreateScrollFrame(list)
             list.scrollFrame:SetScrollStep(18)
-            Cell.StylizeFrame(list, {0.115, 0.115, 0.115, 1})
+            Cell.StylizeFrame(list, FARBE.flaeche, FARBE.rand)
+            Cell.RundMachen(list, 4)
             highlightTexture:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
             highlightTexture:SetBackdropBorderColor(unpack(accentColor.t))
+            Cell.RundMachen(highlightTexture, 3)
         end
 
         -- hide highlight

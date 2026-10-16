@@ -7,6 +7,20 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.13.0</h1>
+        <p>Neues Einstellungsfenster, Teil 1b: Bedienelemente.</p>
+        <p>• Knöpfe, Eingabefelder, Auswahllisten und Bildlaufleisten mit runden Ecken und feinem 1-Pixel-Rand, Grund leicht bläulich passend zur Hülle. Gebaut zentral in Widgets/Widgets.lua mit denselben Masken wie die Einheitenknöpfe (Media/Rund); Cells Farbaufrufe (Hover, Auswahl, Gruppen) wirken weiter. Sichere Knöpfe bleiben unverändert.</p>
+        <p>• Auswahllisten: ein einziges rundes Feld mit schlankem Pfeil statt Kasten mit Extra-Knopf; beim Zeigen leuchtet der Rand in Akzentfarbe.</p>
+        <p>• Kontrollkästchen: angehakt in Akzentfarbe gefüllt mit weißem Haken.</p>
+        <p>• Schieberegler: schmale runde Spur, der Teil bis zum Wert in Akzentfarbe, runder weißer Griff.</p>
+        <p>• Neue Grafiken Haken.tga und Pfeil.tga, erzeugt von Media/Rund/Grafiken_erzeugen.py.</p>
+        <p>Eigene Namensfarbe je Klasse. Indikatoren &gt; Namenstext &gt; „Eigene Farbe je Klasse“: für einzelne Klassen eine eigene Schriftfarbe, die Vorrang vor der normalen Farbe hat — etwa dunkle Schrift für Priester auf weißem Balken. Nur für Spieler; offline, bezaubert oder im Fahrzeug gilt weiter Cells Farbe. Gespeichert je Layout.</p>
+        <p>Deutsche Texte vollständig lesbar. Gemessen im Spiel mit /fdiag texte (!ForeverDiag): Schriften, die gekürzt sind, über ihre Karte hinausragen oder andere Elemente überdecken.</p>
+        <p>• Kürzere Übersetzungen, u. a. „Blizzard-Gruppe verbergen“, „Eigene Spitznamen“, „Abstand X/Y“, „Gruppenabstand“, „Schlachtzug Welt“, „Trennzeichen“, „Nur von mir bannbare Debuffs“, „Zeitlimit“, „Zurücksetzen“; Indikatorliste z. B. „LP-Schwellen“, „Externe CDs“, „Defensiv-CDs“, „Marker (Spieler)“, „Fehlende Buffs“; Zusammensetzungen wie „Kampfsymbol“, „Namenstext“. Tippfehler „Spezalisierung“ behoben.</p>
+        <p>• Breiter, wo Kürzen nicht reichte: „Relativ zu“, „Ressourcenfarbe“, „Zurücksetzen“, „Hinzufügen“.</p>
+        <p>• Entzauberungs-Hervorhebung: „Gesundheitsleiste“ steht einmal im Titel statt in jedem Eintrag.</p>
+        <p>• Effekte-Regler ohne Grenzwerte — „200 %“ lag unter dem Wertfeld.</p>
+        <br/>
         <h1>f1.12.1</h1>
         <p>• Layouts: Die Vorschau lag links neben dem Fenster — genau dort, wo jetzt die Seitenleiste sitzt. Sie steht jetzt links an der Seitenleiste vorbei, und der Scrollbereich lässt auch links Platz, damit sie beim Scrollen nicht abgeschnitten wird.</p>
         <br/>

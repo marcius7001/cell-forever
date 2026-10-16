@@ -1539,7 +1539,7 @@ local function CreateUnitButtonStylePane()
     oversColorPicker:SetPoint("TOPLEFT", oversCB, "TOPRIGHT", 5, 0)
 
     -- reset
-    local resetBtn = Cell.CreateButton(unitButtonPane, L["Reset All"], "accent", {77, 17}, nil, nil, nil, nil, nil, L["Reset All"], L["[Ctrl+Left-Click] to reset these settings"])
+    local resetBtn = Cell.CreateButton(unitButtonPane, L["Reset All"], "accent", {95, 17}, nil, nil, nil, nil, nil, L["Reset All"], L["[Ctrl+Left-Click] to reset these settings"])
     resetBtn:SetPoint("TOPRIGHT")
     resetBtn:SetScript("OnClick", function()
         if IsControlKeyDown() then
@@ -1586,6 +1586,9 @@ local function CreateFrameEffectsPane()
         end)
         s.cb:SetPoint("TOPLEFT", effectsPane, "TOPLEFT", SPALTE_X[i], -27)
         s.regler:SetPoint("TOPLEFT", s.cb, "BOTTOMLEFT", 0, -25)
+        -- Grenzen ausblenden: "200%" laege bei 120 Breite unter dem Wertfeld
+        s.regler.lowText:Hide()
+        s.regler.highText:Hide()
     end
 
     -- Namensschatten (Indicators/Built-in.lua, nameText:UpdateShadow)
@@ -1692,7 +1695,7 @@ local function CreateDebuffTypeColorPane()
     bleedCP:SetPoint("TOPLEFT", curseCP, "BOTTOMLEFT", 0, -7)
 
     -- reset
-    local resetBtn = Cell.CreateButton(dtcPane, L["Reset All"], "accent", {77, 17}, nil, nil, nil, nil, nil, L["Reset All"], L["[Ctrl+Left-Click] to reset these settings"])
+    local resetBtn = Cell.CreateButton(dtcPane, L["Reset All"], "accent", {95, 17}, nil, nil, nil, nil, nil, L["Reset All"], L["[Ctrl+Left-Click] to reset these settings"])
     resetBtn:SetPoint("TOPRIGHT")
     resetBtn:SetScript("OnClick", function()
         if IsControlKeyDown() then

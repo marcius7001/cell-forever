@@ -121,7 +121,8 @@ local function CreateSetting_Position(parent)
         widget.relativePointText:SetPoint("BOTTOMLEFT", widget.relativePoint, "TOPLEFT", 0, 1)
 
         -- relative to
-        widget.relativeTo = Cell.CreateDropdown(widget, 110)
+        -- Forever: breiter, damit "Gesundheitsleiste" ganz lesbar ist (rechts daneben ist frei)
+        widget.relativeTo = Cell.CreateDropdown(widget, 145)
         widget.relativeTo:SetPoint("TOPLEFT", widget.anchor, "BOTTOMLEFT", 0, -25)
         widget.relativeTo:SetItems({
             {
@@ -230,7 +231,8 @@ local function CreateSetting_PositionNoHCenter(parent)
         widget.relativePointText:SetPoint("BOTTOMLEFT", widget.relativePoint, "TOPLEFT", 0, 1)
 
         -- relative to
-        widget.relativeTo = Cell.CreateDropdown(widget, 110)
+        -- Forever: breiter, damit "Gesundheitsleiste" ganz lesbar ist (rechts daneben ist frei)
+        widget.relativeTo = Cell.CreateDropdown(widget, 145)
         widget.relativeTo:SetPoint("TOPLEFT", widget.anchor, "BOTTOMLEFT", 0, -25)
         widget.relativeTo:SetItems({
             {
@@ -3152,6 +3154,71 @@ local function CreateSetting_ClassColor(parent)
     return widget
 end
 
+-- Forever: eigene Namensfarbe je Klasse. Hat Vorrang vor der Farbe darueber,
+-- z. B. dunkle Schrift fuer Priester auf weissem Balken. Gespeichert im
+-- Namenstext-Indikator als nameClassColors = {PRIEST = {r, g, b}}; fehlt eine
+-- Klasse, gilt die normale Farbe.
+local function CreateSetting_NameClassColors(parent)
+    local widget
+
+    if not settingWidgets["nameClassColors"] then
+        widget = Cell.CreateFrame("CellIndicatorSettings_NameClassColors", parent, 240, 50)
+        settingWidgets["nameClassColors"] = widget
+
+        local titel = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+        titel:SetPoint("TOPLEFT", 5, -5)
+        titel:SetText(L["Name Color per Class"])
+
+        widget.zeilen = {}
+        local n = 0
+        for class in F.IterateClasses() do
+            local z = {}
+            z.cb = Cell.CreateCheckButton(widget, "", function(an)
+                if an then
+                    local c = z.cp:GetColor()
+                    widget.farben[class] = {c[1], c[2], c[3]}
+                else
+                    widget.farben[class] = nil
+                end
+                z.cp:SetEnabled(an)
+                widget.func(widget.farben)
+            end)
+            z.cb:SetPoint("TOPLEFT", 5 + (n % 2) * 125, -25 - math.floor(n / 2) * 22)
+            z.cp = Cell.CreateColorPicker(widget, F.GetClassColorStr(class) .. F.GetLocalizedClassName(class) .. "|r", false, function(r, g, b)
+                if widget.farben[class] then
+                    widget.farben[class] = {r, g, b}
+                    widget.func(widget.farben)
+                end
+            end)
+            z.cp:SetPoint("LEFT", z.cb, "RIGHT", 6, 0)
+            widget.zeilen[class] = z
+            n = n + 1
+        end
+        P.Height(widget, 30 + math.ceil(n / 2) * 22)
+
+        -- callback
+        function widget:SetFunc(func)
+            widget.func = func
+        end
+
+        -- show db value (nil = noch keine eigene Farbe)
+        function widget:SetDBValue(farben)
+            widget.farben = farben or {}
+            for class, z in pairs(widget.zeilen) do
+                local c = widget.farben[class]
+                z.cb:SetChecked(c ~= nil)
+                z.cp:SetColor(c and c[1] or 0.1, c and c[2] or 0.1, c and c[3] or 0.1, 1)
+                z.cp:SetEnabled(c ~= nil)
+            end
+        end
+    else
+        widget = settingWidgets["nameClassColors"]
+    end
+
+    widget:Show()
+    return widget
+end
+
 local function CreateSetting_PowerColor(parent)
     local widget
 
@@ -3159,7 +3226,7 @@ local function CreateSetting_PowerColor(parent)
         widget = Cell.CreateFrame("CellIndicatorSettings_PowerColor", parent, 240, 50)
         settingWidgets["powerColor"] = widget
 
-        widget.colorDropdown = Cell.CreateDropdown(widget, 127)
+        widget.colorDropdown = Cell.CreateDropdown(widget, 135) -- Forever: "Ressourcenfarbe" ganz lesbar
         widget.colorDropdown:SetPoint("TOPLEFT", 5, -20)
         widget.colorDropdown:SetItems({
             {
@@ -3311,7 +3378,7 @@ local function CreateSetting_StatusColors(parent)
         declinedColor:SetPoint("TOPLEFT", acceptedColor, "TOPRIGHT", 70, 0)
         declinedColor:SetEnabled(Cell.isRetail)
 
-        local resetBtn = Cell.CreateButton(widget, L["Reset All"], "accent", {70, 20})
+        local resetBtn = Cell.CreateButton(widget, L["Reset All"], "accent", {95, 20})
         resetBtn:SetPoint("TOPLEFT", pendingColor, "BOTTOMLEFT", 0, -8)
         resetBtn:SetScript("OnClick", function()
             widget.colorsTable["AFK"] = {1, 0.19, 0.19, 1}
@@ -5850,35 +5917,35 @@ local function CreateSetting_HighlightType(parent)
                 end,
             },
             {
-                ["text"] = L["Gradient"].." - "..L["Health Bar"].." ("..L["Entire"]..")",
+                ["text"] = L["Gradient"].." ("..L["Entire"]..")",
                 ["value"] = "gradient",
                 ["onClick"] = function()
                     widget.func("gradient")
                 end,
             },
             {
-                ["text"] = L["Gradient"].." - "..L["Health Bar"].." ("..L["Half"]..")",
+                ["text"] = L["Gradient"].." ("..L["Half"]..")",
                 ["value"] = "gradient-half",
                 ["onClick"] = function()
                     widget.func("gradient-half")
                 end,
             },
             {
-                ["text"] = L["Solid"].." - "..L["Health Bar"].." ("..L["Entire"]..")",
+                ["text"] = L["Solid"].." ("..L["Entire"]..")",
                 ["value"] = "entire",
                 ["onClick"] = function()
                     widget.func("entire")
                 end,
             },
             {
-                ["text"] = L["Solid"].." - "..L["Health Bar"].." ("..L["Current"]..")",
+                ["text"] = L["Solid"].." ("..L["Current"]..")",
                 ["value"] = "current",
                 ["onClick"] = function()
                     widget.func("current")
                 end,
             },
             {
-                ["text"] = L["Solid"].." - "..L["Health Bar"].." ("..L["Current"].."+)",
+                ["text"] = L["Solid"].." ("..L["Current"].."+)",
                 ["value"] = "current+",
                 ["onClick"] = function()
                     widget.func("current+")
@@ -5887,7 +5954,9 @@ local function CreateSetting_HighlightType(parent)
         })
 
         widget.highlightTypeText = widget:CreateFontString(nil, "OVERLAY", font_name)
-        widget.highlightTypeText:SetText(L["Highlight Type"])
+        -- Forever: alle Arten betreffen die Gesundheitsleiste -- sie steht
+        -- jetzt einmal im Titel statt in jedem Eintrag (passt so auch auf Deutsch)
+        widget.highlightTypeText:SetText(L["Highlight Type"].." ("..L["Health Bar"]..")")
         widget.highlightTypeText:SetPoint("BOTTOMLEFT", widget.highlightType, "TOPLEFT", 0, 1)
 
         --[[
@@ -5920,7 +5989,7 @@ local function CreateSetting_HighlightType(parent)
         widget.poisonCP:SetPoint("TOPLEFT", widget.magicCP, "TOPRIGHT", 110, 0)
 
         -- reset
-        widget.resetBtn = Cell.CreateButton(widget, L["Reset All"], "accent-hover", {70, 20})
+        widget.resetBtn = Cell.CreateButton(widget, L["Reset All"], "accent-hover", {95, 20})
         widget.resetBtn:SetPoint("TOPLEFT", widget.magicCP, "BOTTOMLEFT", 0, -7)
         widget.resetBtn:SetScript("OnClick", function()
             I.ResetDebuffTypeColor()
@@ -6771,6 +6840,7 @@ local builders = {
     ["overlayColors"] = CreateSetting_OverlayColors,
     ["customColors"] = CreateSetting_CustomColors,
     ["color-class"] = CreateSetting_ClassColor,
+    ["nameClassColors"] = CreateSetting_NameClassColors,
     ["color-power"] = CreateSetting_PowerColor,
     ["statusColors"] = CreateSetting_StatusColors,
     ["duration"] = CreateSetting_Duration,
