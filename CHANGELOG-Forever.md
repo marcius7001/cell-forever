@@ -394,3 +394,11 @@ hinausragen oder andere Elemente überdecken.
   schwarzem Rand und Farbverlauf wie bisher. Erzeugt von
   `Media/Debuffs/Symbole_erzeugen.py`; Dateinamen unverändert, damit alle
   Stellen (Rahmen, Debuff-Typ-Farben, Indikator-Einstellungen) sie nutzen.
+
+## f1.13.2
+
+- **Schnellhilfe / Schnellzauber:** Der Hinweis oben lief über den Rand des
+  Bereichs hinaus. Jetzt „Tasten für schnelles Zaubern und
+  Buff-Überwachung“ und „Diese Einstellungen gelten je Spezialisierung“.
+  Zweiter Prüflauf mit `/fdiag texte`: sonst keine abgeschnittenen oder
+  überdeckten Texte mehr.

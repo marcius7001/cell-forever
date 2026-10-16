@@ -7,6 +7,9 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.13.2</h1>
+        <p>• Schnellhilfe / Schnellzauber: Der Hinweis oben lief über den Rand des Bereichs hinaus. Jetzt „Tasten für schnelles Zaubern und Buff-Überwachung“ und „Diese Einstellungen gelten je Spezialisierung“. Zweiter Prüflauf mit /fdiag texte: sonst keine abgeschnittenen oder überdeckten Texte mehr.</p>
+        <br/>
         <h1>f1.13.1</h1>
         <p>• Entzauber-Symbole scharf: Cells Symbole für Magie, Fluch, Krankheit, Gift und Blutung waren nur 16 × 16 Pixel groß und wirkten vergrößert unscharf. Neu gezeichnet in 64 × 64 — gleiche Formen und Farben, mit schwarzem Rand und Farbverlauf wie bisher. Erzeugt von Media/Debuffs/Symbole_erzeugen.py; Dateinamen unverändert, damit alle Stellen (Rahmen, Debuff-Typ-Farben, Indikator-Einstellungen) sie nutzen.</p>
         <br/>
