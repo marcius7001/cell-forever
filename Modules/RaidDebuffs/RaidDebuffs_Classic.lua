@@ -1136,6 +1136,9 @@ local function UpdatePreviewButton()
     if iTable["enabled"] then
         previewButton.indicators.nameText:Show()
         previewButton.states.name = UnitName("player")
+        -- Forever: voller Name (Vor- und Nachname), wie UpdateName ihn liest
+        previewButton.states.fullName = Cell.vars.playerNameFull
+        previewButton.states.isPlayer = true
         previewButton.indicators.nameText:UpdateName()
         previewButton.indicators.nameText:UpdatePreviewColor(iTable["color"])
         previewButton.indicators.nameText:UpdateTextWidth(iTable["textWidth"])

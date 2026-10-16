@@ -81,6 +81,7 @@ L["Drag to move the selected indicator"] = "Ziehen verschiebt den gewählten Ind
 L["Effect"] = "Effekt"
 L["Pulse"] = "Pulsieren"
 L["Scanner"] = "Lauflicht"
+L["Scanner (vertical)"] = "Lauflicht senkrecht"
 L["Speed"] = "Tempo"
 L["Blizzard Frames"] = "Blizzard Frames"
 L["Block"] = "Block"

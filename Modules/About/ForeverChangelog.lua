@@ -7,6 +7,11 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.16.0</h1>
+        <p>• Menüknöpfe über den Rahmen neu: statt rotem und blauem Kästchen dunkle Pillen mit Symbol — Zahnrad (Optionen) und zwei Figuren (Schlachtzug); die gewohnte Farbe bleibt als Rand, beim Zeigen leuchtet die Pille darin auf. 24 × 12 statt 20 × 10 (hochkant 12 × 24), damit die Symbole lesbar sind. Klicks, Ziehen und Ausblenden unverändert. Neue Grafiken Zahnrad.tga und Gruppe.tga aus Media/Rund/Grafiken_erzeugen.py (neue Dateien: einmal das Spiel neu starten).</p>
+        <p>• Aggro (blinken): Lauflicht senkrecht als weiterer Effekt — der Fleck gleitet oben und unten hin und her, für schmale hohe Leisten (z. B. 4 × 40).</p>
+        <p>• Vorschau zeigt den vollen Namen: Indikatoren-, Layout- und Raid-Debuff-Vorschau nahmen nur UnitName (auf Forever nur der Vorname). Jetzt mit Nachname wie auf den echten Rahmen.</p>
+        <br/>
         <h1>f1.15.0</h1>
         <p>• Indikatoren in der Vorschau ziehen: Den gewählten Indikator mit gedrückter linker Maustaste direkt auf dem Vorschauknopf verschieben. Es ändern sich die Versätze X/Y (beim Statustext nur Y), Anker und Bezug bleiben. Während des Ziehens folgt die Vorschau, beim Loslassen wird gespeichert — die Regler zeigen die neuen Werte, alle Rahmen übernehmen sie. Die Skalierung der Vorschau wird eingerechnet, Grenzen wie bei den Reglern (-150 bis 150).</p>
         <br/>

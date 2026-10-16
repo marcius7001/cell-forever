@@ -46,7 +46,7 @@ local hoverFrame = CreateFrame("Frame", "CellMenuHoverDetector", cellMainFrame, 
 local anchorFrame = CreateFrame("Frame", "CellAnchorFrame", CellParent)
 Cell.frames.anchorFrame = anchorFrame
 PixelUtil.SetPoint(anchorFrame, "TOPLEFT", CellParent, "CENTER", 1, -1)
-P.Size(anchorFrame, 20, 10)
+P.Size(anchorFrame, 24, 12)
 anchorFrame:SetMovable(true)
 anchorFrame:SetClampedToScreen(true)
 
@@ -132,7 +132,7 @@ Cell.frames.menuFrame = menuFrame
 menuFrame:SetAllPoints(anchorFrame)
 menuFrame:SetFrameLevel(27)
 
-local options = Cell.CreateButton(menuFrame, "", "red", {20, 10}, false, true)
+local options = Cell.CreateButton(menuFrame, "", "red", {24, 12}, false, true)
 P.Point(options, "TOPLEFT", menuFrame)
 RegisterButtonEvents(options)
 options:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -159,12 +159,30 @@ options:HookScript("OnLeave", function()
     CellTooltip:Hide()
 end)
 
-local raid = Cell.CreateButton(menuFrame, "", "blue", {20, 10}, false, true)
+local raid = Cell.CreateButton(menuFrame, "", "blue", {24, 12}, false, true)
 P.Point(raid, "LEFT", options, "RIGHT", 1, 0)
 RegisterButtonEvents(raid)
 raid:SetScript("OnClick", function()
     F.ShowRaidRosterFrame()
 end)
+
+-- Forever: Menueknoepfe als dunkle Pillen mit Symbol; die gewohnte Farbe
+-- bleibt als Rand, beim Zeigen leuchtet die Pille darin auf. Symbole aus
+-- Media/Rund (Grafiken_erzeugen.py).
+local function MenueKnopf(b, symbol, r, g, bl)
+    b.color = {0.133, 0.149, 0.180, 0.9}
+    b.hoverColor = {r, g, bl, 0.45}
+    b:SetBackdropColor(unpack(b.color))
+    b:SetBackdropBorderColor(r, g, bl, 1)
+    Cell.RundRadius(b, 6)
+    b.symbol = b:CreateTexture(nil, "ARTWORK")
+    b.symbol:SetTexture("Interface\\AddOns\\Cell\\Media\\Rund\\" .. symbol)
+    b.symbol:SetPoint("CENTER")
+    P.Size(b.symbol, 9, 9)
+    b.symbol:SetVertexColor(0.93, 0.94, 0.95, 1)
+end
+MenueKnopf(options, "Zahnrad.tga", 0.85, 0.32, 0.32)
+MenueKnopf(raid, "Gruppe.tga", 0.32, 0.56, 0.95)
 
 -- local tools = Cell.CreateButton(menuFrame, "", "chartreuse", {20, 10}, false, true, nil, nil, "SecureHandlerAttributeTemplate,SecureHandlerClickTemplate")
 -- tools:SetSize(20, 10)
@@ -231,6 +249,7 @@ loadingBar:SetStatusBarColor(0.5, 1, 0)
 P.Height(loadingBar, 1)
 P.Point(loadingBar, "BOTTOMLEFT", options, 1, 1)
 P.Point(loadingBar, "BOTTOMRIGHT", options, -1, 1)
+Cell.RundMaskieren(options, loadingBar:GetStatusBarTexture())
 
 -------------------------------------------------
 -- MemoryUsage
@@ -471,9 +490,9 @@ local function UpdatePosition()
     P.ClearPoints(raid)
 
     if CellDB["general"]["menuPosition"] == "top_bottom" then
-        P.Size(anchorFrame, 20, 10)
-        P.Size(options, 20, 10)
-        P.Size(raid, 20, 10)
+        P.Size(anchorFrame, 24, 12)
+        P.Size(options, 24, 12)
+        P.Size(raid, 24, 12)
 
 
         if anchor == "BOTTOMLEFT" then
@@ -501,9 +520,9 @@ local function UpdatePosition()
             -- hoverTop, hoverBottom, hoverLeft, hoverRight = 20, -5, -20, 20
         end
     else -- left_right
-        P.Size(anchorFrame, 10, 20)
-        P.Size(options, 10, 20)
-        P.Size(raid, 10, 20)
+        P.Size(anchorFrame, 12, 24)
+        P.Size(options, 12, 24)
+        P.Size(raid, 12, 24)
 
         if anchor == "BOTTOMLEFT" then
             cellMainFrame:SetPoint("BOTTOMLEFT", anchorFrame, "BOTTOMRIGHT", 4, 0)

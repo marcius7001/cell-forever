@@ -497,6 +497,15 @@ function Cell.RundMachen(f, radius)
     f:SetBackdropBorderColor(rr, rg, rb, ra)
 end
 
+-- Eckradius eines schon runden Rahmens aendern (z. B. Pillenform)
+function Cell.RundRadius(f, radius)
+    local r = f._rund
+    if not r then return end
+    r.radius = math.max(0, math.min(16, radius))
+    MaskeFormen(r.aussen, "Rund", r.radius, r.radius)
+    RingFormen(f)
+end
+
 -- weitere Textur von f (Hervorhebung, Haken ...) in dieselbe runde Form legen
 function Cell.RundMaskieren(f, tex)
     if f._rund then tex:AddMaskTexture(f._rund.aussen) end

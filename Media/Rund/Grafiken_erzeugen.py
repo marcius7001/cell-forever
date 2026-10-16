@@ -23,6 +23,8 @@ angibt -- deshalb gibt es je Radius eine eigene Datei.
   Haken.tga / Pfeil.tga
                Haken der Kontrollkaestchen und Pfeil der Auswahllisten
                (32 x 32, weiss, Widgets/Widgets.lua faerbt sie)
+  Zahnrad.tga / Gruppe.tga
+               Symbole der Menueknoepfe ueber den Rahmen (RaidFrames/MainFrame.lua)
 
 Die Werte RADIUS_MAX, KNOPF_RADIEN, SCHATTEN und VERSATZ muessen mit
 RaidFrames/Rundung.lua uebereinstimmen.
@@ -159,6 +161,41 @@ def zeichen():
     Gezeichnet werden sie etwa 10 x 10 UI-Einheiten gross; Cell faerbt sie."""
     tga_schreiben("Haken.tga", weiss_mit(linienzug([(6, 17), (13, 24), (26, 9)], 4.5)))
     tga_schreiben("Pfeil.tga", weiss_mit(linienzug([(7, 12), (16, 21), (25, 12)], 3.5)))
+    tga_schreiben("Zahnrad.tga", weiss_mit(zahnrad()))
+    tga_schreiben("Gruppe.tga", weiss_mit(gruppe()))
+
+
+def _gitter(groesse=32):
+    ys = (np.arange(groesse * UEBER) + 0.5) / UEBER
+    return np.meshgrid(ys, ys)
+
+
+def _mitteln(fein, groesse=32):
+    return fein.astype(np.float64).reshape(groesse, UEBER, groesse, UEBER).mean(axis=(1, 3))
+
+
+def zahnrad():
+    """Zahnrad (Optionen-Knopf): 8 Zaehne, Loch in der Mitte."""
+    X, Y = _gitter()
+    dx, dy = X - 16, Y - 16
+    r = np.hypot(dx, dy)
+    winkel = (np.arctan2(dy, dx) / (2 * np.pi) * 8) % 1.0     # 8 Zaehne
+    zahn = np.abs(winkel - 0.5) < 0.24
+    aussen = np.where(zahn, 14.0, 10.5)
+    return _mitteln((r <= aussen) & (r >= 4.5))
+
+
+def gruppe():
+    """Zwei Figuren nebeneinander (Schlachtzug-Knopf)."""
+    X, Y = _gitter()
+    fein = np.zeros(X.shape, bool)
+    for cx in (9.5, 22.5):
+        fein |= np.hypot(X - cx, Y - 9.5) <= 4.2                 # Kopf
+        # Koerper: oben rund (Halbkreis), unten gerade
+        koerper = (np.abs(X - cx) <= 6) & (Y >= 21) & (Y <= 29)
+        koerper |= (np.hypot(X - cx, Y - 21) <= 6) & (Y <= 21)
+        fein |= koerper
+    return _mitteln(fein)
 
 
 if __name__ == "__main__":

@@ -148,6 +148,8 @@ local function InitIndicator(indicatorName)
 
     if indicatorName == "nameText" then
         previewButton.states.name = UnitName("player")
+        -- Forever: voller Name (Vor- und Nachname), wie UpdateName ihn liest
+        previewButton.states.fullName = Cell.vars.playerNameFull
         previewButton.states.isPlayer = true
         indicator.isPreview = true
         indicator:UpdateName()

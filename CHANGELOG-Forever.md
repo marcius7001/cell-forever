@@ -424,3 +424,18 @@ hinausragen oder andere Elemente überdecken.
   gespeichert — die Regler zeigen die neuen Werte, alle Rahmen übernehmen
   sie. Die Skalierung der Vorschau wird eingerechnet, Grenzen wie bei den
   Reglern (-150 bis 150).
+
+## f1.16.0
+
+- **Menüknöpfe über den Rahmen neu:** statt rotem und blauem Kästchen
+  dunkle Pillen mit Symbol — Zahnrad (Optionen) und zwei Figuren
+  (Schlachtzug); die gewohnte Farbe bleibt als Rand, beim Zeigen leuchtet
+  die Pille darin auf. 24 × 12 statt 20 × 10 (hochkant 12 × 24), damit die
+  Symbole lesbar sind. Klicks, Ziehen und Ausblenden unverändert. Neue
+  Grafiken `Zahnrad.tga` und `Gruppe.tga` aus `Media/Rund/Grafiken_erzeugen.py`
+  (neue Dateien: einmal das Spiel neu starten).
+- **Aggro (blinken): Lauflicht senkrecht** als weiterer Effekt — der Fleck
+  gleitet oben und unten hin und her, für schmale hohe Leisten (z. B. 4 × 40).
+- **Vorschau zeigt den vollen Namen:** Indikatoren-, Layout- und
+  Raid-Debuff-Vorschau nahmen nur `UnitName` (auf Forever nur der Vorname).
+  Jetzt mit Nachname wie auf den echten Rahmen.

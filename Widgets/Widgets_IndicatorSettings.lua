@@ -3238,6 +3238,7 @@ local function CreateSetting_AggroEffect(parent)
             {["text"] = L["Blink"], ["value"] = "blink", ["onClick"] = Melden},
             {["text"] = L["Pulse"], ["value"] = "pulse", ["onClick"] = Melden},
             {["text"] = L["Scanner"], ["value"] = "scanner", ["onClick"] = Melden},
+            {["text"] = L["Scanner (vertical)"], ["value"] = "scannerV", ["onClick"] = Melden},
         })
 
         local text = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
