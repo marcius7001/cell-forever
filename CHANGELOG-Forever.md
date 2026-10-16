@@ -385,3 +385,12 @@ hinausragen oder andere Elemente überdecken.
 - Entzauberungs-Hervorhebung: „Gesundheitsleiste“ steht einmal im Titel
   statt in jedem Eintrag.
 - Effekte-Regler ohne Grenzwerte — „200 %“ lag unter dem Wertfeld.
+
+## f1.13.1
+
+- **Entzauber-Symbole scharf:** Cells Symbole für Magie, Fluch, Krankheit,
+  Gift und Blutung waren nur 16 × 16 Pixel groß und wirkten vergrößert
+  unscharf. Neu gezeichnet in 64 × 64 — gleiche Formen und Farben, mit
+  schwarzem Rand und Farbverlauf wie bisher. Erzeugt von
+  `Media/Debuffs/Symbole_erzeugen.py`; Dateinamen unverändert, damit alle
+  Stellen (Rahmen, Debuff-Typ-Farben, Indikator-Einstellungen) sie nutzen.
