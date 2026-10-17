@@ -283,6 +283,71 @@ function Cell.RahmenFarbe()
     return type(farbe) == "table" and farbe or schnipselFarbe
 end
 
+-------------------------------------------------
+-- Forever: Layout-Vorschau (Modules/Layouts/Layouts.lua)
+-------------------------------------------------
+-- Die Vorschau zeigt nur farbige Kaesten: block = schwarze Flaeche,
+-- block.tex = farbige Innenflaeche. Sie bekommen dieselben Effekte wie die
+-- Knoepfe -- runde Ecken, Schatten, Glanzkante --, vereinfacht ohne
+-- Rahmenring. Eigene Texturen folgen dem Ein- und Ausblenden des Kastens.
+local vorschau = setmetatable({}, {__mode = "k"})
+
+local function VorschauFormen(block)
+    local v = block._rundung
+    local sichtbar = block:IsShown()
+    local rund = CellDB["appearance"]["roundedCorners"]
+    local radius = KnopfRadius()
+    if rund then MaskeFormen(v.maske, "Rund", radius, radius) end
+    for _, tex in ipairs({block, block.tex, v.linie, v.schimmer}) do
+        Maskieren(tex, v.maske, rund)
+    end
+
+    if CellDB["appearance"]["frameShadow"] and sichtbar then
+        local datei = rund and ("SchattenRund%02d.tga"):format(radius) or "SchattenEckig.tga"
+        local m = SCHATTEN + VERSATZ + (rund and radius or 0)
+        v.schatten:SetTexture(ORDNER .. datei)
+        v.schatten:SetTextureSliceMargins(m, m, m, m)
+        v.schatten:SetTextureSliceMode(GEDEHNT)
+        v.schatten:SetAlpha(math.min(1, Einstellung("shadowStrength") / 100))
+        v.schatten:Show()
+    else
+        v.schatten:Hide()
+    end
+
+    local glanz = CellDB["appearance"]["glossEdge"] and sichtbar
+    local staerke = Einstellung("glossStrength") / 100
+    v.linie:SetHeight(P.Scale(1))
+    v.linie:SetVertexColor(1, 1, 1, math.min(1, GLANZ_LINIE * staerke))
+    v.schimmer:SetGradient("VERTICAL", CreateColor(1, 1, 1, 0), CreateColor(1, 1, 1, GLANZ_SCHIMMER * staerke))
+    v.linie:SetShown(glanz)
+    v.schimmer:SetShown(glanz)
+end
+
+function Cell.RundungVorschau(block)
+    if not block._rundung then
+        local f = block:GetParent()
+        local v = {}
+        v.maske = f:CreateMaskTexture()
+        v.maske:SetAllPoints(block)
+        v.schatten = f:CreateTexture(nil, "BACKGROUND", nil, -8)
+        v.schatten:SetPoint("TOPLEFT", block, "TOPLEFT", -SCHATTEN, SCHATTEN - VERSATZ)
+        v.schatten:SetPoint("BOTTOMRIGHT", block, "BOTTOMRIGHT", SCHATTEN, -(SCHATTEN + VERSATZ))
+        v.schimmer = f:CreateTexture(nil, "ARTWORK", nil, 1)
+        v.schimmer:SetTexture(Cell.vars.whiteTexture)
+        v.schimmer:SetPoint("TOPLEFT", block.tex)
+        v.schimmer:SetPoint("BOTTOMRIGHT", block.tex, "RIGHT")
+        v.linie = f:CreateTexture(nil, "ARTWORK", nil, 2)
+        v.linie:SetTexture(Cell.vars.whiteTexture)
+        v.linie:SetPoint("TOPLEFT", block.tex)
+        v.linie:SetPoint("TOPRIGHT", block.tex)
+        block._rundung = v
+        hooksecurefunc(block, "Show", VorschauFormen)
+        hooksecurefunc(block, "Hide", VorschauFormen)
+    end
+    vorschau[block] = true
+    VorschauFormen(block)
+end
+
 function Cell.RahmenUebernehmen()
     schnipselFarbe = {unpack(CELL_BORDER_COLOR)}
     CELL_BORDER_COLOR = {unpack(Cell.RahmenFarbe())}
@@ -303,5 +368,8 @@ Cell.RegisterCallback("UpdateAppearance", "Rundung_UpdateAppearance", function(w
     end
     for b in pairs(hervorhebungen) do
         B.UpdateHighlightColor(b)
+    end
+    for block in pairs(vorschau) do
+        VorschauFormen(block)
     end
 end)

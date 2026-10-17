@@ -7,6 +7,10 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.18.0</h1>
+        <p>• Layout-Vorschau mit Effekten: Die Kästen der Vorschau (Gruppe, Schlachtzug, Begleiter, NPC, Spotlight) zeigen jetzt runde Ecken, Schlagschatten und Glanzkante wie die echten Knöpfe und ziehen bei Änderungen unter Aussehen &gt; Effekte sofort mit.</p>
+        <p>• Knopfgröße per Maus: Unten links an der Einzelknopf-Vorschau im Layout-Reiter sitzt ein Griff. Ziehen nach links macht die Knöpfe breiter, nach unten höher; live wie die Regler Breite/Höhe, die mitwandern (Grenzen 20 bis 500, geändert wird die Größe der Hauptknöpfe).</p>
+        <br/>
         <h1>f1.17.0</h1>
         <p>• Profile in der Gilde teilen: Unter Über &gt; Profile schreibt der neue Teilen-Knopf einen Link zum aktiven Profil in den Gildenchat („[Cell.Profile: Name - Spieler]“). Gildenmitglieder mit Cell klicken ihn an, fragen das Profil an und übernehmen es immer als neues Profil („Name (Absender)“); das eigene aktive Profil bleibt unberührt.</p>
         <p>• Code-Schnipsel werden beim Senden und beim Empfangen entfernt; Klick-Zauber und Spitznamen bleiben die des Empfängers.</p>

@@ -18,6 +18,7 @@ local selectedPage = "main"
 -- preview frame
 -------------------------------------------------
 local previewButton
+local GriffAnlegen -- Forever: Groesse per Maus (unten, nach UpdateSize)
 
 local function CreatePreviewButton()
     previewButton = CreateFrame("Button", "CellLayoutsPreviewButton", layoutsTab, "CellPreviewButtonTemplate")
@@ -49,6 +50,7 @@ local function CreatePreviewButton()
     previewText:SetText(Cell.GetAccentColorString()..L["Preview"])
 
     Cell.Fire("CreatePreview", previewButton)
+    GriffAnlegen()
 end
 
 local function UpdatePreviewButton(which, value)
@@ -233,6 +235,7 @@ local function CreateLayoutPreview()
                 header[j].tex:SetVertexColor(F.ConvertRGB(0, 255, 255, desaturation[j])) -- Cyan
             end
             header[j].tex:SetAlpha(0.555)
+            Cell.RundungVorschau(header[j]) -- Forever: Effekte wie auf den Knoepfen
         end
     end
 
@@ -251,6 +254,7 @@ local function CreateLayoutPreview()
         f.tex:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
         f.tex:SetVertexColor(F.ConvertRGB(255, 0, 0, 1 + ((1 - i) * 0.02)))
         f.tex:SetAlpha(0.555)
+        Cell.RundungVorschau(f) -- Forever: Effekte wie auf den Knoepfen
 
         f.label = layoutPreview.combinedHeader:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET_SMALL")
         f.label:SetPoint("BOTTOMRIGHT", f.tex, -2, 2)
@@ -554,6 +558,7 @@ local function CreateNPCPreview()
 
         npcPreview.header[i].tex:SetVertexColor(F.ConvertRGB(255, 255, 255, desaturation[i])) -- White
         npcPreview.header[i].tex:SetAlpha(0.555)
+        Cell.RundungVorschau(npcPreview.header[i]) -- Forever: Effekte wie auf den Knoepfen
     end
 end
 
@@ -803,6 +808,7 @@ local function CreatePetPreview()
 
         petPreview.header[i].tex:SetVertexColor(F.ConvertRGB(127, 127, 255, desaturation[i%5==0 and 5 or i%5]))
         petPreview.header[i].tex:SetAlpha(0.555)
+        Cell.RundungVorschau(petPreview.header[i]) -- Forever: Effekte wie auf den Knoepfen
     end
 end
 
@@ -1082,6 +1088,7 @@ local function CreateSpotlightPreview()
 
         spotlightPreview.header[i].tex:SetVertexColor(F.ConvertRGB(255, 0, 102, i % 5 == 0 and desaturation[5] or desaturation[i-floor(i/5)*5]))
         spotlightPreview.header[i].tex:SetAlpha(0.555)
+        Cell.RundungVorschau(spotlightPreview.header[i]) -- Forever: Effekte wie auf den Knoepfen
     end
 end
 
@@ -2021,6 +2028,69 @@ local function UpdateSize()
     elseif selectedPage == "spotlight" then
         UpdateSpotlightPreview()
     end
+end
+
+-------------------------------------------------
+-- Forever: Knopfgroesse per Maus
+-------------------------------------------------
+-- Ein Griff unten links an der Vorschau (oben rechts ist sie verankert):
+-- Ziehen nach links macht den Knopf breiter, nach unten hoeher. Geaendert
+-- wird die Groesse der Hauptknoepfe, live wie mit den Reglern Breite/Hoehe;
+-- die Regler wandern mit. Grenzen wie dort (20 bis 500).
+GriffAnlegen = function()
+    local griff = CreateFrame("Frame", nil, previewButton)
+    P.Size(griff, 14, 14)
+    griff:SetPoint("BOTTOMLEFT", previewButton, "BOTTOMLEFT", -3, -3)
+    griff:SetFrameLevel(previewButton:GetFrameLevel() + 100)
+    griff:EnableMouse(true)
+
+    -- Eckwinkel aus zwei Strichen in Akzentfarbe
+    local r, g, b = Cell.GetAccentColorRGB()
+    for _, s in ipairs({{2, 12}, {12, 2}}) do
+        local t = griff:CreateTexture(nil, "OVERLAY")
+        t:SetColorTexture(r, g, b, 0.9)
+        t:SetPoint("BOTTOMLEFT")
+        P.Size(t, s[1], s[2])
+    end
+
+    griff:SetScript("OnEnter", function(self)
+        CellTooltip:SetOwner(self, "ANCHOR_NONE")
+        CellTooltip:SetPoint("TOPRIGHT", self, "BOTTOMLEFT", 0, -3)
+        CellTooltip:AddLine(L["Drag to resize the unit buttons"])
+        CellTooltip:Show()
+    end)
+    griff:SetScript("OnLeave", function() CellTooltip:Hide() end)
+
+    local function Groesse(w, h)
+        local size = selectedLayoutTable["main"]["size"]
+        if size[1] == w and size[2] == h then return end
+        size[1], size[2] = w, h
+        local seite = selectedPage
+        selectedPage = "main"
+        UpdateSize()
+        selectedPage = seite
+        if seite == "main" and widthSlider then
+            widthSlider:SetValue(w)
+            heightSlider:SetValue(h)
+        end
+    end
+
+    griff:SetScript("OnMouseDown", function(self, knopf)
+        if knopf ~= "LeftButton" then return end
+        CellTooltip:Hide()
+        local x, y = GetCursorPosition()
+        local skala = self:GetEffectiveScale()
+        local w0, h0 = selectedLayoutTable["main"]["size"][1], selectedLayoutTable["main"]["size"][2]
+        self:SetScript("OnUpdate", function()
+            local cx, cy = GetCursorPosition()
+            local w = math.max(20, math.min(500, w0 + math.floor((x - cx) / skala + 0.5)))
+            local h = math.max(20, math.min(500, h0 + math.floor((y - cy) / skala + 0.5)))
+            Groesse(w, h)
+        end)
+    end)
+    local function Loslassen(self) self:SetScript("OnUpdate", nil) end
+    griff:SetScript("OnMouseUp", Loslassen)
+    griff:SetScript("OnHide", Loslassen)
 end
 
 local function UpdateArrangement()

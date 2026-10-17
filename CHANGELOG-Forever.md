@@ -455,3 +455,14 @@ hinausragen oder andere Elemente überdecken.
 - **Menü verblassen:** „Menü ausblenden“ heißt jetzt „Menü verblassen“ —
   die Pillen gehen ohne Maus auf 25 % zurück statt ganz zu verschwinden
   und werden beim Zeigen schnell wieder voll sichtbar.
+
+## f1.18.0
+
+- **Layout-Vorschau mit Effekten:** Die Kästen der Vorschau (Gruppe,
+  Schlachtzug, Begleiter, NPC, Spotlight) zeigen jetzt runde Ecken,
+  Schlagschatten und Glanzkante wie die echten Knöpfe und ziehen bei
+  Änderungen unter *Aussehen > Effekte* sofort mit.
+- **Knopfgröße per Maus:** Unten links an der Einzelknopf-Vorschau im
+  Layout-Reiter sitzt ein Griff. Ziehen nach links macht die Knöpfe breiter,
+  nach unten höher; live wie die Regler Breite/Höhe, die mitwandern
+  (Grenzen 20 bis 500, geändert wird die Größe der Hauptknöpfe).
