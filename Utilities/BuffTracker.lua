@@ -524,6 +524,39 @@ local function GetUnaffectedString(buff)
 end
 
 -------------------------------------------------
+-- Forever: Aussehen wie das neue Einstellungsfenster
+-------------------------------------------------
+-- Symbole mit runden Ecken, feinem Ring und weichem Schatten, der Zaehler
+-- als rote Plakette oben rechts. Masken und Schatten aus Media/Rund wie bei
+-- den Einheitenknoepfen (RaidFrames/Rundung.lua). Die Knoepfe selbst sind
+-- geschuetzt (SecureActionButton) -- Ring und Plakette sitzen deshalb auf
+-- eigenen, ungeschuetzten Kindrahmen.
+local RUND = "Interface\\AddOns\\Cell\\Media\\Rund\\"
+local GEDEHNT = Enum.UITextureSliceMode.Stretched
+
+local function SymbolRadius(size)
+    return math.max(2, math.min(10, math.floor(size * 0.19 + 0.5)))
+end
+
+-- Maske fuer die Symbole: Rund06 (32 Texel, Eckradius 6) als GANZES Bild,
+-- ohne Neun-Teile-Schnitt. Die Symbole sind quadratisch, der Eckradius
+-- waechst so mit der Groesse mit (19 %). Mit Schnitt blieb im Spiel vom
+-- Symbol nur ein Kreuz in der Mitte stehen (der Hintergrund dagegen war
+-- richtig rund) -- vermutlich, weil die Symbolbilder per SetTexCoord
+-- beschnitten sind. Ohne Schnitt ist das Bild der Maske dafuer egal.
+local function SymbolMaske(maske)
+    maske:SetTexture(RUND .. "Rund06.tga", "CLAMP", "CLAMP")
+end
+
+-- Schatten wie Rundung.lua: 7 breit, 2 nach unten versetzt
+local function SchattenFormen(tex, radius)
+    local m = 9 + radius
+    tex:SetTexture(("%sSchattenRund%02d.tga"):format(RUND, radius))
+    tex:SetTextureSliceMargins(m, m, m, m)
+    tex:SetTextureSliceMode(GEDEHNT)
+end
+
+-------------------------------------------------
 -- frame
 -------------------------------------------------
 local buffTrackerFrame = CreateFrame("Frame", "CellBuffTrackerFrame", Cell.frames.mainFrame, "BackdropTemplate")
@@ -531,6 +564,7 @@ Cell.frames.buffTrackerFrame = buffTrackerFrame
 P.Size(buffTrackerFrame, 102, 50)
 PixelUtil.SetPoint(buffTrackerFrame, "BOTTOMLEFT", CellParent, "CENTER", 1, 1)
 buffTrackerFrame:SetClampedToScreen(true)
+Cell.RundMachen(buffTrackerFrame, 6)
 -- buffTrackerFrame:SetClampRectInsets(0, 0, -20, 0)
 buffTrackerFrame:SetMovable(true)
 buffTrackerFrame:RegisterForDrag("LeftButton")
@@ -570,6 +604,13 @@ local function CreateFakeIcon(spellIcon)
     P.Point(icon, "TOPLEFT", bg, "TOPLEFT", 1, -1)
     P.Point(icon, "BOTTOMRIGHT", bg, "BOTTOMRIGHT", -1, 1)
 
+    -- Forever: runde Ecken
+    bg.maske = fakeIconsFrame:CreateMaskTexture()
+    bg.maske:SetAllPoints(bg)
+    SymbolMaske(bg.maske)
+    bg:AddMaskTexture(bg.maske)
+    icon:AddMaskTexture(bg.maske)
+
     function bg:UpdatePixelPerfect()
         P.Resize(bg)
         P.Repoint(bg)
@@ -590,7 +631,7 @@ local function ShowMover(show)
         if not CellDB["tools"]["buffTracker"][1] then return end
         buffTrackerFrame:EnableMouse(true)
         buffTrackerFrame.moverText:Show()
-        Cell.StylizeFrame(buffTrackerFrame, {0, 1, 0, 0.4}, {0, 0, 0, 0})
+        Cell.StylizeFrame(buffTrackerFrame, Cell.GetAccentColorTable(0.25), Cell.GetAccentColorTable(0.8))
         fakeIconsFrame:Show()
         buffTrackerFrame:SetAlpha(1)
     else
@@ -622,9 +663,6 @@ local function CreateBuffButton(parent, buff)
     if parent then b:SetFrameLevel(parent:GetFrameLevel() + 1) end
     P.Size(b, 32, 32)
 
-    b:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
-    b:SetBackdropBorderColor(0, 0, 0, 1)
-
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp", "LeftButtonDown", "RightButtonDown") -- NOTE: ActionButtonUseKeyDown will affect this
 
     -- cast
@@ -650,12 +688,53 @@ local function CreateBuffButton(parent, buff)
     b.texture:SetTexture(buffs[buff]["icon"])
     b.texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
-    b.count = b:CreateFontString(nil, "OVERLAY")
-    P.Point(b.count, "TOPLEFT", b.texture, "TOPLEFT", 2, -2)
-    b.count:SetFont(GameFontNormal:GetFont(), 14, "OUTLINE")
-    b.count:SetShadowColor(0, 0, 0)
-    b.count:SetShadowOffset(0, 0)
-    b.count:SetTextColor(1, 0, 0)
+    -- Forever: runde Ecken, Ring, Schatten
+    b.maske = b:CreateMaskTexture()
+    b.maske:SetAllPoints(b)
+    SymbolMaske(b.maske)
+    b.texture:AddMaskTexture(b.maske)
+    -- Schatten eine Ebene unter dem Knopf, damit Nachbarsymbole ihn ueberdecken
+    local schattenRahmen = CreateFrame("Frame", nil, b)
+    schattenRahmen:SetAllPoints(b)
+    schattenRahmen:SetFrameLevel(math.max(0, b:GetFrameLevel() - 1))
+    b.schatten = schattenRahmen:CreateTexture(nil, "BACKGROUND")
+    b.schatten:SetPoint("TOPLEFT", b, "TOPLEFT", -7, 5)
+    b.schatten:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 7, -9)
+    b.schatten:SetAlpha(0.6)
+    b.rahmen = CreateFrame("Frame", nil, b, "BackdropTemplate")
+    b.rahmen:SetAllPoints(b)
+    b.rahmen:SetFrameLevel(b:GetFrameLevel() + 1)
+    b.rahmen:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
+    b.rahmen:SetBackdropBorderColor(0, 0, 0, 0.9)
+    Cell.RundMachen(b.rahmen, 6)
+
+    function b:Runden(size)
+        local r = SymbolRadius(size)
+        SchattenFormen(b.schatten, r)
+        Cell.RundRadius(b.rahmen, r)
+    end
+    b:Runden(32)
+
+    -- Zaehler (fehlt bei n Spielern) als rote Plakette oben rechts
+    b.plakette = CreateFrame("Frame", nil, b, "BackdropTemplate")
+    b.plakette:SetFrameLevel(b:GetFrameLevel() + 3)
+    b.plakette:SetPoint("TOPRIGHT", b, "TOPRIGHT", 3, 3)
+    P.Height(b.plakette, 13)
+    Cell.StylizeFrame(b.plakette, {0.82, 0.18, 0.18, 1}, {0, 0, 0, 0.8})
+    Cell.RundMachen(b.plakette, 6)
+    b.plakette:Hide()
+
+    b.count = b.plakette:CreateFontString(nil, "OVERLAY")
+    b.count:SetPoint("CENTER", 0, 0)
+    b.count:SetFont("Interface\\AddOns\\Cell\\Media\\Fonts\\Inter-Medium.ttf", 10, "")
+    b.count:SetTextColor(1, 1, 1)
+    hooksecurefunc(b.count, "SetText", function(self, text)
+        local zeigen = text ~= nil and text ~= ""
+        b.plakette:SetShown(zeigen)
+        if zeigen then
+            b.plakette:SetWidth(math.max(P.Scale(13), self:GetStringWidth() + P.Scale(8)))
+        end
+    end)
 
     b:SetScript("OnLeave", function()
         CellTooltip:Hide()
@@ -700,11 +779,9 @@ local function CreateBuffButton(parent, buff)
     function b:UpdatePixelPerfect()
         P.Resize(b)
         P.Repoint(b)
-        b:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
-        b:SetBackdropBorderColor(0, 0, 0, 1)
+        b.rahmen:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
 
         P.Repoint(b.texture)
-        P.Repoint(b.count)
     end
 
     return b
@@ -884,6 +961,7 @@ local function ResizeButtons()
         end
         for _, b in pairs(buttons) do
             P.Size(b, size, size)
+            b:Runden(size)
         end
 
         local n = F.Getn(buttons)

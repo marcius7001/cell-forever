@@ -466,3 +466,11 @@ hinausragen oder andere Elemente überdecken.
   Layout-Reiter sitzt ein Griff. Ziehen nach links macht die Knöpfe breiter,
   nach unten höher; live wie die Regler Breite/Höhe, die mitwandern
   (Grenzen 20 bis 500, geändert wird die Größe der Hauptknöpfe).
+
+## f1.18.1
+
+- **Buff-Tracker im neuen Stil:** Die Symbole haben runde Ecken (Radius
+  passend zur Symbolgröße), einen weichen Schatten und einen dünnen Ring;
+  die Anzahl fehlender Spieler steht in einer roten Plakette oben rechts
+  statt als nackte Zahl. Das Verschiebefenster ist abgerundet und in der
+  Akzentfarbe. Funktion und Einstellungen unverändert.
