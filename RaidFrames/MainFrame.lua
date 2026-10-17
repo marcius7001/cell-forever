@@ -273,12 +273,15 @@ Cell.RundMaskieren(options, loadingBar:GetStatusBarTexture())
 -------------------------------------------------
 -- fadeIn & fadeOut
 -------------------------------------------------
+-- Forever: "Menue ausblenden" laesst die Knoepfe nur verblassen statt
+-- verschwinden -- ohne Maus 25 %, beim Zeigen schnell wieder voll sichtbar
+local VERBLASST = 0.25
 local fadingIn, fadedIn, fadingOut, fadedOut
 menuFrame.fadeIn = menuFrame:CreateAnimationGroup()
 menuFrame.fadeIn.alpha = menuFrame.fadeIn:CreateAnimation("alpha")
-menuFrame.fadeIn.alpha:SetFromAlpha(0)
+menuFrame.fadeIn.alpha:SetFromAlpha(VERBLASST)
 menuFrame.fadeIn.alpha:SetToAlpha(1)
-menuFrame.fadeIn.alpha:SetDuration(0.5)
+menuFrame.fadeIn.alpha:SetDuration(0.2)
 menuFrame.fadeIn.alpha:SetSmoothing("OUT")
 menuFrame.fadeIn:SetScript("OnPlay", function()
     menuFrame.fadeOut:Finish()
@@ -303,7 +306,7 @@ end)
 menuFrame.fadeOut = menuFrame:CreateAnimationGroup()
 menuFrame.fadeOut.alpha = menuFrame.fadeOut:CreateAnimation("alpha")
 menuFrame.fadeOut.alpha:SetFromAlpha(1)
-menuFrame.fadeOut.alpha:SetToAlpha(0)
+menuFrame.fadeOut.alpha:SetToAlpha(VERBLASST)
 menuFrame.fadeOut.alpha:SetDuration(0.5)
 menuFrame.fadeOut.alpha:SetSmoothing("OUT")
 menuFrame.fadeOut:SetScript("OnPlay", function()
@@ -319,7 +322,7 @@ menuFrame.fadeOut:SetScript("OnFinished", function()
     fadingOut = false
     fadedIn = false
     fadedOut = true
-    menuFrame:SetAlpha(0)
+    menuFrame:SetAlpha(VERBLASST)
 
     if hoverFrame:IsMouseOver() then
         menuFrame.fadeIn:Play()

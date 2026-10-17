@@ -3848,7 +3848,7 @@ function Cell.CreateReceivingFrame(parent)
     end
 
     local timeout
-    function f:SetOnRequest(func)
+    function f:SetOnRequest(func, zeitText)
         requestBtn:SetScript("OnClick", function(self)
             requestBtn:Hide()
             progressBar:SetValue(0)
@@ -3860,7 +3860,7 @@ function Cell.CreateReceivingFrame(parent)
             -- NOTE: timeout in 10 sec if can't receive any data
             timeout = C_Timer.NewTimer(10, function()
                 if f:IsShown() and progressBar:GetValue() == 0 then
-                    infoMsg:SetMsg(L["To transfer across realm, you need to be in the same group"], fromText)
+                    infoMsg:SetMsg(zeitText or L["To transfer across realm, you need to be in the same group"], fromText)
                     Cell.ChangeSizeWithAnimation(f, 249, f.height+15+math.ceil(infoMsg:GetStringHeight()), 7, nil, function()
                         infoMsg:Show()
                     end)
@@ -3959,6 +3959,42 @@ function Cell.CreateReceivingFrame(parent)
                         dataText:Show()
                         infoMsg:Show()
                         importBtn:SetEnabled(isCompatible)
+                        if func then func() end
+                    end)
+                end)
+            elseif received["type"] == "Profile" then
+                -- Forever: geteiltes Profil (Comm/Comm.lua, Profile.lua)
+                local v = received["version"]
+                local isCompatible = type(v) == "number" and v >= Cell.MIN_VERSION and v <= Cell.versionNum
+                local anzahl = 0
+                if type(received["data"]) == "table" and type(received["data"]["layouts"]) == "table" then
+                    for _ in pairs(received["data"]["layouts"]) do anzahl = anzahl + 1 end
+                end
+                dataLabel:SetText(L["Layouts"] .. ": ")
+                dataText:SetText(anzahl)
+
+                importBtn:SetScript("OnClick", function()
+                    local neu = Cell.Profile.Uebernehmen(received["name"], received["data"], received["from"])
+                    if neu then
+                        F.Print(L["Profile received: %s. Switch to it under About > Profiles."]:format(neu))
+                        Cell.Fire("ForeverProfilesChanged")
+                    else
+                        F.Print(L["Data transfer failed..."])
+                    end
+                    f:Hide()
+                end)
+
+                C_Timer.After(0.5, function()
+                    if isCompatible then
+                        infoMsg:SetMsg(L["Saved as a new profile. Your own click-castings, nicknames and snippets are kept."], dataText)
+                    else
+                        infoMsg:SetMsg(L["Incompatible Version"], dataText)
+                    end
+                    Cell.ChangeSizeWithAnimation(f, 249, f.height+15+math.ceil(dataText:GetStringHeight()+infoMsg:GetStringHeight()), 7, nil, function()
+                        dataLabel:Show()
+                        dataText:Show()
+                        infoMsg:Show()
+                        importBtn:SetEnabled(isCompatible and anzahl > 0)
                         if func then func() end
                     end)
                 end)

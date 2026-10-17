@@ -334,6 +334,13 @@ local function filterFunc(self, event, msg, player, arg1, arg2, arg3, flag, chan
             end
             newMsg = "|Hgarrmission:cell-layout|h|cFFFF0066["..L[type]..": "..layoutName.." - "..playerName.."]|h|r"
         end
+    elseif type == "Profile" then
+        -- Forever: geteiltes Profil; Absendernamen koennen Leerzeichen
+        -- (Vor- und Nachname) enthalten, getrennt wird am letzten " - "
+        local profilName, playerName = msg:match("%[Cell[:.]Profile: (.+) %- ([^%]]+)%]")
+        if profilName and playerName then
+            newMsg = "|Hgarrmission:cell-profile|h|cFFFF0066["..L["Profile"]..": "..profilName.." - "..playerName.."]|h|r"
+        end
     end
 
     if newMsg ~= "" then
@@ -464,13 +471,17 @@ Comm:RegisterComm("CELL_REQ", function(prefix, message, channel, requester)
     end)
 end)
 
+local profilAnfrage -- Forever: {besitzer, profil}, solange ein Profil erwartet wird
+
 local function ShowReceivingFrame(type, playerName, name1, name2)
     if not Cell.frames.receivingFrame then
         Cell.frames.receivingFrame = Cell.CreateReceivingFrame(Cell.frames.mainFrame)
         Cell.frames.receivingFrame:SetOnCancel(function(b)
             isRequesting = false
+            profilAnfrage = nil
         end)
     end
+    if type == "Profile" then return end -- Anfrage setzt ShowProfilFenster
 
     Cell.frames.receivingFrame:SetOnRequest(function(b)
         isRequesting = true
@@ -494,5 +505,74 @@ hooksecurefunc("SetItemRef", function(link, text)
     elseif link == "garrmission:cell-layout" then
         local layoutName, playerName = text:match("|Hgarrmission:cell%-layout|h|cFFFF0066%[.+: (.+) %- ([^%s]+%-[^%s]+)%]|h|r")
         ShowReceivingFrame("Layout", playerName, layoutName)
+    elseif link == "garrmission:cell-profile" then
+        local profilName, playerName = text:match("|Hgarrmission:cell%-profile|h|cFFFF0066%[.+: (.+) %- ([^%]]+)%]|h|r")
+        if profilName and playerName then F.ShowProfilEmpfang(playerName, profilName) end
     end
 end)
+
+-----------------------------------------
+-- Forever: Profile in der Gilde teilen
+-----------------------------------------
+-- Ablauf wie bei Layouts (Chat-Link, Klick, Abfragefenster), aber ueber den
+-- Gilden-Addonkanal statt Fluestern: Auf Forever tragen Spielernamen Vor-
+-- und Nachnamen, ob ein Fluesterziel daraus stimmt, ist ungeprueft. Im
+-- Gildenkanal kommt jede Nachricht bei allen an; sie nennt ihren Empfaenger,
+-- alle anderen verwerfen sie.
+--   Link im Chat:  [Cell.Profile: <Profil> - <Absender>]
+--   Nachrichten:   a = "frage" (von, an, profil)   Anfrage an den Besitzer
+--                  a = "stand" (an, fertig, gesamt) Fortschritt
+--                  a = "daten" (an, profil, version, daten)
+--                  a = "nein"  (an)                 nicht (mehr) geteilt
+-- Profildaten, Bereinigung und Ablage: Profile.lua.
+local PROFIL_PREFIX = "CELL_PROFIL"
+
+local function ProfilSenden(t, prioritaet, rueckruf)
+    if IsCommRestricted() or not IsInGuild() then return end
+    Comm:SendCommMessage(PROFIL_PREFIX, Serialize(t), "GUILD", nil, prioritaet or "ALERT", rueckruf)
+end
+
+function F.ShowProfilEmpfang(besitzer, profil)
+    ShowReceivingFrame("Profile")
+    local f = Cell.frames.receivingFrame
+    f:SetOnRequest(function()
+        profilAnfrage = {besitzer = besitzer, profil = profil}
+        ProfilSenden({a = "frage", von = Cell.vars.playerNameFull, an = besitzer, profil = profil})
+    end, L["No answer. The player must be online and have shared this profile in this session."])
+    f:ShowFrame("Profile", besitzer, profil)
+end
+
+Comm:RegisterComm(PROFIL_PREFIX, function(prefix, message, channel, sender)
+    if channel ~= "GUILD" then return end
+    local t = Deserialize(message)
+    if type(t) ~= "table" or t.an ~= Cell.vars.playerNameFull then return end
+    local f = Cell.frames.receivingFrame
+
+    if t.a == "frage" then
+        local daten = Cell.Profile.Weitergabe(t.profil)
+        if not daten then
+            ProfilSenden({a = "nein", an = t.von})
+            return
+        end
+        local gemeldet = 0
+        ProfilSenden({a = "daten", an = t.von, profil = t.profil, version = Cell.versionNum, daten = daten}, "BULK",
+            function(_, fertig, gesamt)
+                -- Fortschritt in Zehntelschritten melden, nicht je Teilstueck
+                if fertig >= gesamt or fertig - gemeldet >= gesamt / 10 then
+                    gemeldet = fertig
+                    ProfilSenden({a = "stand", an = t.von, fertig = fertig, gesamt = gesamt})
+                end
+            end)
+
+    elseif profilAnfrage and f then
+        if t.a == "stand" then
+            f:ShowProgress(t.fertig, t.gesamt)
+        elseif t.a == "daten" and t.profil == profilAnfrage.profil then
+            f:ShowImport(true, {["type"] = "Profile", ["name"] = t.profil, ["from"] = profilAnfrage.besitzer,
+                ["version"] = t.version, ["data"] = t.daten}, function() profilAnfrage = nil end)
+        elseif t.a == "nein" then
+            f:ShowImport(false, nil, function() profilAnfrage = nil end)
+        end
+    end
+end)
+

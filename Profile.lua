@@ -123,3 +123,54 @@ function Profile.Loeschen(name)
     end
     return true
 end
+
+-------------------------------------------------
+-- Forever: Profile in der Gilde teilen (Comm/Comm.lua)
+-------------------------------------------------
+-- Weitergegeben wird nur das aktive Profil und nur, nachdem es in dieser
+-- Sitzung geteilt wurde. Code-Schnipsel laufen beim Laden automatisch und
+-- werden deshalb beim Senden UND beim Empfangen entfernt, ebenso
+-- Persoenliches (Klick-Zauber, Spitznamen). Der Empfaenger behaelt dafuer
+-- seine eigenen. Uebernommen wird immer als neues Profil.
+local PERSOENLICH = {"snippets", "clickCastings", "nicknames"}
+local geteilt = {}
+
+-- Aktives Profil zum Teilen freigeben; liefert seinen Namen.
+function Profile.Teilen()
+    local name = Profile.Aktiv()
+    geteilt[name] = true
+    return name
+end
+
+-- Daten zum Versenden, nur fuer das freigegebene aktive Profil.
+function Profile.Weitergabe(name)
+    if not geteilt[name] or name ~= Profile.Aktiv() then return end
+    local daten = F.Copy(CellDB)
+    for _, k in ipairs(PERSOENLICH) do daten[k] = nil end
+    return daten
+end
+
+-- Empfangenes Profil als neues Profil ablegen (kein Wechsel). Liefert den
+-- vergebenen Namen: "<Profil> (<Absender>)", bei Bedarf mit Nummer.
+function Profile.Uebernehmen(name, daten, von)
+    if type(name) ~= "string" or type(daten) ~= "table" or type(daten["layouts"]) ~= "table" then return end
+    for _, k in ipairs(PERSOENLICH) do
+        daten[k] = CellDB[k] ~= nil and F.Copy(CellDB[k]) or nil
+    end
+    -- Vorname des Absenders anhaengen; ist es zu lang, kuerzt der Profilname
+    -- (auf Bytes, ohne ein Umlaut-Zeichen zu zerschneiden)
+    local zusatz = (" (%s)"):format(tostring(von):match("^[^%-%s]+") or "?")
+    local kopf = name
+    if #kopf + #zusatz > 28 then
+        kopf = kopf:sub(1, math.max(1, 28 - #zusatz)):gsub("[\192-\255][\128-\191]*$", "")
+    end
+    local basis = kopf .. zusatz
+    local neu, i = basis, 2
+    while not Profile.NameGueltig(neu) do
+        neu = ("%s %d"):format(basis, i)
+        i = i + 1
+        if i > 99 then return end
+    end
+    CellProfiles.profiles[neu] = daten
+    return neu
+end

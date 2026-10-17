@@ -439,3 +439,19 @@ hinausragen oder andere Elemente überdecken.
 - **Vorschau zeigt den vollen Namen:** Indikatoren-, Layout- und
   Raid-Debuff-Vorschau nahmen nur `UnitName` (auf Forever nur der Vorname).
   Jetzt mit Nachname wie auf den echten Rahmen.
+
+## f1.17.0
+
+- **Profile in der Gilde teilen:** Unter *Über > Profile* schreibt der
+  neue Teilen-Knopf einen Link zum aktiven Profil in den Gildenchat
+  („[Cell.Profile: Name - Spieler]“). Gildenmitglieder mit Cell klicken ihn
+  an, fragen das Profil an und übernehmen es **immer als neues Profil**
+  („Name (Absender)“); das eigene aktive Profil bleibt unberührt.
+  - Code-Schnipsel werden beim Senden und beim Empfangen entfernt;
+    Klick-Zauber und Spitznamen bleiben die des Empfängers.
+  - Beantwortet wird nur das Profil, das in dieser Sitzung geteilt wurde.
+  - Übertragung über den Gilden-Addonkanal (Spielernamen auf Forever mit
+    Vor- und Nachnamen); noch nicht mit zwei Spielern im Spiel getestet.
+- **Menü verblassen:** „Menü ausblenden“ heißt jetzt „Menü verblassen“ —
+  die Pillen gehen ohne Maus auf 25 % zurück statt ganz zu verschwinden
+  und werden beim Zeigen schnell wieder voll sichtbar.

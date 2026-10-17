@@ -7,6 +7,13 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.17.0</h1>
+        <p>• Profile in der Gilde teilen: Unter Über &gt; Profile schreibt der neue Teilen-Knopf einen Link zum aktiven Profil in den Gildenchat („[Cell.Profile: Name - Spieler]“). Gildenmitglieder mit Cell klicken ihn an, fragen das Profil an und übernehmen es immer als neues Profil („Name (Absender)“); das eigene aktive Profil bleibt unberührt.</p>
+        <p>• Code-Schnipsel werden beim Senden und beim Empfangen entfernt; Klick-Zauber und Spitznamen bleiben die des Empfängers.</p>
+        <p>• Beantwortet wird nur das Profil, das in dieser Sitzung geteilt wurde.</p>
+        <p>• Übertragung über den Gilden-Addonkanal (Spielernamen auf Forever mit Vor- und Nachnamen); noch nicht mit zwei Spielern im Spiel getestet.</p>
+        <p>• Menü verblassen: „Menü ausblenden“ heißt jetzt „Menü verblassen“ — die Pillen gehen ohne Maus auf 25 % zurück statt ganz zu verschwinden und werden beim Zeigen schnell wieder voll sichtbar.</p>
+        <br/>
         <h1>f1.16.0</h1>
         <p>• Menüknöpfe über den Rahmen neu: statt rotem und blauem Kästchen dunkle Pillen mit Symbol — Zahnrad (Optionen) und zwei Figuren (Schlachtzug); die gewohnte Farbe bleibt als Rand, beim Zeigen leuchtet die Pille darin auf. 24 × 12 statt 20 × 10 (hochkant 12 × 24), damit die Symbole lesbar sind. Klicks, Ziehen und Ausblenden unverändert. Neue Grafiken Zahnrad.tga und Gruppe.tga aus Media/Rund/Grafiken_erzeugen.py (neue Dateien: einmal das Spiel neu starten).</p>
         <p>• Aggro (blinken): Lauflicht senkrecht als weiterer Effekt — der Fleck gleitet oben und unten hin und her, für schmale hohe Leisten (z. B. 4 × 40).</p>

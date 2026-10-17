@@ -548,7 +548,7 @@ local function CreateProfilePane()
     local profilePane = Cell.CreateTitledPane(aboutTab, L["Profiles"], 422, 50)
     profilePane:SetPoint("TOPLEFT", 5, -650)
 
-    local profilDropdown = Cell.CreateDropdown(profilePane, 230)
+    local profilDropdown = Cell.CreateDropdown(profilePane, 192)
     profilDropdown:SetPoint("TOPLEFT", 5, -27)
 
     -- Auswahl im Dropdown: nachfragen, dann wechseln (laedt neu)
@@ -572,6 +572,7 @@ local function CreateProfilePane()
         profilDropdown:SetSelected(Profile.Aktiv())
     end
     ListeLaden()
+    Cell.RegisterCallback("ForeverProfilesChanged", "AboutTab_ProfileListe", ListeLaden)
 
     local newBtn = Cell.CreateButton(profilePane, L["New"], "green-hover", {85, 20})
     newBtn:SetPoint("TOPLEFT", profilDropdown, "TOPRIGHT", 5, 0)
@@ -621,6 +622,24 @@ local function CreateProfilePane()
         popup.dropdown1:SetSelectedItem(1)
     end)
     Cell.RegisterForCloseDropdown(deleteBtn)
+
+    -- In der Gilde teilen: Link zum aktiven Profil in den Gildenchat (wie
+    -- Layouts > Teilen); die Uebertragung erledigt Comm/Comm.lua
+    local shareBtn = Cell.CreateButton(profilePane, nil, "accent-hover", {33, 20}, nil, nil, nil, nil, nil,
+        L["Share in guild"], L["Posts a link to your active profile in guild chat. Guild members with Cell click it to receive a copy."],
+        L["Code snippets, click-castings and nicknames are not shared."])
+    shareBtn:SetPoint("TOPLEFT", deleteBtn, "TOPRIGHT", 5, 0)
+    shareBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\share", {16, 16}, {"CENTER", 0, 0})
+    shareBtn:SetScript("OnClick", function()
+        if not IsInGuild() then
+            F.Print(L["You are not in a guild."])
+            return
+        end
+        local name = Profile.Teilen()
+        local editbox = ChatEdit_ChooseBoxForSend()
+        ChatEdit_ActivateChat(editbox)
+        editbox:SetText("/g [Cell.Profile: "..name.." - "..Cell.vars.playerNameFull.."]")
+    end)
 end
 
 -------------------------------------------------
