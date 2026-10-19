@@ -7,6 +7,9 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.25.1</h1>
+        <p>• Vorschauknopf blieb beim Ziehen stehen. Der Griff veränderte den echten Rahmen, die Vorschau daneben aber nicht: UpdateSize frischte den großen Vorschauknopf nur auf der Seite Haupt auf — seit f1.25.0 zeigt er aber jede Seite. Er zieht jetzt bei jeder Größenänderung mit, ebenso beim Umschalten von „Größe der Hauptknöpfe übernehmen“ und beim Wechsel der Seite.</p>
+        <br/>
         <h1>f1.25.0</h1>
         <p>• Vorschau für den Zielrahmen in beiden Reitern.</p>
         <p>• Layouts: Der große Vorschauknopf zeigt jetzt den Knopf der Seite, die gerade bearbeitet wird — auf der Seite Ziel also den Zielrahmen in seiner Größe, mit seinem Kraftbalken. In der Überschrift steht, welche Seite gemeint ist („Vorschau: Ziel“). Damit verändert der Griff auch sichtbar das, was daneben steht. Übernimmt eine Seite die Größe der Hauptknöpfe, zeigt die Vorschau diese.</p>

@@ -645,3 +645,12 @@ Als nächstes: der Zauberbalken am Zielrahmen, danach eigene Indikatoren.
     Zielrahmen**. Die Indikatoren sind für beide dieselben, aber der
     Zielrahmen ist anders geschnitten — eine Lage, die auf dem Gruppenknopf
     passt, sitzt dort schnell daneben. Die Wahl bleibt gespeichert.
+
+## f1.25.1
+
+- **Vorschauknopf blieb beim Ziehen stehen.** Der Griff veränderte den echten
+  Rahmen, die Vorschau daneben aber nicht: `UpdateSize` frischte den großen
+  Vorschauknopf nur auf der Seite *Haupt* auf — seit f1.25.0 zeigt er aber
+  jede Seite. Er zieht jetzt bei jeder Größenänderung mit, ebenso beim
+  Umschalten von „Größe der Hauptknöpfe übernehmen“ und beim Wechsel der
+  Seite.

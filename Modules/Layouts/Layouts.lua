@@ -2184,8 +2184,9 @@ local function UpdateSize()
         Cell.Fire("UpdateLayout", selectedLayout, selectedPage.."-size")
     end
 
+    UpdatePreviewButton("size")
+
     if selectedPage == "main" then
-        UpdatePreviewButton("size")
         UpdateLayoutPreview()
         if selectedLayoutTable["pet"]["sameSizeAsMain"] then
             UpdatePetPreview()
@@ -2430,6 +2431,7 @@ local function CreateLayoutSetupPane()
         heightSlider:SetEnabled(not checked)
         powerSizeSlider:SetEnabled(not checked)
         if GriffAktualisieren then GriffAktualisieren() end
+        UpdatePreviewButton()
         -- update size and power
         UpdateSize()
         if selectedLayout == Cell.vars.currentLayout then
@@ -3086,6 +3088,9 @@ tips:SetText("|cffababab"..L["Tip: Every layout has its own position setting"])
 local init
 
 LoadPageDB = function(page)
+    -- Vorschauknopf auf die Seite stellen, deren Werte gerade geladen werden
+    if previewButton then UpdatePreviewButton() end
+
     -- size
     widthSlider:SetValue(selectedLayoutTable[page]["size"][1])
     heightSlider:SetValue(selectedLayoutTable[page]["size"][2])
