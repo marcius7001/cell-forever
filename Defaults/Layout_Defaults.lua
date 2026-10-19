@@ -565,6 +565,29 @@ Cell.defaults.layout = {
     },
 }
 
+-------------------------------------------------
+-- Forever: eigene Indikatorenliste fuer den Zielrahmen
+--
+-- Gleicher Aufbau wie ["indicators"] -- dieselben Namen in derselben
+-- Reihenfolge, damit die Pruefung in Revise.lua und die Zuordnung ueber
+-- indicatorIndices unveraendert greifen. Alles ist aus: was auf einem Ziel
+-- Sinn ergibt, ist etwas anderes als in der Gruppe, das schaltet jeder selbst
+-- zu.
+-------------------------------------------------
+local function TiefeKopie(t)
+    if type(t) ~= "table" then return t end
+    local n = {}
+    for k, v in pairs(t) do n[k] = TiefeKopie(v) end
+    return n
+end
+
+Cell.defaults.layout["targetIndicators"] = {}
+for i, t in ipairs(Cell.defaults.layout["indicators"]) do
+    local kopie = TiefeKopie(t)
+    kopie["enabled"] = false
+    Cell.defaults.layout["targetIndicators"][i] = kopie
+end
+
 Cell.defaults.layoutAutoSwitch = {
     ["solo"] = "default",
     ["party"] = "default",

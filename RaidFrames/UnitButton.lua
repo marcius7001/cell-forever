@@ -225,6 +225,35 @@ local function ResetIndicators()
             indicatorBooleans[t["indicatorName"]] = t["onlyShowOvershields"]
         end
     end
+
+    -- Forever: zweiter Durchgang fuer die Liste des Zielrahmens.
+    -- enabledIndicators und die I.EnableXxx-Schalter gelten fuer alle Knoepfe
+    -- gemeinsam -- sie entscheiden, ob ein Indikator ueberhaupt versorgt wird.
+    -- Deshalb hier nur EINschalten, was dort an ist; sichtbar wird er trotzdem
+    -- nur, wo seine eigene Liste es sagt (b._config beim Aufbau des Knopfes).
+    local zielListe = Cell.vars.currentLayoutTable["targetIndicators"]
+    if type(zielListe) == "table" then
+        local schalter = {
+            ["statusIcon"] = I.EnableStatusIcon,
+            ["aoeHealing"] = I.EnableAoEHealing,
+            ["targetCounter"] = I.EnableTargetCounter,
+            ["targetedSpells"] = I.EnableTargetedSpells,
+            ["actions"] = I.EnableActions,
+            ["missingBuffs"] = I.EnableMissingBuffs,
+        }
+        for _, t in next, zielListe do
+            if t["enabled"] then
+                local name = t["indicatorName"]
+                if not enabledIndicators[name] then
+                    enabledIndicators[name] = true
+                    if schalter[name] then schalter[name](true) end
+                end
+                if t["num"] and (indicatorNums[name] or 0) < t["num"] then
+                    indicatorNums[name] = t["num"]
+                end
+            end
+        end
+    end
 end
 
 local function HandleIndicators(b)
@@ -512,12 +541,36 @@ local function FlushQueue()
     wipe(queue)
 end
 
+-- Forever: Der Zielrahmen hat seine eigene Indikatorenliste. Welche ein Knopf
+-- bekommt, entscheidet sich hier -- der ganze uebrige Ablauf liest nur noch
+-- b._config und bleibt dadurch unveraendert.
+local function KonfigFuer(b)
+    if b == Cell.unitButtons.target then
+        local eigene = Cell.vars.currentLayoutTable["targetIndicators"]
+        if type(eigene) == "table" then return eigene end
+    end
+    return Cell.vars.currentLayoutTable["indicators"]
+end
+
 local function AddToInitQueue(b)
     b._indicatorsReady = nil
     b._status = WAITING_FOR_INIT
-    b._config = Cell.vars.currentLayoutTable["indicators"]
+    b._config = KonfigFuer(b)
     queue[b] = true
 end
+
+-- Baut den Zielrahmen aus seiner eigenen Liste neu auf: nach jeder Aenderung
+-- an den Gruppen-Indikatoren, damit deren Werte nicht an ihm haengen bleiben,
+-- und beim Aendern seiner eigenen Liste. Die Warteschlange fasst mehrere
+-- Aufrufe von selbst zusammen.
+local function ZielNeuAufbauen()
+    local b = Cell.unitButtons.target
+    if not b or Cell.vars.isHidden then return end
+    if type(Cell.vars.currentLayoutTable) ~= "table" then return end
+    AddToInitQueue(b)
+    updater:Show()
+end
+Cell.RegisterCallback("UpdateTargetIndicators", "UnitButton_UpdateTargetIndicators", ZielNeuAufbauen)
 
 local function AddToUpdateQueue(b)
     if queue[b] then return end
@@ -535,7 +588,11 @@ local activeLayouts = {
     raid = nil,
 }
 
-local function UpdateIndicators(layout, indicatorName, setting, value, value2)
+-- Forever: Was hier geaendert wird, gehoert zur Liste der Gruppenrahmen und
+-- wuerde ueber F.IterateAllUnitButtons auch am Zielrahmen haengen bleiben.
+-- Die Huelle weiter unten baut ihn deshalb danach aus seiner eigenen Liste
+-- neu auf.
+local function UpdateIndicatorsIntern(layout, indicatorName, setting, value, value2)
     F.Debug("|cffff7777UpdateIndicators:|r ", layout, indicatorName, setting, value, value2)
 
     -- Native Aurencontainer an die geaenderten Einstellungen anpassen,
@@ -1093,6 +1150,11 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             end, true)
         end
     end
+end
+
+local function UpdateIndicators(layout, indicatorName, setting, value, value2)
+    UpdateIndicatorsIntern(layout, indicatorName, setting, value, value2)
+    ZielNeuAufbauen()
 end
 Cell.RegisterCallback("UpdateIndicators", "UnitButton_UpdateIndicators", UpdateIndicators)
 

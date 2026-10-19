@@ -3509,6 +3509,34 @@ function F.Revise()
         end
     end
 
+    -- Forever: eigene Indikatorenliste des Zielrahmens. Fehlt sie (Layout aus
+    -- einer aelteren Version), wird sie aus den Vorgaben angelegt -- alles aus.
+    -- Vorhandene werden auf die richtigen Namen und Reihenfolgen gebracht,
+    -- genau wie die Gruppenliste darueber.
+    for _, layout in pairs(CellDB["layouts"]) do
+        if type(layout["targetIndicators"]) ~= "table" then
+            layout["targetIndicators"] = F.Copy(Cell.defaults.layout["targetIndicators"])
+        else
+            local temp = {}
+            for i = 1, Cell.defaults.builtIns do
+                local vorgabe = Cell.defaults.layout["targetIndicators"][i]
+                local vorhanden = layout["targetIndicators"][i]
+                if type(vorhanden) == "table" and vorhanden["indicatorName"] == vorgabe["indicatorName"] then
+                    temp[i] = vorhanden
+                else
+                    temp[i] = F.Copy(vorgabe)
+                end
+            end
+            -- eigene Indikatoren hinten anhaengen
+            for _, t in pairs(layout["targetIndicators"]) do
+                if type(t) == "table" and t["type"] ~= "built-in" then
+                    tinsert(temp, t)
+                end
+            end
+            layout["targetIndicators"] = temp
+        end
+    end
+
     CellDB["revise"] = Cell.version
     if CellCharacterDB then
         CellCharacterDB["revise"] = Cell.version

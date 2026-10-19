@@ -53,6 +53,9 @@ local function DoImport(noReload)
         if type(layout["target"]) ~= "table" then
             layout["target"] = F.Copy(Cell.defaults.layout["target"])
         end
+        if type(layout["targetIndicators"]) ~= "table" then
+            layout["targetIndicators"] = F.Copy(Cell.defaults.layout["targetIndicators"])
+        end
 
         -- powerFilters
         for class, t in pairs(Cell.defaults.layout.powerFilters) do
