@@ -3486,6 +3486,17 @@ function F.Revise()
                 index = index + 1
             end
         end
+
+        -- Forever: eigene Indikatoren des Zielrahmens eigens nummeriert
+        if type(layout["targetIndicators"]) == "table" then
+            local zIndex = 1
+            for _, t in ipairs(layout["targetIndicators"]) do
+                if t["type"] ~= "built-in" then
+                    t["indicatorName"] = "tindicator"..zIndex
+                    zIndex = zIndex + 1
+                end
+            end
+        end
     end
 
     -- Forever: Zielrahmen ergaenzt den Layouts einen neuen Abschnitt. Fehlt er

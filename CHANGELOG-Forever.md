@@ -666,3 +666,31 @@ Als nächstes: der Zauberbalken am Zielrahmen, danach eigene Indikatoren.
   gleich darauf. Zusätzlich steigt die Vorschau ohne Layout still aus, statt
   zu stolpern. Derselbe Klick beim Aufbau ist auch beim Umschalter der
   Klick-Zauber entfernt.
+
+## f1.26.0
+
+- **Eigene Indikatorenverwaltung für den Zielrahmen (Etappe 1 von 2).** Was
+  in der Gruppe sinnvoll ist, ist es auf einem Ziel selten — und umgekehrt.
+  Der Zielrahmen hat deshalb jetzt seine eigene Indikatorenliste.
+  - Im Reiter *Indikatoren* schaltet der Knopf über der Vorschau
+    (**Gruppenrahmen / Zielrahmen**) nicht mehr nur die Vorschaugröße um,
+    sondern die ganze Bearbeitung: Liste, Einstellungen und Vorschau gehören
+    danach zum gewählten Satz.
+  - Beim Zielrahmen ist **alles aus**. Was dort stehen soll, schaltet jeder
+    selbst zu — mit eigener Lage, Größe, Schrift und Farbe, unabhängig von
+    den Gruppenrahmen.
+  - Eigene (selbst angelegte) Indikatoren gibt es in beiden Sätzen. Die des
+    Zielrahmens heißen intern `tindicatorN` und stehen damit neben denen der
+    Gruppe statt an ihrer Stelle; ihre Zauberlisten werden getrennt geführt.
+  - Technisch: Jeder Knopf trug seine Einstellungen schon immer selbst
+    (`b._config`) — nur gefüllt wurden sie alle aus derselben Liste. Jetzt
+    entscheidet eine Stelle, welche Liste ein Knopf bekommt. Die Schalter,
+    die für alle Knöpfe gemeinsam gelten (ob ein Indikator überhaupt versorgt
+    wird), werden aus **beiden** Listen eingeschaltet; sichtbar wird ein
+    Indikator trotzdem nur dort, wo seine eigene Liste es sagt.
+  - Bestehende Layouts bekommen die zweite Liste beim Laden angelegt, Import
+    ebenso. Noch nicht dabei: das Kopieren von Indikatoren zwischen Layouts
+    (*Kopieren*) betrifft weiterhin nur die Gruppenrahmen.
+
+Als nächstes: der Fähigkeitenbalken als voll einstellbarer Indikator
+(Höhe, Länge, Schrift, Farbe, Laufzeit, unterbrechbar/entzauberbar).

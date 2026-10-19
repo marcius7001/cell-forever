@@ -17,6 +17,24 @@ Cell.frames.indicatorsTab = indicatorsTab
 indicatorsTab:SetAllPoints(Cell.frames.optionsFrame)
 
 local selected, currentLayout, currentLayoutTable
+
+-- Forever: Der Reiter bearbeitet entweder die Indikatoren der Gruppenrahmen
+-- oder die des Zielrahmens -- umgeschaltet wird ueber dem Vorschaufenster.
+-- Liste() liefert, was gerade bearbeitet wird.
+local satz = "main"
+
+-- Meldet eine Aenderung weiter -- je nach Satz an die gemeinsame
+-- Verteilung oder nur an den Zielrahmen (festgelegt bei UpdateIndicators).
+local Melden
+-- wird vom Schalter ueber der Vorschau schon beim Aufbau gebraucht
+local UpdateIndicators
+
+local function Liste()
+    if satz == "target" and type(currentLayoutTable["targetIndicators"]) == "table" then
+        return currentLayoutTable["targetIndicators"]
+    end
+    return currentLayoutTable["indicators"]
+end
 local LoadIndicatorList
 local listButtons = {}
 local ListHighlightFn
@@ -100,10 +118,19 @@ local function CreatePreviewButton()
     zielBtn.id = "target"
 
     local Hervorheben = Cell.CreateButtonGroup({gruppeBtn, zielBtn}, function(id)
+        if satz == id then return end
+        satz = id
         CellDB["indicatorPreview"]["frame"] = id
+        -- andere Liste: Vorschau, Liste und Einstellungen neu aufbauen
         UpdatePreviewButton()
+        UpdateIndicators(true)
+        if LoadIndicatorList then
+            LoadIndicatorList()
+            if listButtons[1] then listButtons[1]:Click() end
+        end
     end)
-    Hervorheben(CellDB["indicatorPreview"]["frame"])
+    satz = CellDB["indicatorPreview"]["frame"] == "target" and "target" or "main"
+    Hervorheben(satz)
 
     -- preview show all active indicators
     previewShowAllCB = Cell.CreateCheckButton(previewButtonBG, L["Show All"], function(checked)
@@ -622,11 +649,11 @@ local function InitIndicator(indicatorName)
     indicator.init = true
 end
 
-local function UpdateIndicators(layout, indicatorName, setting, value, value2)
+UpdateIndicators = function(layout, indicatorName, setting, value, value2)
     if not indicatorsTab:IsShown() then return end
 
     if not indicatorName then -- init
-        if layout == true then --! call from UpdateIndicators(true) not from Cell.Fire("UpdateIndicators", ...)
+        if layout == true then --! call from UpdateIndicators(true) not from Melden(...)
             if not previewButton._indicatorsCreated then
                 previewButton._indicatorsCreated = true
                 I.CreateDefensiveCooldowns(previewButton)
@@ -637,7 +664,7 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
 
             I.RemoveAllCustomIndicators(previewButton)
 
-            for i, t in pairs(currentLayoutTable["indicators"]) do
+            for i, t in pairs(Liste()) do
                 local indicator = previewButton.indicators[t["indicatorName"]] or I.CreateIndicator(previewButton, t)
                 indicator.configs = t
 
@@ -1122,6 +1149,19 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
 end
 Cell.RegisterCallback("UpdateIndicators", "PreviewButton_UpdateIndicators", UpdateIndicators)
 
+-- Forever: Aenderungen am Satz des Zielrahmens laufen nicht ueber die
+-- gemeinsame Verteilung -- an der haengen die Gruppenrahmen. Stattdessen baut
+-- der Zielrahmen sich aus seiner eigenen Liste neu auf, und die Vorschau im
+-- Reiter wird gleich mitgezogen.
+Melden = function(layout, indicatorName, setting, value, value2)
+    if satz == "target" then
+        Cell.Fire("UpdateTargetIndicators")
+        UpdateIndicators(true)
+    else
+        Cell.Fire("UpdateIndicators", layout, indicatorName, setting, value, value2)
+    end
+end
+
 -------------------------------------------------
 -- layout
 -------------------------------------------------
@@ -1304,7 +1344,7 @@ LoadSyncDropdown = function()
                         -- currentLayoutTable = CellDB["layouts"][currentLayout]
                         UpdateSyncedLayouts()
                         --! notify unitbuttons to update current indicators
-                        Cell.Fire("UpdateIndicators", currentLayout)
+                        Melden(currentLayout)
                         --! update indicators preview
                         UpdateIndicators(true)
                         LoadIndicatorList()
@@ -1326,7 +1366,7 @@ LoadSyncDropdown = function()
                 -- currentLayoutTable = CellDB["layouts"][currentLayout]
                 UpdateSyncedLayouts()
                 --! notify unitbuttons to update current indicators
-                Cell.Fire("UpdateIndicators", currentLayout)
+                Melden(currentLayout)
                 --! update indicators preview
                 UpdateIndicators(true)
                 LoadIndicatorList()
@@ -1473,16 +1513,18 @@ local function CreateListPane()
             local name = strtrim(self.editBox:GetText())
             local indicatorType, indicatorAuraType = self.dropdown1:GetSelected(), self.dropdown2:GetSelected()
 
-            local last = #currentLayoutTable["indicators"]
-            local index = currentLayoutTable["indicators"][last]["indicatorName"]:match("%d+")
+            local last = #Liste()
+            local index = Liste()[last]["indicatorName"]:match("%d+")
             index = index and tonumber(index) or 0
             index = index + 1
 
-            local indicatorName = "indicator" .. index
+            -- Forever: im Zielsatz eigene Namen, damit sich die beiden Saetze
+            -- in den gemeinsamen Zaubertabellen nicht in die Quere kommen.
+            local indicatorName = (satz == "target" and "tindicator" or "indicator") .. index
             last = last + 1
 
-            tinsert(currentLayoutTable["indicators"], I.GetDefaultCustomIndicatorTable(name, indicatorName, indicatorType, indicatorAuraType))
-            Cell.Fire("UpdateIndicators", F.GetNotifiedLayoutName(currentLayout), indicatorName, "create", currentLayoutTable["indicators"][last])
+            tinsert(Liste(), I.GetDefaultCustomIndicatorTable(name, indicatorName, indicatorType, indicatorAuraType))
+            Melden(F.GetNotifiedLayoutName(currentLayout), indicatorName, "create", Liste()[last])
 
             LoadIndicatorList()
             listButtons[last]:Click()
@@ -1507,10 +1549,10 @@ local function CreateListPane()
     renameBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\rename", {16, 16}, {"CENTER", 0, 0})
     renameBtn:SetEnabled(false)
     renameBtn:SetScript("OnClick", function()
-        local name = currentLayoutTable["indicators"][selected]["name"]
+        local name = Liste()[selected]["name"]
         local popup = Cell.CreateConfirmPopup(indicatorsTab, 200, L["Rename indicator"].."\n"..name, function(self)
             local newName = strtrim(self.editBox:GetText())
-            currentLayoutTable["indicators"][selected]["name"] = newName
+            Liste()[selected]["name"] = newName
             listButtons[selected]:SetText(newName)
         end, nil, true, true)
         popup:SetPoint("TOPLEFT", 117, -187)
@@ -1522,13 +1564,13 @@ local function CreateListPane()
     deleteBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\trash", {16, 16}, {"CENTER", 0, 0})
     deleteBtn:SetEnabled(false)
     deleteBtn:SetScript("OnClick", function()
-        local name = currentLayoutTable["indicators"][selected]["name"]
-        local indicatorName = currentLayoutTable["indicators"][selected]["indicatorName"]
-        local auraType = currentLayoutTable["indicators"][selected]["auraType"]
+        local name = Liste()[selected]["name"]
+        local indicatorName = Liste()[selected]["indicatorName"]
+        local auraType = Liste()[selected]["auraType"]
 
         local popup = Cell.CreateConfirmPopup(indicatorsTab, 200, L["Delete indicator"].."?\n"..name, function(self)
-            Cell.Fire("UpdateIndicators", F.GetNotifiedLayoutName(currentLayout), indicatorName, "remove", auraType)
-            tremove(currentLayoutTable["indicators"], selected)
+            Melden(F.GetNotifiedLayoutName(currentLayout), indicatorName, "remove", auraType)
+            tremove(Liste(), selected)
             LoadIndicatorList()
             listButtons[1]:Click()
         end, nil, true)
@@ -1780,7 +1822,7 @@ local function ZiehflaecheAnlegen()
 
     flaeche:SetScript("OnMouseDown", function(self, knopf)
         if knopf ~= "LeftButton" or not ziehen.widget then return end
-        local t = currentLayoutTable["indicators"][selected]
+        local t = Liste()[selected]
         if not t or t["indicatorName"] ~= ziehen.name or not ZiehenMoeglich(t["position"], ziehen.name) then return end
         CellTooltip:Hide()
         local x, y = GetCursorPosition()
@@ -1808,7 +1850,7 @@ local function ShowIndicatorSettings(id)
     settingsFrame.scrollFrame:ResetHeight()
 
     local notifiedLayout = F.GetNotifiedLayoutName(currentLayout)
-    local indicatorTable = currentLayoutTable["indicators"][id]
+    local indicatorTable = Liste()[id]
     local indicatorName = indicatorTable["indicatorName"]
     local indicatorType = indicatorTable["type"]
     -- texplore(indicatorTable)
@@ -1899,7 +1941,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable[currentSetting])
             w:SetFunc(function(value)
                 indicatorTable[currentSetting] = value
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, currentSetting, value)
+                Melden(notifiedLayout, indicatorName, currentSetting, value)
                 -- show enabled/disabled status
                 if value then
                     listButtons[id]:SetTextColor(1, 1, 1, 1)
@@ -1917,7 +1959,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(setting, indicatorTable[setting], tooltip)
             w:SetFunc(function(value)
                 indicatorTable[setting] = value
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "checkbutton", setting, value) -- indicatorName, setting, value, value2
+                Melden(notifiedLayout, indicatorName, "checkbutton", setting, value) -- indicatorName, setting, value, value2
             end)
 
         -- font
@@ -1925,7 +1967,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable["font"])
             w:SetFunc(function()
                 -- NOTE: values already changed in widget
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "font", indicatorTable["font"])
+                Melden(notifiedLayout, indicatorName, "font", indicatorTable["font"])
             end)
 
         -- font1, font2
@@ -1935,7 +1977,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable["font"][index], setting)
             w:SetFunc(function()
                 -- NOTE: values already changed in widget
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "font", indicatorTable["font"])
+                Melden(notifiedLayout, indicatorName, "font", indicatorTable["font"])
             end)
 
         -- auras
@@ -1944,7 +1986,7 @@ local function ShowIndicatorSettings(id)
                 indicatorType == "bars" or indicatorType == "blocks" or indicatorType == "border")
             w:SetFunc(function(value)
                 -- NOTE: already changed in widget
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "auras", indicatorTable["auraType"], value)
+                Melden(notifiedLayout, indicatorName, "auras", indicatorTable["auraType"], value)
             end)
 
         -- debuffBlacklist
@@ -1953,7 +1995,7 @@ local function ShowIndicatorSettings(id)
             w:SetFunc(function(value)
                 CellDB["debuffBlacklist"] = value
                 Cell.vars.debuffBlacklist = F.ConvertTable(CellDB["debuffBlacklist"])
-                Cell.Fire("UpdateIndicators", notifiedLayout, "", "debuffBlacklist")
+                Melden(notifiedLayout, "", "debuffBlacklist")
             end)
 
         -- dispelBlacklist
@@ -1962,7 +2004,7 @@ local function ShowIndicatorSettings(id)
             w:SetFunc(function(value)
                 CellDB["dispelBlacklist"] = value
                 Cell.vars.dispelBlacklist = F.ConvertTable(CellDB["dispelBlacklist"])
-                Cell.Fire("UpdateIndicators", notifiedLayout, "", "dispelBlacklist")
+                Melden(notifiedLayout, "", "dispelBlacklist")
             end)
 
         -- builtInAoEHealings
@@ -1971,7 +2013,7 @@ local function ShowIndicatorSettings(id)
             w:SetFunc(function()
                 I.UpdateAoEHealings(CellDB["aoeHealings"])
                 -- NOTE: no need to fire UpdateIndicators
-                -- Cell.Fire("UpdateIndicators", notifiedLayout, "", "aoeHealings")
+                -- Melden(notifiedLayout, "", "aoeHealings")
             end)
 
         -- customAoEHealings
@@ -1981,7 +2023,7 @@ local function ShowIndicatorSettings(id)
                 CellDB["aoeHealings"]["custom"] = value
                 I.UpdateAoEHealings(CellDB["aoeHealings"])
                 -- NOTE: no need to fire UpdateIndicators
-                -- Cell.Fire("UpdateIndicators", notifiedLayout, "", "aoeHealings")
+                -- Melden(notifiedLayout, "", "aoeHealings")
             end)
 
         -- builtInDefensives
@@ -1989,7 +2031,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(I.GetDefensives(), CellDB["defensives"]["disabled"])
             w:SetFunc(function()
                 I.UpdateDefensives(CellDB["defensives"])
-                Cell.Fire("UpdateIndicators", notifiedLayout, "", "defensives")
+                Melden(notifiedLayout, "", "defensives")
             end)
 
         -- customDefensives
@@ -1998,7 +2040,7 @@ local function ShowIndicatorSettings(id)
             w:SetFunc(function(value)
                 CellDB["defensives"]["custom"] = value
                 I.UpdateDefensives(CellDB["defensives"])
-                Cell.Fire("UpdateIndicators", notifiedLayout, "", "defensives")
+                Melden(notifiedLayout, "", "defensives")
             end)
 
         -- builtInExternals
@@ -2006,7 +2048,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(I.GetExternals(), CellDB["externals"]["disabled"])
             w:SetFunc(function()
                 I.UpdateExternals(CellDB["externals"])
-                Cell.Fire("UpdateIndicators", notifiedLayout, "", "externals")
+                Melden(notifiedLayout, "", "externals")
             end)
 
         -- customExternals
@@ -2015,7 +2057,7 @@ local function ShowIndicatorSettings(id)
             w:SetFunc(function(value)
                 CellDB["externals"]["custom"] = value
                 I.UpdateExternals(CellDB["externals"])
-                Cell.Fire("UpdateIndicators", notifiedLayout, "", "externals")
+                Melden(notifiedLayout, "", "externals")
             end)
 
         -- builtInCrowdControls
@@ -2023,7 +2065,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(I.GetCrowdControls(), CellDB["crowdControls"]["disabled"])
             w:SetFunc(function()
                 I.UpdateCrowdControls(CellDB["crowdControls"])
-                Cell.Fire("UpdateIndicators", notifiedLayout, "", "crowdControls")
+                Melden(notifiedLayout, "", "crowdControls")
             end)
 
         -- customCrowdControls
@@ -2032,7 +2074,7 @@ local function ShowIndicatorSettings(id)
             w:SetFunc(function(value)
                 CellDB["crowdControls"]["custom"] = value
                 I.UpdateCrowdControls(CellDB["crowdControls"])
-                Cell.Fire("UpdateIndicators", notifiedLayout, "", "crowdControls")
+                Melden(notifiedLayout, "", "crowdControls")
             end)
 
         -- cleuAuras
@@ -2049,7 +2091,7 @@ local function ShowIndicatorSettings(id)
             w:SetFunc(function(value)
                 CellDB["bigDebuffs"] = value
                 Cell.vars.bigDebuffs = F.ConvertTable(CellDB["bigDebuffs"])
-                Cell.Fire("UpdateIndicators", notifiedLayout, "", "bigDebuffs")
+                Melden(notifiedLayout, "", "bigDebuffs")
             end)
 
         -- actionsPreview
@@ -2057,7 +2099,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable["speed"])
             w:SetFunc(function(value)
                 indicatorTable["speed"] = value
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "speed", value)
+                Melden(notifiedLayout, indicatorName, "speed", value)
             end)
 
         -- actionsList
@@ -2089,7 +2131,7 @@ local function ShowIndicatorSettings(id)
         elseif currentSetting == "glowOptions" then
             w:SetDBValue(indicatorTable["glowOptions"], indicatorType == "glow")
             w:SetFunc(function(value)
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, currentSetting, value)
+                Melden(notifiedLayout, indicatorName, currentSetting, value)
             end)
 
         -- size-border
@@ -2099,7 +2141,7 @@ local function ShowIndicatorSettings(id)
                 indicatorTable["size"][1] = value[1]
                 indicatorTable["size"][2] = value[2]
                 indicatorTable["border"] = value[3]
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, currentSetting, value)
+                Melden(notifiedLayout, indicatorName, currentSetting, value)
             end)
 
         -- colors
@@ -2107,14 +2149,14 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable["colors"], indicatorTable["auraType"])
             w:SetFunc(function(value)
                 -- NOTE: already changed in widget
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "colors", value)
+                Melden(notifiedLayout, indicatorName, "colors", value)
             end)
 
         -- statusColors
         elseif currentSetting == "statusColors" then
             w:SetDBValue(indicatorTable["colors"])
             w:SetFunc(function()
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "statusColors")
+                Melden(notifiedLayout, indicatorName, "statusColors")
             end)
 
         -- num:X
@@ -2122,7 +2164,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable["num"], tonumber(select(2,string.split(":", currentSetting))))
             w:SetFunc(function(value)
                 indicatorTable["num"] = value
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "num", value)
+                Melden(notifiedLayout, indicatorName, "num", value)
             end)
 
         -- numPerLine:X
@@ -2130,7 +2172,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable["numPerLine"], tonumber(select(2,string.split(":", currentSetting))))
             w:SetFunc(function(value)
                 indicatorTable["numPerLine"] = value
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "numPerLine", value)
+                Melden(notifiedLayout, indicatorName, "numPerLine", value)
             end)
 
         -- frameLevel:X
@@ -2138,7 +2180,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable["frameLevel"], tonumber(select(2,string.split(":", currentSetting)) or 100))
             w:SetFunc(function(value)
                 indicatorTable["frameLevel"] = value
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "frameLevel", value)
+                Melden(notifiedLayout, indicatorName, "frameLevel", value)
             end)
 
         -- targetCounterFilters / dispelFilters
@@ -2147,7 +2189,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable["filters"])
             w:SetFunc(function()
                 -- NOTE: already changed in widget
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, currentSetting)
+                Melden(notifiedLayout, indicatorName, currentSetting)
             end)
 
         -- iconStyle
@@ -2155,7 +2197,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable[currentSetting], indicatorName)
             w:SetFunc(function(value)
                 indicatorTable[currentSetting] = value
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, currentSetting, value)
+                Melden(notifiedLayout, indicatorName, currentSetting, value)
             end)
 
         -- healthFormat
@@ -2163,7 +2205,7 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable["format"])
             w:SetFunc(function(value)
                 -- NOTE: already changed in widget
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "format", indicatorTable["format"])
+                Melden(notifiedLayout, indicatorName, "format", indicatorTable["format"])
             end)
 
         -- common
@@ -2173,7 +2215,7 @@ local function ShowIndicatorSettings(id)
                 if value ~= nil then
                 indicatorTable[currentSetting] = value
                 end
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, currentSetting, indicatorTable[currentSetting])
+                Melden(notifiedLayout, indicatorName, currentSetting, indicatorTable[currentSetting])
             end)
         end
     end
@@ -2210,9 +2252,9 @@ local function MoveIndicator(from, to)
             end
         end
 
-        local temp = currentLayoutTable["indicators"][from]
-        tremove(currentLayoutTable["indicators"], from)
-        tinsert(currentLayoutTable["indicators"], to, temp)
+        local temp = Liste()[from]
+        tremove(Liste(), from)
+        tinsert(Liste(), to, temp)
     end
 
     LoadIndicatorList()
@@ -2225,7 +2267,7 @@ LoadIndicatorList = function()
     listFrame.scrollFrame:Reset()
 
     local n = 0
-    for i, t in pairs(currentLayoutTable["indicators"]) do
+    for i, t in pairs(Liste()) do
         if not listButtons[i] then
             listButtons[i] = Cell.CreateButton(listFrame.scrollFrame.content, " ", "transparent-accent", {20, 20})
             listButtons[i].typeIcon = listButtons[i]:CreateTexture(nil, "ARTWORK")
@@ -2321,7 +2363,7 @@ LoadIndicatorList = function()
     listFrame.scrollFrame:SetContentHeight(P.Scale(20), n, -P.Scale(1))
 
     ListHighlightFn = Cell.CreateButtonGroup(listButtons, ShowIndicatorSettings, function(id)
-        local i = previewButton.indicators[currentLayoutTable["indicators"][id]["indicatorName"]]
+        local i = previewButton.indicators[Liste()[id]["indicatorName"]]
 
         -- always show selected indicator
         i:Show()
@@ -2364,9 +2406,9 @@ LoadIndicatorList = function()
             end
         end
     end, function(id)
-        if not currentLayoutTable["indicators"][id] then return end
+        if not Liste()[id] then return end
 
-        local i = previewButton.indicators[currentLayoutTable["indicators"][id]["indicatorName"]]
+        local i = previewButton.indicators[Liste()[id]["indicatorName"]]
 
         if CellDB["indicatorPreview"]["showAll"] and i.enabled then
             -- show all enabled if showAll
@@ -2446,7 +2488,7 @@ function F.ReloadIndicatorList()
     if indicatorsTab:IsShown() then
         LoadIndicatorList()
         listFrame.scrollFrame:ScrollToBottom()
-        listButtons[#currentLayoutTable["indicators"]]:Click()
+        listButtons[#Liste()]:Click()
     else
         indicatorsTab:SetScript("OnShow", function()
             indicatorsTab:SetScript("OnShow", nil)

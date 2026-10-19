@@ -131,7 +131,7 @@ function I.RemoveAllCustomIndicators(parent)
     -- end
 
     for indicatorName, indicator in pairs(parent.indicators) do
-        if string.find(indicatorName, "^indicator") then
+        if string.find(indicatorName, "^t?indicator") then
             indicator:ClearAllPoints()
             indicator:Hide()
             indicator:SetParent(nil)
@@ -150,12 +150,21 @@ function I.ResetCustomIndicatorTables()
     for i = Cell.defaults.builtIns + 1, #Cell.vars.currentLayoutTable.indicators do
         I.UpdateIndicatorTable(Cell.vars.currentLayoutTable.indicators[i])
     end
+
+    -- Forever: eigene Indikatoren des Zielrahmens. Sie heissen "tindicatorN"
+    -- und stehen damit neben denen der Gruppe, nicht an ihrer Stelle.
+    local ziel = Cell.vars.currentLayoutTable.targetIndicators
+    if type(ziel) == "table" then
+        for i = Cell.defaults.builtIns + 1, #ziel do
+            I.UpdateIndicatorTable(ziel[i])
+        end
+    end
 end
 
 local function UpdateCustomIndicators(layout, indicatorName, setting, value, value2)
     if layout and layout ~= Cell.vars.currentLayout then return end
 
-    if not indicatorName or not string.find(indicatorName, "^indicator") then return end
+    if not indicatorName or not string.find(indicatorName, "^t?indicator") then return end
 
     if setting == "enabled" then
         if value then
