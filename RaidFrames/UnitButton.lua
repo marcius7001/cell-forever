@@ -130,6 +130,23 @@ local CheckPowerEventRegistration, ShouldShowPowerText, ShouldShowPowerBar
 local enabledIndicators = {}
 local indicatorNums, indicatorBooleans, indicatorColors, indicatorCustoms = {}, {}, {}, {}
 
+-- Forever: Diese drei Tabellen galten fuer alle Knoepfe gemeinsam -- Farben,
+-- Filter und Schalter kamen also immer von den Gruppenrahmen. Der Zielrahmen
+-- hat eine eigene Indikatorenliste und braucht darum eigene Werte.
+-- Grundlage sind die der Gruppe: was im Zielsatz nicht gesetzt ist, verhaelt
+-- sich wie bisher.
+local zielBooleans, zielColors, zielCustoms = {}, {}, {}
+
+local function Schalter(b)
+    return b == Cell.unitButtons.target and zielBooleans or indicatorBooleans
+end
+local function Farben(b)
+    return b == Cell.unitButtons.target and zielColors or indicatorColors
+end
+local function Eigene(b)
+    return b == Cell.unitButtons.target and zielCustoms or indicatorCustoms
+end
+
 local function UpdateIndicatorParentVisibility(b, indicatorName, enabled)
     if not (indicatorName == "debuffs" or
             indicatorName == "privateAuras" or
@@ -146,6 +163,75 @@ local function UpdateIndicatorParentVisibility(b, indicatorName, enabled)
         b.indicators[indicatorName]:Show()
     else
         b.indicators[indicatorName]:Hide()
+    end
+end
+
+-- Forever: Werte des Zielrahmens einlesen. Zuerst die der Gruppenrahmen als
+-- Grundlage -- fehlt im Zielsatz ein Eintrag, bleibt es dabei --, dann das,
+-- was seine eigene Liste sagt. Die gemeinsamen Schalter (ob ein Indikator
+-- ueberhaupt versorgt wird) werden dabei nur EINgeschaltet; sichtbar wird er
+-- trotzdem nur, wo seine eigene Liste es sagt (b._config).
+local function ZielWerteLesen()
+    wipe(zielBooleans)
+    wipe(zielColors)
+    wipe(zielCustoms)
+    for k, v in pairs(indicatorBooleans) do zielBooleans[k] = v end
+    for k, v in pairs(indicatorColors) do zielColors[k] = v end
+    for k, v in pairs(indicatorCustoms) do zielCustoms[k] = v end
+
+    if type(Cell.vars.currentLayoutTable) ~= "table" then return end
+    local liste = Cell.vars.currentLayoutTable["targetIndicators"]
+    if type(liste) ~= "table" then return end
+
+    local einschalten = {
+        ["statusIcon"] = I.EnableStatusIcon,
+        ["aoeHealing"] = I.EnableAoEHealing,
+        ["targetCounter"] = I.EnableTargetCounter,
+        ["targetedSpells"] = I.EnableTargetedSpells,
+        ["actions"] = I.EnableActions,
+        ["missingBuffs"] = I.EnableMissingBuffs,
+    }
+
+    for _, t in next, liste do
+        local name = t["indicatorName"]
+
+        if t["enabled"] then
+            if not enabledIndicators[name] then
+                enabledIndicators[name] = true
+                if einschalten[name] then einschalten[name](true) end
+            end
+            if t["num"] and (indicatorNums[name] or 0) < t["num"] then
+                indicatorNums[name] = t["num"]
+            end
+        end
+
+        if name == "nameText" or name == "powerText" then
+            zielColors[name] = t["color"]
+        end
+        if name == "powerText" then
+            zielCustoms[name] = t["filters"]
+        end
+        if name == "nameText" then
+            zielCustoms["nameClassColors"] = t["nameClassColors"]
+        end
+        if name == "dispels" then
+            zielBooleans["dispels"] = t["filters"]
+        end
+        if t["dispellableByMe"] ~= nil then
+            zielBooleans[name] = t["dispellableByMe"]
+        end
+        if t["onlyShowTopGlow"] ~= nil then
+            zielBooleans[name] = t["onlyShowTopGlow"]
+        end
+        if t["hideInCombat"] ~= nil then
+            zielBooleans[name] = t["hideInCombat"]
+        end
+        if t["onlyEnableNotInCombat"] ~= nil then
+            zielBooleans[name] = t["onlyEnableNotInCombat"]
+        end
+        if t["onlyShowOvershields"] ~= nil then
+            zielBooleans[name] = t["onlyShowOvershields"]
+        end
     end
 end
 
@@ -226,34 +312,7 @@ local function ResetIndicators()
         end
     end
 
-    -- Forever: zweiter Durchgang fuer die Liste des Zielrahmens.
-    -- enabledIndicators und die I.EnableXxx-Schalter gelten fuer alle Knoepfe
-    -- gemeinsam -- sie entscheiden, ob ein Indikator ueberhaupt versorgt wird.
-    -- Deshalb hier nur EINschalten, was dort an ist; sichtbar wird er trotzdem
-    -- nur, wo seine eigene Liste es sagt (b._config beim Aufbau des Knopfes).
-    local zielListe = Cell.vars.currentLayoutTable["targetIndicators"]
-    if type(zielListe) == "table" then
-        local schalter = {
-            ["statusIcon"] = I.EnableStatusIcon,
-            ["aoeHealing"] = I.EnableAoEHealing,
-            ["targetCounter"] = I.EnableTargetCounter,
-            ["targetedSpells"] = I.EnableTargetedSpells,
-            ["actions"] = I.EnableActions,
-            ["missingBuffs"] = I.EnableMissingBuffs,
-        }
-        for _, t in next, zielListe do
-            if t["enabled"] then
-                local name = t["indicatorName"]
-                if not enabledIndicators[name] then
-                    enabledIndicators[name] = true
-                    if schalter[name] then schalter[name](true) end
-                end
-                if t["num"] and (indicatorNums[name] or 0) < t["num"] then
-                    indicatorNums[name] = t["num"]
-                end
-            end
-        end
-    end
+    ZielWerteLesen()
 end
 
 local function HandleIndicators(b)
@@ -567,6 +626,7 @@ local function ZielNeuAufbauen()
     local b = Cell.unitButtons.target
     if not b or Cell.vars.isHidden then return end
     if type(Cell.vars.currentLayoutTable) ~= "table" then return end
+    ZielWerteLesen()
     AddToInitQueue(b)
     updater:Show()
 end
@@ -1353,7 +1413,7 @@ local function HandleDebuff(self, auraInfo)
 
         if enabledIndicators["debuffs"] and not isBlacklisted then
             -- all debuffs / only dispellableByMe
-            if not indicatorBooleans["debuffs"] or I.CanDispel(debuffType) then
+            if not Schalter(self)["debuffs"] or I.CanDispel(debuffType) then
                 if isBig then
                     self._debuffs_big[auraInstanceID] = true
                 else
@@ -1371,7 +1431,7 @@ local function HandleDebuff(self, auraInfo)
             auraInfo.raidDebuffOrder = order
             tinsert(self._debuffs_raid, auraInstanceID)
 
-            if not indicatorBooleans["raidDebuffs"] then -- glow all
+            if not Schalter(self)["raidDebuffs"] then -- glow all
                 local glowType, glowOptions = I.GetDebuffGlow(name, spellId, count)
                 if glowType and glowType ~= "None" then
                     auraInfo.raidDebuffGlowType = glowType
@@ -1384,7 +1444,7 @@ local function HandleDebuff(self, auraInfo)
         if enabledIndicators["dispels"] and debuffType and debuffType ~= "" then
             -- all dispels / only dispellableByMe
             if not indicatorBooleans ["dispels"]["dispellableByMe"] or I.CanDispel(debuffType) then
-                if indicatorBooleans["dispels"][debuffType] then
+                if Schalter(self)["dispels"][debuffType] then
                     if isDispelBlacklisted then
                         -- no highlight
                         self._debuffs_dispel[debuffType] = false
@@ -1529,7 +1589,7 @@ local function UnitButton_UpdateDebuffs(self, isFullUpdate)
         end
 
         -- update glow
-        if not indicatorBooleans["raidDebuffs"] then
+        if not Schalter(self)["raidDebuffs"] then
             -- to make sure top glow has highest priority
             local topGlowType, topGlowOptions = self._debuffs_cache[topAuraInstanceID]["raidDebuffGlowType"], self._debuffs_cache[topAuraInstanceID]["raidDebuffGlowOptions"]
             if topGlowType and topGlowType ~= "None" then
@@ -2195,11 +2255,11 @@ ShouldShowPowerText = function(b)
     end
 
     if class then
-        if type(indicatorCustoms["powerText"][class]) == "boolean" then
-            return indicatorCustoms["powerText"][class]
+        if type(Eigene(b)["powerText"][class]) == "boolean" then
+            return Eigene(b)["powerText"][class]
         else
             if role then
-                return indicatorCustoms["powerText"][class][role]
+                return Eigene(b)["powerText"][class][role]
             else
                 return true -- show power if role not found
             end
@@ -2369,7 +2429,7 @@ UnitButton_UpdateLeader = function(self, event)
     local leaderIcon = self.indicators.leaderIcon
 
     if enabledIndicators["leaderIcon"] then
-        if indicatorBooleans["leaderIcon"] and (InCombatLockdown() or event == "PLAYER_REGEN_DISABLED") then
+        if Schalter(self)["leaderIcon"] and (InCombatLockdown() or event == "PLAYER_REGEN_DISABLED") then
             leaderIcon:Hide()
             return
         end
@@ -2473,12 +2533,12 @@ UnitButton_UpdatePowerTextColor = function(self)
     local unit = self.states.displayedUnit
     if not unit then return end
 
-    if indicatorColors["powerText"][1] == "power_color" then
+    if Farben(self)["powerText"][1] == "power_color" then
         self.indicators.powerText:SetColor(F.GetPowerColor(unit))
-    elseif indicatorColors["powerText"][1] == "class_color" then
+    elseif Farben(self)["powerText"][1] == "class_color" then
         self.indicators.powerText:SetColor(F.GetUnitClassColor(unit))
     else
-        self.indicators.powerText:SetColor(unpack(indicatorColors["powerText"][2]))
+        self.indicators.powerText:SetColor(unpack(Farben(self)["powerText"][2]))
     end
 end
 
@@ -2791,7 +2851,7 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
             -- onlyShowOvershields: die Ueberlauf-MENGE laesst sich ohne Rechnen
             -- auf geheimen Werten nicht bestimmen, das OB schon. Also volle
             -- Schildlaenge, aber nur sichtbar, wenn der Schild ueberlaeuft.
-            if indicatorBooleans["shieldBar"] and geklammert ~= nil
+            if Schalter(self)["shieldBar"] and geklammert ~= nil
                 and self.indicators.shieldBar.SetAlphaFromBoolean then
                 self.indicators.shieldBar:SetAlphaFromBoolean(geklammert, 1, 0)
             else
@@ -2816,7 +2876,7 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
         local shieldPercent = self.states.totalAbsorbs / self.states.healthMax
 
         if enabledIndicators["shieldBar"] then
-            if indicatorBooleans["shieldBar"] then
+            if Schalter(self)["shieldBar"] then
                 -- onlyShowOvershields
                 local overshieldPercent = (self.states.totalAbsorbs + self.states.health - self.states.healthMax) / self.states.healthMax
                 if overshieldPercent > 0 then
@@ -2934,7 +2994,7 @@ local function UnitButton_UpdateCombatIcon(self)
     local unit = self.states.displayedUnit
     if not unit then return end
 
-    if not (indicatorBooleans["combatIcon"] and InCombatLockdown()) and UnitAffectingCombat(unit) then
+    if not (Schalter(self)["combatIcon"] and InCombatLockdown()) and UnitAffectingCombat(unit) then
         self.indicators.combatIcon:Show()
     else
         self.indicators.combatIcon:Hide()
@@ -3112,17 +3172,17 @@ UnitButton_UpdateNameTextColor = function(self)
         -- Forever: eigene Farbe je Klasse hat Vorrang (nur Spieler, verbunden,
         -- nicht bezaubert, nicht im Fahrzeug) -- etwa dunkle Schrift fuer
         -- Priester, deren Balken weiss ist
-        local eigene = indicatorCustoms["nameClassColors"]
+        local eigene = Eigene(self)["nameClassColors"]
         local klasse = eigene and (istSpieler or istKI) and UnitClassBase(unit)
         eigene = klasse and F.IsValueNonSecret(klasse) and eigene[klasse]
 
         if eigene and verbunden and not bezaubert and not self.states.inVehicle then
             self.indicators.nameText:SetColor(eigene[1], eigene[2], eigene[3])
-        elseif indicatorColors["nameText"][1] == "class_color" or not verbunden
+        elseif Farben(self)["nameText"][1] == "class_color" or not verbunden
         or ((istSpieler or istKI) and bezaubert) or self.states.inVehicle then
             self.indicators.nameText:SetColor(F.GetUnitClassColor(unit))
         else
-            self.indicators.nameText:SetColor(unpack(indicatorColors["nameText"][2]))
+            self.indicators.nameText:SetColor(unpack(Farben(self)["nameText"][2]))
         end
     end
 end

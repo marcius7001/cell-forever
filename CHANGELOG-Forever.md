@@ -702,3 +702,24 @@ Als nächstes: der Fähigkeitenbalken als voll einstellbarer Indikator
   abgeschnitten („Ziel | Gruppen…“). Jetzt steht er in einer eigenen Zeile
   unter der Überschrift, mittig und breit genug für die ganze Beschriftung;
   das Vorschaufenster hat dafür eine Zeile mehr Kopf bekommen.
+
+## f1.26.2
+
+- **Zielrahmen erbte Farben und Schalter der Gruppenrahmen.** Gemeldet an der
+  eigenen Farbe je Klasse (Namenstext) — die Ursache saß tiefer: Cell hält
+  einige Indikator-Werte in Tabellen, die für **alle** Knöpfe gemeinsam
+  gelten, und gefüllt wurden sie allein aus der Liste der Gruppenrahmen.
+  Betroffen waren Namens- und Ressourcentext-Farbe, die eigene Farbe je
+  Klasse, der Ressourcentext-Filter, die Entzauber-Filter sowie die Schalter
+  „nur von mir entzauberbar“, „nur stärksten Glanz“, „im Kampf verbergen“,
+  „nur außerhalb des Kampfes“ und „nur Überschilde“.
+  - Der Zielrahmen hat dafür jetzt eigene Werte. Grundlage sind die der
+    Gruppenrahmen — was in seiner Liste nicht gesetzt ist, verhält sich
+    unverändert; was dort steht, gilt nur für ihn.
+  - Sie werden neu eingelesen, wenn sich eine der beiden Listen ändert.
+- Geprüft war schon vorher sauber getrennt: Ein/Aus, Lage, Größe, Schriftart,
+  Rahmenebene und die Zauberlisten eigener Indikatoren — die stehen am Knopf
+  selbst. Bewusst gemeinsam bleibt nur, **ob** ein Indikator überhaupt
+  versorgt wird (ist er in einer der beiden Listen an, läuft die Berechnung;
+  sichtbar wird er trotzdem nur dort, wo seine Liste es sagt) und die Anzahl
+  der Symbolplätze, die ein Indikator anlegt.
