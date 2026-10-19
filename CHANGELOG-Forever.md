@@ -763,3 +763,22 @@ Was sonst noch dazugehört:
   Indikator des Zielrahmens eingeschaltet und auf die gespeicherte Höhe und
   die Breite des Zielrahmens gebracht. Die alte Angabe entfällt, ebenso das
   Kästchen und der Höhenregler auf der Layout-Seite.
+
+## f1.28.0
+
+**Eigene Namensfarbe jetzt auch je Gesinnung.** Die Liste „Eigene Farbe je
+Klasse" beim Namenstext-Indikator hat drei Zeilen mehr: **freundlich**,
+**neutral** und **feindlich**. Sie greifen bei Einheiten ohne Klasse (NSC,
+Begleiter) — und damit vor allem im Zielrahmen, dessen Lebensbalken dort
+grün, gelb oder rot ist. Weiße Schrift auf dem gelben Balken eines neutralen
+Ziels war kaum zu lesen; jetzt lässt sich dafür eine dunkle Farbe setzen,
+ohne die Namensfarbe überall sonst anzufassen.
+
+- Bei Spielern gilt weiterhin die Klassenzeile; die Gesinnung kommt nur zum
+  Zug, wenn es keine Klasse gibt.
+- Nicht angehakte Zeilen verhalten sich unverändert — es gilt die Farbe
+  darüber.
+- Die Einteilung ist dieselbe, die der Lebensbalken für grün, gelb und rot
+  verwendet (jetzt an einer Stelle statt zweimal). Ist die Gesinnung geheim
+  oder nicht lesbar, gilt freundlich, genau wie beim Balken.
+- Wie alle Indikator-Werte getrennt für Gruppen- und Zielrahmen.

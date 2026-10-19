@@ -7,6 +7,13 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.28.0</h1>
+        <p>Eigene Namensfarbe jetzt auch je Gesinnung. Die Liste „Eigene Farbe je Klasse" beim Namenstext-Indikator hat drei Zeilen mehr: freundlich, neutral und feindlich. Sie greifen bei Einheiten ohne Klasse (NSC, Begleiter) — und damit vor allem im Zielrahmen, dessen Lebensbalken dort grün, gelb oder rot ist. Weiße Schrift auf dem gelben Balken eines neutralen Ziels war kaum zu lesen; jetzt lässt sich dafür eine dunkle Farbe setzen, ohne die Namensfarbe überall sonst anzufassen.</p>
+        <p>• Bei Spielern gilt weiterhin die Klassenzeile; die Gesinnung kommt nur zum Zug, wenn es keine Klasse gibt.</p>
+        <p>• Nicht angehakte Zeilen verhalten sich unverändert — es gilt die Farbe darüber.</p>
+        <p>• Die Einteilung ist dieselbe, die der Lebensbalken für grün, gelb und rot verwendet (jetzt an einer Stelle statt zweimal). Ist die Gesinnung geheim oder nicht lesbar, gilt freundlich, genau wie beim Balken.</p>
+        <p>• Wie alle Indikator-Werte getrennt für Gruppen- und Zielrahmen.</p>
+        <br/>
         <h1>f1.27.0</h1>
         <p>Der Fähigkeitenbalken ist ein Indikator geworden. Bisher hing er fest unter dem Zielrahmen und kannte nur „an/aus" und eine Höhe. Jetzt steht er in der Indikatorenverwaltung wie jeder andere — und damit im Rahmen selbst, an der Stelle, die man ihm gibt.</p>
         <p>• Einstellbar: Ein/Aus, Größe (Länge und Höhe), Lage im Rahmen, Rahmenebene, Schriftart, -größe, -umriss und -schatten.</p>

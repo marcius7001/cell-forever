@@ -3164,6 +3164,17 @@ local function KlarerBool(wert, vorgabe)
     return vorgabe
 end
 
+-- Forever: Gesinnung einer Einheit ohne Klasse -- dieselbe Einteilung, die
+-- der Lebensbalken fuer gruen, gelb und rot verwendet. Ist der Wert geheim
+-- oder fehlt er, gilt freundlich (so faerbt auch der Balken).
+local function Gesinnung(unit)
+    local r = UnitReaction(unit, "player")
+    if not F.IsValueNonSecret(r) or type(r) ~= "number" then return "FRIENDLY" end
+    if r <= 3 then return "HOSTILE" end
+    if r == 4 then return "NEUTRAL" end
+    return "FRIENDLY"
+end
+
 UnitButton_UpdateNameTextColor = function(self)
     local unit = self.states.unit
     if not unit then return end
@@ -3178,12 +3189,21 @@ UnitButton_UpdateNameTextColor = function(self)
         local istKI      = KlarerBool(UnitInPartyIsAI(unit), false)
         local bezaubert  = KlarerBool(UnitIsCharmed(unit), false)
 
-        -- Forever: eigene Farbe je Klasse hat Vorrang (nur Spieler, verbunden,
-        -- nicht bezaubert, nicht im Fahrzeug) -- etwa dunkle Schrift fuer
-        -- Priester, deren Balken weiss ist
-        local eigene = Eigene(self)["nameClassColors"]
-        local klasse = eigene and (istSpieler or istKI) and UnitClassBase(unit)
-        eigene = klasse and F.IsValueNonSecret(klasse) and eigene[klasse]
+        -- Forever: eigene Farbe hat Vorrang (verbunden, nicht bezaubert,
+        -- nicht im Fahrzeug) -- bei Spielern je Klasse, etwa dunkle Schrift
+        -- fuer Priester, deren Balken weiss ist; bei Einheiten ohne Klasse
+        -- (NSC, Begleiter) je Gesinnung, denn deren Balken ist gruen, gelb
+        -- oder rot und weiss auf Gelb liest sich schlecht.
+        local liste = Eigene(self)["nameClassColors"]
+        local eigene
+        if liste then
+            if istSpieler or istKI then
+                local klasse = UnitClassBase(unit)
+                eigene = F.IsValueNonSecret(klasse) and liste[klasse]
+            else
+                eigene = liste[Gesinnung(unit)]
+            end
+        end
 
         if eigene and verbunden and not bezaubert and not self.states.inVehicle then
             self.indicators.nameText:SetColor(eigene[1], eigene[2], eigene[3])
@@ -3282,13 +3302,11 @@ UnitButton_UpdateHealthColor = function(self)
     else -- npc
         -- Forever: feindlich rot, neutral gelb, freundlich gruen wie bisher.
         local nr, ng, nb = 0, 1, 0.2
-        local reaktion = F.IsValueNonSecret(UnitReaction(unit, "player")) and UnitReaction(unit, "player") or nil
-        if reaktion then
-            if reaktion <= 3 then
-                nr, ng, nb = 0.85, 0.2, 0.2
-            elseif reaktion == 4 then
-                nr, ng, nb = 0.9, 0.8, 0.2
-            end
+        local gesinnung = Gesinnung(unit)
+        if gesinnung == "HOSTILE" then
+            nr, ng, nb = 0.85, 0.2, 0.2
+        elseif gesinnung == "NEUTRAL" then
+            nr, ng, nb = 0.9, 0.8, 0.2
         end
         barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, nr, ng, nb, gErmittelt)
     end

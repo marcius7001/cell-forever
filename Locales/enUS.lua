@@ -35,6 +35,7 @@ select(2, ...).L = setmetatable({
     ["trackByName"] = "Track by name",
     ["showDuration"] = "Show duration text",
     -- Forever: Faehigkeitenbalken
+    ["Name Color per Class"] = "Name color per class / reaction (takes priority)",
     ["showInterruptible"] = "Mark uninterruptible casts",
     ["showDispellable"] = "Mark dispellable auras",
     ["showAnimation"] = "Show animation",

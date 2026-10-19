@@ -3200,6 +3200,16 @@ end
 -- z. B. dunkle Schrift fuer Priester auf weissem Balken. Gespeichert im
 -- Namenstext-Indikator als nameClassColors = {PRIEST = {r, g, b}}; fehlt eine
 -- Klasse, gilt die normale Farbe.
+--
+-- Dazu drei Zeilen fuer Einheiten ohne Klasse (NSC, Begleiter), nach
+-- Gesinnung: freundlich, neutral, feindlich. Der Lebensbalken ist dort gruen,
+-- gelb oder rot -- weiss auf Gelb liest sich schlecht.
+local GESINNUNGEN = {
+    {"FRIENDLY", "Friendly", "ff33cc4d"},
+    {"NEUTRAL", "Neutral", "ffd9c933"},
+    {"HOSTILE", "Hostile", "ffe64d4d"},
+}
+
 local function CreateSetting_NameClassColors(parent)
     local widget
 
@@ -3213,29 +3223,41 @@ local function CreateSetting_NameClassColors(parent)
 
         widget.zeilen = {}
         local n = 0
-        for class in F.IterateClasses() do
+
+        local function Zeile(schluessel, beschriftung)
             local z = {}
             z.cb = Cell.CreateCheckButton(widget, "", function(an)
                 if an then
                     local c = z.cp:GetColor()
-                    widget.farben[class] = {c[1], c[2], c[3]}
+                    widget.farben[schluessel] = {c[1], c[2], c[3]}
                 else
-                    widget.farben[class] = nil
+                    widget.farben[schluessel] = nil
                 end
                 z.cp:SetEnabled(an)
                 widget.func(widget.farben)
             end)
             z.cb:SetPoint("TOPLEFT", 5 + (n % 2) * 125, -25 - math.floor(n / 2) * 22)
-            z.cp = Cell.CreateColorPicker(widget, F.GetClassColorStr(class) .. F.GetLocalizedClassName(class) .. "|r", false, function(r, g, b)
-                if widget.farben[class] then
-                    widget.farben[class] = {r, g, b}
+            z.cp = Cell.CreateColorPicker(widget, beschriftung, false, function(r, g, b)
+                if widget.farben[schluessel] then
+                    widget.farben[schluessel] = {r, g, b}
                     widget.func(widget.farben)
                 end
             end)
             z.cp:SetPoint("LEFT", z.cb, "RIGHT", 6, 0)
-            widget.zeilen[class] = z
+            widget.zeilen[schluessel] = z
             n = n + 1
         end
+
+        for class in F.IterateClasses() do
+            Zeile(class, F.GetClassColorStr(class) .. F.GetLocalizedClassName(class) .. "|r")
+        end
+
+        -- Gesinnungen in einer neuen Reihe beginnen
+        if n % 2 == 1 then n = n + 1 end
+        for _, g in ipairs(GESINNUNGEN) do
+            Zeile(g[1], "|c" .. g[3] .. L[g[2]] .. "|r")
+        end
+
         P.Height(widget, 30 + math.ceil(n / 2) * 22)
 
         -- callback
