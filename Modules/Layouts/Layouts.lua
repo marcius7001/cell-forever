@@ -19,6 +19,7 @@ local selectedPage = "main"
 -------------------------------------------------
 local previewButton
 local GriffAnlegen -- Forever: Groesse per Maus (unten, nach UpdateSize)
+local GriffAktualisieren -- blendet den Griff ab, wenn er nicht greift
 
 local function CreatePreviewButton()
     previewButton = CreateFrame("Button", "CellLayoutsPreviewButton", layoutsTab, "CellPreviewButtonTemplate")
@@ -1331,18 +1332,19 @@ local function CreateTargetPreview()
         targetPreview:Hide()
     end)
 
-    targetPreview.block = targetPreview:CreateTexture(nil, "BACKGROUND")
-    targetPreview.block:SetColorTexture(0, 0, 0)
-    targetPreview.block:SetAlpha(0.555)
-    targetPreview.block:SetAllPoints(targetPreview)
+    targetPreview.header = CreateFrame("Frame", "CellTargetPreviewFrameHeader", targetPreview)
+    local block = targetPreview.header:CreateTexture(nil, "BACKGROUND")
+    targetPreview.block = block
+    block:SetColorTexture(0, 0, 0)
+    block:SetAlpha(0.555)
 
-    targetPreview.tex = targetPreview:CreateTexture(nil, "ARTWORK")
-    targetPreview.tex:SetTexture(Cell.vars.whiteTexture)
-    targetPreview.tex:SetPoint("TOPLEFT", targetPreview, "TOPLEFT", P.Scale(1), P.Scale(-1))
-    targetPreview.tex:SetPoint("BOTTOMRIGHT", targetPreview, "BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
-    targetPreview.tex:SetVertexColor(F.ConvertRGB(255, 153, 51, 1))
-    targetPreview.tex:SetAlpha(0.555)
-    Cell.RundungVorschau(targetPreview) -- Effekte wie auf den Knoepfen
+    block.tex = targetPreview.header:CreateTexture(nil, "ARTWORK")
+    block.tex:SetTexture(Cell.vars.whiteTexture)
+    block.tex:SetPoint("TOPLEFT", block, "TOPLEFT", P.Scale(1), P.Scale(-1))
+    block.tex:SetPoint("BOTTOMRIGHT", block, "BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
+    block.tex:SetVertexColor(F.ConvertRGB(255, 153, 51, 1)) -- orange wie die Pille
+    block.tex:SetAlpha(0.555)
+    Cell.RundungVorschau(block) -- Effekte wie auf den Knoepfen
 end
 
 local function UpdateTargetPreview()
@@ -1372,6 +1374,12 @@ local function UpdateTargetPreview()
         width, height = unpack(selectedLayoutTable["target"]["size"])
     end
     P.Size(targetPreview, width, height)
+    P.Size(targetPreview.header, width, height)
+    targetPreview.header:ClearAllPoints()
+    targetPreview.header:SetPoint("TOPLEFT")
+    P.Size(targetPreview.block, width, height)
+    targetPreview.block:ClearAllPoints()
+    targetPreview.block:SetPoint("TOPLEFT")
 
     -- Der Rahmen haengt immer unter seiner Pille (TargetFrame.lua)
     P.ClearPoints(targetPreview)
@@ -2204,7 +2212,11 @@ GriffAnlegen = function()
     griff:SetScript("OnEnter", function(self)
         CellTooltip:SetOwner(self, "ANCHOR_NONE")
         CellTooltip:SetPoint("TOPRIGHT", self, "BOTTOMLEFT", 0, -3)
-        CellTooltip:AddLine(L["Drag to resize the unit buttons"])
+        if Seite() then
+            CellTooltip:AddLine(L["Drag to resize the unit buttons"])
+        else
+            CellTooltip:AddLine("|cff777777"..L["Use Same Size As Main"])
+        end
         CellTooltip:Show()
     end)
     griff:SetScript("OnLeave", function() CellTooltip:Hide() end)
@@ -2212,14 +2224,16 @@ GriffAnlegen = function()
     -- Geaendert wird die Groesse der gerade gewaehlten Seite -- es sei denn,
     -- sie uebernimmt die Groesse der Hauptknoepfe; dann sind das die Hauptknoepfe.
     local function Seite()
-        if selectedPage ~= "main" and not selectedLayoutTable[selectedPage]["sameSizeAsMain"] then
-            return selectedPage
-        end
-        return "main"
+        if selectedPage == "main" then return "main" end
+        -- Uebernimmt die Seite die Groesse der Hauptknoepfe, sind ihre Regler
+        -- gesperrt -- dann tut der Griff hier auch nichts.
+        if selectedLayoutTable[selectedPage]["sameSizeAsMain"] then return nil end
+        return selectedPage
     end
 
     local function Groesse(w, h)
         local seite = Seite()
+        if not seite then return end
         local size = selectedLayoutTable[seite]["size"]
         if size[1] == w and size[2] == h then return end
         size[1], size[2] = w, h
@@ -2234,7 +2248,7 @@ GriffAnlegen = function()
     end
 
     griff:SetScript("OnMouseDown", function(self, knopf)
-        if knopf ~= "LeftButton" then return end
+        if knopf ~= "LeftButton" or not Seite() then return end
         CellTooltip:Hide()
         local x, y = GetCursorPosition()
         local skala = self:GetEffectiveScale()
@@ -2249,6 +2263,10 @@ GriffAnlegen = function()
     local function Loslassen(self) self:SetScript("OnUpdate", nil) end
     griff:SetScript("OnMouseUp", Loslassen)
     griff:SetScript("OnHide", Loslassen)
+
+    GriffAktualisieren = function()
+        griff:SetAlpha(Seite() and 1 or 0.3)
+    end
 end
 
 local function UpdateArrangement()
@@ -2387,6 +2405,7 @@ local function CreateLayoutSetupPane()
         widthSlider:SetEnabled(not checked)
         heightSlider:SetEnabled(not checked)
         powerSizeSlider:SetEnabled(not checked)
+        if GriffAktualisieren then GriffAktualisieren() end
         -- update size and power
         UpdateSize()
         if selectedLayout == Cell.vars.currentLayout then
@@ -2514,7 +2533,7 @@ local function CreateLayoutSetupPane()
         },
     })
 
-    local anchorText = layoutSetupPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+    local anchorText = anchorDropdown:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     anchorText:SetPoint("BOTTOMLEFT", anchorDropdown, "TOPLEFT", 0, 1)
     anchorText:SetText(L["Anchor Point"])
 
@@ -2996,6 +3015,8 @@ LoadPageDB = function(page)
         sameSizeAsMainCB:SetChecked(selectedLayoutTable[page]["sameSizeAsMain"])
         sameArrangementAsMainCB:SetChecked(selectedLayoutTable[page]["sameArrangementAsMain"])
     end
+
+    if GriffAktualisieren then GriffAktualisieren() end
 
     if page == "main" then
         widthSlider:SetEnabled(true)

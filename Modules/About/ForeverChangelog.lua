@@ -7,6 +7,11 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.20.1</h1>
+        <p>• Weißer Kasten auf dem Bildschirm behoben: Die Ziel-Vorschau im Layout-Reiter übergab Cell.RundungVorschau einen Rahmen statt einer Textur. Die Funktion legt ihre Hilfstexturen (Schatten, Glanzkante) am Elternrahmen ab — der ist beim Zielrahmen der Hauptrahmen, und dort blieben sie sichtbar stehen, auch nach dem Schließen des Reiters. Die Vorschau ist jetzt wie die von NPC, Haustier und Spotlight aufgebaut.</p>
+        <p>• Ziel-Seite: Beschriftung „Ankerpunkt“ blieb ohne Auswahlliste stehen. Sie hängt jetzt an der Liste selbst und wird mit ihr ausgeblendet.</p>
+        <p>• Größengriff greift nicht mehr daneben: Steht auf einer Seite „Größe der Hauptknöpfe übernehmen“, sind ihre Regler gesperrt — dann tut auch der Griff nichts mehr, statt heimlich die Hauptknöpfe zu verändern. Er ist in dem Fall abgeblendet und sagt es im Hinweisfenster.</p>
+        <br/>
         <h1>f1.20.0</h1>
         <p>• Zielrahmen (Etappe 1 von 3): Ein eigener Rahmen für das aktuelle Ziel, unter Layouts &gt; Layout-Einrichtung &gt; Ziel einzuschalten. Er ist aus demselben Unit-Knopf gebaut wie die Gruppenrahmen — alle Indikatoren, Aussehens- und Layouteinstellungen von Cell greifen deshalb unverändert auch hier.</p>
         <p>• Größe, Kraftbalken-Stärke und „Größe der Hauptknöpfe übernehmen“ wie bei Haustier, NPC und Spotlight; die Größe lässt sich auch mit dem Griff an der Vorschau ziehen (der ändert jetzt die Größe der gewählten Seite statt immer der Hauptknöpfe).</p>

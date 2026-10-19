@@ -524,3 +524,18 @@ hinausragen oder andere Elemente überdecken.
 Als nächstes: Zauberbalken am Zielrahmen (f1.21.0), eigene Klick-Zauber mit
 allen Zaubern aus dem Zauberbuch samt Rängen (f1.22.0), danach eigene
 Indikatoren für den Zielrahmen.
+
+## f1.20.1
+
+- **Weißer Kasten auf dem Bildschirm behoben:** Die Ziel-Vorschau im
+  Layout-Reiter übergab `Cell.RundungVorschau` einen Rahmen statt einer
+  Textur. Die Funktion legt ihre Hilfstexturen (Schatten, Glanzkante) am
+  Elternrahmen ab — der ist beim Zielrahmen der Hauptrahmen, und dort blieben
+  sie sichtbar stehen, auch nach dem Schließen des Reiters. Die Vorschau ist
+  jetzt wie die von NPC, Haustier und Spotlight aufgebaut.
+- **Ziel-Seite: Beschriftung „Ankerpunkt“ blieb ohne Auswahlliste stehen.**
+  Sie hängt jetzt an der Liste selbst und wird mit ihr ausgeblendet.
+- **Größengriff greift nicht mehr daneben:** Steht auf einer Seite „Größe der
+  Hauptknöpfe übernehmen“, sind ihre Regler gesperrt — dann tut auch der Griff
+  nichts mehr, statt heimlich die Hauptknöpfe zu verändern. Er ist in dem Fall
+  abgeblendet und sagt es im Hinweisfenster.
