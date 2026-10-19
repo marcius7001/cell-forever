@@ -2468,7 +2468,7 @@ local function ShowTab(tab)
                 -- EJ_GetNumTiers liefert auf Forever nichts, also bleibt
                 -- tierNames leer und die ganze Liste unbefuellt.
                 noEJWarned = true
-                F.Print("|cffff4444Raid Debuffs:|r Das Schlachtzugsbrowser-API dieses Clients liefert keine Instanzen.")
+                F.Print("|cffff4444Raid Debuffs:|r " .. L["The encounter journal API of this client returns no instances."])
             end
         end
     else

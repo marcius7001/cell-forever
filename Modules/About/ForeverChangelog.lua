@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.19.0</h1>
+        <p>• Sprache von Cell wählbar: Unter Allgemein &gt; Sonstiges steht ein Auswahlfeld „Sprache / Language“ (zweisprachig, damit man auch aus einer fremden Sprache zurückfindet). „Spielsprache“ übernimmt wie bisher die Sprache des Clients; sonst zählt die Auswahl. Sie gilt accountweit (CellProfiles.sprache) und bleibt beim Profilwechsel erhalten; nach der Umstellung fragt Cell nach einem Neuladen.</p>
+        <p>• Angeboten werden Englisch, Deutsch, Spanisch (Spanien/Mexiko), Französisch, Italienisch, Portugiesisch und Russisch — alles, was die Schrift Inter darstellen kann. Chinesisch und Koreanisch bleiben über „Spielsprache“ erreichbar.</p>
+        <p>• Dazu setzen die .toc-Dateien LoadSavedVariablesFirst, damit die Auswahl schon beim Laden der Sprachdateien bekannt ist (dasselbe Mittel nutzen Leatrix Plus und Questie auf Forever).</p>
+        <p>• Zwei feste deutsche Meldungen übersetzbar gemacht (Profilimport ohne Neuladen, Schlachtzugsbrowser ohne Instanzen) und einen falschen Textschlüssel in den Klick-Zaubern berichtigt („Click Castings“ &gt; „Click-Castings“), der im Fenster unübersetzt erschien.</p>
+        <br/>
         <h1>f1.18.1</h1>
         <p>• Buff-Tracker im neuen Stil: Die Symbole haben runde Ecken (Radius passend zur Symbolgröße), einen weichen Schatten und einen dünnen Ring; die Anzahl fehlender Spieler steht in einer roten Plakette oben rechts statt als nackte Zahl. Das Verschiebefenster ist abgerundet und in der Akzentfarbe. Funktion und Einstellungen unverändert.</p>
         <br/>

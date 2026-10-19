@@ -1,7 +1,7 @@
 -- Forever/Midnight: Die globalen LOCALE_xxXX-Flags gibt es in diesem Client
--- nicht mehr. Ohne sie steigt jede Uebersetzungsdatei sofort aus und nur
--- enUS bleibt uebrig. GetLocale() ist der stabile Weg.
-if GetLocale() ~= "esMX" then return end
+-- nicht mehr. Massgeblich ist die in enUS.lua bestimmte Sprache (gewaehlt
+-- oder GetLocale()).
+if select(2, ...).sprache ~= "esMX" then return end
 
 local L = select( 2, ...).L
 

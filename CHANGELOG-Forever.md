@@ -474,3 +474,23 @@ hinausragen oder andere Elemente überdecken.
   die Anzahl fehlender Spieler steht in einer roten Plakette oben rechts
   statt als nackte Zahl. Das Verschiebefenster ist abgerundet und in der
   Akzentfarbe. Funktion und Einstellungen unverändert.
+
+## f1.19.0
+
+- **Sprache von Cell wählbar:** Unter *Allgemein > Sonstiges* steht ein
+  Auswahlfeld „Sprache / Language“ (zweisprachig, damit man auch aus einer
+  fremden Sprache zurückfindet). „Spielsprache“ übernimmt wie bisher die
+  Sprache des Clients; sonst zählt die Auswahl. Sie gilt accountweit
+  (`CellProfiles.sprache`) und bleibt beim Profilwechsel erhalten; nach der
+  Umstellung fragt Cell nach einem Neuladen.
+  - Angeboten werden Englisch, Deutsch, Spanisch (Spanien/Mexiko),
+    Französisch, Italienisch, Portugiesisch und Russisch — alles, was die
+    Schrift Inter darstellen kann. Chinesisch und Koreanisch bleiben über
+    „Spielsprache“ erreichbar.
+  - Dazu setzen die `.toc`-Dateien `LoadSavedVariablesFirst`, damit die
+    Auswahl schon beim Laden der Sprachdateien bekannt ist (dasselbe Mittel
+    nutzen Leatrix Plus und Questie auf Forever).
+- **Zwei feste deutsche Meldungen übersetzbar gemacht** (Profilimport ohne
+  Neuladen, Schlachtzugsbrowser ohne Instanzen) und einen falschen
+  Textschlüssel in den Klick-Zaubern berichtigt („Click Castings“ →
+  „Click-Castings“), der im Fenster unübersetzt erschien.

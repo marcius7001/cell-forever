@@ -303,10 +303,10 @@ end
 -------------------------------------------------
 -- misc
 -------------------------------------------------
-local alwaysUpdateAurasCB, translitCB
+local alwaysUpdateAurasCB, translitCB, spracheDD
 
 local function CreateMiscPane()
-    local miscPane = Cell.CreateTitledPane(generalTab, L["Misc"], 205, 105)
+    local miscPane = Cell.CreateTitledPane(generalTab, L["Misc"], 205, 140)
     miscPane:SetPoint("TOPLEFT", generalTab, 222, -300)
 
     alwaysUpdateAurasCB = Cell.CreateCheckButton(miscPane, L["Always Update Auras"], function(checked, self)
@@ -324,6 +324,38 @@ local function CreateMiscPane()
         Cell.Fire("TranslitNames")
     end)
     translitCB:SetPoint("TOPLEFT", alwaysUpdateAurasCB, "BOTTOMLEFT", 0, -9)
+
+    -- Forever: Sprache von Cell, unabhaengig vom Spielclient (accountweit,
+    -- gelesen in Locales/enUS.lua). Nur Sprachen, die die Schrift Inter
+    -- darstellen kann; ein chinesischer/koreanischer Client nutzt "Spielsprache".
+    spracheDD = Cell.CreateDropdown(miscPane, 137)
+    spracheDD:SetPoint("TOPLEFT", translitCB, "BOTTOMLEFT", 0, -25)
+    local sprachen = {
+        {"auto", L["Game language"]},
+        {"enUS", "English"}, {"deDE", "Deutsch"}, {"esES", "Español (España)"},
+        {"esMX", "Español (México)"}, {"frFR", "Français"}, {"itIT", "Italiano"},
+        {"ptBR", "Português"}, {"ruRU", "Русский"},
+    }
+    local items = {}
+    for _, s in ipairs(sprachen) do
+        tinsert(items, {
+            ["text"] = s[2],
+            ["value"] = s[1],
+            ["onClick"] = function()
+                CellProfiles.sprache = s[1] ~= "auto" and s[1] or nil
+                local popup = Cell.CreateConfirmPopup(generalTab, 200, L["A UI reload is required.\nDo it now?"], function()
+                    ReloadUI()
+                end, nil, true)
+                popup:SetPoint("TOPLEFT", generalTab, 225, -330)
+            end,
+        })
+    end
+    spracheDD:SetItems(items)
+
+    -- zweisprachig, damit man auch aus einer fremden Sprache zurueckfindet
+    local spracheText = miscPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+    spracheText:SetText(L["Language"] ~= "Language" and (L["Language"] .. " / Language") or "Language")
+    spracheText:SetPoint("BOTTOMLEFT", spracheDD, "TOPLEFT", 0, 1)
 end
 
 -------------------------------------------------
@@ -520,6 +552,7 @@ local function ShowTab(tab)
         alwaysUpdateAurasCB:SetChecked(CellDB["general"]["alwaysUpdateAuras"])
         framePriorityWidget:Load(CellDB["general"]["framePriority"])
         translitCB:SetChecked(CellDB["general"]["translit"])
+        spracheDD:SetSelectedValue(CellProfiles.sprache or "auto")
 
     else
         generalTab:Hide()

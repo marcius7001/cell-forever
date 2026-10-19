@@ -878,7 +878,7 @@ local function ShowBindingMenu(index, b)
         -- uebernommen. Stillschweigend zu speichern hiesse, im Fenster etwas
         -- anzuzeigen, was im Spiel nie passiert.
         if not BelegungMoeglich(key) then
-            F.Print("|cffff7727" .. L["Click Castings"] .. ":|r "
+            F.Print("|cffff7727" .. L["Click-Castings"] .. ":|r "
                 .. L["Mouse wheel and keyboard bindings are not supported on this client."])
             bindingButton:Hide()
             return

@@ -1,7 +1,7 @@
 -- Forever/Midnight: Die globalen LOCALE_xxXX-Flags gibt es in diesem Client
--- nicht mehr. Ohne sie steigt jede Uebersetzungsdatei sofort aus und nur
--- enUS bleibt uebrig. GetLocale() ist der stabile Weg.
-if GetLocale() ~= "deDE" then return end
+-- nicht mehr. Massgeblich ist die in enUS.lua bestimmte Sprache (gewaehlt
+-- oder GetLocale()).
+if select(2, ...).sprache ~= "deDE" then return end
 
 local L = select( 2, ...).L
 
@@ -50,6 +50,7 @@ L["Any Spells"] = "Alle Zaubersprüche"
 L["Anyone"] = "Jeder"
 L["AoE Healing"] = "AoE Heilung"
 L["Appearance"] = "Aussehen"
+L["Applied without reloading - a /reload would discard the profile."] = "Ohne Neuladen angewandt – ein /reload würde das Profil verwerfen."
 L["Apply Recommended Scale"] = "Empfohlene Skalierung anwenden"
 L["Arena"] = "Arena"
 L["Arrangement, size and groups"] = "Anordnung, Größe und Gruppen"
@@ -493,6 +494,9 @@ L["Profile received: %s. Switch to it under About > Profiles."] = "Profil übern
 L["Share in guild"] = "In Gilde teilen"
 L["Posts a link to your active profile in guild chat. Guild members with Cell click it to receive a copy."] = "Schreibt einen Link zu deinem aktiven Profil in den Gildenchat. Gildenmitglieder mit Cell bekommen per Klick eine Kopie."
 L["Code snippets, click-castings and nicknames are not shared."] = "Code-Schnipsel, Klick-Zauber und Spitznamen werden nicht geteilt."
+L["Game language"] = "Spielsprache"
+L["Language"] = "Sprache"
+L["The encounter journal API of this client returns no instances."] = "Das Schlachtzugsbrowser-API dieses Clients liefert keine Instanzen."
 L["You are not in a guild."] = "Du bist in keiner Gilde."
 L["Saved as a new profile. Your own click-castings, nicknames and snippets are kept."] = "Wird als neues Profil gespeichert. Deine Klick-Zauber, Spitznamen und Code-Schnipsel bleiben."
 L["No answer. The player must be online and have shared this profile in this session."] = "Keine Antwort. Der Spieler muss online sein und das Profil in dieser Sitzung geteilt haben."

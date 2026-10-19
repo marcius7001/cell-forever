@@ -4,6 +4,11 @@
 -- t - A table (table)
 -- key - A key in the table (cannot be nil) (value)
 -- value - New value to set for the key (value)
+-- Forever: Sprache unter Allgemein > Sonstiges waehlbar, accountweit in
+-- CellProfiles.sprache (nil = Spielsprache). Lesbar schon hier, weil die .toc
+-- "LoadSavedVariablesFirst" setzt (wie Leatrix Plus und Questie auf Forever).
+select(2, ...).sprache = type(CellProfiles) == "table" and CellProfiles.sprache or GetLocale()
+
 select(2, ...).L = setmetatable({
     ["target"] = "Target",
     ["focus"] = "Focus",

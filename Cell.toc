@@ -1,9 +1,10 @@
 ## Interface: 120005
 ## Title: Cell
-## Version: r277-beta-f1.18.1
+## Version: r277-beta-f1.19.0
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup, CellProfiles
+## LoadSavedVariablesFirst: 1
 ## AddonCompartmentFunc: Cell_OnAddonCompartmentClick
 ## IconTexture: Interface\AddOns\Cell\Media\icon.tga
 

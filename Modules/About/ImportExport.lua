@@ -189,7 +189,7 @@ local function DoImport(noReload)
         end
         F.Print(L["Profile imported successfully."])
         if foreverNoReload and not noReload then
-            F.Print("|cffffa500Forever:|r Ohne Neuladen angewandt - ein /reload wuerde das Profil verwerfen.")
+            F.Print("|cffffa500Forever:|r " .. L["Applied without reloading - a /reload would discard the profile."])
         end
     else
         ReloadUI()
