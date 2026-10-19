@@ -47,6 +47,8 @@ local function ScanNameplates()
 end
 
 local function SetCount(b, count)
+    -- Forever: in der Liste dieses Rahmens aus? Dann nichts zeigen.
+    if not I.IndikatorAktiv(b, "targetCounter") then count = 0 end
     b.indicators.targetCounter:SetCount(count)
 end
 

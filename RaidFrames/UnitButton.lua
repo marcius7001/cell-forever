@@ -137,14 +137,35 @@ local indicatorNums, indicatorBooleans, indicatorColors, indicatorCustoms = {}, 
 -- sich wie bisher.
 local zielBooleans, zielColors, zielCustoms = {}, {}, {}
 
+-- Ob ein Indikator ANGEZEIGT wird, sagt die Liste des jeweiligen Rahmens.
+-- enabledIndicators ist die Vereinigung beider Listen und entscheidet nur, ob
+-- ueberhaupt gerechnet wird (Aurenbeobachtung, Ereignisse). Indikatoren, die
+-- nicht an einem eigenen Rahmen haengen, den HandleIndicators ein- und
+-- ausblendet, fragen darum Aktiv() -- sonst zeigte der Zielrahmen, was in der
+-- Gruppenliste an ist.
+local zielEnabled = {}
+
+local function Aktiv(b, name)
+    if b == Cell.unitButtons.target then return zielEnabled[name] end
+    return enabledIndicators[name]
+end
+
+-- Auch die Indikatoren in eigenen Dateien fragen hier nach -- sie zeigen
+-- ihre Knoepfe von aussen an (Ereignisse, Zeitgeber) und wuerden sonst am
+-- Zielrahmen erscheinen, wenn sie in der Gruppenliste an sind.
+I.IndikatorAktiv = Aktiv
+
+-- Forever: Zum Zielsatz gehoeren der einzelne Zielrahmen und die kleinen
+-- Rahmen neben den Gruppenknoepfen. Beide tragen istZielSatz; alles Weitere
+-- unterscheidet nicht mehr zwischen ihnen.
 local function Schalter(b)
-    return b == Cell.unitButtons.target and zielBooleans or indicatorBooleans
+    return b.istZielSatz and zielBooleans or indicatorBooleans
 end
 local function Farben(b)
-    return b == Cell.unitButtons.target and zielColors or indicatorColors
+    return b.istZielSatz and zielColors or indicatorColors
 end
 local function Eigene(b)
-    return b == Cell.unitButtons.target and zielCustoms or indicatorCustoms
+    return b.istZielSatz and zielCustoms or indicatorCustoms
 end
 
 local function UpdateIndicatorParentVisibility(b, indicatorName, enabled)
@@ -176,13 +197,19 @@ local function ZielWerteLesen()
     wipe(zielBooleans)
     wipe(zielColors)
     wipe(zielCustoms)
+    wipe(zielEnabled)
     for k, v in pairs(indicatorBooleans) do zielBooleans[k] = v end
     for k, v in pairs(indicatorColors) do zielColors[k] = v end
     for k, v in pairs(indicatorCustoms) do zielCustoms[k] = v end
 
-    if type(Cell.vars.currentLayoutTable) ~= "table" then return end
-    local liste = Cell.vars.currentLayoutTable["targetIndicators"]
-    if type(liste) ~= "table" then return end
+    -- Fehlt die eigene Liste, verhaelt sich der Zielrahmen wie die Gruppe --
+    -- besser als ein Rahmen, der nichts mehr zeigt.
+    local liste = type(Cell.vars.currentLayoutTable) == "table"
+        and Cell.vars.currentLayoutTable["targetIndicators"]
+    if type(liste) ~= "table" then
+        for k, v in pairs(enabledIndicators) do zielEnabled[k] = v end
+        return
+    end
 
     local einschalten = {
         ["statusIcon"] = I.EnableStatusIcon,
@@ -197,6 +224,7 @@ local function ZielWerteLesen()
         local name = t["indicatorName"]
 
         if t["enabled"] then
+            zielEnabled[name] = true
             if not enabledIndicators[name] then
                 enabledIndicators[name] = true
                 if einschalten[name] then einschalten[name](true) end
@@ -605,7 +633,7 @@ end
 -- bekommt, entscheidet sich hier -- der ganze uebrige Ablauf liest nur noch
 -- b._config und bleibt dadurch unveraendert.
 local function KonfigFuer(b)
-    if b == Cell.unitButtons.target then
+    if b.istZielSatz then
         local eigene = Cell.vars.currentLayoutTable["targetIndicators"]
         if type(eigene) == "table" then return eigene end
     end
@@ -623,15 +651,29 @@ end
 -- an den Gruppen-Indikatoren, damit deren Werte nicht an ihm haengen bleiben,
 -- und beim Aendern seiner eigenen Liste. Die Warteschlange fasst mehrere
 -- Aufrufe von selbst zusammen.
+-- Alle Knoepfe des Zielsatzes: der einzelne Zielrahmen und die kleinen neben
+-- den Gruppenknoepfen. TargetFrame.lua meldet sie ueber B.ZielKnopfAnmelden an.
+local zielKnoepfe = {}
+
 local function ZielNeuAufbauen()
-    local b = Cell.unitButtons.target
-    if not b or Cell.vars.isHidden then return end
+    if Cell.vars.isHidden then return end
     if type(Cell.vars.currentLayoutTable) ~= "table" then return end
+    local etwas
     ZielWerteLesen()
-    AddToInitQueue(b)
-    updater:Show()
+    for b in pairs(zielKnoepfe) do
+        AddToInitQueue(b)
+        etwas = true
+    end
+    if etwas then updater:Show() end
 end
 Cell.RegisterCallback("UpdateTargetIndicators", "UnitButton_UpdateTargetIndicators", ZielNeuAufbauen)
+
+-- Neuer Knopf des Zielsatzes: merken und gleich mit der Zielliste versorgen.
+function B.ZielKnopfAnmelden(b)
+    b.istZielSatz = true
+    zielKnoepfe[b] = true
+    ZielNeuAufbauen()
+end
 
 local function AddToUpdateQueue(b)
     if queue[b] then return end
@@ -1436,7 +1478,7 @@ local function HandleDebuff(self, auraInfo)
 
         -- prepare raidDebuffs
         local order = I.GetDebuffOrder(name, spellId, count)
-        if enabledIndicators["raidDebuffs"] and order then
+        if Aktiv(self, "raidDebuffs") and order then
             auraInfo.raidDebuffOrder = order
             tinsert(self._debuffs_raid, auraInstanceID)
 
@@ -1765,7 +1807,7 @@ local function HandleBuff(self, auraInfo)
         -- tankActiveMitigation
         -- Name mitgeben: auf Forever hat jeder Rang eine eigene ID, der
         -- Namensabgleich trifft deshalb alle Raenge (wie bei den Buffs).
-        if enabledIndicators["tankActiveMitigation"] and I.IsTankActiveMitigation(spellId, name) then
+        if Aktiv(self, "tankActiveMitigation") and I.IsTankActiveMitigation(spellId, name) then
             self.indicators.tankActiveMitigation:SetCooldown(start, duration)
             self._buffs.tankActiveMitigationFound = true
         end
@@ -2141,7 +2183,7 @@ local function UnitButton_UpdateHealthStates(self, diff)
         self.states.isDeadOrGhost = UnitIsDeadOrGhost(unit) or false
 
         -- Health text: use calculator secret values
-        if enabledIndicators["healthText"] then
+        if Aktiv(self, "healthText") then
             local calc = self.widgets.healthCalculator
             local health = calc:GetCurrentHealth()
             local maxHealth = calc:GetMaximumHealth()
@@ -2202,7 +2244,7 @@ local function UnitButton_UpdateHealthStates(self, diff)
             UnitButton_UpdateHealthColor(self)
         end
 
-        if enabledIndicators["healthText"] then -- and not self.states.isDeadOrGhost then
+        if Aktiv(self, "healthText") then -- and not self.states.isDeadOrGhost then
             self.indicators.healthText:SetValue(health, healthMax, self.states.totalAbsorbs, self.states.healAbsorbs)
             self.indicators.healthText:Show()
         else
@@ -2237,7 +2279,7 @@ local function GetRole(b)
 end
 
 ShouldShowPowerText = function(b)
-    if not enabledIndicators["powerText"] then return end
+    if not Aktiv(b, "powerText") then return end
     if not (b:IsVisible() or b.isPreview) then return end
 
     if not b.states.guid then
@@ -2417,7 +2459,7 @@ UnitButton_UpdateRole = function(self)
     self.states.role = role
 
     local roleIcon = self.indicators.roleIcon
-    if enabledIndicators["roleIcon"] then
+    if Aktiv(self, "roleIcon") then
 
         roleIcon:SetRole(role)
 
@@ -2437,7 +2479,7 @@ UnitButton_UpdateLeader = function(self, event)
 
     local leaderIcon = self.indicators.leaderIcon
 
-    if enabledIndicators["leaderIcon"] then
+    if Aktiv(self, "leaderIcon") then
         if Schalter(self)["leaderIcon"] and (InCombatLockdown() or event == "PLAYER_REGEN_DISABLED") then
             leaderIcon:Hide()
             return
@@ -2462,7 +2504,7 @@ local function UnitButton_UpdatePlayerRaidIcon(self)
 
     local index = GetRaidTargetIndex(unit)
 
-    if enabledIndicators["playerRaidIcon"] then
+    if Aktiv(self, "playerRaidIcon") then
         if index then
             SetRaidTargetIconTexture(playerRaidIcon.tex, index)
             playerRaidIcon:Show()
@@ -2482,7 +2524,7 @@ local function UnitButton_UpdateTargetRaidIcon(self)
 
     local index = GetRaidTargetIndex(unit.."target")
 
-    if enabledIndicators["targetRaidIcon"] then
+    if Aktiv(self, "targetRaidIcon") then
         if index then
             SetRaidTargetIconTexture(targetRaidIcon.tex, index)
             targetRaidIcon:Show()
@@ -2501,7 +2543,7 @@ local function UnitButton_UpdateReadyCheck(self)
     local status = GetReadyCheckStatus(unit)
     self.states.readyCheckStatus = status
 
-    if enabledIndicators["readyCheckIcon"] and status then
+    if Aktiv(self, "readyCheckIcon") and status then
         -- self.widgets.readyCheckHighlight:SetVertexColor(unpack(READYCHECK_STATUS[status].c))
         -- self.widgets.readyCheckHighlight:Show()
         self.indicators.readyCheckIcon:SetStatus(status)
@@ -2512,7 +2554,7 @@ local function UnitButton_UpdateReadyCheck(self)
 end
 
 local function UnitButton_FinishReadyCheck(self)
-    if not enabledIndicators["readyCheckIcon"] then return end
+    if not Aktiv(self, "readyCheckIcon") then return end
 
     if self.states.readyCheckStatus == "waiting" then
         -- self.widgets.readyCheckHighlight:SetVertexColor(unpack(READYCHECK_STATUS.notready.c))
@@ -2672,7 +2714,7 @@ local function UnitButton_UpdateHealth(self, diff, skipStateUpdates)
         end
 
         -- Health thresholds: use EvaluateCurrentHealthPercent with a curve
-        if enabledIndicators["healthThresholds"] and self.widgets.healthCalculator then
+        if Aktiv(self, "healthThresholds") and self.widgets.healthCalculator then
             self.indicators.healthThresholds:CheckThresholdMidnight(self.widgets.healthCalculator)
         else
             self.indicators.healthThresholds:Hide()
@@ -2712,7 +2754,7 @@ local function UnitButton_UpdateHealth(self, diff, skipStateUpdates)
 
         self.states.healthPercentOld = healthPercent
 
-        if enabledIndicators["healthThresholds"] then
+        if Aktiv(self, "healthThresholds") then
             self.indicators.healthThresholds:CheckThreshold(healthPercent)
         else
             self.indicators.healthThresholds:Hide()
@@ -2855,7 +2897,7 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
         -- Schild-Indikator: geheimer Absorbwert und geheime Hoechstgesundheit
         -- gehen an die StatusBar im Indikator, die in C rechnet. SetValue des
         -- Indikators selbst rechnet in Lua und darf hier nicht benutzt werden.
-        if enabledIndicators["shieldBar"] and self.indicators.shieldBar.SetValueMidnight then
+        if Aktiv(self, "shieldBar") and self.indicators.shieldBar.SetValueMidnight then
             self.indicators.shieldBar:SetValueMidnight(absorbs, self.widgets.healthCalculator:GetMaximumHealth())
             -- onlyShowOvershields: die Ueberlauf-MENGE laesst sich ohne Rechnen
             -- auf geheimen Werten nicht bestimmen, das OB schon. Also volle
@@ -2884,7 +2926,7 @@ UnitButton_UpdateShieldAbsorbs = function(self, skipStateUpdates)
     if self.states.totalAbsorbs > 0 then
         local shieldPercent = self.states.totalAbsorbs / self.states.healthMax
 
-        if enabledIndicators["shieldBar"] then
+        if Aktiv(self, "shieldBar") then
             if Schalter(self)["shieldBar"] then
                 -- onlyShowOvershields
                 local overshieldPercent = (self.states.totalAbsorbs + self.states.health - self.states.healthMax) / self.states.healthMax
@@ -2959,11 +3001,15 @@ local function UnitButton_UpdateThreat(self)
 
     local status = UnitThreatSituation(unit)
     if status and status >= 1 then
-        if enabledIndicators["aggroBlink"] then
+        if Aktiv(self, "aggroBlink") then
             self.indicators.aggroBlink:ShowAggro(GetThreatStatusColor(status))
+        else
+            self.indicators.aggroBlink:Hide()
         end
-        if enabledIndicators["aggroBorder"] then
+        if Aktiv(self, "aggroBorder") then
             self.indicators.aggroBorder:ShowAggro(GetThreatStatusColor(status))
+        else
+            self.indicators.aggroBorder:Hide()
         end
     else
         self.indicators.aggroBlink:Hide()
@@ -2972,7 +3018,7 @@ local function UnitButton_UpdateThreat(self)
 end
 
 local function UnitButton_UpdateThreatBar(self)
-    if not enabledIndicators["aggroBar"] then
+    if not Aktiv(self, "aggroBar") then
         self.indicators.aggroBar:Hide()
         return
     end
@@ -2998,7 +3044,10 @@ local function UnitButton_UpdateThreatBar(self)
 end
 
 local function UnitButton_UpdateCombatIcon(self)
-    if not enabledIndicators["combatIcon"] then return end
+    if not Aktiv(self, "combatIcon") then
+        self.indicators.combatIcon:Hide()
+        return
+    end
 
     local unit = self.states.displayedUnit
     if not unit then return end
@@ -3083,7 +3132,7 @@ end
 
 UnitButton_UpdateStatusText = function(self)
     local statusText = self.indicators.statusText
-    if not enabledIndicators["statusText"] then
+    if not Aktiv(self, "statusText") then
         -- statusText:Hide()
         statusText:SetStatus()
         return
@@ -3179,7 +3228,7 @@ UnitButton_UpdateNameTextColor = function(self)
     local unit = self.states.unit
     if not unit then return end
 
-    if enabledIndicators["nameText"] then
+    if Aktiv(self, "nameText") then
         -- Diese vier Werte koennen geheim sein und laufen deshalb ueber
         -- KlarerBool: UpdateNameTextColor steht mitten in UpdateAll, ein Fehler
         -- hier risse alles danach mit (Lebensbalkenfarbe, Zielsymbole,
@@ -3220,7 +3269,7 @@ UnitButton_UpdateHealthTextColor = function(self)
     local unit = self.states.unit
     if not unit then return end
 
-    if enabledIndicators["healthText"] then
+    if Aktiv(self, "healthText") then
         self.indicators.healthText:SetColor(F.GetUnitClassColor(unit))
     end
 end

@@ -7,6 +7,18 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.29.0</h1>
+        <p>Ziele der Gruppenmitglieder. Der Zielrahmen kann jetzt zweimal auftreten: einmal groß für das eigene Ziel wie bisher, und zusätzlich einer neben jedem Gruppenmitglied, der zeigt, wen dieses Mitglied gerade im Ziel hat. Damit sieht man auf einen Blick, wer was angreift.</p>
+        <p>• Es ist derselbe Knopf: Größe, Aussehen und die ganze Indikatorenliste kommen aus den Einstellungen des Zielrahmens. Eigens einstellbar sind nur Ein/Aus, die Seite am Mitglied (rechts, links, oben, unten) und ein Versatz — alles auf der Zielrahmen-Seite des Layout-Reiters.</p>
+        <p>• Den großen Zielrahmen kann man dabei abschalten, wenn man nur die kleinen will; ist der Zielrahmen ganz aus, sind auch die kleinen aus.</p>
+        <p>• Nur echte Mitglieder bekommen einen — keine Begleiter, Bosse oder Arenarahmen.</p>
+        <p>• Für den Spieler selbst ist die Einheit schlicht target, nicht playertarget.</p>
+        <p>Technisch:</p>
+        <p>• Die Einheit löst der geschützte Code selbst auf (useparent-unit zusammen mit unitsuffix), damit RegisterUnitWatch den Rahmen auch im Kampf richtig ein- und ausblendet, wenn der Header den Mitgliedern neue Einheiten gibt. Vorbild dafür ist Units/PartyTargets.lua aus ForeverUnitFrames, das auf diesem Client nachweislich läuft.</p>
+        <p>• Anlegen, Ausrichten und Ein-/Ausblenden sind auf einem geschützten Knopf im Kampf verboten und geschehen deshalb nur außerhalb; nach dem Kampf wird es nachgeholt (PLAYER_REGEN_ENABLED).</p>
+        <p>• Einheiten der Art raid3target bekommen keine eigenen Ereignisse. Deshalb ein Takt: der Lebensbalken alle 0,25 s und nur für sichtbare Rahmen, und ein vollständiges Auffrischen genau dann, wenn das Mitglied sein Ziel wechselt (UNIT_TARGET).</p>
+        <p>• Die Erkennung „gehört zum Zielsatz" hängt nicht mehr am Vergleich mit dem einen Zielrahmen, sondern an einem Merkmal — so bekommen alle diese Rahmen dieselbe Indikatorenliste und dieselben getrennten Farben und Schalter.</p>
+        <br/>
         <h1>f1.28.0</h1>
         <p>Eigene Namensfarbe jetzt auch je Gesinnung. Die Liste „Eigene Farbe je Klasse" beim Namenstext-Indikator hat drei Zeilen mehr: freundlich, neutral und feindlich. Sie greifen bei Einheiten ohne Klasse (NSC, Begleiter) — und damit vor allem im Zielrahmen, dessen Lebensbalken dort grün, gelb oder rot ist. Weiße Schrift auf dem gelben Balken eines neutralen Ziels war kaum zu lesen; jetzt lässt sich dafür eine dunkle Farbe setzen, ohne die Namensfarbe überall sonst anzufassen.</p>
         <p>• Bei Spielern gilt weiterhin die Klassenzeile; die Gesinnung kommt nur zum Zug, wenn es keine Klasse gibt.</p>

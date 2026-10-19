@@ -2176,6 +2176,7 @@ local sameSizeAsMainCB, sameArrangementAsMainCB
 local combineGroupsCB, sortByRoleCB, roleOrderWidget, hideSelfCB
 local showNpcCB, separateNpcCB, spotlightCB, hidePlaceholderCB, spotlightOrientationDropdown
 local targetCB, targetAnchorDropdown, targetXSlider, targetYSlider -- Forever: Zielrahmen
+local memberTargetsCB, memberSideDropdown, memberXSlider, memberYSlider -- Forever: Ziele der Mitglieder
 local soloPetCB, partyPetsCB, partyPetsDetachedCB, raidPetsCB
 
 local function UpdateSize()
@@ -2851,6 +2852,55 @@ local function CreateLayoutSetupPane()
     end)
     targetYSlider:SetPoint("TOPLEFT", targetXSlider, 0, -45)
 
+    -- Dritte Spalte: derselbe Rahmen noch einmal neben jedem Gruppenmitglied,
+    -- auf dessen Ziel. Groesse und Indikatoren teilt er sich mit dem grossen
+    -- Zielrahmen -- hier stehen nur Ein/Aus, Seite und Versatz.
+    local function MitgliedGeaendert()
+        if selectedLayout == Cell.vars.currentLayout then
+            Cell.Fire("UpdateLayout", selectedLayout, "target-members")
+        end
+    end
+
+    memberTargetsCB = Cell.CreateCheckButton(pages.target, L["Member Targets"], function(checked)
+        selectedLayoutTable["target"]["memberTargets"] = checked
+        MitgliedGeaendert()
+    end, L["Member Targets"], L["Shows beside every group member what that member is targeting"],
+    L["Size and indicators are the ones of the target frame above"])
+    memberTargetsCB:SetPoint("TOPLEFT", 300, -27)
+
+    memberSideDropdown = Cell.CreateDropdown(pages.target, 117)
+    memberSideDropdown:SetPoint("TOPLEFT", memberTargetsCB, "BOTTOMLEFT", 0, -30)
+    local function MitgliedSeite(wert)
+        return {
+            ["text"] = L[wert],
+            ["value"] = wert,
+            ["onClick"] = function()
+                selectedLayoutTable["target"]["memberSide"] = wert
+                MitgliedGeaendert()
+            end,
+        }
+    end
+    memberSideDropdown:SetItems({MitgliedSeite("RIGHT"), MitgliedSeite("LEFT"), MitgliedSeite("TOP"), MitgliedSeite("BOTTOM")})
+
+    local memberSideText = memberSideDropdown:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+    memberSideText:SetPoint("BOTTOMLEFT", memberSideDropdown, "TOPLEFT", 0, 1)
+    memberSideText:SetText(L["Attach To Member"])
+
+    local function MitgliedVersatz(index, value)
+        selectedLayoutTable["target"]["memberOffset"][index] = value
+        MitgliedGeaendert()
+    end
+
+    memberXSlider = Cell.CreateSlider(L["X Offset"], pages.target, -500, 500, 117, 1, function(value)
+        MitgliedVersatz(1, value)
+    end)
+    memberXSlider:SetPoint("TOPLEFT", memberSideDropdown, 0, -45)
+
+    memberYSlider = Cell.CreateSlider(L["Y Offset"], pages.target, -500, 500, 117, 1, function(value)
+        MitgliedVersatz(2, value)
+    end)
+    memberYSlider:SetPoint("TOPLEFT", memberXSlider, 0, -45)
+
 
     -- spotlight orientation
     spotlightOrientationDropdown = Cell.CreateDropdown(pages.spotlight, 117)
@@ -3176,6 +3226,10 @@ LoadLayoutDB = function(layout, dontShowPreview)
     targetAnchorDropdown:SetSelectedValue(selectedLayoutTable["target"]["attachTo"])
     targetXSlider:SetValue(selectedLayoutTable["target"]["offset"][1])
     targetYSlider:SetValue(selectedLayoutTable["target"]["offset"][2])
+    memberTargetsCB:SetChecked(selectedLayoutTable["target"]["memberTargets"])
+    memberSideDropdown:SetSelectedValue(selectedLayoutTable["target"]["memberSide"] or "RIGHT")
+    memberXSlider:SetValue(selectedLayoutTable["target"]["memberOffset"][1])
+    memberYSlider:SetValue(selectedLayoutTable["target"]["memberOffset"][2])
     hidePlaceholderCB:SetChecked(selectedLayoutTable["spotlight"]["hidePlaceholder"])
 
     UpdateGroupFilter()

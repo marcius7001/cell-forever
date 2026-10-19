@@ -110,6 +110,13 @@ Cell.defaults.layout = {
         -- Seite und Versatz sind einstellbar, eine freie Position gibt es nicht.
         ["attachTo"] = "BOTTOM",
         ["offset"] = {0, 0},
+        -- Zweite Betriebsart: derselbe Rahmen noch einmal neben jedem
+        -- Gruppenmitglied, auf dessen Ziel. Groesse und Indikatoren teilt er
+        -- sich mit dem grossen Zielrahmen; eigens einstellbar sind nur diese
+        -- drei Werte.
+        ["memberTargets"] = false,
+        ["memberSide"] = "RIGHT",
+        ["memberOffset"] = {0, 0},
         ["position"] = {},
         ["powerSize"] = 3,
         ["orientation"] = "vertical",

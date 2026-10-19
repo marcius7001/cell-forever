@@ -27,6 +27,8 @@ local orientation, speed
 -- unit, castGUID, spellID
 
 local function Display(b, ...)
+    -- Forever: in der Liste dieses Rahmens aus? Dann nichts zeigen.
+    if not I.IndikatorAktiv(b, "actions") then return end
     b.indicators.actions:Display(...)
 end
 

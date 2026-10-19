@@ -36,6 +36,11 @@ local function HideCasts(b)
 end
 
 local function ShowCasts(b, showGlow, sortedCasts, num)
+    -- Forever: in der Liste dieses Rahmens aus? Dann nichts zeigen.
+    if not I.IndikatorAktiv(b, "targetedSpells") then
+        HideCasts(b)
+        return
+    end
     num = min(maxIcons, num)
     for i = 1, num do
         local cast = sortedCasts[i]
@@ -414,7 +419,9 @@ end
 function I.EnableTargetedSpells(enabled)
     if enabled then
         F.IterateAllUnitButtons(function(b)
-            b.indicators.targetedSpells:Show()
+            if I.IndikatorAktiv(b, "targetedSpells") then
+                b.indicators.targetedSpells:Show()
+            end
         end, true)
 
         -- UNIT_SPELLCAST_DELAYED UNIT_SPELLCAST_FAILED UNIT_SPELLCAST_INTERRUPTED UNIT_SPELLCAST_START UNIT_SPELLCAST_STOP

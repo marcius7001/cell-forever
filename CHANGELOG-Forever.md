@@ -782,3 +782,39 @@ ohne die Namensfarbe überall sonst anzufassen.
   verwendet (jetzt an einer Stelle statt zweimal). Ist die Gesinnung geheim
   oder nicht lesbar, gilt freundlich, genau wie beim Balken.
 - Wie alle Indikator-Werte getrennt für Gruppen- und Zielrahmen.
+
+## f1.29.0
+
+**Ziele der Gruppenmitglieder.** Der Zielrahmen kann jetzt zweimal auftreten:
+einmal groß für das eigene Ziel wie bisher, und zusätzlich einer neben **jedem
+Gruppenmitglied**, der zeigt, wen dieses Mitglied gerade im Ziel hat. Damit
+sieht man auf einen Blick, wer was angreift.
+
+- Es ist derselbe Knopf: Größe, Aussehen und die ganze Indikatorenliste kommen
+  aus den Einstellungen des Zielrahmens. Eigens einstellbar sind nur **Ein/Aus**,
+  die **Seite am Mitglied** (rechts, links, oben, unten) und ein **Versatz** —
+  alles auf der Zielrahmen-Seite des Layout-Reiters.
+- Den großen Zielrahmen kann man dabei abschalten, wenn man nur die kleinen
+  will; ist der Zielrahmen ganz aus, sind auch die kleinen aus.
+- Nur echte Mitglieder bekommen einen — keine Begleiter, Bosse oder
+  Arenarahmen.
+- Für den Spieler selbst ist die Einheit schlicht `target`, nicht
+  `playertarget`.
+
+Technisch:
+
+- Die Einheit löst der geschützte Code selbst auf (`useparent-unit` zusammen
+  mit `unitsuffix`), damit `RegisterUnitWatch` den Rahmen auch im Kampf richtig
+  ein- und ausblendet, wenn der Header den Mitgliedern neue Einheiten gibt.
+  Vorbild dafür ist `Units/PartyTargets.lua` aus ForeverUnitFrames, das auf
+  diesem Client nachweislich läuft.
+- Anlegen, Ausrichten und Ein-/Ausblenden sind auf einem geschützten Knopf im
+  Kampf verboten und geschehen deshalb nur außerhalb; nach dem Kampf wird es
+  nachgeholt (`PLAYER_REGEN_ENABLED`).
+- Einheiten der Art `raid3target` bekommen keine eigenen Ereignisse. Deshalb
+  ein Takt: der Lebensbalken alle 0,25 s und nur für sichtbare Rahmen, und ein
+  vollständiges Auffrischen genau dann, wenn das Mitglied sein Ziel wechselt
+  (`UNIT_TARGET`).
+- Die Erkennung „gehört zum Zielsatz" hängt nicht mehr am Vergleich mit dem
+  einen Zielrahmen, sondern an einem Merkmal — so bekommen alle diese Rahmen
+  dieselbe Indikatorenliste und dieselben getrennten Farben und Schalter.

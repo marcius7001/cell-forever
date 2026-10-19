@@ -1,5 +1,6 @@
 local _, Cell = ...
 local L = Cell.L
+local F = Cell.funcs
 local B = Cell.bFuncs
 local A = Cell.animations
 local P = Cell.pixelPerfectFuncs
@@ -61,7 +62,7 @@ if Cell.MenuePille then
     Cell.MenuePille(mover, "Ziel.tga", 0.95, 0.72, 0.32)
 end
 
-local UpdatePosition, Grundversatz
+local UpdatePosition, Grundversatz, MitgliederNachziehen
 
 -- Aus der Lage nach dem Ziehen den Versatz zur Gruppe errechnen. Beide Rahmen
 -- haengen unter CellParent, haben also dieselbe Skalierung; GetLeft/GetTop
@@ -135,6 +136,7 @@ button:SetAllPoints(targetFrame)
 -- wie beim Spotlight: das Ziel ist oft ein Gruppenmitglied, dessen Zuordnung
 -- guid/name -> unit darf dieser Knopf nicht ueberschreiben
 button.isSpotlight = true
+B.ZielKnopfAnmelden(button)
 button:SetAttribute("unit", "target")
 -- laesst UnitButton bei PLAYER_TARGET_CHANGED alles neu aufbauen
 button:SetAttribute("updateOnTargetChanged", true)
@@ -248,6 +250,7 @@ local function UpdateLayout(layout, which)
     end
 
     UpdatePosition()
+    MitgliederNachziehen()
 end
 Cell.RegisterCallback("UpdateLayout", "TargetFrame_UpdateLayout", UpdateLayout)
 
@@ -261,3 +264,145 @@ local function UpdatePixelPerfect()
     UpdatePosition()
 end
 Cell.RegisterCallback("UpdatePixelPerfect", "TargetFrame_UpdatePixelPerfect", UpdatePixelPerfect)
+
+-------------------------------------------------
+-- Ziele der Gruppenmitglieder
+-------------------------------------------------
+--[[
+Derselbe Knopf noch einmal, nur neben jedem Gruppenmitglied und auf dessen
+Ziel. Groesse, Aussehen und Indikatoren kommen aus denselben Einstellungen wie
+der grosse Zielrahmen (istZielSatz) -- eigens einstellbar sind nur Ein/Aus,
+Seite und Versatz.
+
+Die Einheit loest der geschuetzte Code selbst auf: useparent-unit zusammen mit
+unitsuffix "target". So zeigt RegisterUnitWatch den Knopf auch im Kampf
+richtig an, wenn der Header den Mitgliedern neue Einheiten gibt. Cells
+Lua-Seite braucht die Einheit ausserdem als Attribut; das wird ausserhalb des
+Kampfes nachgezogen. Vorbild: ForeverUnitFrames/Units/PartyTargets.lua auf
+diesem Client.
+
+Einheiten der Art "raid3target" bekommen keine eigenen Ereignisse. Deshalb ein
+Takt: der Lebensbalken alle 0,25 s und nur fuer sichtbare Knoepfe, und ein
+vollstaendiges Auffrischen genau dann, wenn das Mitglied sein Ziel wechselt
+(UNIT_TARGET).
+]]
+local TAKT = 0.25
+local mitglieder = {} -- [Gruppenknopf] = Zielknopf
+
+-- Nur echte Mitglieder bekommen einen: keine Haustiere, Bosse, Arenaknoepfe.
+local function IstMitglied(unit)
+    if type(unit) ~= "string" then return false end
+    if unit == "player" then return true end
+    return strfind(unit, "^party%d$") ~= nil or strfind(unit, "^raid%d+$") ~= nil
+end
+
+-- Der Spieler selbst hat kein "playertarget" -- seine Einheit heisst "target".
+local function ZielEinheit(unit)
+    if unit == "player" then return "target" end
+    return unit .. "target"
+end
+
+local function MitgliedEinrichten(gk, zk, t)
+    local layout = Cell.vars.currentLayoutTable
+    local w, h, ps
+    if t["sameSizeAsMain"] then
+        w, h = unpack(layout["main"]["size"])
+        ps = layout["main"]["powerSize"]
+    else
+        w, h = unpack(t["size"])
+        ps = t["powerSize"]
+    end
+    P.Size(zk, w, h)
+    -- NOTE: SetOrientation vor SetPowerSize
+    B.SetOrientation(zk, layout["barOrientation"][1], layout["barOrientation"][2])
+    B.SetPowerSize(zk, ps)
+
+    local seite = t["memberSide"] or "RIGHT"
+    local vx = t["memberOffset"] and t["memberOffset"][1] or 0
+    local vy = t["memberOffset"] and t["memberOffset"][2] or 0
+    P.ClearPoints(zk)
+    if seite == "LEFT" then
+        P.Point(zk, "TOPRIGHT", gk, "TOPLEFT", -LUECKE + vx, vy)
+    elseif seite == "TOP" then
+        P.Point(zk, "BOTTOMLEFT", gk, "TOPLEFT", vx, LUECKE + vy)
+    elseif seite == "BOTTOM" then
+        P.Point(zk, "TOPLEFT", gk, "BOTTOMLEFT", vx, -LUECKE + vy)
+    else
+        P.Point(zk, "TOPLEFT", gk, "TOPRIGHT", LUECKE + vx, vy)
+    end
+end
+
+-- Anlegen, ausrichten, ein- und ausblenden. Alles davon ist auf einem
+-- geschuetzten Knopf im Kampf verboten, also nur ausserhalb; nach dem Kampf
+-- wird es nachgeholt.
+MitgliederNachziehen = function()
+    if InCombatLockdown() then return end
+    local layout = Cell.vars.currentLayoutTable
+    local t = layout and layout["target"]
+    if not t then return end
+
+    local an = t["enabled"] and t["memberTargets"] and not Cell.vars.isHidden
+
+    F.IterateAllUnitButtons(function(gk)
+        local zk = mitglieder[gk]
+
+        if not an then
+            if zk then
+                UnregisterUnitWatch(zk)
+                zk:Hide()
+            end
+            return
+        end
+
+        if not IstMitglied(gk.states and gk.states.unit) then return end
+
+        if not zk then
+            zk = CreateFrame("Button", gk:GetName().."Target", gk, "CellUnitButtonTemplate")
+            -- wie der grosse Zielrahmen: die Zuordnung guid/name -> unit der
+            -- Gruppenknoepfe darf dieser Knopf nicht ueberschreiben
+            zk.isSpotlight = true
+            zk:SetAttribute("useparent-unit", true)
+            zk:SetAttribute("unitsuffix", "target")
+            mitglieder[gk] = zk
+            B.ZielKnopfAnmelden(zk)
+        end
+
+        local einheit = ZielEinheit(gk.states.unit)
+        if zk:GetAttribute("unit") ~= einheit then
+            zk:SetAttribute("unit", einheit)
+        end
+        MitgliedEinrichten(gk, zk, t)
+        RegisterUnitWatch(zk)
+    end, true)
+end
+
+local takt = CreateFrame("Frame")
+local seit = 0
+takt:SetScript("OnUpdate", function(_, elapsed)
+    seit = seit + elapsed
+    if seit < TAKT then return end
+    seit = 0
+    for _, zk in pairs(mitglieder) do
+        if zk:IsShown() then
+            B.UpdateHealthMax(zk)
+            B.UpdateHealth(zk)
+        end
+    end
+end)
+
+takt:RegisterEvent("UNIT_TARGET")
+takt:RegisterEvent("GROUP_ROSTER_UPDATE")
+takt:RegisterEvent("PLAYER_REGEN_ENABLED")
+takt:RegisterEvent("PLAYER_ENTERING_WORLD")
+takt:SetScript("OnEvent", function(_, event, unit)
+    if event == "UNIT_TARGET" then
+        -- Das Mitglied hat ein neues Ziel: dieser eine Knopf ganz neu.
+        for gk, zk in pairs(mitglieder) do
+            if gk.states and gk.states.unit == unit and zk:IsShown() then
+                B.UpdateAll(zk)
+            end
+        end
+    else
+        MitgliederNachziehen()
+    end
+end)

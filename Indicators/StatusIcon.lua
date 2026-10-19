@@ -257,6 +257,11 @@ if Cell.isRetail then
     function I.UpdateStatusIcon(button)
         local unit = button.states.unit
         if not unit then return end
+        -- Forever: in der Liste dieses Rahmens aus? Dann nichts zeigen.
+        if not I.IndikatorAktiv(button, "statusIcon") then
+            button.indicators.statusIcon:Hide()
+            return
+        end
 
         -- https://wow.gamepedia.com/API_UnitPhaseReason
         local phaseReason = UnitPhaseReason(unit)
@@ -336,6 +341,11 @@ else
     function I.UpdateStatusIcon(button)
         local unit = button.states.unit
         if not unit then return end
+        -- Forever: in der Liste dieses Rahmens aus? Dann nichts zeigen.
+        if not I.IndikatorAktiv(button, "statusIcon") then
+            button.indicators.statusIcon:Hide()
+            return
+        end
 
         local icon = button.indicators.statusIcon
 
