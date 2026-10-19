@@ -963,7 +963,9 @@ UpdateIndicators = function(layout, indicatorName, setting, value, value2)
             end
         elseif setting == "colors" then
             indicator:SetColors(value)
-            indicator.preview.elapsedTime = 13 -- update now!
+            if indicator.preview then
+                indicator.preview.elapsedTime = 13 -- update now!
+            end
         elseif setting == "vehicleNamePosition" then
             indicator:UpdateVehicleNamePosition(value)
         elseif setting == "statusColors" then
@@ -1666,6 +1668,7 @@ if Cell.isRetail or Cell.isMists then
         ["crowdControls"] = {"enabled", "builtInCrowdControls", "customCrowdControls", "durationVisibility", "size-border", "num:3", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"},
         ["actions"] = {"|cffb7b7b7"..L["Play animation when the unit uses a specific spell/item. The list is global shared, not layout-specific."], "enabled", "actionsPreview", "actionsList"},
         ["healthThresholds"] = {"enabled", "thresholds", "thickness"},
+        ["castBar"] = {"|cffb7b7b7"..L["Shows what the unit is casting"], "enabled", "castBarColors", "checkbutton:showDuration", "checkbutton2:showInterruptible", "checkbutton3:showDispellable", "size", "position", "frameLevel", "font-noOffset"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 
@@ -1708,6 +1711,7 @@ elseif Cell.isCata or Cell.isWrath then
         ["targetCounter"] = {"|cffff2727"..L["HIGH CPU USAGE"].."!|r |cffb7b7b7"..L["Check all visible enemy nameplates."], "enabled", "targetCounterFilters", "color", "position", "frameLevel", "font-noOffset"},
         ["actions"] = {"|cffb7b7b7"..L["Play animation when the unit uses a specific spell/item. The list is global shared, not layout-specific."], "enabled", "actionsPreview", "actionsList"},
         ["healthThresholds"] = {"enabled", "thresholds", "thickness"},
+        ["castBar"] = {"|cffb7b7b7"..L["Shows what the unit is casting"], "enabled", "castBarColors", "checkbutton:showDuration", "checkbutton2:showInterruptible", "checkbutton3:showDispellable", "size", "position", "frameLevel", "font-noOffset"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 elseif Cell.isVanilla or Cell.isTBC then
@@ -1744,6 +1748,7 @@ elseif Cell.isVanilla or Cell.isTBC then
         ["targetCounter"] = {"|cffff2727"..L["HIGH CPU USAGE"].."!|r |cffb7b7b7"..L["Check all visible enemy nameplates."], "enabled", "targetCounterFilters", "color", "position", "frameLevel", "font-noOffset"},
         ["actions"] = {"|cffb7b7b7"..L["Play animation when the unit uses a specific spell/item. The list is global shared, not layout-specific."], "enabled", "actionsPreview", "actionsList"},
         ["healthThresholds"] = {"enabled", "thresholds", "thickness"},
+        ["castBar"] = {"|cffb7b7b7"..L["Shows what the unit is casting"], "enabled", "castBarColors", "checkbutton:showDuration", "checkbutton2:showInterruptible", "checkbutton3:showDispellable", "size", "position", "frameLevel", "font-noOffset"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 end
@@ -2145,6 +2150,13 @@ local function ShowIndicatorSettings(id)
             end)
 
         -- colors
+        elseif currentSetting == "castBarColors" then
+            w:SetDBValue(indicatorTable["colors"])
+            w:SetFunc(function(value)
+                -- Werte stehen schon im Widget
+                Melden(notifiedLayout, indicatorName, "colors", value)
+            end)
+
         elseif currentSetting == "colors" then
             w:SetDBValue(indicatorTable["colors"], indicatorTable["auraType"])
             w:SetFunc(function(value)

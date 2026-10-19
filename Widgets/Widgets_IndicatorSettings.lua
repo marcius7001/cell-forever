@@ -2052,6 +2052,48 @@ local function CreateSetting_Color(parent)
     return widget
 end
 
+-- Forever: Farben des Faehigkeitenbalkens -- wirken, kanalisieren,
+-- nicht unterbrechbar und die Schriftfarbe.
+local function CreateSetting_CastBarColors(parent)
+    local widget
+
+    if not settingWidgets["castBarColors"] then
+        widget = Cell.CreateFrame("CellIndicatorSettings_CastBarColors", parent, 240, 55)
+        settingWidgets["castBarColors"] = widget
+
+        local waehler = {}
+        local beschriftung = {L["Casting"], L["Channeling"], L["Uninterruptible"], L["Text"]}
+        for i = 1, 4 do
+            waehler[i] = Cell.CreateColorPicker(widget, beschriftung[i], true, function(r, g, b, a)
+                local f = widget.farben[i]
+                f[1], f[2], f[3], f[4] = r, g, b, a
+                widget.func(widget.farben)
+            end)
+            local spalte = (i - 1) % 2
+            local zeile = math.floor((i - 1) / 2)
+            waehler[i]:SetPoint("TOPLEFT", 5 + spalte * 120, -8 - zeile * 20)
+        end
+
+        function widget:SetFunc(func)
+            widget.func = func
+        end
+
+        function widget:SetDBValue(farben)
+            widget.farben = farben
+            for i = 1, 4 do
+                if type(farben[i]) == "table" then
+                    waehler[i]:SetColor(farben[i])
+                end
+            end
+        end
+    else
+        widget = settingWidgets["castBarColors"]
+    end
+
+    widget:Show()
+    return widget
+end
+
 local function CreateSetting_ColorAlpha(parent)
     local widget
 
@@ -6883,6 +6925,7 @@ local builders = {
     ["color"] = CreateSetting_Color,
     ["color-alpha"] = CreateSetting_ColorAlpha,
     ["colors"] = CreateSetting_Colors,
+    ["castBarColors"] = CreateSetting_CastBarColors,
     ["blockColors"] = CreateSetting_BlockColors,
     ["overlayColors"] = CreateSetting_OverlayColors,
     ["customColors"] = CreateSetting_CustomColors,

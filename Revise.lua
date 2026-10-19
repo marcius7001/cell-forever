@@ -3511,12 +3511,6 @@ function F.Revise()
                     layout["target"][schluessel] = type(wert) == "table" and F.Copy(wert) or wert
                 end
             end
-            -- Unterabschnitte (z. B. Faehigkeitenbalken) ebenso auffuellen
-            for schluessel, wert in pairs(Cell.defaults.layout["target"]["castbar"]) do
-                if type(layout["target"]["castbar"][schluessel]) ~= type(wert) then
-                    layout["target"]["castbar"][schluessel] = wert
-                end
-            end
         end
     end
 
@@ -3545,6 +3539,29 @@ function F.Revise()
                 end
             end
             layout["targetIndicators"] = temp
+        end
+    end
+
+    -- Forever: Der angedockte Faehigkeitenbalken ist zum Indikator geworden.
+    -- War er an, wird der Indikator eingeschaltet und auf die gespeicherte
+    -- Hoehe und die Breite des Zielrahmens gebracht; die alte Angabe faellt
+    -- weg. Das geschieht erst hier, weil die Zielliste oben erst entsteht.
+    for _, layout in pairs(CellDB["layouts"]) do
+        local alt = type(layout["target"]) == "table" and layout["target"]["castbar"]
+        if type(alt) == "table" then
+            if alt["enabled"] and type(layout["targetIndicators"]) == "table" then
+                local t = layout["targetIndicators"][Cell.defaults.indicatorIndices["castBar"]]
+                if type(t) == "table" and t["indicatorName"] == "castBar" then
+                    t["enabled"] = true
+                    if type(alt["height"]) == "number" then
+                        t["size"][2] = alt["height"]
+                    end
+                    if type(layout["target"]["size"]) == "table" then
+                        t["size"][1] = layout["target"]["size"][1]
+                    end
+                end
+            end
+            layout["target"]["castbar"] = nil
         end
     end
 

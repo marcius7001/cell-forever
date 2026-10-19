@@ -2176,7 +2176,6 @@ local sameSizeAsMainCB, sameArrangementAsMainCB
 local combineGroupsCB, sortByRoleCB, roleOrderWidget, hideSelfCB
 local showNpcCB, separateNpcCB, spotlightCB, hidePlaceholderCB, spotlightOrientationDropdown
 local targetCB, targetAnchorDropdown, targetXSlider, targetYSlider -- Forever: Zielrahmen
-local castbarCB, castbarHeightSlider -- Faehigkeitenbalken des Ziels
 local soloPetCB, partyPetsCB, partyPetsDetachedCB, raidPetsCB
 
 local function UpdateSize()
@@ -2852,23 +2851,6 @@ local function CreateLayoutSetupPane()
     end)
     targetYSlider:SetPoint("TOPLEFT", targetXSlider, 0, -45)
 
-    -- Faehigkeitenbalken (was das Ziel gerade wirkt)
-    castbarCB = Cell.CreateCheckButton(pages.target, L["Cast Bar"], function(checked)
-        selectedLayoutTable["target"]["castbar"]["enabled"] = checked
-        castbarHeightSlider:SetEnabled(checked)
-        if selectedLayout == Cell.vars.currentLayout then
-            Cell.Fire("UpdateLayout", selectedLayout, "target-castbar")
-        end
-    end, L["Cast Bar"], L["Shows what your target is casting"])
-    castbarCB:SetPoint("TOPLEFT", powerSizeSlider, "BOTTOMLEFT", 0, -22)
-
-    castbarHeightSlider = Cell.CreateSlider(L["Bar Height"], pages.target, 8, 40, 117, 1, function(value)
-        selectedLayoutTable["target"]["castbar"]["height"] = value
-        if selectedLayout == Cell.vars.currentLayout then
-            Cell.Fire("UpdateLayout", selectedLayout, "target-castbar")
-        end
-    end)
-    castbarHeightSlider:SetPoint("TOPLEFT", targetYSlider, 0, -45)
 
     -- spotlight orientation
     spotlightOrientationDropdown = Cell.CreateDropdown(pages.spotlight, 117)
@@ -3194,9 +3176,6 @@ LoadLayoutDB = function(layout, dontShowPreview)
     targetAnchorDropdown:SetSelectedValue(selectedLayoutTable["target"]["attachTo"])
     targetXSlider:SetValue(selectedLayoutTable["target"]["offset"][1])
     targetYSlider:SetValue(selectedLayoutTable["target"]["offset"][2])
-    castbarCB:SetChecked(selectedLayoutTable["target"]["castbar"]["enabled"])
-    castbarHeightSlider:SetValue(selectedLayoutTable["target"]["castbar"]["height"])
-    castbarHeightSlider:SetEnabled(selectedLayoutTable["target"]["castbar"]["enabled"])
     hidePlaceholderCB:SetChecked(selectedLayoutTable["spotlight"]["hidePlaceholder"])
 
     UpdateGroupFilter()

@@ -723,3 +723,43 @@ Als nächstes: der Fähigkeitenbalken als voll einstellbarer Indikator
   versorgt wird (ist er in einer der beiden Listen an, läuft die Berechnung;
   sichtbar wird er trotzdem nur dort, wo seine Liste es sagt) und die Anzahl
   der Symbolplätze, die ein Indikator anlegt.
+
+## f1.27.0
+
+**Der Fähigkeitenbalken ist ein Indikator geworden.** Bisher hing er fest
+unter dem Zielrahmen und kannte nur „an/aus" und eine Höhe. Jetzt steht er in
+der Indikatorenverwaltung wie jeder andere — und damit im Rahmen selbst, an
+der Stelle, die man ihm gibt.
+
+- **Einstellbar:** Ein/Aus, Größe (Länge und Höhe), Lage im Rahmen,
+  Rahmenebene, Schriftart, -größe, -umriss und -schatten.
+- **Vier Farben** einzeln wählbar: Wirken, Kanalisieren, nicht unterbrechbar
+  und die Schriftfarbe.
+- **Laufzeit anzeigen** — die Restzeit rechts im Balken, abschaltbar.
+- **Unterbrechbarkeit anzeigen** — nicht unterbrechbare Zauber erhalten die
+  dritte Farbe. Der Client entscheidet darüber, ohne dass der Wert gelesen
+  wird (`SetVertexColorFromBoolean`); geheime Angaben bleiben geheim.
+- **Entzauberbares markieren** — ein Zeichen oben rechts im Balken, wenn die
+  Einheit gerade etwas trägt, das **du** entfernen kannst: bei Freundlichen
+  eine Schwächung, die deine Klasse entzaubern kann (das rechnet Cell schon
+  für die Entzauber-Anzeige aus), bei Gegnern eine stehlbare oder magische
+  Stärkung.
+
+Weil es ein Indikator ist, gilt das alles für Gruppen- **und** Zielrahmen,
+jeweils getrennt eingestellt. In der Vorschau des Einstellungsfensters zeigt
+er ein stehendes Beispiel.
+
+Was sonst noch dazugehört:
+
+- Zauber und Fähigkeit sind für den Client dasselbe (`UnitCastingInfo`): der
+  Wolf beißt und der Bär brüllt stehen im Balken wie ein Zauber.
+- Der Balken fragt zehnmal je Sekunde nach, und nur solange sein Knopf
+  sichtbar ist — statt sich bei jedem Einheitenwechsel neu an die
+  `UNIT_SPELLCAST`-Ereignisse zu hängen.
+- Gerechnet wird mit geheimen Werten nichts: Anfang und Ende gehen als
+  Bereich an den Balken, sein Wert ist die Uhr. Ob überhaupt gewirkt wird,
+  fragt `type()`.
+- **Umzug bestehender Einstellungen:** War der angedockte Balken an, wird der
+  Indikator des Zielrahmens eingeschaltet und auf die gespeicherte Höhe und
+  die Breite des Zielrahmens gebracht. Die alte Angabe entfällt, ebenso das
+  Kästchen und der Höhenregler auf der Layout-Seite.

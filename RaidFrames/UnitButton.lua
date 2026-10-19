@@ -148,7 +148,8 @@ local function Eigene(b)
 end
 
 local function UpdateIndicatorParentVisibility(b, indicatorName, enabled)
-    if not (indicatorName == "debuffs" or
+    if not (indicatorName == "castBar" or
+            indicatorName == "debuffs" or
             indicatorName == "privateAuras" or
             indicatorName == "defensiveCooldowns" or
             indicatorName == "externalCooldowns" or
@@ -1054,6 +1055,14 @@ local function UpdateIndicatorsIntern(layout, indicatorName, setting, value, val
                 F.IterateAllUnitButtons(function(b)
                     UnitButton_UpdateShieldAbsorbs(b)
                 end, true)
+            elseif value == "showDuration" then
+                -- Forever: Faehigkeitenbalken. "showInterruptible" und
+                -- "showDispellable" brauchen hier nichts: der Balken liest sie
+                -- bei jedem Durchlauf aus configs, und das ist dieselbe
+                -- Tabelle, die die Verwaltung gerade geaendert hat.
+                F.IterateAllUnitButtons(function(b)
+                    b.indicators[indicatorName]:ShowDuration(value2)
+                end, true)
             elseif value == "showStack" then
                 F.IterateAllUnitButtons(function(b)
                     b.indicators[indicatorName]:ShowStack(value2)
@@ -1443,7 +1452,7 @@ local function HandleDebuff(self, auraInfo)
 
         if enabledIndicators["dispels"] and debuffType and debuffType ~= "" then
             -- all dispels / only dispellableByMe
-            if not indicatorBooleans ["dispels"]["dispellableByMe"] or I.CanDispel(debuffType) then
+            if not Schalter(self)["dispels"]["dispellableByMe"] or I.CanDispel(debuffType) then
                 if Schalter(self)["dispels"][debuffType] then
                     if isDispelBlacklisted then
                         -- no highlight
@@ -4950,6 +4959,7 @@ function CellUnitButton_OnLoad(button)
     aggroBar:Hide()
 
     -- indicators
+    I.CreateCastBar(button) -- Forever: Faehigkeitenbalken
     I.CreateNameText(button)
     I.CreateStatusText(button)
     I.CreateHealthText(button)

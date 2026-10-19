@@ -7,6 +7,20 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.27.0</h1>
+        <p>Der Fähigkeitenbalken ist ein Indikator geworden. Bisher hing er fest unter dem Zielrahmen und kannte nur „an/aus" und eine Höhe. Jetzt steht er in der Indikatorenverwaltung wie jeder andere — und damit im Rahmen selbst, an der Stelle, die man ihm gibt.</p>
+        <p>• Einstellbar: Ein/Aus, Größe (Länge und Höhe), Lage im Rahmen, Rahmenebene, Schriftart, -größe, -umriss und -schatten.</p>
+        <p>• Vier Farben einzeln wählbar: Wirken, Kanalisieren, nicht unterbrechbar und die Schriftfarbe.</p>
+        <p>• Laufzeit anzeigen — die Restzeit rechts im Balken, abschaltbar.</p>
+        <p>• Unterbrechbarkeit anzeigen — nicht unterbrechbare Zauber erhalten die dritte Farbe. Der Client entscheidet darüber, ohne dass der Wert gelesen wird (SetVertexColorFromBoolean); geheime Angaben bleiben geheim.</p>
+        <p>• Entzauberbares markieren — ein Zeichen oben rechts im Balken, wenn die Einheit gerade etwas trägt, das du entfernen kannst: bei Freundlichen eine Schwächung, die deine Klasse entzaubern kann (das rechnet Cell schon für die Entzauber-Anzeige aus), bei Gegnern eine stehlbare oder magische Stärkung.</p>
+        <p>Weil es ein Indikator ist, gilt das alles für Gruppen- und Zielrahmen, jeweils getrennt eingestellt. In der Vorschau des Einstellungsfensters zeigt er ein stehendes Beispiel.</p>
+        <p>Was sonst noch dazugehört:</p>
+        <p>• Zauber und Fähigkeit sind für den Client dasselbe (UnitCastingInfo): der Wolf beißt und der Bär brüllt stehen im Balken wie ein Zauber.</p>
+        <p>• Der Balken fragt zehnmal je Sekunde nach, und nur solange sein Knopf sichtbar ist — statt sich bei jedem Einheitenwechsel neu an die UNIT_SPELLCAST-Ereignisse zu hängen.</p>
+        <p>• Gerechnet wird mit geheimen Werten nichts: Anfang und Ende gehen als Bereich an den Balken, sein Wert ist die Uhr. Ob überhaupt gewirkt wird, fragt type().</p>
+        <p>• Umzug bestehender Einstellungen: War der angedockte Balken an, wird der Indikator des Zielrahmens eingeschaltet und auf die gespeicherte Höhe und die Breite des Zielrahmens gebracht. Die alte Angabe entfällt, ebenso das Kästchen und der Höhenregler auf der Layout-Seite.</p>
+        <br/>
         <h1>f1.26.2</h1>
         <p>• Zielrahmen erbte Farben und Schalter der Gruppenrahmen. Gemeldet an der eigenen Farbe je Klasse (Namenstext) — die Ursache saß tiefer: Cell hält einige Indikator-Werte in Tabellen, die für alle Knöpfe gemeinsam gelten, und gefüllt wurden sie allein aus der Liste der Gruppenrahmen. Betroffen waren Namens- und Ressourcentext-Farbe, die eigene Farbe je Klasse, der Ressourcentext-Filter, die Entzauber-Filter sowie die Schalter „nur von mir entzauberbar“, „nur stärksten Glanz“, „im Kampf verbergen“, „nur außerhalb des Kampfes“ und „nur Überschilde“.</p>
         <p>• Der Zielrahmen hat dafür jetzt eigene Werte. Grundlage sind die der Gruppenrahmen — was in seiner Liste nicht gesetzt ist, verhält sich unverändert; was dort steht, gilt nur für ihn.</p>

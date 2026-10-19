@@ -1,7 +1,7 @@
 local addonName, Cell = ...
 
 -- number of built-in indicators
-Cell.defaults.builtIns = 30
+Cell.defaults.builtIns = 31
 
 Cell.defaults.indicatorIndices = {
     ["nameText"] = 1,
@@ -34,6 +34,7 @@ Cell.defaults.indicatorIndices = {
     ["crowdControls"] = 28,
     ["actions"] = 29,
     ["missingBuffs"] = 30,
+    ["castBar"] = 31,
 }
 
 Cell.defaults.layout = {
@@ -109,11 +110,6 @@ Cell.defaults.layout = {
         -- Seite und Versatz sind einstellbar, eine freie Position gibt es nicht.
         ["attachTo"] = "BOTTOM",
         ["offset"] = {0, 0},
-        -- Faehigkeitenbalken: zeigt, was das Ziel gerade wirkt
-        ["castbar"] = {
-            ["enabled"] = true,
-            ["height"] = 16,
-        },
         ["position"] = {},
         ["powerSize"] = 3,
         ["orientation"] = "vertical",
@@ -562,6 +558,27 @@ Cell.defaults.layout = {
             ["size"] = {13, 13},
             ["orientation"] = "right-to-left",
         }, -- 30
+        {
+            -- Forever: Faehigkeitenbalken. Zeigt, was die Einheit gerade wirkt.
+            ["name"] = "Cast Bar",
+            ["indicatorName"] = "castBar",
+            ["type"] = "built-in",
+            ["enabled"] = false,
+            ["position"] = {"BOTTOMLEFT", "button", "BOTTOMLEFT", 0, 0},
+            ["frameLevel"] = 20,
+            ["size"] = {120, 14},
+            ["font"] = {"Cell ".._G.DEFAULT, 11, "None", true},
+            -- wirken, kanalisieren, nicht unterbrechbar, Text
+            ["colors"] = {
+                {1, 0.7, 0, 1},
+                {0.3, 0.8, 0.3, 1},
+                {0.6, 0.6, 0.65, 1},
+                {1, 1, 1, 1},
+            },
+            ["showDuration"] = true,
+            ["showInterruptible"] = true,
+            ["showDispellable"] = false,
+        }, -- 31
     },
 }
 

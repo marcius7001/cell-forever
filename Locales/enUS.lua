@@ -34,6 +34,9 @@ select(2, ...).L = setmetatable({
     ["buffByMe"] = "Only show buffs I can apply",
     ["trackByName"] = "Track by name",
     ["showDuration"] = "Show duration text",
+    -- Forever: Faehigkeitenbalken
+    ["showInterruptible"] = "Mark uninterruptible casts",
+    ["showDispellable"] = "Mark dispellable auras",
     ["showAnimation"] = "Show animation",
     ["showStack"] = "Show stack text",
     ["showTooltip"] = "Show aura tooltip",
