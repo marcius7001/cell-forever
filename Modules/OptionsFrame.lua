@@ -106,7 +106,7 @@ local BESCHREIBUNG = {
 
 local tabHeight = {
     ["general"] = 535,
-    ["appearance"] = 850,
+    ["appearance"] = 1010,
     ["layouts"] = 550,
     ["clickCastings"] = 592,
     ["indicators"] = 607,

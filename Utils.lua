@@ -2777,6 +2777,34 @@ end
 
 rc:SetScript("OnEvent", DELAYED_SPELLS_CHANGED)
 
+-------------------------------------------------
+-- Forever: eigene Zauber fuer die Reichweitenpruefung
+--
+-- Nicht jeder Zauber reicht gleich weit; welcher gemessen wird, bestimmt
+-- unter Aussehen > Reichweitenpruefung der Spieler selbst. Cell sieht dafuer
+-- bereits die vier Tabellen CELL_RANGE_CHECK_* vor (sie haben Vorrang vor den
+-- mitgelieferten Vorgaben) -- hier werden sie aus der Datenbank gefuellt.
+-------------------------------------------------
+local ARTEN = {
+    {"friendly", CELL_RANGE_CHECK_FRIENDLY},
+    {"hostile", CELL_RANGE_CHECK_HOSTILE},
+    {"dead", CELL_RANGE_CHECK_DEAD},
+    {"pet", CELL_RANGE_CHECK_PET},
+}
+
+function F.UpdateRangeCheckSpells()
+    local eigene = CellDB and CellDB["rangeCheck"] and CellDB["rangeCheck"][playerClass]
+    for _, art in ipairs(ARTEN) do
+        art[2][playerClass] = eigene and eigene[art[1]] or nil
+    end
+    SPELLS_CHANGED()
+end
+
+--- Die Namen, die gerade gemessen werden (freundlich, feindlich, tot, Begleiter).
+function F.GetRangeCheckSpellNames()
+    return spell_friend, spell_harm, spell_dead, spell_pet
+end
+
 function F.IsInRange(unit, check)
     -- Forever: UnitIsVisible kann einen Geheimwert liefern, und ein "not"
     -- darauf wirft. Nur ausblenden, wenn die Einheit NACHWEISLICH unsichtbar

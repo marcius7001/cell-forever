@@ -7,6 +7,13 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.23.0</h1>
+        <p>• Reichweitenprüfung mit selbst gewähltem Zauber. Unter Aussehen &gt; Reichweitenprüfung lässt sich für jede der vier Lagen ein Zauber aus dem eigenen Zauberbuch wählen, dessen Reichweite dann gemessen wird: freundlich, feindlich, tot (Wiederbelebung) und Begleiter. „Standard“ lässt Cell wie bisher entscheiden.</p>
+        <p>• Hintergrund: Cell nimmt je Klasse einen festen Zauber — beim Priester etwa Schnellheilung. Wer auf größere Entfernung heilt oder den Zielrahmen für Schadenszauber nutzt, misst damit das Falsche.</p>
+        <p>• Die Auswahl greift sofort, ohne Neuladen, und gilt für alle Rahmen einschließlich des Zielrahmens.</p>
+        <p>• Ein Zauber, den der Charakter (noch) nicht kann, wird übergangen; Cell fällt dann auf seine übrigen Prüfungen zurück, statt stehen zu bleiben.</p>
+        <p>• Umgesetzt über die Tabellen CELL_RANGE_CHECK_*, die Cell dafür schon vorsieht — die Prüfung selbst bleibt unverändert.</p>
+        <br/>
         <h1>f1.22.0</h1>
         <p>• Eigene Klick-Zauber für den Zielrahmen (Etappe 2 von 3). Im Reiter Klick-Zaubern steht oben rechts ein Umschalter Gruppenrahmen / Zielrahmen. Beide Sätze werden getrennt gespeichert und getrennt angewandt: der Zielrahmen hört nur auf seinen eigenen Satz, die Gruppenrahmen bleiben unberührt.</p>
         <p>• Alle Zauber statt der kuratierten Liste: Für den Zielrahmen kommt die Auswahl aus dem Zauberbuch (C_SpellBook) — also auch Schadenszauber, nicht nur das, was auf freundliche Ziele passt. Je Zaubername ein Eintrag mit dem höchsten Rang; die übrigen Ränge stehen wie gewohnt im Untermenü. Passive Zauber und fremde Spezialisierungen bleiben draußen, sortiert wird alphabetisch.</p>

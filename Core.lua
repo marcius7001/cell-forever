@@ -467,6 +467,13 @@ function eventFrame:ADDON_LOADED(arg1)
         end
         Cell.vars.clickCastingsTarget = CellDB["clickCastingsTarget"][Cell.vars.playerClass]
 
+        -- Forever: selbst gewaehlte Zauber fuer die Reichweitenpruefung
+        if type(CellDB["rangeCheck"]) ~= "table" then CellDB["rangeCheck"] = {} end
+        if type(CellDB["rangeCheck"][Cell.vars.playerClass]) ~= "table" then
+            CellDB["rangeCheck"][Cell.vars.playerClass] = {}
+        end
+        if F.UpdateRangeCheckSpells then F.UpdateRangeCheckSpells() end
+
         -- layouts --------------------------------------------------------------------------------
         if type(CellDB["layouts"]) ~= "table" then
             CellDB["layouts"] = {

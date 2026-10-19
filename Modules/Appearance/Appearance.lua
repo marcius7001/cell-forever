@@ -1810,6 +1810,67 @@ LoadData = function()
     LoadDebuffTypeColor()
 end
 
+-------------------------------------------------
+-- Forever: Reichweitenpruefung
+--
+-- Welcher Zauber gemessen wird, bestimmt der Spieler. Cell nimmt sonst einen
+-- festen Zauber je Klasse -- der reicht aber nicht immer so weit wie der, auf
+-- den es gerade ankommt. Gewaehlt wird aus dem eigenen Zauberbuch; "Vorgabe"
+-- laesst Cell wie bisher entscheiden.
+-------------------------------------------------
+local rangeDropdowns = {}
+
+local function CreateRangeCheckPane()
+    local rangePane = Cell.CreateTitledPane(appearanceTab, L["Range Check"], 422, 140)
+    rangePane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -865)
+
+    local arten = {
+        {"friendly", L["Friendly"], 5, -27},
+        {"hostile", L["Hostile"], 222, -27},
+        {"dead", L["Dead"], 5, -72},
+        {"pet", L["Pet"], 222, -72},
+    }
+
+    for _, art in ipairs(arten) do
+        local schluessel, beschriftung, x, y = unpack(art)
+        local dd = Cell.CreateDropdown(rangePane, 195)
+        dd:SetPoint("TOPLEFT", rangePane, "TOPLEFT", x, y)
+        dd:SetLabel(beschriftung)
+        rangeDropdowns[schluessel] = dd
+    end
+end
+
+-- Die Zauberliste steht erst, wenn das Zauberbuch geladen ist -- deshalb wird
+-- sie beim Oeffnen des Reiters aufgebaut, nicht beim Erzeugen.
+local function LoadRangeCheck()
+    local eigene = CellDB["rangeCheck"][Cell.vars.playerClass]
+    local spells = F.GetFullSpellList and F.GetFullSpellList() or {}
+
+    for schluessel, dd in pairs(rangeDropdowns) do
+        local items = {{
+            ["text"] = L["Default"],
+            ["value"] = 0,
+            ["onClick"] = function()
+                eigene[schluessel] = nil
+                F.UpdateRangeCheckSpells()
+            end,
+        }}
+        for _, t in ipairs(spells) do
+            tinsert(items, {
+                ["text"] = t[2],
+                ["value"] = t[4],
+                ["icon"] = t[1],
+                ["onClick"] = function()
+                    eigene[schluessel] = t[4]
+                    F.UpdateRangeCheckSpells()
+                end,
+            })
+        end
+        dd:SetItems(items)
+        dd:SetSelectedValue(eigene[schluessel] or 0)
+    end
+end
+
 local function ShowTab(tab)
     if tab == "appearance" then
         if not init then
@@ -1820,9 +1881,11 @@ local function ShowTab(tab)
             CreateFrameEffectsPane()
             CreateIconOptionsFrame()
             CreateDebuffTypeColorPane()
+            CreateRangeCheckPane()
         end
 
         appearanceTab:Show()
+        LoadRangeCheck()
 
         if init then return end
 

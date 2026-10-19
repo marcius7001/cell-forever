@@ -582,3 +582,20 @@ Indikatoren für den Zielrahmen.
     ausgegraut.
 
 Als nächstes: der Zauberbalken am Zielrahmen, danach eigene Indikatoren.
+
+## f1.23.0
+
+- **Reichweitenprüfung mit selbst gewähltem Zauber.** Unter *Aussehen >
+  Reichweitenprüfung* lässt sich für jede der vier Lagen ein Zauber aus dem
+  eigenen Zauberbuch wählen, dessen Reichweite dann gemessen wird:
+  freundlich, feindlich, tot (Wiederbelebung) und Begleiter. „Standard“ lässt
+  Cell wie bisher entscheiden.
+  - Hintergrund: Cell nimmt je Klasse einen festen Zauber — beim Priester
+    etwa Schnellheilung. Wer auf größere Entfernung heilt oder den
+    Zielrahmen für Schadenszauber nutzt, misst damit das Falsche.
+  - Die Auswahl greift sofort, ohne Neuladen, und gilt für alle Rahmen
+    einschließlich des Zielrahmens.
+  - Ein Zauber, den der Charakter (noch) nicht kann, wird übergangen; Cell
+    fällt dann auf seine übrigen Prüfungen zurück, statt stehen zu bleiben.
+  - Umgesetzt über die Tabellen `CELL_RANGE_CHECK_*`, die Cell dafür schon
+    vorsieht — die Prüfung selbst bleibt unverändert.
