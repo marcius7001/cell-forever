@@ -599,3 +599,31 @@ Als nächstes: der Zauberbalken am Zielrahmen, danach eigene Indikatoren.
     fällt dann auf seine übrigen Prüfungen zurück, statt stehen zu bleiben.
   - Umgesetzt über die Tabellen `CELL_RANGE_CHECK_*`, die Cell dafür schon
     vorsieht — die Prüfung selbst bleibt unverändert.
+
+## f1.24.0
+
+- **Fähigkeitenbalken am Zielrahmen (Etappe 3 von 3).** Zeigt, was das Ziel
+  gerade wirkt — Zauber ebenso wie Fähigkeiten von Gegnern (der Wolf beißt,
+  der Bär brüllt). Für den Client ist beides dasselbe; `UnitCastingInfo` und
+  `UnitChannelInfo` liefern es gleichermaßen.
+  - Angedockt unter dem Zielrahmen, mit Symbol, Name und Restzeit. Höhe
+    einstellbar (8 bis 40) unter *Layouts > Ziel*, abschaltbar.
+  - Kanalisierte Zauber laufen rückwärts und in eigener Farbe.
+  - **Nicht unterbrechbar** färbt den Balken grau. Dieser Wert kann auf
+    diesem Client geheim sein und ließe sich dann nicht abfragen — gefärbt
+    wird deshalb über `SetVertexColorFromBoolean`, das die Entscheidung dem
+    Client überlässt, ohne den Wert zu lesen. Denselben Weg geht
+    BetterBlizzFrames in seiner Forever-Fassung.
+  - Auch Name, Symbol, Anfang und Ende können geheim sein. Sie werden nur an
+    Widgets weitergereicht: der Balken bekommt Anfang und Ende als Bereich,
+    sein Wert ist die Uhr — gerechnet wird nichts. Ob überhaupt gewirkt wird,
+    fragt `type()`, nie eine Wahrheitsprüfung. Ist das Ende lesbar, steht die
+    Restzeit da; sonst wird das Dauer-Objekt des Clients gefragt, und wenn es
+    das auch nicht hergibt, bleibt das Feld leer statt zu raten.
+  - Ein Stopp-Ereignis beendet den Balken erst, nachdem der Client gefragt
+    wurde, was das Ziel jetzt tut: ein später Stopp eines früheren Zaubers
+    darf einen neuen nicht löschen. Bleibt das Stopp-Ereignis aus, beendet
+    ein lesbares Ende in der Vergangenheit den Balken.
+  - Der Balken hängt an CellParent statt am Zielrahmen: dessen Eltern stammen
+    aus `SecureFrameTemplate`, ein Ein- oder Ausblenden im Kampf wäre dort
+    verboten — und genau dann wird er gebraucht.

@@ -109,6 +109,11 @@ Cell.defaults.layout = {
         -- Seite und Versatz sind einstellbar, eine freie Position gibt es nicht.
         ["attachTo"] = "BOTTOM",
         ["offset"] = {0, 0},
+        -- Faehigkeitenbalken: zeigt, was das Ziel gerade wirkt
+        ["castbar"] = {
+            ["enabled"] = true,
+            ["height"] = 16,
+        },
         ["position"] = {},
         ["powerSize"] = 3,
         ["orientation"] = "vertical",

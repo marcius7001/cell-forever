@@ -7,6 +7,15 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.24.0</h1>
+        <p>• Fähigkeitenbalken am Zielrahmen (Etappe 3 von 3). Zeigt, was das Ziel gerade wirkt — Zauber ebenso wie Fähigkeiten von Gegnern (der Wolf beißt, der Bär brüllt). Für den Client ist beides dasselbe; UnitCastingInfo und UnitChannelInfo liefern es gleichermaßen.</p>
+        <p>• Angedockt unter dem Zielrahmen, mit Symbol, Name und Restzeit. Höhe einstellbar (8 bis 40) unter Layouts &gt; Ziel, abschaltbar.</p>
+        <p>• Kanalisierte Zauber laufen rückwärts und in eigener Farbe.</p>
+        <p>• Nicht unterbrechbar färbt den Balken grau. Dieser Wert kann auf diesem Client geheim sein und ließe sich dann nicht abfragen — gefärbt wird deshalb über SetVertexColorFromBoolean, das die Entscheidung dem Client überlässt, ohne den Wert zu lesen. Denselben Weg geht BetterBlizzFrames in seiner Forever-Fassung.</p>
+        <p>• Auch Name, Symbol, Anfang und Ende können geheim sein. Sie werden nur an Widgets weitergereicht: der Balken bekommt Anfang und Ende als Bereich, sein Wert ist die Uhr — gerechnet wird nichts. Ob überhaupt gewirkt wird, fragt type(), nie eine Wahrheitsprüfung. Ist das Ende lesbar, steht die Restzeit da; sonst wird das Dauer-Objekt des Clients gefragt, und wenn es das auch nicht hergibt, bleibt das Feld leer statt zu raten.</p>
+        <p>• Ein Stopp-Ereignis beendet den Balken erst, nachdem der Client gefragt wurde, was das Ziel jetzt tut: ein später Stopp eines früheren Zaubers darf einen neuen nicht löschen. Bleibt das Stopp-Ereignis aus, beendet ein lesbares Ende in der Vergangenheit den Balken.</p>
+        <p>• Der Balken hängt an CellParent statt am Zielrahmen: dessen Eltern stammen aus SecureFrameTemplate, ein Ein- oder Ausblenden im Kampf wäre dort verboten — und genau dann wird er gebraucht.</p>
+        <br/>
         <h1>f1.23.0</h1>
         <p>• Reichweitenprüfung mit selbst gewähltem Zauber. Unter Aussehen &gt; Reichweitenprüfung lässt sich für jede der vier Lagen ein Zauber aus dem eigenen Zauberbuch wählen, dessen Reichweite dann gemessen wird: freundlich, feindlich, tot (Wiederbelebung) und Begleiter. „Standard“ lässt Cell wie bisher entscheiden.</p>
         <p>• Hintergrund: Cell nimmt je Klasse einen festen Zauber — beim Priester etwa Schnellheilung. Wer auf größere Entfernung heilt oder den Zielrahmen für Schadenszauber nutzt, misst damit das Falsche.</p>

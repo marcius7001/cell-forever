@@ -3500,6 +3500,12 @@ function F.Revise()
                     layout["target"][schluessel] = type(wert) == "table" and F.Copy(wert) or wert
                 end
             end
+            -- Unterabschnitte (z. B. Faehigkeitenbalken) ebenso auffuellen
+            for schluessel, wert in pairs(Cell.defaults.layout["target"]["castbar"]) do
+                if type(layout["target"]["castbar"][schluessel]) ~= type(wert) then
+                    layout["target"]["castbar"][schluessel] = wert
+                end
+            end
         end
     end
 
