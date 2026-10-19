@@ -104,6 +104,11 @@ Cell.defaults.layout = {
         ["sameSizeAsMain"] = false,
         ["sameArrangementAsMain"] = true,
         ["size"] = {160, 46},
+        -- Der Rahmen haengt am Ankerpunkt der Gruppenrahmen -- an der Ecke, aus
+        -- der die Knoepfe wachsen -- und wandert deshalb immer mit ihnen.
+        -- Seite und Versatz sind einstellbar, eine freie Position gibt es nicht.
+        ["attachTo"] = "BOTTOM",
+        ["offset"] = {0, 0},
         ["position"] = {},
         ["powerSize"] = 3,
         ["orientation"] = "vertical",

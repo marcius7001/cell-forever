@@ -7,6 +7,13 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.21.0</h1>
+        <p>• Zielrahmen hängt jetzt fest am Gruppenrahmen. Er sitzt an der Ecke, aus der die Gruppenknöpfe wachsen, und wandert mit ihnen — verschiebst du die Gruppe, kommt er mit. Eine eigene freie Position gibt es nicht mehr.</p>
+        <p>• Unter Layouts &gt; Ziel ist die Seite wählbar (unten, oben, links, rechts, Vorgabe unten) und dazu ein Versatz in X und Y.</p>
+        <p>• Die Pille bleibt: Ziehen verschiebt den Rahmen wie gewohnt mit der Maus, gespeichert wird aber der Versatz zur Gruppe — die Verankerung bleibt also erhalten. Beim Loslassen wandern die Regler mit.</p>
+        <p>• Die Vorschau im Layout-Reiter rechnet genauso und zeigt den Rahmen an derselben Stelle; gezogen wird dort nichts mehr.</p>
+        <p>• Der Bezugspunkt ist bewusst die Ankerecke der Gruppe und nicht die Kante des ganzen Blocks: so springt der Zielrahmen nicht, wenn aus fünf Spielern fünfundzwanzig werden.</p>
+        <br/>
         <h1>f1.20.1</h1>
         <p>• Weißer Kasten auf dem Bildschirm behoben: Die Ziel-Vorschau im Layout-Reiter übergab Cell.RundungVorschau einen Rahmen statt einer Textur. Die Funktion legt ihre Hilfstexturen (Schatten, Glanzkante) am Elternrahmen ab — der ist beim Zielrahmen der Hauptrahmen, und dort blieben sie sichtbar stehen, auch nach dem Schließen des Reiters. Die Vorschau ist jetzt wie die von NPC, Haustier und Spotlight aufgebaut.</p>
         <p>• Ziel-Seite: Beschriftung „Ankerpunkt“ blieb ohne Auswahlliste stehen. Sie hängt jetzt an der Liste selbst und wird mit ihr ausgeblendet.</p>

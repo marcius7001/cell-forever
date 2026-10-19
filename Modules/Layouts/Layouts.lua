@@ -1286,6 +1286,7 @@ end
 -- Forever: Ziel-Vorschau (ein Kasten)
 -------------------------------------------------
 local targetPreview, targetPreviewAnchor, targetPreviewName
+local ZIEL_LUECKE = 4 -- wie LUECKE in TargetFrame.lua
 local function CreateTargetPreview()
     targetPreview = Cell.CreateFrame("CellTargetPreviewFrame", Cell.frames.mainFrame, nil, nil, true)
     targetPreview:EnableMouse(false)
@@ -1293,22 +1294,13 @@ local function CreateTargetPreview()
     targetPreview:SetToplevel(true)
     targetPreview:Hide()
 
+    -- Der Zielrahmen haengt fest an der Gruppe; die Vorschau zeigt nur die
+    -- Pille an ihrer Stelle, gezogen wird hier nichts.
     targetPreviewAnchor = CreateFrame("Frame", "CellTargetPreviewAnchorFrame", targetPreview, "BackdropTemplate")
     P.Size(targetPreviewAnchor, 24, 12)
-    targetPreviewAnchor:SetMovable(true)
-    targetPreviewAnchor:EnableMouse(true)
-    targetPreviewAnchor:RegisterForDrag("LeftButton")
-    targetPreviewAnchor:SetClampedToScreen(true)
+    targetPreviewAnchor:EnableMouse(false)
     Cell.StylizeFrame(targetPreviewAnchor, {0, 1, 0, 0.4})
     targetPreviewAnchor:Hide()
-    targetPreviewAnchor:SetScript("OnDragStart", function()
-        targetPreviewAnchor:StartMoving()
-        targetPreviewAnchor:SetUserPlaced(false)
-    end)
-    targetPreviewAnchor:SetScript("OnDragStop", function()
-        targetPreviewAnchor:StopMovingOrSizing()
-        P.SavePosition(targetPreviewAnchor, selectedLayoutTable["target"]["position"])
-    end)
 
     targetPreviewName = targetPreviewAnchor:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS_TITLE")
 
@@ -1348,6 +1340,9 @@ local function CreateTargetPreview()
 end
 
 local function UpdateTargetPreview()
+    if not layoutPreview then
+        CreateLayoutPreview()
+    end
     if not targetPreview then
         CreateTargetPreview()
     end
@@ -1381,22 +1376,30 @@ local function UpdateTargetPreview()
     targetPreview.block:ClearAllPoints()
     targetPreview.block:SetPoint("TOPLEFT")
 
-    -- Der Rahmen haengt immer unter seiner Pille (TargetFrame.lua)
+    -- Dieselbe Rechnung wie in TargetFrame.lua: der Rahmen haengt an der
+    -- linken oberen Ecke der Gruppe, hier an deren Vorschau.
+    local mw, mh = unpack(selectedLayoutTable["main"]["size"])
+    local seite = selectedLayoutTable["target"]["attachTo"]
+    local gx, gy
+    if seite == "TOP" then
+        gx, gy = 0, height + ZIEL_LUECKE
+    elseif seite == "LEFT" then
+        gx, gy = -(width + ZIEL_LUECKE), 0
+    elseif seite == "RIGHT" then
+        gx, gy = mw + ZIEL_LUECKE, 0
+    else
+        gx, gy = 0, -(mh + ZIEL_LUECKE)
+    end
+    local vx = selectedLayoutTable["target"]["offset"][1] or 0
+    local vy = selectedLayoutTable["target"]["offset"][2] or 0
+
     P.ClearPoints(targetPreview)
-    targetPreview:SetPoint("TOPLEFT", targetPreviewAnchor, "BOTTOMLEFT", 0, -P.Scale(1))
-    targetPreviewName:ClearAllPoints()
-    targetPreviewName:SetPoint("BOTTOMLEFT", targetPreviewAnchor, "TOPLEFT", 0, 5)
+    P.Point(targetPreview, "TOPLEFT", layoutPreview, "TOPLEFT", gx + vx, gy + vy)
 
     targetPreviewAnchor:ClearAllPoints()
-    if selectedLayout == Cell.vars.currentLayout then
-        targetPreviewAnchor:EnableMouse(false)
-        targetPreviewAnchor:SetAllPoints(Cell.frames.targetFrameAnchor)
-    else
-        targetPreviewAnchor:EnableMouse(true)
-        if not P.LoadPosition(targetPreviewAnchor, selectedLayoutTable["target"]["position"]) then
-            targetPreviewAnchor:SetPoint("TOPLEFT", CellParent, "CENTER", 1, -100)
-        end
-    end
+    P.Point(targetPreviewAnchor, "BOTTOMLEFT", targetPreview, "TOPLEFT", 0, 1)
+    targetPreviewName:ClearAllPoints()
+    targetPreviewName:SetPoint("BOTTOMLEFT", targetPreviewAnchor, "TOPLEFT", 0, 5)
     targetPreviewAnchor:Show()
     targetPreviewName:SetText(L["Layout"]..": "..selectedLayout.." ("..L["Target Frame"]..")")
     targetPreviewName:Show()
@@ -2152,7 +2155,7 @@ local orientationDropdown, anchorDropdown, spacingXSlider, spacingYSlider
 local sameSizeAsMainCB, sameArrangementAsMainCB
 local combineGroupsCB, sortByRoleCB, roleOrderWidget, hideSelfCB
 local showNpcCB, separateNpcCB, spotlightCB, hidePlaceholderCB, spotlightOrientationDropdown
-local targetCB -- Forever: Zielrahmen
+local targetCB, targetAnchorDropdown, targetXSlider, targetYSlider -- Forever: Zielrahmen
 local soloPetCB, partyPetsCB, partyPetsDetachedCB, raidPetsCB
 
 local function UpdateSize()
@@ -2785,6 +2788,47 @@ local function CreateLayoutSetupPane()
     "|cffffb5c5"..L["Left-Drag"]..": "..L["move"].." ("..L["not in combat"]..")")
     targetCB:SetPoint("TOPLEFT", 5, -27)
 
+    -- Verankerung: der Rahmen haengt immer an der Ecke, aus der die
+    -- Gruppenknoepfe wachsen; waehlbar ist die Seite und der Versatz.
+    targetAnchorDropdown = Cell.CreateDropdown(pages.target, 117)
+    targetAnchorDropdown:SetPoint("TOPLEFT", widthSlider, "TOPRIGHT", 30, 0)
+    local function ZielSeite(wert)
+        return {
+            ["text"] = L[wert],
+            ["value"] = wert,
+            ["onClick"] = function()
+                selectedLayoutTable["target"]["attachTo"] = wert
+                UpdateTargetPreview()
+                if selectedLayout == Cell.vars.currentLayout then
+                    Cell.Fire("UpdateLayout", selectedLayout, "target-offset")
+                end
+            end,
+        }
+    end
+    targetAnchorDropdown:SetItems({ZielSeite("BOTTOM"), ZielSeite("TOP"), ZielSeite("LEFT"), ZielSeite("RIGHT")})
+
+    local targetAnchorText = targetAnchorDropdown:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+    targetAnchorText:SetPoint("BOTTOMLEFT", targetAnchorDropdown, "TOPLEFT", 0, 1)
+    targetAnchorText:SetText(L["Attach To Group"])
+
+    local function ZielVersatz(index, value)
+        selectedLayoutTable["target"]["offset"][index] = value
+        UpdateTargetPreview()
+        if selectedLayout == Cell.vars.currentLayout then
+            Cell.Fire("UpdateLayout", selectedLayout, "target-offset")
+        end
+    end
+
+    targetXSlider = Cell.CreateSlider(L["X Offset"], pages.target, -500, 500, 117, 1, function(value)
+        ZielVersatz(1, value)
+    end)
+    targetXSlider:SetPoint("TOPLEFT", targetAnchorDropdown, 0, -45)
+
+    targetYSlider = Cell.CreateSlider(L["Y Offset"], pages.target, -500, 500, 117, 1, function(value)
+        ZielVersatz(2, value)
+    end)
+    targetYSlider:SetPoint("TOPLEFT", targetXSlider, 0, -45)
+
     -- spotlight orientation
     spotlightOrientationDropdown = Cell.CreateDropdown(pages.spotlight, 117)
     spotlightOrientationDropdown:SetPoint("TOPLEFT", widthSlider, "TOPRIGHT", 30, 0)
@@ -3097,6 +3141,9 @@ LoadLayoutDB = function(layout, dontShowPreview)
     separateNpcCB:SetEnabled(selectedLayoutTable["npc"]["enabled"])
     spotlightCB:SetChecked(selectedLayoutTable["spotlight"]["enabled"])
     targetCB:SetChecked(selectedLayoutTable["target"]["enabled"])
+    targetAnchorDropdown:SetSelectedValue(selectedLayoutTable["target"]["attachTo"])
+    targetXSlider:SetValue(selectedLayoutTable["target"]["offset"][1])
+    targetYSlider:SetValue(selectedLayoutTable["target"]["offset"][2])
     hidePlaceholderCB:SetChecked(selectedLayoutTable["spotlight"]["hidePlaceholder"])
 
     UpdateGroupFilter()

@@ -539,3 +539,19 @@ Indikatoren für den Zielrahmen.
   Hauptknöpfe übernehmen“, sind ihre Regler gesperrt — dann tut auch der Griff
   nichts mehr, statt heimlich die Hauptknöpfe zu verändern. Er ist in dem Fall
   abgeblendet und sagt es im Hinweisfenster.
+
+## f1.21.0
+
+- **Zielrahmen hängt jetzt fest am Gruppenrahmen.** Er sitzt an der Ecke, aus
+  der die Gruppenknöpfe wachsen, und wandert mit ihnen — verschiebst du die
+  Gruppe, kommt er mit. Eine eigene freie Position gibt es nicht mehr.
+  - Unter *Layouts > Ziel* ist die Seite wählbar (unten, oben, links, rechts,
+    Vorgabe unten) und dazu ein Versatz in X und Y.
+  - Die Pille bleibt: Ziehen verschiebt den Rahmen wie gewohnt mit der Maus,
+    gespeichert wird aber der **Versatz** zur Gruppe — die Verankerung bleibt
+    also erhalten. Beim Loslassen wandern die Regler mit.
+  - Die Vorschau im Layout-Reiter rechnet genauso und zeigt den Rahmen an
+    derselben Stelle; gezogen wird dort nichts mehr.
+  - Der Bezugspunkt ist bewusst die Ankerecke der Gruppe und nicht die Kante
+    des ganzen Blocks: so springt der Zielrahmen nicht, wenn aus fünf Spielern
+    fünfundzwanzig werden.
