@@ -74,10 +74,11 @@ local function CreatePreviewButton()
 
     function previewButtonBG:UpdateSize()
         local scale = CellDB["indicatorPreview"]["scale"]
-        previewButton:SetPoint("TOP", previewButtonBG, 0, -70 / scale)
+        -- Forever: eine Zeile mehr Kopf fuer den Umschalter Gruppe/Ziel
+        previewButton:SetPoint("TOP", previewButtonBG, 0, -94 / scale)
 
-        local width = max(previewButton.width * scale + 20, 150)
-        local height = previewButton.height * scale + 80
+        local width = max(previewButton.width * scale + 20, 190)
+        local height = previewButton.height * scale + 104
         P.Size(self, width, height)
     end
 
@@ -101,20 +102,19 @@ local function CreatePreviewButton()
         previewButton:SetScale(value)
         previewButtonBG:UpdateSize()
     end)
-    previewScaleSlider:SetPoint("TOPLEFT", 5, -35)
+    previewScaleSlider:SetPoint("TOPLEFT", 5, -59)
     previewScaleSlider.currentEditBox:Hide()
     previewScaleSlider.lowText:Hide()
     previewScaleSlider.highText:Hide()
 
-    -- Forever: Gruppen- oder Zielrahmen zeigen. Die Indikatoren sind dieselben,
-    -- aber der Zielrahmen ist anders geschnitten -- eine Lage, die auf dem
-    -- Gruppenknopf passt, sitzt dort schnell daneben.
-    local gruppeBtn = Cell.CreateButton(previewButtonBG, L["Group Frames"], "accent-hover", {70, 16})
-    gruppeBtn:SetPoint("TOPRIGHT", previewButtonBG, "TOPRIGHT", -5, -3)
+    -- Forever: Welcher Satz bearbeitet wird -- Gruppenrahmen oder Zielrahmen.
+    -- Eigene Zeile unter der Ueberschrift, damit er nicht uebersehen wird.
+    local gruppeBtn = Cell.CreateButton(previewButtonBG, L["Group Frames"], "accent-hover", {88, 18})
+    gruppeBtn:SetPoint("TOPRIGHT", previewButtonBG, "TOP", 0, -20)
     gruppeBtn.id = "main"
 
-    local zielBtn = Cell.CreateButton(previewButtonBG, L["Target"], "accent-hover", {50, 16})
-    zielBtn:SetPoint("TOPRIGHT", gruppeBtn, "TOPLEFT", P.Scale(1), 0)
+    local zielBtn = Cell.CreateButton(previewButtonBG, L["Target Frame"], "accent-hover", {88, 18})
+    zielBtn:SetPoint("TOPLEFT", previewButtonBG, "TOP", P.Scale(1), -20)
     zielBtn.id = "target"
 
     local Hervorheben = Cell.CreateButtonGroup({gruppeBtn, zielBtn}, function(id)

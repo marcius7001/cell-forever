@@ -694,3 +694,11 @@ Als nächstes: der Zauberbalken am Zielrahmen, danach eigene Indikatoren.
 
 Als nächstes: der Fähigkeitenbalken als voll einstellbarer Indikator
 (Höhe, Länge, Schrift, Farbe, Laufzeit, unterbrechbar/entzauberbar).
+
+## f1.26.1
+
+- **Umschalter Gruppenrahmen / Zielrahmen war kaum zu sehen.** Er saß in der
+  Überschriftzeile des Vorschaufensters, war zu schmal und wurde am Rand
+  abgeschnitten („Ziel | Gruppen…“). Jetzt steht er in einer eigenen Zeile
+  unter der Überschrift, mittig und breit genug für die ganze Beschriftung;
+  das Vorschaufenster hat dafür eine Zeile mehr Kopf bekommen.

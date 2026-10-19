@@ -7,6 +7,9 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.26.1</h1>
+        <p>• Umschalter Gruppenrahmen / Zielrahmen war kaum zu sehen. Er saß in der Überschriftzeile des Vorschaufensters, war zu schmal und wurde am Rand abgeschnitten („Ziel | Gruppen…“). Jetzt steht er in einer eigenen Zeile unter der Überschrift, mittig und breit genug für die ganze Beschriftung; das Vorschaufenster hat dafür eine Zeile mehr Kopf bekommen.</p>
+        <br/>
         <h1>f1.26.0</h1>
         <p>• Eigene Indikatorenverwaltung für den Zielrahmen (Etappe 1 von 2). Was in der Gruppe sinnvoll ist, ist es auf einem Ziel selten — und umgekehrt. Der Zielrahmen hat deshalb jetzt seine eigene Indikatorenliste.</p>
         <p>• Im Reiter Indikatoren schaltet der Knopf über der Vorschau (Gruppenrahmen / Zielrahmen) nicht mehr nur die Vorschaugröße um, sondern die ganze Bearbeitung: Liste, Einstellungen und Vorschau gehören danach zum gewählten Satz.</p>
