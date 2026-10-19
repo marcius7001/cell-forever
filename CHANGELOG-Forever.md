@@ -494,3 +494,33 @@ hinausragen oder andere Elemente überdecken.
   Neuladen, Schlachtzugsbrowser ohne Instanzen) und einen falschen
   Textschlüssel in den Klick-Zaubern berichtigt („Click Castings“ →
   „Click-Castings“), der im Fenster unübersetzt erschien.
+
+## f1.20.0
+
+- **Zielrahmen (Etappe 1 von 3):** Ein eigener Rahmen für das aktuelle Ziel,
+  unter *Layouts > Layout-Einrichtung > Ziel* einzuschalten. Er ist aus
+  demselben Unit-Knopf gebaut wie die Gruppenrahmen — alle Indikatoren,
+  Aussehens- und Layouteinstellungen von Cell greifen deshalb unverändert
+  auch hier.
+  - Größe, Kraftbalken-Stärke und „Größe der Hauptknöpfe übernehmen“ wie bei
+    Haustier, NPC und Spotlight; die Größe lässt sich auch mit dem Griff an
+    der Vorschau ziehen (der ändert jetzt die Größe der gewählten Seite statt
+    immer der Hauptknöpfe).
+  - Verschoben wird er an seiner Pille mit dem Zielkreuz (neue Grafik
+    `Ziel.tga`), die wie das übrige Menü sperrbar ist und verblasst. Position
+    und Größe stehen im Layout, jedes Layout hat also seinen eigenen
+    Zielrahmen.
+  - Die Vorschau im Layout-Reiter zeigt den Rahmen mit runden Ecken, Schatten
+    und Glanzkante wie die echten Knöpfe.
+  - Ein- und Ausblenden übernimmt `RegisterUnitWatch`; ein Show/Hide aus
+    Lua wäre auf einem geschützten Knopf im Kampf verboten. Derselbe Weg wie
+    beim NPC-Rahmen.
+- **Lebensbalken feindlicher Einheiten nach Reaktion gefärbt:** feindlich rot,
+  neutral gelb, freundlich weiter grün. Bisher war jeder NPC grün — auf einem
+  Zielrahmen (und an den Boss-Rahmen) war das irreführend.
+- „Left-Drag“ hieß auf Deutsch „Ziehen nach links“; gemeint ist das Ziehen mit
+  der linken Maustaste, jetzt „Links ziehen“.
+
+Als nächstes: Zauberbalken am Zielrahmen (f1.21.0), eigene Klick-Zauber mit
+allen Zaubern aus dem Zauberbuch samt Rängen (f1.22.0), danach eigene
+Indikatoren für den Zielrahmen.

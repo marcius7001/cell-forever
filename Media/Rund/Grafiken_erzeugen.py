@@ -163,6 +163,19 @@ def zeichen():
     tga_schreiben("Pfeil.tga", weiss_mit(linienzug([(7, 12), (16, 21), (25, 12)], 3.5)))
     tga_schreiben("Zahnrad.tga", weiss_mit(zahnrad()))
     tga_schreiben("Gruppe.tga", weiss_mit(gruppe()))
+    tga_schreiben("Ziel.tga", weiss_mit(ziel()))
+
+
+def ziel():
+    """Zielkreuz (Zielrahmen-Knopf): Ring mit vier Strichen nach aussen."""
+    X, Y = _gitter()
+    dx, dy = X - 16, Y - 16
+    r = np.hypot(dx, dy)
+    fein = (r <= 10.5) & (r >= 7.0)                              # Ring
+    fein |= (np.abs(dx) <= 1.6) & (np.abs(dy) >= 10.0) & (np.abs(dy) <= 14.5)
+    fein |= (np.abs(dy) <= 1.6) & (np.abs(dx) >= 10.0) & (np.abs(dx) <= 14.5)
+    fein |= r <= 2.6                                             # Punkt in der Mitte
+    return _mitteln(fein)
 
 
 def _gitter(groesse=32):

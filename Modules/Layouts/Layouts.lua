@@ -1282,6 +1282,135 @@ local function UpdateSpotlightPreview()
 end
 
 -------------------------------------------------
+-- Forever: Ziel-Vorschau (ein Kasten)
+-------------------------------------------------
+local targetPreview, targetPreviewAnchor, targetPreviewName
+local function CreateTargetPreview()
+    targetPreview = Cell.CreateFrame("CellTargetPreviewFrame", Cell.frames.mainFrame, nil, nil, true)
+    targetPreview:EnableMouse(false)
+    targetPreview:SetFrameStrata("HIGH")
+    targetPreview:SetToplevel(true)
+    targetPreview:Hide()
+
+    targetPreviewAnchor = CreateFrame("Frame", "CellTargetPreviewAnchorFrame", targetPreview, "BackdropTemplate")
+    P.Size(targetPreviewAnchor, 24, 12)
+    targetPreviewAnchor:SetMovable(true)
+    targetPreviewAnchor:EnableMouse(true)
+    targetPreviewAnchor:RegisterForDrag("LeftButton")
+    targetPreviewAnchor:SetClampedToScreen(true)
+    Cell.StylizeFrame(targetPreviewAnchor, {0, 1, 0, 0.4})
+    targetPreviewAnchor:Hide()
+    targetPreviewAnchor:SetScript("OnDragStart", function()
+        targetPreviewAnchor:StartMoving()
+        targetPreviewAnchor:SetUserPlaced(false)
+    end)
+    targetPreviewAnchor:SetScript("OnDragStop", function()
+        targetPreviewAnchor:StopMovingOrSizing()
+        P.SavePosition(targetPreviewAnchor, selectedLayoutTable["target"]["position"])
+    end)
+
+    targetPreviewName = targetPreviewAnchor:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS_TITLE")
+
+    targetPreview.fadeIn = targetPreview:CreateAnimationGroup()
+    local fadeIn = targetPreview.fadeIn:CreateAnimation("alpha")
+    fadeIn:SetFromAlpha(0)
+    fadeIn:SetToAlpha(1)
+    fadeIn:SetDuration(0.5)
+    fadeIn:SetSmoothing("OUT")
+    fadeIn:SetScript("OnPlay", function()
+        targetPreview:Show()
+    end)
+
+    targetPreview.fadeOut = targetPreview:CreateAnimationGroup()
+    local fadeOut = targetPreview.fadeOut:CreateAnimation("alpha")
+    fadeOut:SetFromAlpha(1)
+    fadeOut:SetToAlpha(0)
+    fadeOut:SetDuration(0.5)
+    fadeOut:SetSmoothing("IN")
+    fadeOut:SetScript("OnFinished", function()
+        targetPreview:Hide()
+    end)
+
+    targetPreview.block = targetPreview:CreateTexture(nil, "BACKGROUND")
+    targetPreview.block:SetColorTexture(0, 0, 0)
+    targetPreview.block:SetAlpha(0.555)
+    targetPreview.block:SetAllPoints(targetPreview)
+
+    targetPreview.tex = targetPreview:CreateTexture(nil, "ARTWORK")
+    targetPreview.tex:SetTexture(Cell.vars.whiteTexture)
+    targetPreview.tex:SetPoint("TOPLEFT", targetPreview, "TOPLEFT", P.Scale(1), P.Scale(-1))
+    targetPreview.tex:SetPoint("BOTTOMRIGHT", targetPreview, "BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
+    targetPreview.tex:SetVertexColor(F.ConvertRGB(255, 153, 51, 1))
+    targetPreview.tex:SetAlpha(0.555)
+    Cell.RundungVorschau(targetPreview) -- Effekte wie auf den Knoepfen
+end
+
+local function UpdateTargetPreview()
+    if not targetPreview then
+        CreateTargetPreview()
+    end
+
+    if not selectedLayoutTable["target"]["enabled"] then
+        if targetPreview.timer then
+            targetPreview.timer:Cancel()
+            targetPreview.timer = nil
+        end
+        if targetPreview.fadeIn:IsPlaying() then
+            targetPreview.fadeIn:Stop()
+        end
+        if not targetPreview.fadeOut:IsPlaying() then
+            targetPreview.fadeOut:Play()
+        end
+        return
+    end
+
+    -- Groesse
+    local width, height
+    if selectedLayoutTable["target"]["sameSizeAsMain"] then
+        width, height = unpack(selectedLayoutTable["main"]["size"])
+    else
+        width, height = unpack(selectedLayoutTable["target"]["size"])
+    end
+    P.Size(targetPreview, width, height)
+
+    -- Der Rahmen haengt immer unter seiner Pille (TargetFrame.lua)
+    P.ClearPoints(targetPreview)
+    targetPreview:SetPoint("TOPLEFT", targetPreviewAnchor, "BOTTOMLEFT", 0, -P.Scale(1))
+    targetPreviewName:ClearAllPoints()
+    targetPreviewName:SetPoint("BOTTOMLEFT", targetPreviewAnchor, "TOPLEFT", 0, 5)
+
+    targetPreviewAnchor:ClearAllPoints()
+    if selectedLayout == Cell.vars.currentLayout then
+        targetPreviewAnchor:EnableMouse(false)
+        targetPreviewAnchor:SetAllPoints(Cell.frames.targetFrameAnchor)
+    else
+        targetPreviewAnchor:EnableMouse(true)
+        if not P.LoadPosition(targetPreviewAnchor, selectedLayoutTable["target"]["position"]) then
+            targetPreviewAnchor:SetPoint("TOPLEFT", CellParent, "CENTER", 1, -100)
+        end
+    end
+    targetPreviewAnchor:Show()
+    targetPreviewName:SetText(L["Layout"]..": "..selectedLayout.." ("..L["Target Frame"]..")")
+    targetPreviewName:Show()
+
+    if not targetPreview:IsShown() then
+        targetPreview.fadeIn:Play()
+    end
+    if targetPreview.fadeOut:IsPlaying() then
+        targetPreview.fadeOut:Stop()
+    end
+    if targetPreview.timer then
+        targetPreview.timer:Cancel()
+    end
+    if previewMode == 0 then
+        targetPreview.timer = C_Timer.NewTimer(1, function()
+            targetPreview.fadeOut:Play()
+            targetPreview.timer = nil
+        end)
+    end
+end
+
+-------------------------------------------------
 -- hide previews
 -------------------------------------------------
 local function HidePreviews()
@@ -1331,6 +1460,19 @@ local function HidePreviews()
     end
     if not spotlightPreview.fadeOut:IsPlaying() then
         spotlightPreview.fadeOut:Play()
+    end
+
+    if targetPreview then
+        if targetPreview.timer then
+            targetPreview.timer:Cancel()
+            targetPreview.timer = nil
+        end
+        if targetPreview.fadeIn:IsPlaying() then
+            targetPreview.fadeIn:Stop()
+        end
+        if not targetPreview.fadeOut:IsPlaying() then
+            targetPreview.fadeOut:Play()
+        end
     end
 end
 
@@ -2002,6 +2144,7 @@ local orientationDropdown, anchorDropdown, spacingXSlider, spacingYSlider
 local sameSizeAsMainCB, sameArrangementAsMainCB
 local combineGroupsCB, sortByRoleCB, roleOrderWidget, hideSelfCB
 local showNpcCB, separateNpcCB, spotlightCB, hidePlaceholderCB, spotlightOrientationDropdown
+local targetCB -- Forever: Zielrahmen
 local soloPetCB, partyPetsCB, partyPetsDetachedCB, raidPetsCB
 
 local function UpdateSize()
@@ -2021,12 +2164,17 @@ local function UpdateSize()
         if selectedLayoutTable["spotlight"]["sameSizeAsMain"] then
             UpdateSpotlightPreview()
         end
+        if selectedLayoutTable["target"]["sameSizeAsMain"] then
+            UpdateTargetPreview()
+        end
     elseif selectedPage == "pet" then
         UpdatePetPreview()
     elseif selectedPage == "npc" then
         UpdateNPCPreview()
     elseif selectedPage == "spotlight" then
         UpdateSpotlightPreview()
+    elseif selectedPage == "target" then
+        UpdateTargetPreview()
     end
 end
 
@@ -2061,15 +2209,25 @@ GriffAnlegen = function()
     end)
     griff:SetScript("OnLeave", function() CellTooltip:Hide() end)
 
+    -- Geaendert wird die Groesse der gerade gewaehlten Seite -- es sei denn,
+    -- sie uebernimmt die Groesse der Hauptknoepfe; dann sind das die Hauptknoepfe.
+    local function Seite()
+        if selectedPage ~= "main" and not selectedLayoutTable[selectedPage]["sameSizeAsMain"] then
+            return selectedPage
+        end
+        return "main"
+    end
+
     local function Groesse(w, h)
-        local size = selectedLayoutTable["main"]["size"]
+        local seite = Seite()
+        local size = selectedLayoutTable[seite]["size"]
         if size[1] == w and size[2] == h then return end
         size[1], size[2] = w, h
-        local seite = selectedPage
-        selectedPage = "main"
-        UpdateSize()
+        local gewaehlt = selectedPage
         selectedPage = seite
-        if seite == "main" and widthSlider then
+        UpdateSize()
+        selectedPage = gewaehlt
+        if (gewaehlt == seite or seite == "main") and widthSlider then
             widthSlider:SetValue(w)
             heightSlider:SetValue(h)
         end
@@ -2080,7 +2238,7 @@ GriffAnlegen = function()
         CellTooltip:Hide()
         local x, y = GetCursorPosition()
         local skala = self:GetEffectiveScale()
-        local w0, h0 = selectedLayoutTable["main"]["size"][1], selectedLayoutTable["main"]["size"][2]
+        local w0, h0 = selectedLayoutTable[Seite()]["size"][1], selectedLayoutTable[Seite()]["size"][2]
         self:SetScript("OnUpdate", function()
             local cx, cy = GetCursorPosition()
             local w = math.max(20, math.min(500, w0 + math.floor((x - cx) / skala + 0.5)))
@@ -2202,8 +2360,13 @@ local function CreateLayoutSetupPane()
     layoutSetupPane:SetPoint("TOPLEFT", 5, -110)
 
     -- buttons
+    -- Forever: Zielrahmen als eigene Seite, rechts neben den uebrigen
+    local target = Cell.CreateButton(layoutSetupPane, L["Target"], "accent-hover", {60, 17})
+    target:SetPoint("TOPRIGHT", layoutSetupPane)
+    target.id = "target"
+
     local spotlight = Cell.CreateButton(layoutSetupPane, L["Spotlight"], "accent-hover", {85, 17})
-    spotlight:SetPoint("TOPRIGHT", layoutSetupPane)
+    spotlight:SetPoint("TOPRIGHT", target, "TOPLEFT", P.Scale(1), 0)
     spotlight.id = "spotlight"
 
     local npc = Cell.CreateButton(layoutSetupPane, "NPC", "accent-hover", {70, 17})
@@ -2586,6 +2749,23 @@ local function CreateLayoutSetupPane()
     end)
     hidePlaceholderCB:SetPoint("TOPLEFT", spotlightCB, "BOTTOMLEFT", 0, -8)
 
+    --* target -----------------------------------
+    -- Forever: ein einzelner Knopf auf dem Ziel. Anordnung und Abstaende
+    -- haben hier keine Wirkung und bleiben darum ausgeblendet.
+    pages.target = CreateFrame("Frame", nil, layoutsTab)
+    pages.target:SetAllPoints(layoutSetupPane)
+    pages.target:Hide()
+
+    targetCB = Cell.CreateCheckButton(pages.target, L["Enable Target Frame"], function(checked)
+        selectedLayoutTable["target"]["enabled"] = checked
+        UpdateTargetPreview()
+        if selectedLayout == Cell.vars.currentLayout then
+            Cell.Fire("UpdateLayout", selectedLayout, "target")
+        end
+    end, L["Target Frame"], L["Shows your current target in a frame of its own"],
+    "|cffffb5c5"..L["Left-Drag"]..": "..L["move"].." ("..L["not in combat"]..")")
+    targetCB:SetPoint("TOPLEFT", 5, -27)
+
     -- spotlight orientation
     spotlightOrientationDropdown = Cell.CreateDropdown(pages.spotlight, 117)
     spotlightOrientationDropdown:SetPoint("TOPLEFT", widthSlider, "TOPRIGHT", 30, 0)
@@ -2637,7 +2817,7 @@ local function CreateLayoutSetupPane()
     end)
 
     -- button group
-    Cell.CreateButtonGroup({main, pet, npc, spotlight}, function(tab)
+    Cell.CreateButtonGroup({main, pet, npc, spotlight, target}, function(tab)
         selectedPage = tab
 
         -- load
@@ -2652,6 +2832,8 @@ local function CreateLayoutSetupPane()
             sameSizeAsMainCB:SetPoint("TOPLEFT", separateNpcCB, "BOTTOMLEFT", 0, -14)
         elseif tab == "spotlight" then
             sameSizeAsMainCB:SetPoint("TOPLEFT", hidePlaceholderCB, "BOTTOMLEFT", 0, -14)
+        elseif tab == "target" then
+            sameSizeAsMainCB:SetPoint("TOPLEFT", targetCB, "BOTTOMLEFT", 0, -14)
         end
 
         widthSlider:ClearAllPoints()
@@ -2665,10 +2847,24 @@ local function CreateLayoutSetupPane()
             widthSlider:SetPoint("TOPLEFT", sameArrangementAsMainCB, 0, -50)
         end
 
-        if tab == "spotlight" then
+        if tab == "spotlight" or tab == "target" then
             orientationDropdown:Hide()
         else
             orientationDropdown:Show()
+        end
+
+        -- Zielrahmen: einzelner Knopf, also keine Anordnung und keine Abstaende
+        if tab == "target" then
+            sameArrangementAsMainCB:Hide()
+            anchorDropdown:Hide()
+            spacingXSlider:Hide()
+            spacingYSlider:Hide()
+            widthSlider:ClearAllPoints()
+            widthSlider:SetPoint("TOPLEFT", sameSizeAsMainCB, 0, -50)
+        else
+            anchorDropdown:Show()
+            spacingXSlider:Show()
+            spacingYSlider:Show()
         end
 
         -- show & hide
@@ -2818,7 +3014,10 @@ LoadPageDB = function(page)
         spacingYSlider:SetEnabled(not selectedLayoutTable[page]["sameArrangementAsMain"])
     end
 
-    if page == "spotlight" then
+    if page == "target" then
+        orientationDropdown:Hide()
+        spotlightOrientationDropdown:Hide()
+    elseif page == "spotlight" then
         orientationDropdown:Hide()
         spotlightOrientationDropdown:Show()
         spotlightOrientationDropdown:SetEnabled(not selectedLayoutTable[page]["sameArrangementAsMain"])
@@ -2876,6 +3075,7 @@ LoadLayoutDB = function(layout, dontShowPreview)
     separateNpcCB:SetChecked(selectedLayoutTable["npc"]["separate"])
     separateNpcCB:SetEnabled(selectedLayoutTable["npc"]["enabled"])
     spotlightCB:SetChecked(selectedLayoutTable["spotlight"]["enabled"])
+    targetCB:SetChecked(selectedLayoutTable["target"]["enabled"])
     hidePlaceholderCB:SetChecked(selectedLayoutTable["spotlight"]["hidePlaceholder"])
 
     UpdateGroupFilter()

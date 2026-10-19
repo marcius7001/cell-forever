@@ -48,6 +48,12 @@ local function DoImport(noReload)
             end
         end
 
+        -- Forever: Zielrahmen-Abschnitt nachziehen (aus einer aelteren Version
+        -- oder von einem anderen Spieler importiert)
+        if type(layout["target"]) ~= "table" then
+            layout["target"] = F.Copy(Cell.defaults.layout["target"])
+        end
+
         -- powerFilters
         for class, t in pairs(Cell.defaults.layout.powerFilters) do
             if type(layout["powerFilters"][class]) ~= type(t) then

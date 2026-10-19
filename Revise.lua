@@ -3488,6 +3488,21 @@ function F.Revise()
         end
     end
 
+    -- Forever: Zielrahmen ergaenzt den Layouts einen neuen Abschnitt. Fehlt er
+    -- (Layout aus einer aelteren Version oder importiert), wird er aus den
+    -- Vorgaben nachgezogen -- sonst greift LoadPageDB daneben.
+    for _, layout in pairs(CellDB["layouts"]) do
+        if type(layout["target"]) ~= "table" then
+            layout["target"] = F.Copy(Cell.defaults.layout["target"])
+        else
+            for schluessel, wert in pairs(Cell.defaults.layout["target"]) do
+                if type(layout["target"][schluessel]) ~= type(wert) then
+                    layout["target"][schluessel] = type(wert) == "table" and F.Copy(wert) or wert
+                end
+            end
+        end
+    end
+
     CellDB["revise"] = Cell.version
     if CellCharacterDB then
         CellCharacterDB["revise"] = Cell.version

@@ -3149,7 +3149,17 @@ UnitButton_UpdateHealthColor = function(self)
     elseif F.IsPet(self.states.guid, self.states.unit) then -- pet
         barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0.5, 0.5, 1, gErmittelt)
     else -- npc
-        barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0, 1, 0.2, gErmittelt)
+        -- Forever: feindlich rot, neutral gelb, freundlich gruen wie bisher.
+        local nr, ng, nb = 0, 1, 0.2
+        local reaktion = F.IsValueNonSecret(UnitReaction(unit, "player")) and UnitReaction(unit, "player") or nil
+        if reaktion then
+            if reaktion <= 3 then
+                nr, ng, nb = 0.85, 0.2, 0.2
+            elseif reaktion == 4 then
+                nr, ng, nb = 0.9, 0.8, 0.2
+            end
+        end
+        barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, nr, ng, nb, gErmittelt)
     end
 
     self.widgets.healthBar:SetStatusBarColor(barR, barG, barB, barA)

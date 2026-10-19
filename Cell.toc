@@ -1,6 +1,6 @@
 ## Interface: 120005
 ## Title: Cell
-## Version: r277-beta-f1.19.0
+## Version: r277-beta-f1.20.0
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup, CellProfiles
@@ -52,5 +52,6 @@ RaidFrames\Groups\RaidFrame.lua
 RaidFrames\Groups\PetFrame.lua
 RaidFrames\Groups\NPCFrame.lua
 RaidFrames\Groups\SpotlightFrame.lua
+RaidFrames\Groups\TargetFrame.lua
 
 Supporters.lua

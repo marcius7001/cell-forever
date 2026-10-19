@@ -96,6 +96,21 @@ Cell.defaults.layout = {
         ["spacingX"] = 3,
         ["spacingY"] = 3,
     },
+    -- Forever: Zielrahmen. Derselbe Schluesselsatz wie ["spotlight"], damit die
+    -- Seitenlogik im Layout-Reiter (LoadPageDB) unveraendert damit umgehen kann;
+    -- Anordnung und Abstaende sind bei einem einzelnen Knopf ohne Wirkung.
+    ["target"] = {
+        ["enabled"] = false,
+        ["sameSizeAsMain"] = false,
+        ["sameArrangementAsMain"] = true,
+        ["size"] = {160, 46},
+        ["position"] = {},
+        ["powerSize"] = 3,
+        ["orientation"] = "vertical",
+        ["anchor"] = "TOPLEFT",
+        ["spacingX"] = 3,
+        ["spacingY"] = 3,
+    },
     -- ["npc"] = {true, false, {}, false, {66, 46}}, -- npcEnabled, separateNpc, position, sizeEnabled, size
     -- ["pet"] = {true, false, {}, false, {66, 46}}, -- partyPetsEnabled, raidPetsEnabled, raidPetsPosition, sizeEnabled, size
     -- ["spotlight"] = {false, {}, {}, false, {66, 46}}, -- enabled, units, position, sizeEnabled, size

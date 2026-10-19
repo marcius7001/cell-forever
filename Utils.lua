@@ -1066,6 +1066,11 @@ function F.IterateAllUnitButtons(func, updateCurrentGroupOnly, updateQuickAssist
         for _, b in pairs(Cell.unitButtons.spotlight) do
             func(b)
         end
+
+        -- Forever: Zielrahmen
+        if Cell.unitButtons.target then
+            func(Cell.unitButtons.target)
+        end
     end
 
     if Cell.isRetail and updateQuickAssists then
@@ -1084,6 +1089,11 @@ function F.IterateSharedUnitButtons(func)
     -- spotlight
     for _, b in pairs(Cell.unitButtons.spotlight) do
         func(b)
+    end
+
+    -- Forever: Zielrahmen
+    if Cell.unitButtons.target then
+        func(Cell.unitButtons.target)
     end
 end
 
@@ -1110,6 +1120,12 @@ function F.GetUnitButtonByUnit(unit, getSpotlights, getQuickAssist)
             if b.unit and UnitIsUnit(b.unit, unit) then
                 tinsert(spotlights, b)
             end
+        end
+        -- Forever: der Zielrahmen zeigt wie ein Spotlight auf eine beliebige
+        -- Einheit und wird darum hier mit zurueckgegeben
+        local ziel = Cell.unitButtons.target
+        if ziel and ziel:IsShown() and UnitIsUnit("target", unit) then
+            tinsert(spotlights, ziel)
         end
     end
 
