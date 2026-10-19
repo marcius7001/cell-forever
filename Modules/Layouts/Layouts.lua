@@ -17,7 +17,7 @@ local selectedPage = "main"
 -------------------------------------------------
 -- preview frame
 -------------------------------------------------
-local previewButton
+local previewButton, previewButtonBG
 local GriffAnlegen -- Forever: Groesse per Maus (unten, nach UpdateSize)
 local GriffAktualisieren -- blendet den Griff ab, wenn er nicht greift
 
@@ -40,7 +40,7 @@ local function CreatePreviewButton()
     previewButton.widgets.powerBar:SetValue(1)
     previewButton.isPreview = true
 
-    local previewButtonBG = Cell.CreateFrame("CellLayoutsPreviewButtonBG", layoutsTab)
+    previewButtonBG = Cell.CreateFrame("CellLayoutsPreviewButtonBG", layoutsTab)
     previewButtonBG:SetPoint("TOPLEFT", previewButton, 0, 20)
     previewButtonBG:SetPoint("BOTTOMRIGHT", previewButton, "TOPRIGHT")
     Cell.StylizeFrame(previewButtonBG, {0.1, 0.1, 0.1, 0.77}, {0, 0, 0, 0})
@@ -49,6 +49,13 @@ local function CreatePreviewButton()
     local previewText = previewButtonBG:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET_TITLE")
     previewText:SetPoint("TOP", 0, -3)
     previewText:SetText(Cell.GetAccentColorString()..L["Preview"])
+    -- Welche Seite gezeigt wird, steht dabei -- sonst ist nicht zu erkennen,
+    -- ob der Knopf die Gruppe oder den Zielrahmen meint.
+    function previewButtonBG:SeiteZeigen(seite)
+        local namen = {["main"] = L["Main"], ["pet"] = L["Pet"], ["npc"] = "NPC",
+            ["spotlight"] = L["Spotlight"], ["target"] = L["Target"]}
+        previewText:SetText(Cell.GetAccentColorString()..L["Preview"]..": "..(namen[seite] or seite))
+    end
 
     Cell.Fire("CreatePreview", previewButton)
     GriffAnlegen()
@@ -99,8 +106,16 @@ local function UpdatePreviewButton(which, value)
         previewButton:SetBackdropColor(0, 0, 0, CellDB["appearance"]["bgAlpha"])
     end
 
+    -- Forever: Die Vorschau zeigt den Knopf der Seite, die gerade bearbeitet
+    -- wird -- sonst zeigt sie beim Zielrahmen weiter die Gruppengroesse, und
+    -- der Griff veraendert etwas anderes als das Gezeigte.
+    local seite = selectedLayoutTable[selectedPage] or selectedLayoutTable["main"]
+    if selectedPage ~= "main" and seite["sameSizeAsMain"] then
+        seite = selectedLayoutTable["main"]
+    end
+
     if not which or which == "size" then
-        P.Size(previewButton, selectedLayoutTable["main"]["size"][1], selectedLayoutTable["main"]["size"][2])
+        P.Size(previewButton, seite["size"][1], seite["size"][2])
     end
 
     if not which or which == "barOrientation" then
@@ -108,7 +123,7 @@ local function UpdatePreviewButton(which, value)
     end
 
     if not which or which == "power" or which == "barOrientation" then
-        B.SetPowerSize(previewButton, selectedLayoutTable["main"]["powerSize"])
+        B.SetPowerSize(previewButton, seite["powerSize"])
     end
 
     Cell.Fire("UpdatePreview", previewButton)
@@ -2118,18 +2133,23 @@ local function CreateGroupFilterPane()
             if spotlightPreview:IsShown() then
                 spotlightPreview.fadeOut:Play()
             end
+            if targetPreview and targetPreview:IsShown() then
+                targetPreview.fadeOut:Play()
+            end
         elseif previewMode == 1 then
             previewModeButton:SetText(L["Preview"]..": "..L["Party"])
             UpdateLayoutPreview()
             UpdateNPCPreview()
             UpdatePetPreview()
             UpdateSpotlightPreview()
+            UpdateTargetPreview()
         else
             previewModeButton:SetText(L["Preview"]..": "..L["Raid"])
             UpdateLayoutPreview()
             UpdateNPCPreview()
             UpdatePetPreview()
             UpdateSpotlightPreview()
+            UpdateTargetPreview()
         end
     end)
     previewModeButton:SetScript("OnHide", function()
@@ -2905,6 +2925,12 @@ local function CreateLayoutSetupPane()
         -- load
         LoadPageDB(tab)
 
+        -- Forever: Vorschauknopf auf die gewaehlte Seite umstellen
+        UpdatePreviewButton()
+        if previewButtonBG and previewButtonBG.SeiteZeigen then
+            previewButtonBG:SeiteZeigen(tab)
+        end
+
         -- repoint
         sameSizeAsMainCB:ClearAllPoints()
         if tab == "main" then
@@ -3175,6 +3201,7 @@ LoadLayoutDB = function(layout, dontShowPreview)
         UpdateNPCPreview()
         UpdatePetPreview()
         UpdateSpotlightPreview()
+        UpdateTargetPreview()
     end
 end
 

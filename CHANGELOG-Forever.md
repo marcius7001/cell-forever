@@ -627,3 +627,21 @@ Als nächstes: der Zauberbalken am Zielrahmen, danach eigene Indikatoren.
   - Der Balken hängt an CellParent statt am Zielrahmen: dessen Eltern stammen
     aus `SecureFrameTemplate`, ein Ein- oder Ausblenden im Kampf wäre dort
     verboten — und genau dann wird er gebraucht.
+
+## f1.25.0
+
+- **Vorschau für den Zielrahmen in beiden Reitern.**
+  - *Layouts:* Der große Vorschauknopf zeigt jetzt den Knopf der Seite, die
+    gerade bearbeitet wird — auf der Seite *Ziel* also den Zielrahmen in
+    seiner Größe, mit seinem Kraftbalken. In der Überschrift steht, welche
+    Seite gemeint ist („Vorschau: Ziel“). Damit verändert der Griff auch
+    sichtbar das, was daneben steht. Übernimmt eine Seite die Größe der
+    Hauptknöpfe, zeigt die Vorschau diese.
+  - *Layouts:* Der Kasten des Zielrahmens hängt jetzt am Vorschau-Schalter
+    (*Vorschau: Gruppe/Schlachtzug*) wie die von NPC, Haustier und Spotlight
+    und blendet mit ihnen aus; bisher erschien er nur beim Ändern einer
+    Einstellung und blieb beim Abschalten stehen.
+  - *Indikatoren:* Über der Vorschau sitzt ein Schalter **Gruppenrahmen /
+    Zielrahmen**. Die Indikatoren sind für beide dieselben, aber der
+    Zielrahmen ist anders geschnitten — eine Lage, die auf dem Gruppenknopf
+    passt, sitzt dort schnell daneben. Die Wahl bleibt gespeichert.

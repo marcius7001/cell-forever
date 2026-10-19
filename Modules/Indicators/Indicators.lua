@@ -25,6 +25,7 @@ local ListHighlightFn
 -- preview
 -------------------------------------------------
 local previewButton, previewButtonBG, previewAlphaSlider, previewScaleSlider, previewShowAllCB
+local UpdatePreviewButton -- wird vom Rahmen-Schalter schon beim Aufbau gebraucht
 
 local function CreatePreviewButton()
     previewButton = CreateFrame("Button", "CellIndicatorsPreviewButton", indicatorsTab, "CellPreviewButtonTemplate")
@@ -87,6 +88,27 @@ local function CreatePreviewButton()
     previewScaleSlider.lowText:Hide()
     previewScaleSlider.highText:Hide()
 
+    -- Forever: Gruppen- oder Zielrahmen zeigen. Die Indikatoren sind dieselben,
+    -- aber der Zielrahmen ist anders geschnitten -- eine Lage, die auf dem
+    -- Gruppenknopf passt, sitzt dort schnell daneben.
+    local gruppeBtn = Cell.CreateButton(previewButtonBG, L["Group Frames"], "accent-hover", {70, 16})
+    gruppeBtn:SetPoint("TOPRIGHT", previewButtonBG, "TOPRIGHT", -5, -3)
+    gruppeBtn.id = "main"
+
+    local zielBtn = Cell.CreateButton(previewButtonBG, L["Target"], "accent-hover", {50, 16})
+    zielBtn:SetPoint("TOPRIGHT", gruppeBtn, "TOPLEFT", P.Scale(1), 0)
+    zielBtn.id = "target"
+
+    Cell.CreateButtonGroup({gruppeBtn, zielBtn}, function(id)
+        CellDB["indicatorPreview"]["frame"] = id
+        UpdatePreviewButton()
+    end)
+    if CellDB["indicatorPreview"]["frame"] == "target" then
+        zielBtn:Click()
+    else
+        gruppeBtn:Click()
+    end
+
     -- preview show all active indicators
     previewShowAllCB = Cell.CreateCheckButton(previewButtonBG, L["Show All"], function(checked)
         CellDB["indicatorPreview"]["showAll"] = checked
@@ -98,10 +120,17 @@ local function CreatePreviewButton()
     Cell.Fire("CreatePreview", previewButton)
 end
 
-local function UpdatePreviewButton()
-    P.Size(previewButton, currentLayoutTable["main"]["size"][1], currentLayoutTable["main"]["size"][2])
+UpdatePreviewButton = function()
+    -- Forever: Gruppen- oder Zielrahmen, je nach Schalter ueber der Vorschau
+    local seite = currentLayoutTable["main"]
+    if CellDB["indicatorPreview"]["frame"] == "target" and currentLayoutTable["target"]
+        and not currentLayoutTable["target"]["sameSizeAsMain"] then
+        seite = currentLayoutTable["target"]
+    end
+
+    P.Size(previewButton, seite["size"][1], seite["size"][2])
     B.SetOrientation(previewButton, currentLayoutTable["barOrientation"][1], currentLayoutTable["barOrientation"][2])
-    B.SetPowerSize(previewButton, currentLayoutTable["main"]["powerSize"])
+    B.SetPowerSize(previewButton, seite["powerSize"])
 
     previewButtonBG:UpdateSize()
 

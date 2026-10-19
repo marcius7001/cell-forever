@@ -216,6 +216,10 @@ function eventFrame:ADDON_LOADED(arg1)
                 ["showAll"] = false,
             }
         end
+        -- Forever: welcher Rahmen in der Indikatoren-Vorschau steht
+        if CellDB["indicatorPreview"]["frame"] ~= "target" then
+            CellDB["indicatorPreview"]["frame"] = "main"
+        end
 
         if type(CellDB["customTextures"]) ~= "table" then CellDB["customTextures"] = {} end
 

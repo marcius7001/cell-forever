@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.25.0</h1>
+        <p>• Vorschau für den Zielrahmen in beiden Reitern.</p>
+        <p>• Layouts: Der große Vorschauknopf zeigt jetzt den Knopf der Seite, die gerade bearbeitet wird — auf der Seite Ziel also den Zielrahmen in seiner Größe, mit seinem Kraftbalken. In der Überschrift steht, welche Seite gemeint ist („Vorschau: Ziel“). Damit verändert der Griff auch sichtbar das, was daneben steht. Übernimmt eine Seite die Größe der Hauptknöpfe, zeigt die Vorschau diese.</p>
+        <p>• Layouts: Der Kasten des Zielrahmens hängt jetzt am Vorschau-Schalter (Vorschau: Gruppe/Schlachtzug) wie die von NPC, Haustier und Spotlight und blendet mit ihnen aus; bisher erschien er nur beim Ändern einer Einstellung und blieb beim Abschalten stehen.</p>
+        <p>• Indikatoren: Über der Vorschau sitzt ein Schalter Gruppenrahmen / Zielrahmen. Die Indikatoren sind für beide dieselben, aber der Zielrahmen ist anders geschnitten — eine Lage, die auf dem Gruppenknopf passt, sitzt dort schnell daneben. Die Wahl bleibt gespeichert.</p>
+        <br/>
         <h1>f1.24.0</h1>
         <p>• Fähigkeitenbalken am Zielrahmen (Etappe 3 von 3). Zeigt, was das Ziel gerade wirkt — Zauber ebenso wie Fähigkeiten von Gegnern (der Wolf beißt, der Bär brüllt). Für den Client ist beides dasselbe; UnitCastingInfo und UnitChannelInfo liefern es gleichermaßen.</p>
         <p>• Angedockt unter dem Zielrahmen, mit Symbol, Name und Restzeit. Höhe einstellbar (8 bis 40) unter Layouts &gt; Ziel, abschaltbar.</p>
