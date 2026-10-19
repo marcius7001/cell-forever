@@ -654,3 +654,15 @@ Als nächstes: der Zauberbalken am Zielrahmen, danach eigene Indikatoren.
   jede Seite. Er zieht jetzt bei jeder Größenänderung mit, ebenso beim
   Umschalten von „Größe der Hauptknöpfe übernehmen“ und beim Wechsel der
   Seite.
+
+## f1.25.2
+
+- **Fehler beim Öffnen der Indikatoren behoben.** Der neue Schalter
+  *Gruppenrahmen / Zielrahmen* klickte sich beim Aufbau des Fensters selbst
+  an, um die gespeicherte Wahl zu zeigen — zu diesem Zeitpunkt steht das
+  Layout aber noch nicht, und der Zugriff lief ins Leere
+  (`attempt to index upvalue 'currentLayoutTable'`). Er hebt die Wahl jetzt
+  nur farblich hervor, ohne etwas auszulösen; die Vorschau stellt ShowTab
+  gleich darauf. Zusätzlich steigt die Vorschau ohne Layout still aus, statt
+  zu stolpern. Derselbe Klick beim Aufbau ist auch beim Umschalter der
+  Klick-Zauber entfernt.

@@ -7,6 +7,9 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.25.2</h1>
+        <p>• Fehler beim Öffnen der Indikatoren behoben. Der neue Schalter Gruppenrahmen / Zielrahmen klickte sich beim Aufbau des Fensters selbst an, um die gespeicherte Wahl zu zeigen — zu diesem Zeitpunkt steht das Layout aber noch nicht, und der Zugriff lief ins Leere (attempt to index upvalue 'currentLayoutTable'). Er hebt die Wahl jetzt nur farblich hervor, ohne etwas auszulösen; die Vorschau stellt ShowTab gleich darauf. Zusätzlich steigt die Vorschau ohne Layout still aus, statt zu stolpern. Derselbe Klick beim Aufbau ist auch beim Umschalter der Klick-Zauber entfernt.</p>
+        <br/>
         <h1>f1.25.1</h1>
         <p>• Vorschauknopf blieb beim Ziehen stehen. Der Griff veränderte den echten Rahmen, die Vorschau daneben aber nicht: UpdateSize frischte den großen Vorschauknopf nur auf der Seite Haupt auf — seit f1.25.0 zeigt er aber jede Seite. Er zieht jetzt bei jeder Größenänderung mit, ebenso beim Umschalten von „Größe der Hauptknöpfe übernehmen“ und beim Wechsel der Seite.</p>
         <br/>

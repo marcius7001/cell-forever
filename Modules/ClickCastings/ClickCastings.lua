@@ -788,10 +788,10 @@ local function CreateProfilePane()
     gruppeBtn:SetPoint("TOPRIGHT", zielBtn, "TOPLEFT", P.Scale(1), 0)
     gruppeBtn.id = "group"
 
-    Cell.CreateButtonGroup({gruppeBtn, zielBtn}, function(tab)
+    local Hervorheben = Cell.CreateButtonGroup({gruppeBtn, zielBtn}, function(tab)
         SwitchSet(tab)
     end)
-    gruppeBtn:Click()
+    Hervorheben(satz)
 
     profileDropdown = Cell.CreateDropdown(profilePane, 412)
     profileDropdown:SetPoint("TOPLEFT", profilePane, "TOPLEFT", 5, -27)

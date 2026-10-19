@@ -99,15 +99,11 @@ local function CreatePreviewButton()
     zielBtn:SetPoint("TOPRIGHT", gruppeBtn, "TOPLEFT", P.Scale(1), 0)
     zielBtn.id = "target"
 
-    Cell.CreateButtonGroup({gruppeBtn, zielBtn}, function(id)
+    local Hervorheben = Cell.CreateButtonGroup({gruppeBtn, zielBtn}, function(id)
         CellDB["indicatorPreview"]["frame"] = id
         UpdatePreviewButton()
     end)
-    if CellDB["indicatorPreview"]["frame"] == "target" then
-        zielBtn:Click()
-    else
-        gruppeBtn:Click()
-    end
+    Hervorheben(CellDB["indicatorPreview"]["frame"])
 
     -- preview show all active indicators
     previewShowAllCB = Cell.CreateCheckButton(previewButtonBG, L["Show All"], function(checked)
@@ -121,6 +117,10 @@ local function CreatePreviewButton()
 end
 
 UpdatePreviewButton = function()
+    -- Beim Aufbau des Fensters steht das Layout noch nicht; dann gibt es
+    -- nichts aufzufrischen -- ShowTab holt es gleich darauf nach.
+    if not currentLayoutTable then return end
+
     -- Forever: Gruppen- oder Zielrahmen, je nach Schalter ueber der Vorschau
     local seite = currentLayoutTable["main"]
     if CellDB["indicatorPreview"]["frame"] == "target" and currentLayoutTable["target"]
