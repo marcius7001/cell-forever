@@ -2324,6 +2324,12 @@ if Cell.hasSpellRanks and not F.GetMaxSpellRank then
         end
     end
 
+    --- Rang dieses einen Zaubers (aus seinem Untertitel), nil wenn ranglos.
+    function F.GetSpellRank(spellId)
+        local sub = SubText(spellId)
+        return sub and tonumber(sub:match(MATCH_PATTERN)) or nil
+    end
+
     --- Hoechster im Zauberbuch vorhandener Rang eines Zaubers, 0 wenn ranglos.
     function F.GetMaxSpellRank(spellId)
         local spellName = F.GetSpellInfo(spellId)

@@ -465,6 +465,55 @@ local foreverSpells = {
     },
 }
 
+-------------------------------------------------
+-- Forever: alle Zauber aus dem Zauberbuch
+--
+-- Die kuratierte Liste oben ist auf freundliche Ziele zugeschnitten. Fuer den
+-- Zielrahmen braucht es alles, was der Charakter kann -- auch Schadenszauber.
+-- Gelesen wird dasselbe Zauberbuch, das auch F.GetMaxSpellRank durchgeht
+-- (C_SpellBook); je Zaubername bleibt ein Eintrag mit dem hoechsten Rang, der
+-- Rang erscheint wie gewohnt als Untermenue (fuenftes Feld).
+-------------------------------------------------
+function F.GetFullSpellList()
+    local spells = {}
+    if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines) then return spells end
+
+    local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+    local nachName = {}
+
+    local ok = pcall(function()
+        for line = 1, C_SpellBook.GetNumSpellBookSkillLines() do
+            local info = C_SpellBook.GetSpellBookSkillLineInfo(line)
+            -- Zauber einer fremden Spezialisierung stehen im Buch, koennen aber
+            -- nicht gewirkt werden.
+            if info and not info.offSpecID and info.numSpellBookItems then
+                for i = info.itemIndexOffset + 1, info.itemIndexOffset + info.numSpellBookItems do
+                    local item = C_SpellBook.GetSpellBookItemInfo(i, bank)
+                    if item and item.spellID and not item.isPassive then
+                        local name, icon = F.GetSpellInfo(item.spellID)
+                        if name then
+                            local rang = F.GetSpellRank and F.GetSpellRank(item.spellID) or nil
+                            local eintrag = nachName[name]
+                            if not eintrag then
+                                eintrag = {icon, name, nil, item.spellID, rang or 0}
+                                nachName[name] = eintrag
+                                tinsert(spells, eintrag)
+                            elseif rang and rang > eintrag[5] then
+                                -- hoeherer Rang: dessen ID und Symbol merken
+                                eintrag[1], eintrag[4], eintrag[5] = icon, item.spellID, rang
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end)
+    if not ok then return {} end
+
+    table.sort(spells, function(a, b) return a[2] < b[2] end)
+    return spells
+end
+
 function F.GetClickCastingSpellList(class, spec)
     local spells = defaultSpells[class]["common"] and F.Copy(defaultSpells[class]["common"]) or {}
 

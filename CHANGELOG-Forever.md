@@ -555,3 +555,30 @@ Indikatoren für den Zielrahmen.
   - Der Bezugspunkt ist bewusst die Ankerecke der Gruppe und nicht die Kante
     des ganzen Blocks: so springt der Zielrahmen nicht, wenn aus fünf Spielern
     fünfundzwanzig werden.
+
+## f1.22.0
+
+- **Eigene Klick-Zauber für den Zielrahmen (Etappe 2 von 3).** Im Reiter
+  *Klick-Zaubern* steht oben rechts ein Umschalter **Gruppenrahmen /
+  Zielrahmen**. Beide Sätze werden getrennt gespeichert und getrennt
+  angewandt: der Zielrahmen hört nur auf seinen eigenen Satz, die
+  Gruppenrahmen bleiben unberührt.
+  - **Alle Zauber statt der kuratierten Liste:** Für den Zielrahmen kommt die
+    Auswahl aus dem Zauberbuch (`C_SpellBook`) — also auch Schadenszauber,
+    nicht nur das, was auf freundliche Ziele passt. Je Zaubername ein Eintrag
+    mit dem höchsten Rang; die übrigen Ränge stehen wie gewohnt im
+    Untermenü. Passive Zauber und fremde Spezialisierungen bleiben draußen,
+    sortiert wird alphabetisch.
+  - Vorbelegt ist links anvisieren, rechts Einheitenmenü.
+  - Beim Zielrahmen entfallen die Bereiche *Profile*, *Immer anvisieren* und
+    *Kluge Wiederbelebung* — Spezialisierungen gibt es auf diesem Client
+    nicht, und die beiden anderen ergeben auf einem feindlichen Ziel keinen
+    Sinn.
+  - Hintergrund: Forever meldet sich als Retail, deshalb schreibt Cell
+    `@mouseover` in die Klick-Makros. Das läuft ohne sichere Snippets, die
+    dieser Client nicht übersetzen kann — und damit greift es auf dem
+    Zielrahmen genauso wie auf den Gruppenrahmen. Mausrad- und
+    Tastaturbelegungen bleiben auch hier wirkungslos und sind weiter
+    ausgegraut.
+
+Als nächstes: der Zauberbalken am Zielrahmen, danach eigene Indikatoren.

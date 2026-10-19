@@ -454,6 +454,19 @@ function eventFrame:ADDON_LOADED(arg1)
         end
         Cell.vars.clickCastings = CellDB["clickCastings"][Cell.vars.playerClass]
 
+        -- Forever: eigener Satz Klick-Zauber fuer den Zielrahmen. Eine flache
+        -- Liste je Klasse -- ohne Profile je Spezialisierung (die gibt es auf
+        -- diesem Client nicht) und ohne kluge Wiederbelebung, die auf ein
+        -- feindliches Ziel ohnehin nicht passt.
+        if type(CellDB["clickCastingsTarget"]) ~= "table" then CellDB["clickCastingsTarget"] = {} end
+        if type(CellDB["clickCastingsTarget"][Cell.vars.playerClass]) ~= "table" then
+            CellDB["clickCastingsTarget"][Cell.vars.playerClass] = {
+                {"type1", "target"},
+                {"type2", "togglemenu"},
+            }
+        end
+        Cell.vars.clickCastingsTarget = CellDB["clickCastingsTarget"][Cell.vars.playerClass]
+
         -- layouts --------------------------------------------------------------------------------
         if type(CellDB["layouts"]) ~= "table" then
             CellDB["layouts"] = {

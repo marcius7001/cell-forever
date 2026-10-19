@@ -11,10 +11,25 @@ clickCastingsTab:Hide()
 local listPane
 local bindingsFrame
 local listButtons = {}
-local clickCastingTable
+local clickCastingTable -- der Satz, der gerade im Fenster bearbeitet wird
 local loaded
 local LoadProfile
 local alwaysTargeting, smartResurrection
+-- Forever: zwei Saetze Belegungen -- Gruppenrahmen und Zielrahmen. Im Fenster
+-- wird immer nur einer bearbeitet (satz), angewandt werden beide.
+local satz = "group"
+local previousGroupCastings, previousTargetCastings
+
+local targetingPane, smartResPane -- vom Umschalter aus- und eingeblendet
+
+local function GroupTable()
+    return Cell.vars.clickCastings["useCommon"] and Cell.vars.clickCastings["common"]
+        or Cell.vars.clickCastings[Cell.vars.playerSpecID]
+end
+
+local function TargetTable()
+    return Cell.vars.clickCastingsTarget
+end
 -------------------------------------------------
 -- changes
 -------------------------------------------------
@@ -434,9 +449,9 @@ local function GetMouseWheelBindKey(fullKey, noTypePrefix)
     end
 end
 
-function F.GetBindingSnippet()
+function F.GetBindingSnippet(tabelle)
     local bindingClicks = {}
-    for _, t in pairs(clickCastingTable) do
+    for _, t in pairs(tabelle or clickCastingTable) do
         if t[1] ~= "notBound" then
             local modifier, key = strmatch(t[1], "^(.*)type%-(.+)$")
             if key then
@@ -496,11 +511,12 @@ local function SetAttr(frame, name, value)
 end
 
 
-local function ClearClickCastings(b)
-    if not previousClickCastings then return end
+local function ClearClickCastings(b, vorher)
+    vorher = vorher or previousClickCastings
+    if not vorher then return end
     SetAttr(b, "cell", nil)
     SetAttr(b, "menu", nil)
-    for _, t in pairs(previousClickCastings) do
+    for _, t in pairs(vorher) do
         local bindKey = t[1]
         if strfind(bindKey, "SCROLL") then
             bindKey = GetMouseWheelBindKey(t[1])
@@ -553,8 +569,13 @@ end
 --     end)
 -- end
 
-local function ApplyClickCastings(b)
-    for i, t in pairs(clickCastingTable) do
+local function ApplyClickCastings(b, tabelle, istZiel)
+    tabelle = tabelle or clickCastingTable
+    -- Auf dem Zielrahmen gibt es weder "immer anvisieren" (ein Klick darauf
+    -- zielt ohnehin auf das Ziel) noch kluge Wiederbelebung.
+    local immerZielen = istZiel and "disabled" or alwaysTargeting
+    local klugeWiederbelebung = istZiel and "disabled" or smartResurrection
+    for i, t in pairs(tabelle) do
         local bindKey = t[1]
         if strfind(bindKey, "SCROLL") then
             bindKey = GetMouseWheelBindKey(t[1])
@@ -599,8 +620,8 @@ local function ApplyClickCastings(b)
 
             -- "sMaRt" resurrection
             local sMaRt = ""
-            if smartResurrection ~= "disabled" and not (F.IsResurrectionForDead(spellName) or F.IsSoulstone(spellName)) then
-                if strfind(smartResurrection, "^normal") then
+            if klugeWiederbelebung ~= "disabled" and not (F.IsResurrectionForDead(spellName) or F.IsSoulstone(spellName)) then
+                if strfind(klugeWiederbelebung, "^normal") then
                     local normalResurrection = F.GetNormalResurrection(Cell.vars.playerClass)
                     if normalResurrection then
                         if Cell.isRetail then -- mass resurrections
@@ -612,7 +633,7 @@ local function ApplyClickCastings(b)
                         end
                     end
                 end
-                if strfind(smartResurrection, "combat$") then
+                if strfind(klugeWiederbelebung, "combat$") then
                     if F.GetCombatResurrection(Cell.vars.playerClass) then
                         sMaRt = sMaRt .. ";["..unit..",dead,combat] "..F.GetCombatResurrection(Cell.vars.playerClass)
                     end
@@ -622,7 +643,7 @@ local function ApplyClickCastings(b)
             --! NOTE: cancels the "blue glowing hand" cursor (cancel the target selection)
             local fix = t[3] == 370665 and "" or "\n/stopspelltarget"
 
-            if (alwaysTargeting == "left" and bindKey == "type1") or alwaysTargeting == "any" then
+            if (immerZielen == "left" and bindKey == "type1") or immerZielen == "any" then
                 SetAttr(b, bindKey, "macro")
                 local attr = string.gsub(bindKey, "type", "macrotext")
                 SetAttr(b, attr, "/tar ["..unit.."]\n/cast ["..unit..condition.."] "..spellName..sMaRt..fix)
@@ -655,20 +676,21 @@ local function ApplyClickCastings(b)
     end
 end
 
-function F.UpdateClickCastOnFrame(frame, snippet)
+function F.UpdateClickCastOnFrame(frame, snippet, tabelle, vorher, istZiel)
     if frame then
-        ClearClickCastings(frame)
+        ClearClickCastings(frame, vorher)
         -- update bindingClicks
         SetAttr(frame, "snippet", snippet)
         SetBindingClicks(frame)
         -- load db and set attribute
-        ApplyClickCastings(frame)
+        ApplyClickCastings(frame, tabelle, istZiel)
     end
 end
 
 function F.UpdateClickCastings(noReload, onlyqueued)
     F.Debug("|cff77ff77UpdateClickCastings:|r useCommon:", Cell.vars.clickCastings["useCommon"])
-    clickCastingTable = Cell.vars.clickCastings["useCommon"] and Cell.vars.clickCastings["common"] or Cell.vars.clickCastings[Cell.vars.playerSpecID]
+    local gruppe, ziel = GroupTable(), TargetTable()
+    clickCastingTable = satz == "target" and ziel or gruppe
 
     -- FIXME: remove this determine statement
     if Cell.vars.clickCastings["alwaysTargeting"] then
@@ -687,7 +709,7 @@ function F.UpdateClickCastings(noReload, onlyqueued)
         end
     end
 
-    local snippet = F.GetBindingSnippet()
+    local snippet = F.GetBindingSnippet(gruppe)
     F.Debug(snippet)
 
     -- REVIEW:
@@ -709,10 +731,21 @@ function F.UpdateClickCastings(noReload, onlyqueued)
     --     end
     -- end
 
+    -- Gruppenrahmen und alles Uebrige
+    local zielKnopf = Cell.unitButtons.target
     F.IterateAllUnitButtons(function(b)
-        F.UpdateClickCastOnFrame(b, snippet)
+        if b ~= zielKnopf then
+            F.UpdateClickCastOnFrame(b, snippet, gruppe, previousGroupCastings)
+        end
     end, false, true)
 
+    -- Forever: der Zielrahmen hat seinen eigenen Satz
+    if zielKnopf then
+        F.UpdateClickCastOnFrame(zielKnopf, F.GetBindingSnippet(ziel), ziel, previousTargetCastings, true)
+    end
+
+    previousGroupCastings = F.Copy(gruppe)
+    previousTargetCastings = ziel and F.Copy(ziel) or nil
     previousClickCastings = F.Copy(clickCastingTable)
 end
 Cell.RegisterCallback("UpdateClickCastings", "UpdateClickCastings", F.UpdateClickCastings)
@@ -727,9 +760,38 @@ Cell.RegisterCallback("UpdateQueuedClickCastings", "UpdateQueuedClickCastings", 
 -------------------------------------------------
 local profileDropdown
 
+-- Forever: Umschalter zwischen den beiden Saetzen. Der Zielrahmen hat weder
+-- Profile je Spezialisierung noch "immer anvisieren" oder kluge
+-- Wiederbelebung -- die Bereiche verschwinden dann.
+local function SwitchSet(neu)
+    if satz == neu then return end
+    satz = neu
+    if cancelBtn and cancelBtn:IsEnabled() then
+        cancelBtn:GetScript("OnClick")(cancelBtn)
+    end
+    clickCastingTable = satz == "target" and TargetTable() or GroupTable()
+    profileDropdown:SetShown(satz ~= "target")
+    if targetingPane then targetingPane:SetShown(satz ~= "target") end
+    if smartResPane then smartResPane:SetShown(satz ~= "target") end
+    LoadProfile(Cell.vars.clickCastings["useCommon"])
+end
+
 local function CreateProfilePane()
     local profilePane = Cell.CreateTitledPane(clickCastingsTab, L["Profiles"], 422, 50)
     profilePane:SetPoint("TOPLEFT", 5, -5)
+
+    local zielBtn = Cell.CreateButton(profilePane, L["Target Frame"], "accent-hover", {90, 17})
+    zielBtn:SetPoint("TOPRIGHT", profilePane)
+    zielBtn.id = "target"
+
+    local gruppeBtn = Cell.CreateButton(profilePane, L["Group Frames"], "accent-hover", {100, 17})
+    gruppeBtn:SetPoint("TOPRIGHT", zielBtn, "TOPLEFT", P.Scale(1), 0)
+    gruppeBtn.id = "group"
+
+    Cell.CreateButtonGroup({gruppeBtn, zielBtn}, function(tab)
+        SwitchSet(tab)
+    end)
+    gruppeBtn:Click()
 
     profileDropdown = Cell.CreateDropdown(profilePane, 412)
     profileDropdown:SetPoint("TOPLEFT", profilePane, "TOPLEFT", 5, -27)
@@ -761,7 +823,7 @@ end
 local targetingDropdown
 
 local function CreateTargetingPane()
-    local targetingPane = Cell.CreateTitledPane(clickCastingsTab, L["Always Targeting"], 205, 50)
+    targetingPane = Cell.CreateTitledPane(clickCastingsTab, L["Always Targeting"], 205, 50)
     targetingPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 5, -70)
 
     targetingDropdown = Cell.CreateDropdown(targetingPane, 195)
@@ -810,7 +872,7 @@ end
 local smartResDropdown
 
 local function CreateSmartResPane()
-    local smartResPane = Cell.CreateTitledPane(clickCastingsTab, L["Smart Resurrection"], 205, 50)
+    smartResPane = Cell.CreateTitledPane(clickCastingsTab, L["Smart Resurrection"], 205, 50)
     smartResPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 222, -70)
 
     smartResDropdown = Cell.CreateDropdown(smartResPane, 195)
@@ -1397,8 +1459,13 @@ local function ShowActionsMenu(index, b)
             },
         }
 
-        -- default spells
-        local spells = F.GetClickCastingSpellList(Cell.vars.playerClass, Cell.vars.playerSpecID)
+        -- Zielrahmen: alles aus dem Zauberbuch, sonst die kuratierte Liste
+        local spells
+        if satz == "target" and F.GetFullSpellList then
+            spells = F.GetFullSpellList()
+        else
+            spells = F.GetClickCastingSpellList(Cell.vars.playerClass, Cell.vars.playerSpecID)
+        end
         -- texplore(spells)
         -- {icon, name, type(C/S/P), id}
 
@@ -1466,6 +1533,10 @@ local CreateBindingListButton
 local last
 
 local function UpdateCurrentText(isCommon)
+    if satz == "target" then
+        listPane:SetTitle(L["Target Frame"])
+        return
+    end
     if isCommon then
         listPane:SetTitle(L["Current Profile"]..": "..L["Common"])
     else
@@ -1725,7 +1796,9 @@ CreateBindingListButton = function(modifier, bindKey, bindType, bindAction, i)
 end
 
 LoadProfile = function(isCommon)
-    targetingDropdown:SetSelectedValue(alwaysTargeting)
+    if satz ~= "target" then
+        targetingDropdown:SetSelectedValue(alwaysTargeting)
+    end
     UpdateCurrentText(isCommon)
 
     last = nil

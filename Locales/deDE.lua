@@ -82,6 +82,7 @@ L["Drag to move the selected indicator"] = "Ziehen verschiebt den gewählten Ind
 L["Drag to resize the unit buttons"] = "Ziehen ändert die Größe der Einheitenknöpfe"
 L["Effect"] = "Effekt"
 L["Attach To Group"] = "Verankerung an der Gruppe"
+L["Group Frames"] = "Gruppenrahmen"
 L["Enable Target Frame"] = "Zielrahmen anzeigen"
 L["Pulse"] = "Pulsieren"
 L["Scanner"] = "Lauflicht"
