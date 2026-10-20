@@ -18,7 +18,7 @@ appearanceTab:Hide()
 local scaleSlider, strataDropdown, accentColorDropdown, accentColorPicker, optionsFontSizeOffset, useGameFontCB
 
 local function CreateCellPane()
-    local cellPane = Cell.CreateTitledPane(appearanceTab, "Cell", 422, 140)
+    local cellPane = Cell.CreateTitledPane(appearanceTab, "Cell", 490, 140)
     cellPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -5)
 
     -- global scale
@@ -927,7 +927,7 @@ local function UpdateColorPickers()
 end
 
 local function CreateUnitButtonStylePane()
-    local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 422, 410)
+    local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 490, 410)
     unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -160)
 
     -- texture
@@ -1563,7 +1563,7 @@ end
 -- Spalte: Schalter, darunter der Regler; der Regler ist nur bei
 -- eingeschaltetem Effekt bedienbar.
 local function CreateFrameEffectsPane()
-    local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Visual Effects"], 422, 160)
+    local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Visual Effects"], 490, 160)
     effectsPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -595)
 
     -- linke Kante der drei Spalten; "Abgerundete Ecken" braucht etwas mehr Platz
@@ -1656,7 +1656,7 @@ end
 local curseCP, diseaseCP, magicCP, poisonCP, bleedCP
 
 local function CreateDebuffTypeColorPane()
-    local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 422, 60)
+    local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 490, 60)
     dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -780)
 
     -- curse
@@ -1821,7 +1821,7 @@ end
 local rangeDropdowns = {}
 
 local function CreateRangeCheckPane()
-    local rangePane = Cell.CreateTitledPane(appearanceTab, L["Range Check"], 422, 140)
+    local rangePane = Cell.CreateTitledPane(appearanceTab, L["Range Check"], 490, 140)
     rangePane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -865)
 
     local arten = {

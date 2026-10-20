@@ -964,3 +964,19 @@ verschiedenen Höhen und die Zeilen hatten unterschiedliche Abstände.
   Gegenstueck zu "Seite am Mitglied" daneben. Die alte Beschriftung war so
   lang, dass sie in die rechte Spalte lief und dort mit deren Beschriftung
   verschmolz.
+
+## f1.29.9
+
+**Alle Reiter auf die neue Fensterbreite nachgezogen.** Seit f1.29.6 ist das
+Optionsfenster 500 statt 432 breit; bis auf den Layout-Reiter endeten die
+Flaechen aber weiter bei 427 und liessen rechts einen leeren Streifen.
+
+- Vollbreite Flaechen **422 -> 490**, halbbreite **205 -> 239** (die rechte
+  jeweils von x = 222 auf 256, verschachtelt von 217 auf 251). Die
+  Indikator-Einstellungen wachsen von 274 auf 342.
+- Betroffen sind Allgemein, Aussehen, Indikatoren, Klick-Zaubern, Werkzeuge
+  (Schnellhilfe, Schnellzauber, Schlachtzug-Werkzeuge, Entzauber- und
+  Zauberanfrage) und Ueber -- 41 Flaechen in elf Dateien; alle enden jetzt
+  bei 495 von 500, genau wie im Layout-Reiter.
+- Die Inhalte behalten ihre Groesse, sie stehen also linksbuendig in den
+  breiteren Flaechen. Buendig sind jetzt die Raender.

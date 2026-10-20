@@ -772,7 +772,7 @@ end
 --                            quick assist pane                            --
 -- ----------------------------------------------------------------------- --
 local function CreateQuickAssistPane()
-    qaPane = Cell.CreateTitledPane(quickAssistTab, L["Quick Assist"].." |cFF777777"..L["only in group"], 422, 80)
+    qaPane = Cell.CreateTitledPane(quickAssistTab, L["Quick Assist"].." |cFF777777"..L["only in group"], 490, 80)
     qaPane:SetPoint("TOPLEFT", 5, -5)
 
     local qaTips = qaPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
@@ -877,7 +877,7 @@ end
 local setupPane
 local pages = {}
 local function CreateSetupPane()
-    setupPane = Cell.CreateTitledPane(quickAssistTab, L["Setup"], 422, 384)
+    setupPane = Cell.CreateTitledPane(quickAssistTab, L["Setup"], 490, 384)
     setupPane:SetPoint("TOPLEFT", P.Scale(5), P.Scale(-120))
 
     spellBtn = Cell.CreateButton(setupPane, L["Spells"], "accent-hover", {100, 17})
@@ -1524,7 +1524,7 @@ local function CreateLayoutPane()
     end
 
     --* filter ---------------------------------------------------------------- --
-    local filterPane = Cell.CreateTitledPane(pages.layout, L["Unit Filter"], 422, 175)
+    local filterPane = Cell.CreateTitledPane(pages.layout, L["Unit Filter"], 490, 175)
     filterPane:SetPoint("TOPLEFT", 0, -210)
 
     filterTypeDropdown = Cell.CreateDropdown(filterPane, 117)
@@ -1646,7 +1646,7 @@ local function CreateLayoutPane()
     end)
 
     --* order ----------------------------------------------------------------- --
-    -- local orderPane = Cell.CreateTitledPane(pages.layout, L["Class Order"], 422, 80)
+    -- local orderPane = Cell.CreateTitledPane(pages.layout, L["Class Order"], 490, 80)
     -- orderPane:SetPoint("TOPLEFT", 0, P.Scale(-330))
 
     -- classOrderWidget = CreateClassOrderWidget(orderPane)
@@ -2091,7 +2091,7 @@ local function CreateStylePane()
     end
 
     --* name ------------------------------------------------------------------ --
-    local namePane = Cell.CreateTitledPane(pages.style, L["Name Text"], 422, 190)
+    local namePane = Cell.CreateTitledPane(pages.style, L["Name Text"], 490, 190)
     namePane:SetPoint("TOPLEFT", 0, -195)
 
     nameColorDropdown = Cell.CreateDropdown(namePane, 117)
@@ -3189,8 +3189,8 @@ local function CreateSpellsPane()
     end)
 
     --* buffs ----------------------------------------------------------------- --
-    buffsPane = Cell.CreateTitledPane(pages.spell, L["Buffs"], 205, 85)
-    buffsPane:SetPoint("TOPLEFT", 217, -165)
+    buffsPane = Cell.CreateTitledPane(pages.spell, L["Buffs"], 239, 85)
+    buffsPane:SetPoint("TOPLEFT", 251, -165)
     Cell.CreateTipsButton(buffsPane, 17, "BOTTOMRIGHT", "UNIT_AURA")
 
     buffsAddBtn = Cell.CreateButton(buffsPane, nil, "accent-hover", {24, 24})
@@ -3220,8 +3220,8 @@ local function CreateSpellsPane()
     end)
 
     --* casts ----------------------------------------------------------------- --
-    castsPane = Cell.CreateTitledPane(pages.spell, L["Casts"], 205, 85)
-    castsPane:SetPoint("TOPLEFT", 217, -265)
+    castsPane = Cell.CreateTitledPane(pages.spell, L["Casts"], 239, 85)
+    castsPane:SetPoint("TOPLEFT", 251, -265)
     Cell.CreateTipsButton(castsPane, 17, "BOTTOMRIGHT", "UNIT_SPELLCAST_SUCCEEDED")
 
     castsAddBtn = Cell.CreateButton(castsPane, nil, "accent-hover", {24, 24})

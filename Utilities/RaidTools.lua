@@ -12,7 +12,7 @@ local rtPane
 local resCB, resDetachCB, reportCB, buffCB, buffDropdown, sizeEditBox, buffButtons, readyPullCB, styleDropdown, pullDropdown, secEditBox, marksBarCB, marksDropdown, marksShowSoloCB, fadeOutToolsCB
 
 local function CreateRTPane()
-    rtPane = Cell.CreateTitledPane(Cell.frames.utilitiesTab, L["Raid Tools"].." |cFF777777"..L["only in group"], 422, 167)
+    rtPane = Cell.CreateTitledPane(Cell.frames.utilitiesTab, L["Raid Tools"].." |cFF777777"..L["only in group"], 490, 167)
     rtPane:SetPoint("TOPLEFT", 5, -5)
     rtPane:SetPoint("BOTTOMRIGHT", -5, 5)
 

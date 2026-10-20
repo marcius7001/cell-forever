@@ -123,7 +123,7 @@ local function CreateSRPane()
         Cell.frames.utilitiesTab.mask:Hide()
     end
 
-    srPane = Cell.CreateTitledPane(Cell.frames.utilitiesTab, L["Spell Request"], 422, 250)
+    srPane = Cell.CreateTitledPane(Cell.frames.utilitiesTab, L["Spell Request"], 490, 250)
     srPane:SetPoint("TOPLEFT", 5, -5)
     srPane:SetPoint("BOTTOMRIGHT", -5, 5)
     srPane:SetScript("OnHide", function()

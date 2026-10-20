@@ -777,7 +777,7 @@ local function SwitchSet(neu)
 end
 
 local function CreateProfilePane()
-    local profilePane = Cell.CreateTitledPane(clickCastingsTab, L["Profiles"], 422, 50)
+    local profilePane = Cell.CreateTitledPane(clickCastingsTab, L["Profiles"], 490, 50)
     profilePane:SetPoint("TOPLEFT", 5, -5)
 
     local zielBtn = Cell.CreateButton(profilePane, L["Target Frame"], "accent-hover", {90, 17})
@@ -823,7 +823,7 @@ end
 local targetingDropdown
 
 local function CreateTargetingPane()
-    targetingPane = Cell.CreateTitledPane(clickCastingsTab, L["Always Targeting"], 205, 50)
+    targetingPane = Cell.CreateTitledPane(clickCastingsTab, L["Always Targeting"], 239, 50)
     targetingPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 5, -70)
 
     targetingDropdown = Cell.CreateDropdown(targetingPane, 195)
@@ -872,8 +872,8 @@ end
 local smartResDropdown
 
 local function CreateSmartResPane()
-    smartResPane = Cell.CreateTitledPane(clickCastingsTab, L["Smart Resurrection"], 205, 50)
-    smartResPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 222, -70)
+    smartResPane = Cell.CreateTitledPane(clickCastingsTab, L["Smart Resurrection"], 239, 50)
+    smartResPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 256, -70)
 
     smartResDropdown = Cell.CreateDropdown(smartResPane, 195)
     smartResDropdown:SetPoint("TOPLEFT", smartResPane, "TOPLEFT", 5, -27)
@@ -1550,7 +1550,7 @@ local function UpdateCurrentText(isCommon)
 end
 
 local function CreateListPane()
-    listPane = Cell.CreateTitledPane(clickCastingsTab, L["Current Profile"], 422, 451)
+    listPane = Cell.CreateTitledPane(clickCastingsTab, L["Current Profile"], 490, 451)
     listPane:SetPoint("BOTTOMLEFT", clickCastingsTab, 5, 5)
 
     local hint = Cell.CreateButton(listPane, nil, "accent-hover", {17, 17}, nil, nil, nil, nil, nil,

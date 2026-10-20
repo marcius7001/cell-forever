@@ -25,7 +25,7 @@ local function UpdateDRWidgets()
 end
 
 local function CreateDRPane()
-    drPane = Cell.CreateTitledPane(Cell.frames.utilitiesTab, L["Dispel Request"], 422, 183)
+    drPane = Cell.CreateTitledPane(Cell.frames.utilitiesTab, L["Dispel Request"], 490, 183)
     drPane:SetPoint("TOPLEFT", 5, -5)
     drPane:SetPoint("BOTTOMRIGHT", -5, 5)
     drPane:SetScript("OnHide", function()

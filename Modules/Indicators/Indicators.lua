@@ -1611,7 +1611,7 @@ end
 local settingsFrame
 
 local function CreateSettingsPane()
-    local settingsPane = Cell.CreateTitledPane(indicatorsTab, L["Indicator Settings"], 274, 597)
+    local settingsPane = Cell.CreateTitledPane(indicatorsTab, L["Indicator Settings"], 342, 597)
     settingsPane:SetPoint("TOPLEFT", 153, P.Scale(-5))
 
     -- settings frame

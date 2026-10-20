@@ -67,7 +67,7 @@ end
 --                                main pane                                --
 -- ----------------------------------------------------------------------- --
 local function CreateQCPane()
-    qcPane = Cell.CreateTitledPane(Cell.frames.utilitiesTab, L["Quick Cast"].." |cFF777777"..L["only in group"], 422, 250)
+    qcPane = Cell.CreateTitledPane(Cell.frames.utilitiesTab, L["Quick Cast"].." |cFF777777"..L["only in group"], 490, 250)
     qcPane:SetPoint("TOPLEFT", 5, -5)
     qcPane:SetPoint("BOTTOMRIGHT", -5, 5)
     qcPane:Hide()
@@ -412,7 +412,7 @@ end
 --                                  outer                                  --
 -- ----------------------------------------------------------------------- --
 local function CreateOuterPane()
-    local qcOuterPane = Cell.CreateTitledPane(qcPane, L["Outer Buff"], 205, 80)
+    local qcOuterPane = Cell.CreateTitledPane(qcPane, L["Outer Buff"], 239, 80)
     qcOuterPane:SetPoint("TOPLEFT", 0, -250)
 
     local tip = qcOuterPane:CreateTexture(nil, "ARTWORK")
@@ -440,8 +440,8 @@ end
 --                                  inner                                  --
 -- ----------------------------------------------------------------------- --
 local function CreateInnerPane()
-    local qcInnerPane = Cell.CreateTitledPane(qcPane, L["Inner Buff"], 205, 80)
-    qcInnerPane:SetPoint("TOPLEFT", 217, -250)
+    local qcInnerPane = Cell.CreateTitledPane(qcPane, L["Inner Buff"], 239, 80)
+    qcInnerPane:SetPoint("TOPLEFT", 251, -250)
 
     local tip = qcInnerPane:CreateTexture(nil, "ARTWORK")
     tip:SetPoint("BOTTOMRIGHT", qcInnerPane.line, "TOPRIGHT", 0, P.Scale(2))
@@ -561,7 +561,7 @@ end
 --                                glow buffs                               --
 -- ----------------------------------------------------------------------- --
 local function CreateGlowBuffsPane()
-    qcGlowBuffsPane = Cell.CreateTitledPane(qcPane, L["Glow Buffs"], 205, 130)
+    qcGlowBuffsPane = Cell.CreateTitledPane(qcPane, L["Glow Buffs"], 239, 130)
     qcGlowBuffsPane:SetPoint("TOPLEFT", 0, -355)
 
     Cell.CreateTipsButton(qcGlowBuffsPane, 17, "BOTTOMRIGHT", "UNIT_AURA")
@@ -604,8 +604,8 @@ end
 --                                glow casts                               --
 -- ----------------------------------------------------------------------- --
 local function CreateGlowCastsPane()
-    qcGlowCastsPane = Cell.CreateTitledPane(qcPane, L["Glow Casts"], 205, 130)
-    qcGlowCastsPane:SetPoint("TOPLEFT", 217, -355)
+    qcGlowCastsPane = Cell.CreateTitledPane(qcPane, L["Glow Casts"], 239, 130)
+    qcGlowCastsPane:SetPoint("TOPLEFT", 251, -355)
 
     Cell.CreateTipsButton(qcGlowCastsPane, 17, "BOTTOMRIGHT", "UNIT_SPELLCAST_SUCCEEDED")
 

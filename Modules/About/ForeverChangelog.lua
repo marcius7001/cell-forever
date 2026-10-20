@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.29.9</h1>
+        <p>Alle Reiter auf die neue Fensterbreite nachgezogen. Seit f1.29.6 ist das Optionsfenster 500 statt 432 breit; bis auf den Layout-Reiter endeten die Flaechen aber weiter bei 427 und liessen rechts einen leeren Streifen.</p>
+        <p>• Vollbreite Flaechen 422 -&gt; 490, halbbreite 205 -&gt; 239 (die rechte jeweils von x = 222 auf 256, verschachtelt von 217 auf 251). Die Indikator-Einstellungen wachsen von 274 auf 342.</p>
+        <p>• Betroffen sind Allgemein, Aussehen, Indikatoren, Klick-Zaubern, Werkzeuge (Schnellhilfe, Schnellzauber, Schlachtzug-Werkzeuge, Entzauber- und Zauberanfrage) und Ueber -- 41 Flaechen in elf Dateien; alle enden jetzt bei 495 von 500, genau wie im Layout-Reiter.</p>
+        <p>• Die Inhalte behalten ihre Groesse, sie stehen also linksbuendig in den breiteren Flaechen. Buendig sind jetzt die Raender.</p>
+        <br/>
         <h1>f1.29.8</h1>
         <p>• Die mittlere Spalte der Zielseite sitzt jetzt mittig. Die Abstaende waren 78 nach links und 38 nach rechts; bei drei Spalten zu 117 in einer 490 breiten Flaeche ergibt sich Gleichstand bei x = 180, also beidseitig 58.</p>
         <p>• "Verankerung an der Gruppe" heisst jetzt "Seite an der Gruppe" -- als Gegenstueck zu "Seite am Mitglied" daneben. Die alte Beschriftung war so lang, dass sie in die rechte Spalte lief und dort mit deren Beschriftung verschmolz.</p>
