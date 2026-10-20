@@ -1019,3 +1019,25 @@ Nebenbei berichtigt: `Aktiv()` - die Abfrage, ob ein Indikator fuer einen
 Knopf eingeschaltet ist - verglich noch mit dem einen Zielrahmen statt das
 Merkmal `istZielSatz` zu lesen. Die kleinen Zielrahmen neben den
 Gruppenmitgliedern haben dadurch die Schalter der Gruppenliste benutzt.
+
+## f1.30.1
+
+Nach einer Messung im Spiel (Spinne im Ziel: `Reaktion 2`, `angreifbar true`,
+`Art GEHEIM`, `Einstufung elite`) drei Berichtigungen.
+
+- **Der Zielrahmen blieb beim Zielwechsel stehen.** Stufe, Art und
+  Balkenfarbe zeigten noch das vorherige Ziel. Ursache: bei
+  `PLAYER_TARGET_CHANGED` wird `UnitButton_UpdateAll` unmittelbar gerufen,
+  und das bricht in seiner ersten Zeile ab, wenn der Rahmen gerade nicht
+  sichtbar ist -- was beim Zielwechsel vorkommt, weil der Unit-Watch ihn kurz
+  ausblendet. Cell hat dafuer ein Netz, `_updateRequired`, das der Tick alle
+  0,25 s abarbeitet; es wurde nur nicht gesetzt. Jetzt schon -- ebenso bei den
+  Mitglieder-Zielrahmen, wenn ein Mitglied sein Ziel wechselt.
+- **Eine geheime Art wird nicht mehr angezeigt.** Reicht man den Wert
+  ungelesen an die Schrift weiter, zeichnet der Client einen Platzhalter --
+  eine Spinne erschien dadurch als "Humanoid". Keine Angabe ist besser als
+  eine falsche.
+- **Nicht lesbare Gesinnung heisst nicht mehr automatisch freundlich.** Ist
+  `UnitReaction` geheim oder fehlt sie, wird jetzt zusaetzlich
+  `UnitCanAttack` gefragt: was man angreifen kann, wird nicht gruen. Das
+  betrifft Lebensbalkenfarbe und Namensfarbe gleichermassen.

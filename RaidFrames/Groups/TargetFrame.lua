@@ -465,6 +465,9 @@ takt:SetScript("OnEvent", function(_, event, unit)
         -- Das Mitglied hat ein neues Ziel: dieser eine Knopf ganz neu.
         for gk, zk in pairs(mitglieder) do
             if gk.states and gk.states.unit == unit and zk:IsShown() then
+                -- wie beim Zielwechsel: anfordern und versuchen. UpdateAll
+                -- bricht ab, wenn der Rahmen gerade nicht sichtbar ist.
+                zk._updateRequired = 1
                 B.UpdateAll(zk)
             end
         end

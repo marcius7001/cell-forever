@@ -142,11 +142,13 @@ function I.CreateUnitInfo(parent)
             end
         end
 
-        -- Die Art darf geheim sein: nie pruefen, nur weiterreichen.
+        -- Eine geheime Art bleibt weg. Weiterreichen ginge, aber der Client
+        -- zeichnet dafuer einen Platzhalter -- eine Spinne erschien so als
+        -- "Humanoid". Keine Angabe ist besser als eine falsche.
         local art, hatArt
         if zeigeArt then
             art = UnitCreatureType(unit)
-            hatArt = type(art) ~= "nil"
+            hatArt = type(art) ~= "nil" and F.IsValueNonSecret(art)
         end
 
         b:Setzen(stufenText, art, hatArt)

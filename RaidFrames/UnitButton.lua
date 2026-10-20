@@ -3218,9 +3218,16 @@ end
 -- oder fehlt er, gilt freundlich (so faerbt auch der Balken).
 local function Gesinnung(unit)
     local r = UnitReaction(unit, "player")
-    if not F.IsValueNonSecret(r) or type(r) ~= "number" then return "FRIENDLY" end
-    if r <= 3 then return "HOSTILE" end
-    if r == 4 then return "NEUTRAL" end
+    if F.IsValueNonSecret(r) and type(r) == "number" then
+        if r <= 3 then return "HOSTILE" end
+        if r == 4 then return "NEUTRAL" end
+        return "FRIENDLY"
+    end
+    -- Nicht lesbar: dann wenigstens das fragen, was sich pruefen laesst.
+    -- Was man angreifen kann, ist jedenfalls nicht freundlich -- gruen waere
+    -- hier die schlechteste Annahme.
+    local a = UnitCanAttack("player", unit)
+    if F.IsValueNonSecret(a) and a == true then return "HOSTILE" end
     return "FRIENDLY"
 end
 
@@ -3741,6 +3748,13 @@ local function UnitButton_OnEvent(self, event, unit, arg)
             UnitButton_UpdateTarget(self)
             UnitButton_UpdateThreatBar(self)
             if self:GetAttribute("updateOnTargetChanged") then
+                -- UpdateAll bricht in seiner ersten Zeile ab, wenn der Rahmen
+                -- gerade nicht sichtbar ist -- und beim Zielwechsel blendet
+                -- der Unit-Watch ihn kurz aus. Ohne Netz bliebe dann der alte
+                -- Inhalt stehen (Stufe, Art, Balkenfarbe des alten Ziels).
+                -- Deshalb zusaetzlich anfordern: der Tick holt es nach,
+                -- sobald der Rahmen wieder steht.
+                self._updateRequired = 1
                 UnitButton_UpdateAll(self)
             end
 
