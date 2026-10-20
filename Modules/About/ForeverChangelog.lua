@@ -7,6 +7,13 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.29.4</h1>
+        <p>• Die Layout-Vorschau des Zielrahmens lag nicht mehr auf dem Rahmen. Sie führte die Positionsrechnung aus TargetFrame.lua ein zweites Mal — und seit f1.29.2 misst der echte Rahmen den Gruppenblock, während die Vorschau weiter mit der Größe eines Knopfes rechnete. Beim Ziehen am X-Versatz erschien deshalb ein verschobener, zu großer Kasten.</p>
+        <p>• Bearbeitest du das gerade benutzte Layout, zeichnet die Vorschau jetzt einfach den echten Rahmen nach (SetAllPoints). Sie kann damit gar nicht mehr danebenliegen — auch nicht, wenn sich an der Rechnung noch einmal etwas ändert.</p>
+        <p>• Nur für ein anderes, gerade nicht benutztes Layout wird weiter gerechnet; dort gibt es keinen echten Rahmen zum Nachzeichnen.</p>
+        <p>• Reihenfolge berichtigt: Kästchen, Seitenauswahl und die beiden Versatzregler haben die Vorschau bisher vor dem Anwenden erneuert — sie hätte sonst immer eine Reglerstellung hinterhergehinkt. Jetzt wird erst angewandt, dann gezeichnet.</p>
+        <p>• Die Schalter für die Ziele der Mitglieder erneuern die Vorschau jetzt ebenfalls: die kleinen Rahmen gehören zum Gruppenblock, an dessen Außenkante der große hängt.</p>
+        <br/>
         <h1>f1.29.3</h1>
         <p>• Das eigene Ziel stand zweimal da. Dein eigener Gruppenknopf bekam einen Mitglieder-Zielrahmen — und dessen Einheit ist target, genau die, die auch der große Zielrahmen zeigt. Allein in der Welt fiel es am deutlichsten auf: dein Rahmen und daneben zweimal dasselbe Ziel. Dein eigener Knopf bekommt jetzt nur dann einen, wenn der große Zielrahmen aus ist. So siehst du dein Ziel immer genau einmal — und verlierst es auch nicht, wenn du nur die kleinen benutzt. Schaltest du den großen wieder ein, verschwindet der eigene kleine von selbst.</p>
         <p>• Die beiden Schalter sind jetzt unabhängig. Bisher hingen die kleinen Rahmen am Schalter des großen: war „Zielrahmen aktivieren" aus, waren auch die Mitglieder-Ziele aus — anders, als es im Änderungsverlauf zu f1.29.0 stand. Jetzt gilt „Zielrahmen aktivieren" dem großen und „Ziele der Mitglieder" den kleinen, so wie die Beschriftungen es sagen.</p>

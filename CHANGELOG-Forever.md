@@ -881,3 +881,24 @@ Drei Berichtigungen an den Ziel-Rahmen der Gruppenmitglieder.
   die Mitglieder-Ziele aus — anders, als es im Änderungsverlauf zu f1.29.0
   stand. Jetzt gilt „Zielrahmen aktivieren" dem großen und „Ziele der
   Mitglieder" den kleinen, so wie die Beschriftungen es sagen.
+
+## f1.29.4
+
+- **Die Layout-Vorschau des Zielrahmens lag nicht mehr auf dem Rahmen.** Sie
+  führte die Positionsrechnung aus `TargetFrame.lua` ein zweites Mal — und
+  seit f1.29.2 misst der echte Rahmen den Gruppenblock, während die Vorschau
+  weiter mit der Größe **eines** Knopfes rechnete. Beim Ziehen am X-Versatz
+  erschien deshalb ein verschobener, zu großer Kasten.
+  - Bearbeitest du das gerade benutzte Layout, zeichnet die Vorschau jetzt
+    einfach den **echten** Rahmen nach (`SetAllPoints`). Sie kann damit gar
+    nicht mehr danebenliegen — auch nicht, wenn sich an der Rechnung noch
+    einmal etwas ändert.
+  - Nur für ein anderes, gerade nicht benutztes Layout wird weiter gerechnet;
+    dort gibt es keinen echten Rahmen zum Nachzeichnen.
+- **Reihenfolge berichtigt:** Kästchen, Seitenauswahl und die beiden
+  Versatzregler haben die Vorschau bisher *vor* dem Anwenden erneuert — sie
+  hätte sonst immer eine Reglerstellung hinterhergehinkt. Jetzt wird erst
+  angewandt, dann gezeichnet.
+- Die Schalter für die Ziele der Mitglieder erneuern die Vorschau jetzt
+  ebenfalls: die kleinen Rahmen gehören zum Gruppenblock, an dessen Außenkante
+  der große hängt.

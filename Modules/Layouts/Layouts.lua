@@ -1391,25 +1391,37 @@ local function UpdateTargetPreview()
     targetPreview.block:ClearAllPoints()
     targetPreview.block:SetPoint("TOPLEFT")
 
-    -- Dieselbe Rechnung wie in TargetFrame.lua: der Rahmen haengt an der
-    -- linken oberen Ecke der Gruppe, hier an deren Vorschau.
-    local mw, mh = unpack(selectedLayoutTable["main"]["size"])
-    local seite = selectedLayoutTable["target"]["attachTo"]
-    local gx, gy
-    if seite == "TOP" then
-        gx, gy = 0, height + ZIEL_LUECKE
-    elseif seite == "LEFT" then
-        gx, gy = -(width + ZIEL_LUECKE), 0
-    elseif seite == "RIGHT" then
-        gx, gy = mw + ZIEL_LUECKE, 0
-    else
-        gx, gy = 0, -(mh + ZIEL_LUECKE)
-    end
-    local vx = selectedLayoutTable["target"]["offset"][1] or 0
-    local vy = selectedLayoutTable["target"]["offset"][2] or 0
-
     P.ClearPoints(targetPreview)
-    P.Point(targetPreview, "TOPLEFT", layoutPreview, "TOPLEFT", gx + vx, gy + vy)
+
+    local echt = Cell.frames.targetFrame
+    if selectedLayout == Cell.vars.currentLayout and echt and echt:GetLeft() then
+        -- Beim gerade benutzten Layout steht der echte Rahmen bereits richtig
+        -- -- jede Reglerbewegung wird sofort angewandt. Dann zeichnet die
+        -- Vorschau ihn einfach nach, statt die Rechnung aus TargetFrame.lua
+        -- ein zweites Mal zu fuehren. So kann sie gar nicht danebenliegen,
+        -- auch nicht, wenn sich dort etwas aendert (etwa seit f1.29.2 das
+        -- Messen des Gruppenblocks).
+        targetPreview:SetAllPoints(echt)
+    else
+        -- Ein anderes Layout wird bearbeitet: es gibt keinen echten Rahmen zum
+        -- Nachzeichnen. Dann die Rechnung aus TargetFrame.lua, so weit sie
+        -- ohne Messung geht -- der Gruppenblock ist hier die Knopfgroesse.
+        local mw, mh = unpack(selectedLayoutTable["main"]["size"])
+        local seite = selectedLayoutTable["target"]["attachTo"]
+        local gx, gy
+        if seite == "TOP" then
+            gx, gy = 0, height + ZIEL_LUECKE
+        elseif seite == "LEFT" then
+            gx, gy = -(width + ZIEL_LUECKE), 0
+        elseif seite == "RIGHT" then
+            gx, gy = mw + ZIEL_LUECKE, 0
+        else
+            gx, gy = 0, -(mh + ZIEL_LUECKE)
+        end
+        local vx = selectedLayoutTable["target"]["offset"][1] or 0
+        local vy = selectedLayoutTable["target"]["offset"][2] or 0
+        P.Point(targetPreview, "TOPLEFT", layoutPreview, "TOPLEFT", gx + vx, gy + vy)
+    end
 
     targetPreviewAnchor:ClearAllPoints()
     P.Point(targetPreviewAnchor, "BOTTOMLEFT", targetPreview, "TOPLEFT", 0, 1)
@@ -2803,10 +2815,12 @@ local function CreateLayoutSetupPane()
 
     targetCB = Cell.CreateCheckButton(pages.target, L["Enable Target Frame"], function(checked)
         selectedLayoutTable["target"]["enabled"] = checked
-        UpdateTargetPreview()
+        -- erst anwenden, dann die Vorschau: sie zeichnet den echten Rahmen
+        -- nach und laege sonst eine Reglerstellung zurueck
         if selectedLayout == Cell.vars.currentLayout then
             Cell.Fire("UpdateLayout", selectedLayout, "target")
         end
+        UpdateTargetPreview()
     end, L["Target Frame"], L["Shows your current target in a frame of its own"],
     "|cffffb5c5"..L["Left-Drag"]..": "..L["move"].." ("..L["not in combat"]..")")
     targetCB:SetPoint("TOPLEFT", 5, -27)
@@ -2821,10 +2835,10 @@ local function CreateLayoutSetupPane()
             ["value"] = wert,
             ["onClick"] = function()
                 selectedLayoutTable["target"]["attachTo"] = wert
-                UpdateTargetPreview()
                 if selectedLayout == Cell.vars.currentLayout then
                     Cell.Fire("UpdateLayout", selectedLayout, "target-offset")
                 end
+                UpdateTargetPreview()
             end,
         }
     end
@@ -2836,10 +2850,10 @@ local function CreateLayoutSetupPane()
 
     local function ZielVersatz(index, value)
         selectedLayoutTable["target"]["offset"][index] = value
-        UpdateTargetPreview()
         if selectedLayout == Cell.vars.currentLayout then
             Cell.Fire("UpdateLayout", selectedLayout, "target-offset")
         end
+        UpdateTargetPreview()
     end
 
     targetXSlider = Cell.CreateSlider(L["X Offset"], pages.target, -500, 500, 117, 1, function(value)
@@ -2859,6 +2873,9 @@ local function CreateLayoutSetupPane()
         if selectedLayout == Cell.vars.currentLayout then
             Cell.Fire("UpdateLayout", selectedLayout, "target-members")
         end
+        -- Die kleinen Rahmen gehoeren zum Gruppenblock, an dessen Aussenkante
+        -- der grosse haengt -- seine Lage kann sich dadurch aendern.
+        UpdateTargetPreview()
     end
 
     memberTargetsCB = Cell.CreateCheckButton(pages.target, L["Member Targets"], function(checked)
