@@ -7,6 +7,20 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.30.0</h1>
+        <p>Zwei neue Indikatoren: Stufe und Art, und ein Abzeichen fuer die Einstufung. Gedacht fuer den Zielrahmen, aber wie alles ueber die Indikatorenverwaltung einstellbar und fuer Gruppen- und Zielrahmen getrennt.</p>
+        <p>Stufe und Art (Nr. 32) zeigt etwa 62 Daemon.</p>
+        <p>• Stufe anzeigen und Art anzeigen einzeln abschaltbar.</p>
+        <p>• Stufe in Schwierigkeitsfarbe - rot, orange, gelb, gruen oder grau, gerechnet gegen die eigene Stufe wie bei Blizzard. Ein Boss (Stufe -1) erscheint als ??.</p>
+        <p>• Lage, Schriftart, -groesse, -umriss, -schatten und Textfarbe wie gewohnt. Die Schrift haengt an derselben Ecke wie der Indikator und waechst von dort weg, steht also nicht mittig ueber ihrem Ankerpunkt.</p>
+        <p>Einstufung (Nr. 33) zeigt Blizzards Abzeichen: Gold fuer Elite, Silber fuer Selten-Elite, einen Stern fuer Selten und das Boss-Symbol fuer Bosse. Groesse, Lage und Rahmenebene sind einstellbar.</p>
+        <p>Zu den geheimen Werten:</p>
+        <p>• Mit der Stufe wird gerechnet (Schwierigkeitsfarbe), sie muss also lesbar sein - ist sie geheim, bleibt sie weg, der Rest der Zeile steht trotzdem.</p>
+        <p>• Die Art wird nur weitergereicht und darf geheim sein; ob es sie gibt, fragt type(). Sie erscheint also auch dort, wo der Client sie verbirgt.</p>
+        <p>• Die Einstufung wird verglichen und deshalb nur benutzt, wenn sie als schlichter Text ankommt; ein geheimer Wert zeigt kein Abzeichen, statt eines zu erfinden. Dasselbe gilt fuer die Boss-Abfrage.</p>
+        <p>Vorbild auf diesem Client war ForeverUnitFrames (Elements/Texts.lua und Elements/Classification.lua), bis hin zu den Atlasnamen der Abzeichen.</p>
+        <p>Nebenbei berichtigt: Aktiv() - die Abfrage, ob ein Indikator fuer einen Knopf eingeschaltet ist - verglich noch mit dem einen Zielrahmen statt das Merkmal istZielSatz zu lesen. Die kleinen Zielrahmen neben den Gruppenmitgliedern haben dadurch die Schalter der Gruppenliste benutzt.</p>
+        <br/>
         <h1>f1.29.9</h1>
         <p>Alle Reiter auf die neue Fensterbreite nachgezogen. Seit f1.29.6 ist das Optionsfenster 500 statt 432 breit; bis auf den Layout-Reiter endeten die Flaechen aber weiter bei 427 und liessen rechts einen leeren Streifen.</p>
         <p>• Vollbreite Flaechen 422 -&gt; 490, halbbreite 205 -&gt; 239 (die rechte jeweils von x = 222 auf 256, verschachtelt von 217 auf 251). Die Indikator-Einstellungen wachsen von 274 auf 342.</p>

@@ -146,7 +146,7 @@ local zielBooleans, zielColors, zielCustoms = {}, {}, {}
 local zielEnabled = {}
 
 local function Aktiv(b, name)
-    if b == Cell.unitButtons.target then return zielEnabled[name] end
+    if b.istZielSatz then return zielEnabled[name] end
     return enabledIndicators[name]
 end
 
@@ -3416,6 +3416,8 @@ UnitButton_UpdateAll = function(self)
     UnitButton_UpdateVehicleStatus(self)
     UnitButton_UpdateName(self)
     UnitButton_UpdateNameTextColor(self)
+    I.UpdateUnitInfo(self) -- Forever: Stufe und Art
+    I.UpdateClassification(self) -- Forever: Elite-Abzeichen
     UnitButton_UpdateHealthTextColor(self)
     UnitButton_UpdateHealthMax(self)
     UnitButton_UpdateHealth(self, nil, true)
@@ -3532,6 +3534,14 @@ local function UnitButton_RegisterEvents(self)
         end
         if enabledIndicators["targetRaidIcon"] then
             reg("UNIT_TARGET")
+        end
+        -- Forever: Stufe und Einstufung aendern sich selten, aber sie
+        -- aendern sich (Aufstieg, Verwandlung).
+        if enabledIndicators["unitInfo"] then
+            reg("UNIT_LEVEL")
+        end
+        if enabledIndicators["classification"] then
+            reg("UNIT_CLASSIFICATION_CHANGED")
         end
         if enabledIndicators["readyCheckIcon"] then
             reg("READY_CHECK")
@@ -3677,6 +3687,12 @@ local function UnitButton_OnEvent(self, event, unit, arg)
 
         elseif event == "UNIT_TARGET" then
             UnitButton_UpdateTargetRaidIcon(self)
+
+        elseif event == "UNIT_LEVEL" then
+            I.UpdateUnitInfo(self)
+
+        elseif event == "UNIT_CLASSIFICATION_CHANGED" then
+            I.UpdateClassification(self)
 
         elseif event == "PLAYER_FLAGS_CHANGED" or event == "UNIT_FLAGS" or event == "INCOMING_SUMMON_CHANGED" then
             -- if CELL_SUMMON_ICONS_ENABLED then UnitButton_UpdateStatusIcon(self) end
@@ -5027,6 +5043,8 @@ function CellUnitButton_OnLoad(button)
 
     -- indicators
     I.CreateCastBar(button) -- Forever: Faehigkeitenbalken
+    I.CreateUnitInfo(button) -- Forever: Stufe und Art
+    I.CreateClassification(button) -- Forever: Elite-Abzeichen
     I.CreateNameText(button)
     I.CreateStatusText(button)
     I.CreateHealthText(button)

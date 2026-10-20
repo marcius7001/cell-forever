@@ -980,3 +980,42 @@ Flaechen aber weiter bei 427 und liessen rechts einen leeren Streifen.
   bei 495 von 500, genau wie im Layout-Reiter.
 - Die Inhalte behalten ihre Groesse, sie stehen also linksbuendig in den
   breiteren Flaechen. Buendig sind jetzt die Raender.
+
+## f1.30.0
+
+**Zwei neue Indikatoren: Stufe und Art, und ein Abzeichen fuer die
+Einstufung.** Gedacht fuer den Zielrahmen, aber wie alles ueber die
+Indikatorenverwaltung einstellbar und fuer Gruppen- und Zielrahmen getrennt.
+
+**Stufe und Art** (Nr. 32) zeigt etwa `62 Daemon`.
+
+- **Stufe anzeigen** und **Art anzeigen** einzeln abschaltbar.
+- **Stufe in Schwierigkeitsfarbe** - rot, orange, gelb, gruen oder grau,
+  gerechnet gegen die eigene Stufe wie bei Blizzard. Ein Boss (Stufe `-1`)
+  erscheint als `??`.
+- Lage, Schriftart, -groesse, -umriss, -schatten und Textfarbe wie gewohnt.
+  Die Schrift haengt an derselben Ecke wie der Indikator und waechst von dort
+  weg, steht also nicht mittig ueber ihrem Ankerpunkt.
+
+**Einstufung** (Nr. 33) zeigt Blizzards Abzeichen: Gold fuer Elite, Silber
+fuer Selten-Elite, einen Stern fuer Selten und das Boss-Symbol fuer Bosse.
+Groesse, Lage und Rahmenebene sind einstellbar.
+
+Zu den geheimen Werten:
+
+- Mit der **Stufe** wird gerechnet (Schwierigkeitsfarbe), sie muss also
+  lesbar sein - ist sie geheim, bleibt sie weg, der Rest der Zeile steht
+  trotzdem.
+- Die **Art** wird nur weitergereicht und darf geheim sein; ob es sie gibt,
+  fragt `type()`. Sie erscheint also auch dort, wo der Client sie verbirgt.
+- Die **Einstufung** wird verglichen und deshalb nur benutzt, wenn sie als
+  schlichter Text ankommt; ein geheimer Wert zeigt kein Abzeichen, statt
+  eines zu erfinden. Dasselbe gilt fuer die Boss-Abfrage.
+
+Vorbild auf diesem Client war `ForeverUnitFrames` (`Elements/Texts.lua` und
+`Elements/Classification.lua`), bis hin zu den Atlasnamen der Abzeichen.
+
+Nebenbei berichtigt: `Aktiv()` - die Abfrage, ob ein Indikator fuer einen
+Knopf eingeschaltet ist - verglich noch mit dem einen Zielrahmen statt das
+Merkmal `istZielSatz` zu lesen. Die kleinen Zielrahmen neben den
+Gruppenmitgliedern haben dadurch die Schalter der Gruppenliste benutzt.

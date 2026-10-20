@@ -1,7 +1,7 @@
 local addonName, Cell = ...
 
 -- number of built-in indicators
-Cell.defaults.builtIns = 31
+Cell.defaults.builtIns = 33
 
 Cell.defaults.indicatorIndices = {
     ["nameText"] = 1,
@@ -35,6 +35,8 @@ Cell.defaults.indicatorIndices = {
     ["actions"] = 29,
     ["missingBuffs"] = 30,
     ["castBar"] = 31,
+    ["unitInfo"] = 32,
+    ["classification"] = 33,
 }
 
 Cell.defaults.layout = {
@@ -586,6 +588,30 @@ Cell.defaults.layout = {
             ["showInterruptible"] = true,
             ["showDispellable"] = false,
         }, -- 31
+        {
+            -- Forever: Stufe und Art der Einheit, etwa "62 Daemon".
+            ["name"] = "Level & Type",
+            ["indicatorName"] = "unitInfo",
+            ["type"] = "built-in",
+            ["enabled"] = false,
+            ["position"] = {"TOPLEFT", "button", "TOPLEFT", 2, -2},
+            ["frameLevel"] = 10,
+            ["font"] = {"Cell ".._G.DEFAULT, 11, "None", true},
+            ["color"] = {1, 1, 1, 1},
+            ["showLevel"] = true,
+            ["showType"] = true,
+            ["levelDifficultyColor"] = true,
+        }, -- 32
+        {
+            -- Forever: Abzeichen fuer Elite, Selten-Elite, Selten und Boss.
+            ["name"] = "Classification",
+            ["indicatorName"] = "classification",
+            ["type"] = "built-in",
+            ["enabled"] = false,
+            ["position"] = {"TOPRIGHT", "button", "TOPRIGHT", -2, -2},
+            ["frameLevel"] = 10,
+            ["size"] = {16, 16},
+        }, -- 33
     },
 }
 

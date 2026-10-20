@@ -1035,6 +1035,11 @@ UpdateIndicators = function(layout, indicatorName, setting, value, value2)
                     indicator:Hide()
                     indicator:Show()
                 end
+            elseif value == "showLevel" or value == "showType"
+                or value == "levelDifficultyColor" then
+                -- Forever: die Vorschau zeichnet sich in OnShow neu
+                indicator:Hide()
+                indicator:Show()
             elseif value == "showStack" then
                 indicator:ShowStack(value2)
             elseif value == "fadeOut" then
@@ -1669,6 +1674,8 @@ if Cell.isRetail or Cell.isMists then
         ["actions"] = {"|cffb7b7b7"..L["Play animation when the unit uses a specific spell/item. The list is global shared, not layout-specific."], "enabled", "actionsPreview", "actionsList"},
         ["healthThresholds"] = {"enabled", "thresholds", "thickness"},
         ["castBar"] = {"|cffb7b7b7"..L["Shows what the unit is casting"], "enabled", "castBarColors", "checkbutton:showDuration", "checkbutton2:showInterruptible", "checkbutton3:showDispellable", "size", "position", "frameLevel", "font-noOffset"},
+        ["unitInfo"] = {"|cffb7b7b7"..L["Shows level and creature type of the unit"], "enabled", "checkbutton:showLevel", "checkbutton2:showType", "checkbutton3:levelDifficultyColor", "color", "position", "frameLevel", "font-noOffset"},
+        ["classification"] = {"|cffb7b7b7"..L["Shows a badge for elite, rare and boss units"], "enabled", "size-square", "position", "frameLevel"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 
@@ -1712,6 +1719,8 @@ elseif Cell.isCata or Cell.isWrath then
         ["actions"] = {"|cffb7b7b7"..L["Play animation when the unit uses a specific spell/item. The list is global shared, not layout-specific."], "enabled", "actionsPreview", "actionsList"},
         ["healthThresholds"] = {"enabled", "thresholds", "thickness"},
         ["castBar"] = {"|cffb7b7b7"..L["Shows what the unit is casting"], "enabled", "castBarColors", "checkbutton:showDuration", "checkbutton2:showInterruptible", "checkbutton3:showDispellable", "size", "position", "frameLevel", "font-noOffset"},
+        ["unitInfo"] = {"|cffb7b7b7"..L["Shows level and creature type of the unit"], "enabled", "checkbutton:showLevel", "checkbutton2:showType", "checkbutton3:levelDifficultyColor", "color", "position", "frameLevel", "font-noOffset"},
+        ["classification"] = {"|cffb7b7b7"..L["Shows a badge for elite, rare and boss units"], "enabled", "size-square", "position", "frameLevel"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 elseif Cell.isVanilla or Cell.isTBC then
@@ -1749,6 +1758,8 @@ elseif Cell.isVanilla or Cell.isTBC then
         ["actions"] = {"|cffb7b7b7"..L["Play animation when the unit uses a specific spell/item. The list is global shared, not layout-specific."], "enabled", "actionsPreview", "actionsList"},
         ["healthThresholds"] = {"enabled", "thresholds", "thickness"},
         ["castBar"] = {"|cffb7b7b7"..L["Shows what the unit is casting"], "enabled", "castBarColors", "checkbutton:showDuration", "checkbutton2:showInterruptible", "checkbutton3:showDispellable", "size", "position", "frameLevel", "font-noOffset"},
+        ["unitInfo"] = {"|cffb7b7b7"..L["Shows level and creature type of the unit"], "enabled", "checkbutton:showLevel", "checkbutton2:showType", "checkbutton3:levelDifficultyColor", "color", "position", "frameLevel", "font-noOffset"},
+        ["classification"] = {"|cffb7b7b7"..L["Shows a badge for elite, rare and boss units"], "enabled", "size-square", "position", "frameLevel"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 end
