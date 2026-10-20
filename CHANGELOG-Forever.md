@@ -865,3 +865,19 @@ Drei Berichtigungen an den Ziel-Rahmen der Gruppenmitglieder.
   und er hängt an deren Außenkante. Lässt sich nicht messen — zu früh, nichts
   sichtbar —, bleibt es beim bisherigen Verhalten. Neu gemessen wird nach
   Layout-Änderungen, nach Gruppenänderungen und nach dem Kampf.
+
+## f1.29.3
+
+- **Das eigene Ziel stand zweimal da.** Dein eigener Gruppenknopf bekam einen
+  Mitglieder-Zielrahmen — und dessen Einheit ist `target`, genau die, die auch
+  der große Zielrahmen zeigt. Allein in der Welt fiel es am deutlichsten auf:
+  dein Rahmen und daneben zweimal dasselbe Ziel. Dein eigener Knopf bekommt
+  jetzt nur dann einen, wenn der große Zielrahmen **aus** ist. So siehst du
+  dein Ziel immer genau einmal — und verlierst es auch nicht, wenn du nur die
+  kleinen benutzt. Schaltest du den großen wieder ein, verschwindet der eigene
+  kleine von selbst.
+- **Die beiden Schalter sind jetzt unabhängig.** Bisher hingen die kleinen
+  Rahmen am Schalter des großen: war „Zielrahmen aktivieren" aus, waren auch
+  die Mitglieder-Ziele aus — anders, als es im Änderungsverlauf zu f1.29.0
+  stand. Jetzt gilt „Zielrahmen aktivieren" dem großen und „Ziele der
+  Mitglieder" den kleinen, so wie die Beschriftungen es sagen.

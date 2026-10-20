@@ -319,9 +319,14 @@ local TAKT = 0.25
 local mitglieder = {} -- [Gruppenknopf] = Zielknopf
 
 -- Nur echte Mitglieder bekommen einen: keine Haustiere, Bosse, Arenaknoepfe.
-local function IstMitglied(unit)
+--
+-- Der Spieler ist der Sonderfall: sein Ziel ist die Einheit "target" -- genau
+-- die, die auch der grosse Zielrahmen zeigt. Stuenden beide, saehe man sein
+-- Ziel doppelt (allein in der Welt besonders auffaellig: drei Rahmen
+-- nebeneinander). Er bekommt deshalb nur einen, wenn der grosse aus ist.
+local function IstMitglied(unit, t)
     if type(unit) ~= "string" then return false end
-    if unit == "player" then return true end
+    if unit == "player" then return not t["enabled"] end
     return strfind(unit, "^party%d$") ~= nil or strfind(unit, "^raid%d+$") ~= nil
 end
 
@@ -374,21 +379,27 @@ MitgliederNachziehen = function()
     local t = layout and layout["target"]
     if not t then return end
 
-    local an = t["enabled"] and t["memberTargets"] and not Cell.vars.isHidden
+    -- Die beiden Schalter sind unabhaengig: "Zielrahmen aktivieren" gilt dem
+    -- grossen, "Ziele der Mitglieder" den kleinen. Nur fuer den eigenen Knopf
+    -- haengen sie zusammen (siehe IstMitglied) -- sonst stuende das eigene
+    -- Ziel zweimal da.
+    local an = t["memberTargets"] and not Cell.vars.isHidden
     local neue
 
     F.IterateAllUnitButtons(function(gk)
         local zk = mitglieder[gk]
+        -- "soll" statt zwei getrennter Abfragen: so verschwindet ein Rahmen
+        -- auch dann wieder, wenn der Knopf kein Mitglied mehr ist -- etwa der
+        -- eigene, sobald der grosse Zielrahmen eingeschaltet wird.
+        local soll = an and IstMitglied(gk.states and gk.states.unit, t)
 
-        if not an then
+        if not soll then
             if zk then
                 UnregisterUnitWatch(zk)
                 zk:Hide()
             end
             return
         end
-
-        if not IstMitglied(gk.states and gk.states.unit) then return end
 
         if not zk then
             zk = CreateFrame("Button", gk:GetName().."Target", gk, "CellUnitButtonTemplate")

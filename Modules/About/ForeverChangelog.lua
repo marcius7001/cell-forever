@@ -7,6 +7,10 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.29.3</h1>
+        <p>• Das eigene Ziel stand zweimal da. Dein eigener Gruppenknopf bekam einen Mitglieder-Zielrahmen — und dessen Einheit ist target, genau die, die auch der große Zielrahmen zeigt. Allein in der Welt fiel es am deutlichsten auf: dein Rahmen und daneben zweimal dasselbe Ziel. Dein eigener Knopf bekommt jetzt nur dann einen, wenn der große Zielrahmen aus ist. So siehst du dein Ziel immer genau einmal — und verlierst es auch nicht, wenn du nur die kleinen benutzt. Schaltest du den großen wieder ein, verschwindet der eigene kleine von selbst.</p>
+        <p>• Die beiden Schalter sind jetzt unabhängig. Bisher hingen die kleinen Rahmen am Schalter des großen: war „Zielrahmen aktivieren" aus, waren auch die Mitglieder-Ziele aus — anders, als es im Änderungsverlauf zu f1.29.0 stand. Jetzt gilt „Zielrahmen aktivieren" dem großen und „Ziele der Mitglieder" den kleinen, so wie die Beschriftungen es sagen.</p>
+        <br/>
         <h1>f1.29.2</h1>
         <p>Drei Berichtigungen an den Ziel-Rahmen der Gruppenmitglieder.</p>
         <p>• Zuordnung konnte danebengehen. An den kleinen Rahmen standen zwei konkurrierende Angaben, welche Einheit gemeint ist: useparent-unit zusammen mit unitsuffix und das Attribut unit. Welche davon RegisterUnitWatch und der Klick gewinnen lassen, ist nicht festgelegt — dadurch konnte ein Rahmen das Mitglied statt dessen Ziel zeigen. Jetzt gibt es nur noch eine Quelle: das Attribut unit ("raid3target"), genau wie beim großen Zielrahmen, wo es seit jeher funktioniert. Wechselt ein Mitglied im Kampf seine Einheit, wird die Zuordnung danach nachgezogen.</p>
