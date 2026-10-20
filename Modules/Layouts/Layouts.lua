@@ -2416,23 +2416,23 @@ local function CreateLayoutSetupPane()
 
     -- buttons
     -- Forever: Zielrahmen als eigene Seite, rechts neben den uebrigen
-    local target = Cell.CreateButton(layoutSetupPane, L["Target"], "accent-hover", {60, 17})
+    local target = Cell.CreateButton(layoutSetupPane, L["Target"], "accent-hover", {48, 17})
     target:SetPoint("TOPRIGHT", layoutSetupPane)
     target.id = "target"
 
-    local spotlight = Cell.CreateButton(layoutSetupPane, L["Spotlight"], "accent-hover", {85, 17})
+    local spotlight = Cell.CreateButton(layoutSetupPane, L["Spotlight"], "accent-hover", {76, 17})
     spotlight:SetPoint("TOPRIGHT", target, "TOPLEFT", P.Scale(1), 0)
     spotlight.id = "spotlight"
 
-    local npc = Cell.CreateButton(layoutSetupPane, "NPC", "accent-hover", {70, 17})
+    local npc = Cell.CreateButton(layoutSetupPane, "NPC", "accent-hover", {44, 17})
     npc:SetPoint("TOPRIGHT", spotlight, "TOPLEFT", P.Scale(1), 0)
     npc.id = "npc"
 
-    local pet = Cell.CreateButton(layoutSetupPane, L["Pet"], "accent-hover", {70, 17})
+    local pet = Cell.CreateButton(layoutSetupPane, L["Pet"], "accent-hover", {76, 17})
     pet:SetPoint("TOPRIGHT", npc, "TOPLEFT", P.Scale(1), 0)
     pet.id = "pet"
 
-    local main = Cell.CreateButton(layoutSetupPane, L["Main"], "accent-hover", {70, 17})
+    local main = Cell.CreateButton(layoutSetupPane, L["Main"], "accent-hover", {56, 17})
     main:SetPoint("TOPRIGHT", pet, "TOPLEFT", P.Scale(1), 0)
     main.id = "main"
 
@@ -2856,12 +2856,14 @@ local function CreateLayoutSetupPane()
         UpdateTargetPreview()
     end
 
-    targetXSlider = Cell.CreateSlider(L["X Offset"], pages.target, -500, 500, 117, 1, function(value)
+    -- Die Beschriftung nennt den Bezugspunkt: auf dieser Seite gibt es zwei
+    -- Versatzpaare -- eines zur Gruppe, eines zum einzelnen Mitglied.
+    targetXSlider = Cell.CreateSlider(L["X Offset (Group)"], pages.target, -500, 500, 117, 1, function(value)
         ZielVersatz(1, value)
     end)
     targetXSlider:SetPoint("TOPLEFT", targetAnchorDropdown, 0, -45)
 
-    targetYSlider = Cell.CreateSlider(L["Y Offset"], pages.target, -500, 500, 117, 1, function(value)
+    targetYSlider = Cell.CreateSlider(L["Y Offset (Group)"], pages.target, -500, 500, 117, 1, function(value)
         ZielVersatz(2, value)
     end)
     targetYSlider:SetPoint("TOPLEFT", targetXSlider, 0, -45)
@@ -2878,15 +2880,18 @@ local function CreateLayoutSetupPane()
         UpdateTargetPreview()
     end
 
+    -- Das Kaestchen steht bei den uebrigen Kaestchen in der linken Spalte --
+    -- dort ist Platz fuer die Beschriftung. Seite und Versatz stehen in der
+    -- dritten Spalte beisammen.
     memberTargetsCB = Cell.CreateCheckButton(pages.target, L["Member Targets"], function(checked)
         selectedLayoutTable["target"]["memberTargets"] = checked
         MitgliedGeaendert()
     end, L["Member Targets"], L["Shows beside every group member what that member is targeting"],
     L["Size and indicators are the ones of the target frame above"])
-    memberTargetsCB:SetPoint("TOPLEFT", 300, -27)
+    memberTargetsCB:SetPoint("TOPLEFT", 5, -95)
 
     memberSideDropdown = Cell.CreateDropdown(pages.target, 117)
-    memberSideDropdown:SetPoint("TOPLEFT", memberTargetsCB, "BOTTOMLEFT", 0, -30)
+    memberSideDropdown:SetPoint("TOPLEFT", 300, -50)
     local function MitgliedSeite(wert)
         return {
             ["text"] = L[wert],
@@ -2908,12 +2913,12 @@ local function CreateLayoutSetupPane()
         MitgliedGeaendert()
     end
 
-    memberXSlider = Cell.CreateSlider(L["X Offset"], pages.target, -500, 500, 117, 1, function(value)
+    memberXSlider = Cell.CreateSlider(L["X Offset (Member)"], pages.target, -500, 500, 117, 1, function(value)
         MitgliedVersatz(1, value)
     end)
     memberXSlider:SetPoint("TOPLEFT", memberSideDropdown, 0, -45)
 
-    memberYSlider = Cell.CreateSlider(L["Y Offset"], pages.target, -500, 500, 117, 1, function(value)
+    memberYSlider = Cell.CreateSlider(L["Y Offset (Member)"], pages.target, -500, 500, 117, 1, function(value)
         MitgliedVersatz(2, value)
     end)
     memberYSlider:SetPoint("TOPLEFT", memberXSlider, 0, -45)

@@ -902,3 +902,21 @@ Drei Berichtigungen an den Ziel-Rahmen der Gruppenmitglieder.
 - Die Schalter für die Ziele der Mitglieder erneuern die Vorschau jetzt
   ebenfalls: die kleinen Rahmen gehören zum Gruppenblock, an dessen Außenkante
   der große hängt.
+
+## f1.29.5
+
+**Die Zielseite im Layout-Reiter war nicht mehr eindeutig.** Seit f1.29.0
+standen dort zwei Paare identisch beschrifteter Regler — „X Versatz" und
+„Y Versatz" einmal für den großen Zielrahmen und einmal für die
+Mitglieder-Rahmen. Wer am falschen zog, sah nichts passieren.
+
+- **Die Regler nennen jetzt ihren Bezugspunkt:** „X/Y Versatz (Gruppe)" für
+  den großen Rahmen, „X/Y Versatz (Mitglied)" für die kleinen.
+- **Das Kästchen „Ziele der Mitglieder" steht bei den übrigen Kästchen** in
+  der linken Spalte, wo seine Beschriftung Platz hat; vorher stand es ganz
+  rechts und lief in den Rand. Seite und Versatz der Mitglieder bleiben in
+  der dritten Spalte beisammen.
+- **Die Beschriftung „Seite am Mitglied" überdeckte das Kästchen** darüber —
+  die Auswahl hat jetzt Abstand und beginnt unterhalb der Seitenknöpfe.
+- **Die Seitenknöpfe (Haupt … Ziel) schnitten den Titel „Layout Setup" ab.**
+  Sie sind jetzt schmaler, der Titel bleibt lesbar.

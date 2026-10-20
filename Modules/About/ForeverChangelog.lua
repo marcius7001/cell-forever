@@ -7,6 +7,13 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.29.5</h1>
+        <p>Die Zielseite im Layout-Reiter war nicht mehr eindeutig. Seit f1.29.0 standen dort zwei Paare identisch beschrifteter Regler — „X Versatz" und „Y Versatz" einmal für den großen Zielrahmen und einmal für die Mitglieder-Rahmen. Wer am falschen zog, sah nichts passieren.</p>
+        <p>• Die Regler nennen jetzt ihren Bezugspunkt: „X/Y Versatz (Gruppe)" für den großen Rahmen, „X/Y Versatz (Mitglied)" für die kleinen.</p>
+        <p>• Das Kästchen „Ziele der Mitglieder" steht bei den übrigen Kästchen in der linken Spalte, wo seine Beschriftung Platz hat; vorher stand es ganz rechts und lief in den Rand. Seite und Versatz der Mitglieder bleiben in der dritten Spalte beisammen.</p>
+        <p>• Die Beschriftung „Seite am Mitglied" überdeckte das Kästchen darüber — die Auswahl hat jetzt Abstand und beginnt unterhalb der Seitenknöpfe.</p>
+        <p>• Die Seitenknöpfe (Haupt … Ziel) schnitten den Titel „Layout Setup" ab. Sie sind jetzt schmaler, der Titel bleibt lesbar.</p>
+        <br/>
         <h1>f1.29.4</h1>
         <p>• Die Layout-Vorschau des Zielrahmens lag nicht mehr auf dem Rahmen. Sie führte die Positionsrechnung aus TargetFrame.lua ein zweites Mal — und seit f1.29.2 misst der echte Rahmen den Gruppenblock, während die Vorschau weiter mit der Größe eines Knopfes rechnete. Beim Ziehen am X-Versatz erschien deshalb ein verschobener, zu großer Kasten.</p>
         <p>• Bearbeitest du das gerade benutzte Layout, zeichnet die Vorschau jetzt einfach den echten Rahmen nach (SetAllPoints). Sie kann damit gar nicht mehr danebenliegen — auch nicht, wenn sich an der Rechnung noch einmal etwas ändert.</p>
