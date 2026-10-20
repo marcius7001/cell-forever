@@ -938,3 +938,18 @@ die zweite Spalte, und die dritte lief in den Rand.
 - Die Beschriftung des Kästchens heißt jetzt **„Gleiche Größe wie
   Hauptrahmen"**. Die alte reichte 43 Zeichen weit und überdeckte die
   Nachbarspalte.
+
+## f1.29.7
+
+**Die Zielseite steht jetzt in einem festen Raster.** Nach dem Verbreitern
+überdeckte sich zwar nichts mehr, aber die drei Spalten begannen auf drei
+verschiedenen Höhen und die Zeilen hatten unterschiedliche Abstände.
+
+- Spalten bei **5 / 200 / 355**, Zeilen bei **-110 / -165 / -220** — in allen
+  drei Spalten gleich. Nebeneinander stehen damit: Breite · Verankerung an
+  der Gruppe · Seite am Mitglied, darunter Höhe · X Versatz (Gruppe) ·
+  X Versatz (Mitglied), darunter Power Größe · Y Versatz (Gruppe) ·
+  Y Versatz (Mitglied).
+- Die beiden Kästchen oben (**Zielrahmen anzeigen** und **Ziele der
+  Mitglieder**) stehen auf derselben Höhe.
+- Der Zeilenabstand ist überall 55 statt teils 45, teils 55.

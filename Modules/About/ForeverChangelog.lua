@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.29.7</h1>
+        <p>Die Zielseite steht jetzt in einem festen Raster. Nach dem Verbreitern überdeckte sich zwar nichts mehr, aber die drei Spalten begannen auf drei verschiedenen Höhen und die Zeilen hatten unterschiedliche Abstände.</p>
+        <p>• Spalten bei 5 / 200 / 355, Zeilen bei -110 / -165 / -220 — in allen drei Spalten gleich. Nebeneinander stehen damit: Breite · Verankerung an der Gruppe · Seite am Mitglied, darunter Höhe · X Versatz (Gruppe) · X Versatz (Mitglied), darunter Power Größe · Y Versatz (Gruppe) · Y Versatz (Mitglied).</p>
+        <p>• Die beiden Kästchen oben (Zielrahmen anzeigen und Ziele der Mitglieder) stehen auf derselben Höhe.</p>
+        <p>• Der Zeilenabstand ist überall 55 statt teils 45, teils 55.</p>
+        <br/>
         <h1>f1.29.6</h1>
         <p>Das Optionsfenster ist breiter, die Zielseite hat jetzt drei saubere Spalten. Mit 432 Bildpunkten war die Fläche randvoll: die lange Beschriftung „Benutze die gleiche Größe wie im Hauptprofil" reichte bis in die zweite Spalte, und die dritte lief in den Rand.</p>
         <p>• Fenster 432 &gt; 500 Bildpunkte breit. Die Flächen des Layout-Reiters wachsen mit (Layout, Gruppenfilter, Leisten Ausrichtung, Verschiedenes von 205 auf 239; Layout Setup von 422 auf 490).</p>

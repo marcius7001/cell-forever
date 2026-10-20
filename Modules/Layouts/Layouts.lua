@@ -2827,11 +2827,11 @@ local function CreateLayoutSetupPane()
 
     -- Verankerung: der Rahmen haengt immer an der Ecke, aus der die
     -- Gruppenknoepfe wachsen; waehlbar ist die Seite und der Versatz.
+    -- Festes Raster der Zielseite: drei Spalten bei 5 / 200 / 355, drei
+    -- Zeilen bei -110 / -165 / -220. Die Regler der linken Spalte werden in
+    -- der Knopfgruppe unten auf dieselbe erste Zeile gesetzt.
     targetAnchorDropdown = Cell.CreateDropdown(pages.target, 117)
-    -- Weiter rechts als auf den uebrigen Seiten: links steht das lange
-    -- Kaestchen "Gleiche Groesse wie Hauptrahmen", rechts folgt noch eine
-    -- dritte Spalte fuer die Ziele der Mitglieder.
-    targetAnchorDropdown:SetPoint("TOPLEFT", widthSlider, "TOPRIGHT", 78, 0)
+    targetAnchorDropdown:SetPoint("TOPLEFT", 200, -110)
     local function ZielSeite(wert)
         return {
             ["text"] = L[wert],
@@ -2864,12 +2864,12 @@ local function CreateLayoutSetupPane()
     targetXSlider = Cell.CreateSlider(L["X Offset (Group)"], pages.target, -500, 500, 117, 1, function(value)
         ZielVersatz(1, value)
     end)
-    targetXSlider:SetPoint("TOPLEFT", targetAnchorDropdown, 0, -45)
+    targetXSlider:SetPoint("TOPLEFT", targetAnchorDropdown, 0, -55)
 
     targetYSlider = Cell.CreateSlider(L["Y Offset (Group)"], pages.target, -500, 500, 117, 1, function(value)
         ZielVersatz(2, value)
     end)
-    targetYSlider:SetPoint("TOPLEFT", targetXSlider, 0, -45)
+    targetYSlider:SetPoint("TOPLEFT", targetXSlider, 0, -55)
 
     -- Dritte Spalte: derselbe Rahmen noch einmal neben jedem Gruppenmitglied,
     -- auf dessen Ziel. Groesse und Indikatoren teilt er sich mit dem grossen
@@ -2893,7 +2893,7 @@ local function CreateLayoutSetupPane()
     memberTargetsCB:SetPoint("TOPLEFT", 355, -27)
 
     memberSideDropdown = Cell.CreateDropdown(pages.target, 117)
-    memberSideDropdown:SetPoint("TOPLEFT", memberTargetsCB, "BOTTOMLEFT", 0, -36)
+    memberSideDropdown:SetPoint("TOPLEFT", 355, -110)
     local function MitgliedSeite(wert)
         return {
             ["text"] = L[wert],
@@ -2918,12 +2918,12 @@ local function CreateLayoutSetupPane()
     memberXSlider = Cell.CreateSlider(L["X Offset (Member)"], pages.target, -500, 500, 117, 1, function(value)
         MitgliedVersatz(1, value)
     end)
-    memberXSlider:SetPoint("TOPLEFT", memberSideDropdown, 0, -45)
+    memberXSlider:SetPoint("TOPLEFT", memberSideDropdown, 0, -55)
 
     memberYSlider = Cell.CreateSlider(L["Y Offset (Member)"], pages.target, -500, 500, 117, 1, function(value)
         MitgliedVersatz(2, value)
     end)
-    memberYSlider:SetPoint("TOPLEFT", memberXSlider, 0, -45)
+    memberYSlider:SetPoint("TOPLEFT", memberXSlider, 0, -55)
 
 
     -- spotlight orientation
@@ -3017,6 +3017,13 @@ local function CreateLayoutSetupPane()
             orientationDropdown:Hide()
         else
             orientationDropdown:Show()
+        end
+
+        -- Zielrahmen: alle drei Spalten beginnen in derselben Zeile, damit
+        -- Breite/Verankerung/Seite nebeneinander stehen.
+        if tab == "target" then
+            widthSlider:ClearAllPoints()
+            widthSlider:SetPoint("TOPLEFT", 5, -110)
         end
 
         -- Zielrahmen: einzelner Knopf, also keine Anordnung und keine Abstaende
