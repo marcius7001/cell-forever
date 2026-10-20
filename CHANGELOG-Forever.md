@@ -839,3 +839,29 @@ Technisch:
   werden von `F.IterateAllUnitButtons` und `F.IterateSharedUnitButtons`
   mitgenommen. Damit erreichen sie künftig auch alle späteren Änderungen an
   Aussehen, Textur und Schrift.
+
+## f1.29.2
+
+Drei Berichtigungen an den Ziel-Rahmen der Gruppenmitglieder.
+
+- **Zuordnung konnte danebengehen.** An den kleinen Rahmen standen zwei
+  konkurrierende Angaben, welche Einheit gemeint ist: `useparent-unit`
+  zusammen mit `unitsuffix` **und** das Attribut `unit`. Welche davon
+  `RegisterUnitWatch` und der Klick gewinnen lassen, ist nicht festgelegt —
+  dadurch konnte ein Rahmen das Mitglied statt dessen Ziel zeigen. Jetzt gibt
+  es nur noch eine Quelle: das Attribut `unit` (`"raid3target"`), genau wie
+  beim großen Zielrahmen, wo es seit jeher funktioniert. Wechselt ein Mitglied
+  im Kampf seine Einheit, wird die Zuordnung danach nachgezogen.
+- **Größenänderungen schlugen nicht auf Rahmen und Rundung durch.** Ändert man
+  die Größe des Zielrahmens, bekamen die kleinen zwar die neue Größe, aber
+  Rand, Rundung und Schatten blieben auf dem alten Maß. Beides wird jetzt bei
+  jeder Einrichtung neu berechnet.
+- **Der große Zielrahmen lag auf der ersten Reihe.** `CellMainFrame` ist nur so
+  groß wie ein einzelner Knopf, und der Versatz wurde aus `main.size`
+  gerechnet — deshalb landete der Rahmen immer neben dem **ersten**
+  Gruppenknopf, bei eingeschalteten Mitglieder-Zielen also genau auf dessen
+  Ziel. Jetzt wird die wirkliche Ausdehnung des Blocks aus den sichtbaren
+  Knöpfen gemessen (die Mitglieder-Rahmen zählen mit, der große selbst nicht),
+  und er hängt an deren Außenkante. Lässt sich nicht messen — zu früh, nichts
+  sichtbar —, bleibt es beim bisherigen Verhalten. Neu gemessen wird nach
+  Layout-Änderungen, nach Gruppenänderungen und nach dem Kampf.

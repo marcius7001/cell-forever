@@ -148,8 +148,33 @@ local LUECKE = 4 -- Grundabstand zur Gruppe
 
 -- Versatz der linken oberen Ecke des Zielrahmens zur linken oberen Ecke des
 -- Hauptrahmens, in Bildpunkten und ohne den eingestellten Versatz.
+-- Die wirkliche Ausdehnung des Gruppenblocks in Bildpunkten. CellMainFrame ist
+-- nur so gross wie ein einzelner Knopf -- die Knoepfe haengen daran und wachsen
+-- darueber hinaus --, deshalb wird gemessen, was gerade steht. Klappt das nicht
+-- (zu frueh, nichts sichtbar), bleibt es bei der Knopfgroesse.
+local function BlockMasse()
+    local haupt = Cell.frames.mainFrame
+    local hl, ht = haupt:GetLeft(), haupt:GetTop()
+    if not (hl and ht) then return nil end
+
+    local skala = CellParent:GetEffectiveScale()
+    local breite, hoehe = 0, 0
+    F.IterateAllUnitButtons(function(b)
+        if b == Cell.unitButtons.target or not b:IsShown() then return end
+        local l, o = b:GetLeft(), b:GetTop()
+        if not (l and o) then return end
+        breite = math.max(breite, (l + b:GetWidth() - hl) * skala)
+        hoehe = math.max(hoehe, (ht - (o - b:GetHeight())) * skala)
+    end, true)
+
+    if breite <= 0 or hoehe <= 0 then return nil end
+    return breite, hoehe
+end
+
 Grundversatz = function(t)
     local mw, mh = unpack(Cell.vars.currentLayoutTable["main"]["size"])
+    local bw, bh = BlockMasse()
+    mw, mh = bw or mw, bh or mh
     local w, h = targetFrame.width or 0, targetFrame.height or 0
     local seite = t["attachTo"]
     if seite == "TOP" then
@@ -249,8 +274,10 @@ local function UpdateLayout(layout, which)
         end
     end
 
-    UpdatePosition()
+    -- erst die Mitglieder, dann messen: der grosse Rahmen soll ausserhalb
+    -- von allem liegen, was zur Gruppe gehoert
     MitgliederNachziehen()
+    UpdatePosition()
 end
 Cell.RegisterCallback("UpdateLayout", "TargetFrame_UpdateLayout", UpdateLayout)
 
@@ -274,12 +301,14 @@ Ziel. Groesse, Aussehen und Indikatoren kommen aus denselben Einstellungen wie
 der grosse Zielrahmen (istZielSatz) -- eigens einstellbar sind nur Ein/Aus,
 Seite und Versatz.
 
-Die Einheit loest der geschuetzte Code selbst auf: useparent-unit zusammen mit
-unitsuffix "target". So zeigt RegisterUnitWatch den Knopf auch im Kampf
-richtig an, wenn der Header den Mitgliedern neue Einheiten gibt. Cells
-Lua-Seite braucht die Einheit ausserdem als Attribut; das wird ausserhalb des
-Kampfes nachgezogen. Vorbild: ForeverUnitFrames/Units/PartyTargets.lua auf
-diesem Client.
+Die Einheit steht schlicht im Attribut "unit" ("raid3target"), genau wie beim
+grossen Zielrahmen. Daran haengen Anzeige, RegisterUnitWatch und der Klick
+gemeinsam -- es gibt keine zweite Quelle, die etwas anderes behaupten koennte.
+Der Weg ueber useparent-unit und unitsuffix waere im Kampf anpassungsfaehiger,
+laesst aber offen, welche Angabe gewinnt; beides zugleich gesetzt hat Rahmen
+das Mitglied statt dessen Ziel zeigen lassen. Wechselt ein Mitglied im Kampf
+seine Einheit, wird die Zuordnung nach dem Kampf nachgezogen
+(PLAYER_REGEN_ENABLED, GROUP_ROSTER_UPDATE).
 
 Einheiten der Art "raid3target" bekommen keine eigenen Ereignisse. Deshalb ein
 Takt: der Lebensbalken alle 0,25 s und nur fuer sichtbare Knoepfe, und ein
@@ -316,6 +345,10 @@ local function MitgliedEinrichten(gk, zk, t)
     -- NOTE: SetOrientation vor SetPowerSize
     B.SetOrientation(zk, layout["barOrientation"][1], layout["barOrientation"][2])
     B.SetPowerSize(zk, ps)
+    -- Nach einer Groessenaenderung muessen Rahmen, Rundung und Schatten neu
+    -- berechnet werden -- Rundung.lua haengt hinter B.UpdateBackdrop.
+    B.UpdateBackdrop(zk)
+    B.UpdatePixelPerfect(zk, true)
 
     local seite = t["memberSide"] or "RIGHT"
     local vx = t["memberOffset"] and t["memberOffset"][1] or 0
@@ -362,8 +395,6 @@ MitgliederNachziehen = function()
             -- wie der grosse Zielrahmen: die Zuordnung guid/name -> unit der
             -- Gruppenknoepfe darf dieser Knopf nicht ueberschreiben
             zk.isSpotlight = true
-            zk:SetAttribute("useparent-unit", true)
-            zk:SetAttribute("unitsuffix", "target")
             mitglieder[gk] = zk
             tinsert(Cell.unitButtons.memberTarget, zk)
             B.ZielKnopfAnmelden(zk)
@@ -428,5 +459,8 @@ takt:SetScript("OnEvent", function(_, event, unit)
         end
     else
         MitgliederNachziehen()
+        -- Die Gruppe ist gewachsen oder geschrumpft: der grosse Rahmen haengt
+        -- an ihrer Aussenkante und muss deshalb neu gestellt werden.
+        UpdatePosition()
     end
 end)
