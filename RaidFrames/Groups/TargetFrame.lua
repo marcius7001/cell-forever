@@ -342,6 +342,7 @@ MitgliederNachziehen = function()
     if not t then return end
 
     local an = t["enabled"] and t["memberTargets"] and not Cell.vars.isHidden
+    local neue
 
     F.IterateAllUnitButtons(function(gk)
         local zk = mitglieder[gk]
@@ -364,7 +365,9 @@ MitgliederNachziehen = function()
             zk:SetAttribute("useparent-unit", true)
             zk:SetAttribute("unitsuffix", "target")
             mitglieder[gk] = zk
+            tinsert(Cell.unitButtons.memberTarget, zk)
             B.ZielKnopfAnmelden(zk)
+            neue = true
         end
 
         local einheit = ZielEinheit(gk.states.unit)
@@ -374,6 +377,27 @@ MitgliederNachziehen = function()
         MitgliedEinrichten(gk, zk, t)
         RegisterUnitWatch(zk)
     end, true)
+
+    -- Frisch angelegte Knoepfe haben die bisherigen Aussehen-Ereignisse nicht
+    -- mitbekommen. Einmal nachholen, und zwar von Hand statt ueber
+    -- Cell.Fire("UpdateAppearance"): dieser Weg laesst den Hintergrund aus,
+    -- und daran haengt alles, was man vermisst hat -- Rahmen, Rundung,
+    -- Schatten und Glanzkante setzt Rundung.lua hinter B.UpdateBackdrop und
+    -- B.SetTexture, und sein eigener Empfaenger springt nur bei
+    -- which == "rundung" oder "reset" an.
+    if neue then
+        local tex = F.GetBarTexture()
+        for _, zk in ipairs(Cell.unitButtons.memberTarget) do
+            B.SetTexture(zk, tex)
+            B.UpdateColor(zk)
+            B.UpdateShields(zk)
+            B.UpdateAnimation(zk)
+            B.UpdateHighlightColor(zk)
+            B.UpdateHighlightSize(zk)
+            B.UpdateBackdrop(zk)
+            B.UpdatePixelPerfect(zk, true)
+        end
+    end
 end
 
 local takt = CreateFrame("Frame")

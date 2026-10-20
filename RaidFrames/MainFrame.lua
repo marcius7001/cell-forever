@@ -20,6 +20,10 @@ Cell.unitButtons = {
     },
     ["arena"] = {},
     ["spotlight"] = {},
+    -- Forever: die kleinen Zielrahmen neben den Gruppenmitgliedern. Sie
+    -- muessen hier stehen, damit F.IterateAllUnitButtons sie findet -- sonst
+    -- erreicht sie weder Aussehen noch Schrift noch Textur.
+    ["memberTarget"] = {},
     ["quickAssist"] = {
         ["units"] = {},
     },

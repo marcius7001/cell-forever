@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.29.1</h1>
+        <p>• Die Mitglieder-Zielrahmen bekamen das Aussehen nicht. Sie standen da, zeigten aber keinen Hintergrund, keinen Rand, keine Rundung, keinen Schatten und keine Glanzkante — das eingestellte Layout schien an ihnen vorbeizugehen.</p>
+        <p>• Ursache: Cell verteilt das Aussehen über F.IterateAllUnitButtons, und frisch angelegte Knöpfe haben die bisherigen Ereignisse nie gesehen. Ein nachträgliches Cell.Fire("UpdateAppearance") reicht dafür nicht: ohne which lässt dieser Weg den Hintergrund aus, und genau daran hängt alles Vermisste — Rundung.lua setzt Rand, Rundung, Schatten und Glanzkante hinter B.UpdateBackdrop und B.SetTexture, und sein eigener Empfänger springt nur bei which == "rundung" oder "reset" an.</p>
+        <p>• Jetzt wird das Aussehen für jeden neu angelegten Rahmen von Hand nachgeholt — Textur, Farben, Schilde, Animation, Hervorhebung, Rahmen und bildpunktgenaue Größen.</p>
+        <p>• Die kleinen Rahmen stehen jetzt in Cell.unitButtons.memberTarget und werden von F.IterateAllUnitButtons und F.IterateSharedUnitButtons mitgenommen. Damit erreichen sie künftig auch alle späteren Änderungen an Aussehen, Textur und Schrift.</p>
+        <br/>
         <h1>f1.29.0</h1>
         <p>Ziele der Gruppenmitglieder. Der Zielrahmen kann jetzt zweimal auftreten: einmal groß für das eigene Ziel wie bisher, und zusätzlich einer neben jedem Gruppenmitglied, der zeigt, wen dieses Mitglied gerade im Ziel hat. Damit sieht man auf einen Blick, wer was angreift.</p>
         <p>• Es ist derselbe Knopf: Größe, Aussehen und die ganze Indikatorenliste kommen aus den Einstellungen des Zielrahmens. Eigens einstellbar sind nur Ein/Aus, die Seite am Mitglied (rechts, links, oben, unten) und ein Versatz — alles auf der Zielrahmen-Seite des Layout-Reiters.</p>

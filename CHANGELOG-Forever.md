@@ -818,3 +818,24 @@ Technisch:
 - Die Erkennung „gehört zum Zielsatz" hängt nicht mehr am Vergleich mit dem
   einen Zielrahmen, sondern an einem Merkmal — so bekommen alle diese Rahmen
   dieselbe Indikatorenliste und dieselben getrennten Farben und Schalter.
+
+## f1.29.1
+
+- **Die Mitglieder-Zielrahmen bekamen das Aussehen nicht.** Sie standen da,
+  zeigten aber keinen Hintergrund, keinen Rand, keine Rundung, keinen Schatten
+  und keine Glanzkante — das eingestellte Layout schien an ihnen
+  vorbeizugehen.
+  - Ursache: Cell verteilt das Aussehen über `F.IterateAllUnitButtons`, und
+    frisch angelegte Knöpfe haben die bisherigen Ereignisse nie gesehen. Ein
+    nachträgliches `Cell.Fire("UpdateAppearance")` reicht dafür nicht: ohne
+    `which` lässt dieser Weg **den Hintergrund aus**, und genau daran hängt
+    alles Vermisste — `Rundung.lua` setzt Rand, Rundung, Schatten und
+    Glanzkante hinter `B.UpdateBackdrop` und `B.SetTexture`, und sein eigener
+    Empfänger springt nur bei `which == "rundung"` oder `"reset"` an.
+  - Jetzt wird das Aussehen für jeden neu angelegten Rahmen von Hand
+    nachgeholt — Textur, Farben, Schilde, Animation, Hervorhebung, **Rahmen**
+    und bildpunktgenaue Größen.
+- Die kleinen Rahmen stehen jetzt in `Cell.unitButtons.memberTarget` und
+  werden von `F.IterateAllUnitButtons` und `F.IterateSharedUnitButtons`
+  mitgenommen. Damit erreichen sie künftig auch alle späteren Änderungen an
+  Aussehen, Textur und Schrift.

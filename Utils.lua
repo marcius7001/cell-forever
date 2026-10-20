@@ -1071,6 +1071,11 @@ function F.IterateAllUnitButtons(func, updateCurrentGroupOnly, updateQuickAssist
         if Cell.unitButtons.target then
             func(Cell.unitButtons.target)
         end
+
+        -- Forever: Zielrahmen der Gruppenmitglieder
+        for _, b in ipairs(Cell.unitButtons.memberTarget) do
+            func(b)
+        end
     end
 
     if Cell.isRetail and updateQuickAssists then
@@ -1094,6 +1099,11 @@ function F.IterateSharedUnitButtons(func)
     -- Forever: Zielrahmen
     if Cell.unitButtons.target then
         func(Cell.unitButtons.target)
+    end
+
+    -- Forever: Zielrahmen der Gruppenmitglieder
+    for _, b in ipairs(Cell.unitButtons.memberTarget) do
+        func(b)
     end
 end
 
