@@ -2827,11 +2827,12 @@ local function CreateLayoutSetupPane()
 
     -- Verankerung: der Rahmen haengt immer an der Ecke, aus der die
     -- Gruppenknoepfe wachsen; waehlbar ist die Seite und der Versatz.
-    -- Festes Raster der Zielseite: drei Spalten bei 5 / 200 / 355, drei
-    -- Zeilen bei -110 / -165 / -220. Die Regler der linken Spalte werden in
-    -- der Knopfgruppe unten auf dieselbe erste Zeile gesetzt.
+    -- Festes Raster der Zielseite: drei Spalten zu 117 bei 5 / 180 / 355,
+    -- also beidseitig 58 Abstand, und drei Zeilen bei -110 / -165 / -220.
+    -- Die Regler der linken Spalte werden in der Knopfgruppe unten auf
+    -- dieselbe erste Zeile gesetzt.
     targetAnchorDropdown = Cell.CreateDropdown(pages.target, 117)
-    targetAnchorDropdown:SetPoint("TOPLEFT", 200, -110)
+    targetAnchorDropdown:SetPoint("TOPLEFT", 180, -110)
     local function ZielSeite(wert)
         return {
             ["text"] = L[wert],

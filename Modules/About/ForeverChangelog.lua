@@ -7,6 +7,10 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.29.8</h1>
+        <p>• Die mittlere Spalte der Zielseite sitzt jetzt mittig. Die Abstaende waren 78 nach links und 38 nach rechts; bei drei Spalten zu 117 in einer 490 breiten Flaeche ergibt sich Gleichstand bei x = 180, also beidseitig 58.</p>
+        <p>• "Verankerung an der Gruppe" heisst jetzt "Seite an der Gruppe" -- als Gegenstueck zu "Seite am Mitglied" daneben. Die alte Beschriftung war so lang, dass sie in die rechte Spalte lief und dort mit deren Beschriftung verschmolz.</p>
+        <br/>
         <h1>f1.29.7</h1>
         <p>Die Zielseite steht jetzt in einem festen Raster. Nach dem Verbreitern überdeckte sich zwar nichts mehr, aber die drei Spalten begannen auf drei verschiedenen Höhen und die Zeilen hatten unterschiedliche Abstände.</p>
         <p>• Spalten bei 5 / 200 / 355, Zeilen bei -110 / -165 / -220 — in allen drei Spalten gleich. Nebeneinander stehen damit: Breite · Verankerung an der Gruppe · Seite am Mitglied, darunter Höhe · X Versatz (Gruppe) · X Versatz (Mitglied), darunter Power Größe · Y Versatz (Gruppe) · Y Versatz (Mitglied).</p>

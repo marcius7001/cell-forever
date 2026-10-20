@@ -953,3 +953,14 @@ verschiedenen Höhen und die Zeilen hatten unterschiedliche Abstände.
 - Die beiden Kästchen oben (**Zielrahmen anzeigen** und **Ziele der
   Mitglieder**) stehen auf derselben Höhe.
 - Der Zeilenabstand ist überall 55 statt teils 45, teils 55.
+
+## f1.29.8
+
+- **Die mittlere Spalte der Zielseite sitzt jetzt mittig.** Die Abstaende
+  waren 78 nach links und 38 nach rechts; bei drei Spalten zu 117 in einer
+  490 breiten Flaeche ergibt sich Gleichstand bei x = 180, also beidseitig
+  58.
+- **"Verankerung an der Gruppe" heisst jetzt "Seite an der Gruppe"** -- als
+  Gegenstueck zu "Seite am Mitglied" daneben. Die alte Beschriftung war so
+  lang, dass sie in die rechte Spalte lief und dort mit deren Beschriftung
+  verschmolz.
