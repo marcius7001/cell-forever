@@ -5,7 +5,7 @@ local P = Cell.pixelPerfectFuncs
 
 local lastShownTab
 
-local optionsFrame = Cell.CreateFrame("CellOptionsFrame", Cell.frames.mainFrame, 432, 401)
+local optionsFrame = Cell.CreateFrame("CellOptionsFrame", Cell.frames.mainFrame, 500, 401)
 Cell.frames.optionsFrame = optionsFrame
 PixelUtil.SetPoint(optionsFrame, "CENTER", CellParent, "CENTER", 1, -1)
 optionsFrame:SetFrameStrata("DIALOG")
@@ -30,7 +30,7 @@ end
 -------------------------------------------------
 -- Forever: Fensteraufbau mit Seitenleiste
 -------------------------------------------------
--- optionsFrame bleibt der Inhaltsbereich (432 breit), in den die Reiter wie
+-- optionsFrame bleibt der Inhaltsbereich (500 breit), in den die Reiter wie
 -- bisher ihre Bereiche legen. Links haengt die Seitenleiste mit den
 -- Reiterknoepfen, oben die Kopfzeile, dahinter eine gemeinsame Huelle mit
 -- runden Ecken und Schatten (Grafiken aus Media/Rund).
@@ -411,7 +411,7 @@ local function AnsichtBauen()
     ansicht = CreateFrame("Frame", nil, optionsFrame)
     ansicht:SetPoint("TOPLEFT", -P.Scale(800), 0)
     ansicht:SetPoint("BOTTOMLEFT", -P.Scale(800), 0)
-    ansicht:SetWidth(P.Scale(800 + 432 + 1200))
+    ansicht:SetWidth(P.Scale(800 + 500 + 1200))
     ansicht:SetFrameLevel(optionsFrame:GetFrameLevel() + 1)
 
     for _, name in pairs(REITER) do

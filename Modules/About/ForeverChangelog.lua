@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.29.6</h1>
+        <p>Das Optionsfenster ist breiter, die Zielseite hat jetzt drei saubere Spalten. Mit 432 Bildpunkten war die Fläche randvoll: die lange Beschriftung „Benutze die gleiche Größe wie im Hauptprofil" reichte bis in die zweite Spalte, und die dritte lief in den Rand.</p>
+        <p>• Fenster 432 &gt; 500 Bildpunkte breit. Die Flächen des Layout-Reiters wachsen mit (Layout, Gruppenfilter, Leisten Ausrichtung, Verschiedenes von 205 auf 239; Layout Setup von 422 auf 490).</p>
+        <p>• Die Zielseite steht jetzt in drei Spalten bei 5 / 200 / 355: links Ein/Aus und Größe, in der Mitte Verankerung und Versatz des großen Rahmens, rechts der ganze Block für die Ziele der Mitglieder — Kästchen, Seite und Versatz beisammen.</p>
+        <p>• Die Beschriftung des Kästchens heißt jetzt „Gleiche Größe wie Hauptrahmen". Die alte reichte 43 Zeichen weit und überdeckte die Nachbarspalte.</p>
+        <br/>
         <h1>f1.29.5</h1>
         <p>Die Zielseite im Layout-Reiter war nicht mehr eindeutig. Seit f1.29.0 standen dort zwei Paare identisch beschrifteter Regler — „X Versatz" und „Y Versatz" einmal für den großen Zielrahmen und einmal für die Mitglieder-Rahmen. Wer am falschen zog, sah nichts passieren.</p>
         <p>• Die Regler nennen jetzt ihren Bezugspunkt: „X/Y Versatz (Gruppe)" für den großen Rahmen, „X/Y Versatz (Mitglied)" für die kleinen.</p>

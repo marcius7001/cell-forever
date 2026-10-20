@@ -1539,7 +1539,7 @@ local function IsValidLayoutName(name)
 end
 
 local function CreateLayoutPane()
-    local layoutPane = Cell.CreateTitledPane(layoutsTab, L["Layout"], 205, 80)
+    local layoutPane = Cell.CreateTitledPane(layoutsTab, L["Layout"], 239, 80)
     layoutPane:SetPoint("TOPLEFT", 5, -5)
 
     -- enabledLayoutText = layoutPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET_TITLE")
@@ -2103,8 +2103,8 @@ end
 
 local groupButtons = {}
 local function CreateGroupFilterPane()
-    local groupFilterPane = Cell.CreateTitledPane(layoutsTab, L["Group Filters"], 205, 80)
-    groupFilterPane:SetPoint("TOPLEFT", 222, -5)
+    local groupFilterPane = Cell.CreateTitledPane(layoutsTab, L["Group Filters"], 239, 80)
+    groupFilterPane:SetPoint("TOPLEFT", 256, -5)
 
     for i = 1, 8 do
         groupButtons[i] = Cell.CreateButton(groupFilterPane, i, "accent-hover", {20, 20})
@@ -2411,7 +2411,7 @@ local function CreateRoleOrderWidget(parent)
 end
 
 local function CreateLayoutSetupPane()
-    local layoutSetupPane = Cell.CreateTitledPane(layoutsTab, L["Layout Setup"], 422, 290)
+    local layoutSetupPane = Cell.CreateTitledPane(layoutsTab, L["Layout Setup"], 490, 290)
     layoutSetupPane:SetPoint("TOPLEFT", 5, -110)
 
     -- buttons
@@ -2828,7 +2828,10 @@ local function CreateLayoutSetupPane()
     -- Verankerung: der Rahmen haengt immer an der Ecke, aus der die
     -- Gruppenknoepfe wachsen; waehlbar ist die Seite und der Versatz.
     targetAnchorDropdown = Cell.CreateDropdown(pages.target, 117)
-    targetAnchorDropdown:SetPoint("TOPLEFT", widthSlider, "TOPRIGHT", 30, 0)
+    -- Weiter rechts als auf den uebrigen Seiten: links steht das lange
+    -- Kaestchen "Gleiche Groesse wie Hauptrahmen", rechts folgt noch eine
+    -- dritte Spalte fuer die Ziele der Mitglieder.
+    targetAnchorDropdown:SetPoint("TOPLEFT", widthSlider, "TOPRIGHT", 78, 0)
     local function ZielSeite(wert)
         return {
             ["text"] = L[wert],
@@ -2880,18 +2883,17 @@ local function CreateLayoutSetupPane()
         UpdateTargetPreview()
     end
 
-    -- Das Kaestchen steht bei den uebrigen Kaestchen in der linken Spalte --
-    -- dort ist Platz fuer die Beschriftung. Seite und Versatz stehen in der
-    -- dritten Spalte beisammen.
+    -- Dritte Spalte: Kaestchen, Seite und Versatz der Mitglieder-Rahmen
+    -- stehen beisammen. Sie beginnt unterhalb der Seitenknoepfe.
     memberTargetsCB = Cell.CreateCheckButton(pages.target, L["Member Targets"], function(checked)
         selectedLayoutTable["target"]["memberTargets"] = checked
         MitgliedGeaendert()
     end, L["Member Targets"], L["Shows beside every group member what that member is targeting"],
     L["Size and indicators are the ones of the target frame above"])
-    memberTargetsCB:SetPoint("TOPLEFT", 5, -95)
+    memberTargetsCB:SetPoint("TOPLEFT", 355, -27)
 
     memberSideDropdown = Cell.CreateDropdown(pages.target, 117)
-    memberSideDropdown:SetPoint("TOPLEFT", 300, -50)
+    memberSideDropdown:SetPoint("TOPLEFT", memberTargetsCB, "BOTTOMLEFT", 0, -36)
     local function MitgliedSeite(wert)
         return {
             ["text"] = L[wert],
@@ -3055,7 +3057,7 @@ end
 local barOrientationDropdown, rotateTexCB
 
 local function CreateBarOrientationPane()
-    local barOrientationPane = Cell.CreateTitledPane(layoutsTab, L["Bar Orientation"], 205, 80)
+    local barOrientationPane = Cell.CreateTitledPane(layoutsTab, L["Bar Orientation"], 239, 80)
     barOrientationPane:SetPoint("TOPLEFT", 5, -445)
 
     local function SetOrientation(orientation)
@@ -3115,8 +3117,8 @@ end
 -- misc
 -------------------------------------------------
 local function CreateMiscPane()
-    local miscPane = Cell.CreateTitledPane(layoutsTab, L["Misc"], 205, 80)
-    miscPane:SetPoint("TOPLEFT", 222, -445)
+    local miscPane = Cell.CreateTitledPane(layoutsTab, L["Misc"], 239, 80)
+    miscPane:SetPoint("TOPLEFT", 256, -445)
 
     local powerFilterBtn = Cell.CreateButton(miscPane, L["Power Bar Filters"], "accent-hover", {195, 20})
     Cell.frames.layoutsTab.powerFilterBtn = powerFilterBtn

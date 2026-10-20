@@ -920,3 +920,21 @@ Mitglieder-Rahmen. Wer am falschen zog, sah nichts passieren.
   die Auswahl hat jetzt Abstand und beginnt unterhalb der Seitenknöpfe.
 - **Die Seitenknöpfe (Haupt … Ziel) schnitten den Titel „Layout Setup" ab.**
   Sie sind jetzt schmaler, der Titel bleibt lesbar.
+
+## f1.29.6
+
+**Das Optionsfenster ist breiter, die Zielseite hat jetzt drei saubere
+Spalten.** Mit 432 Bildpunkten war die Fläche randvoll: die lange
+Beschriftung „Benutze die gleiche Größe wie im Hauptprofil" reichte bis in
+die zweite Spalte, und die dritte lief in den Rand.
+
+- Fenster **432 → 500** Bildpunkte breit. Die Flächen des Layout-Reiters
+  wachsen mit (Layout, Gruppenfilter, Leisten Ausrichtung, Verschiedenes von
+  205 auf 239; Layout Setup von 422 auf 490).
+- Die Zielseite steht jetzt in drei Spalten bei 5 / 200 / 355: links Ein/Aus
+  und Größe, in der Mitte Verankerung und Versatz des großen Rahmens, rechts
+  der ganze Block für die Ziele der Mitglieder — Kästchen, Seite und Versatz
+  beisammen.
+- Die Beschriftung des Kästchens heißt jetzt **„Gleiche Größe wie
+  Hauptrahmen"**. Die alte reichte 43 Zeichen weit und überdeckte die
+  Nachbarspalte.
