@@ -3223,12 +3223,56 @@ local function Gesinnung(unit)
         if r == 4 then return "NEUTRAL" end
         return "FRIENDLY"
     end
-    -- Nicht lesbar: dann wenigstens das fragen, was sich pruefen laesst.
-    -- Was man angreifen kann, ist jedenfalls nicht freundlich -- gruen waere
-    -- hier die schlechteste Annahme.
-    local a = UnitCanAttack("player", unit)
-    if F.IsValueNonSecret(a) and a == true then return "HOSTILE" end
-    return "FRIENDLY"
+    -- Nicht lesbar (in Instanzen die Regel): dann grob ueber Freund/Feind.
+    -- So macht es ForeverUnitFrames (Elements/Health.lua) -- und zwar
+    -- andersherum als Cell bisher: nicht nachweislich befreundet heisst
+    -- FEINDLICH. Gruen ist die schlechteste Annahme, denn genau als gruen
+    -- und freundlich erschienen Elitegegner in Instanzen.
+    -- Nur eine Quelle, wie in der Vorlage. Eine zweite (UnitCanAttack) haette
+    -- wieder eine Stelle geschaffen, an der ein einzelner unklarer Wert alles
+    -- auf freundlich kippt -- genau das war der Fehler.
+    local ok, freund = pcall(UnitIsFriend, "player", unit)
+    if ok and F.IsValueNonSecret(freund) and freund then return "FRIENDLY" end
+    return "HOSTILE"
+end
+
+-- Die Farbe zur Gesinnung -- dieselben Werte, die der NSC-Zweig unten setzt.
+local function GesinnungsFarbe(unit)
+    local g = Gesinnung(unit)
+    if g == "HOSTILE" then return 0.85, 0.2, 0.2 end
+    if g == "NEUTRAL" then return 0.9, 0.8, 0.2 end
+    return 0, 1, 0.2
+end
+
+-- Klassenfarbe, auch wenn die Klassenmarke geheim ist.
+--
+-- RAID_CLASS_COLORS laesst sich mit einer geheimen Marke nicht ansprechen --
+-- F.GetClassColor gibt dann WEISS zurueck, und genau so sahen Spieler nach
+-- einer Instanz aus. C_ClassColor.GetClassColor nimmt die Marke dagegen so,
+-- wie sie ist. Die Farbe kann danach selbst geheim sein; gerechnet wird mit
+-- ihr nicht, sie geht nur an die Widgets (so auch in ForeverUnitFrames,
+-- Elements/Health.lua).
+--
+-- Rueckgabe: r, g, b, geheim
+local function KlassenFarbe(unit)
+    local _, marke = UnitClass(unit)
+    if type(marke) == "nil" then return nil end
+
+    if F.IsValueNonSecret(marke) then
+        if type(marke) == "string" and marke ~= "" and RAID_CLASS_COLORS[marke] then
+            local r, g, b = F.GetClassColor(marke)
+            return r, g, b, false
+        end
+        return nil
+    end
+
+    if C_ClassColor and C_ClassColor.GetClassColor then
+        local ok, c = pcall(C_ClassColor.GetClassColor, marke)
+        if ok and c then
+            return c.r, c.g, c.b, not F.IsValueNonSecret(c.r)
+        end
+    end
+    return nil
 end
 
 UnitButton_UpdateNameTextColor = function(self)
@@ -3370,8 +3414,23 @@ UnitButton_UpdateHealthColor = function(self)
             -- letzter Stelle der Argumentliste, kuerzt Lua ihn auf den ersten
             -- Wert -- dann landete gErmittelt (ein Bool) in g, und
             -- GetHealthBarColor warf beim Rechnen mit g. Deshalb erst auffangen.
-            local klasseR, klasseG, klasseB = F.GetClassColor(self.states.class)
-            barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, klasseR, klasseG, klasseB, gErmittelt)
+            local klasseR, klasseG, klasseB, farbeGeheim = KlassenFarbe(unit)
+            if klasseR == nil then
+                -- Gar keine Klassenfarbe zu bekommen: lieber die Gesinnung
+                -- als weiss.
+                klasseR, klasseG, klasseB = GesinnungsFarbe(unit)
+            end
+            if farbeGeheim then
+                -- Cells Farbrechnung multipliziert (Schwellen, dunkle
+                -- Varianten); mit geheimen Anteilen geht das nicht. Die Farbe
+                -- wird deshalb unveraendert durchgereicht -- Schwellenmodi
+                -- entfallen fuer diese Einheit.
+                barR, barG, barB = klasseR, klasseG, klasseB
+                lossR, lossG, lossB = klasseR, klasseG, klasseB
+                lossA = lossA * 0.3
+            else
+                barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, klasseR, klasseG, klasseB, gErmittelt)
+            end
         end
     elseif F.IsPet(self.states.guid, self.states.unit) then -- pet
         barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0.5, 0.5, 1, gErmittelt)

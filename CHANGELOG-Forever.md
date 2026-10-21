@@ -1059,3 +1059,25 @@ geheim, die draussen lesbar sind -- und danach **bestehen bleiben**.
   Instanz mit geheimen Werten genuegte. Jetzt wird er bei
   `PLAYER_ENTERING_WORLD` und `ZONE_CHANGED_NEW_AREA` wieder freigegeben, es
   wird also nach jedem Zonenwechsel neu versucht.
+
+## f1.30.3
+
+Nach einem Blick in `ForeverUnitFrames` (`Elements/Health.lua`) -- dort
+stimmt beides, und zwar anders als bei mir.
+
+- **Der Rueckfall war genau verkehrt herum.** Ist `UnitReaction` nicht
+  lesbar, galt bisher *freundlich*. Deshalb erschienen Elitegegner in
+  Instanzen gruen. Die Vorlage macht es umgekehrt: nicht nachweislich
+  befreundet heisst **feindlich**, und `UnitIsFriend` ist der einzige Beleg
+  fuer das Gegenteil. Genau so jetzt auch hier -- bewusst **eine** Quelle,
+  denn eine zweite waere wieder eine Stelle, an der ein unklarer Wert alles
+  auf gruen kippt.
+- **Eine geheime Klassenmarke ist kein Verlust mehr.**
+  `RAID_CLASS_COLORS` laesst sich damit nicht ansprechen -- `F.GetClassColor`
+  gibt dann **weiss** zurueck, und so sahen Spieler nach einer Instanz aus.
+  `C_ClassColor.GetClassColor` nimmt die Marke dagegen so, wie sie ist. Ist
+  die zurueckgegebene Farbe selbst geheim, wird sie unveraendert an den
+  Balken durchgereicht statt damit zu rechnen; die Schwellenmodi entfallen
+  dann fuer diese eine Einheit.
+- **Gar keine Klassenfarbe heisst nicht mehr weiss**, sondern die Farbe der
+  Gesinnung.
