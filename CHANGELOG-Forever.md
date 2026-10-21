@@ -1115,3 +1115,26 @@ Geprueft mit einem Trockenlauf gegen den echten Quelltext: Reihenfolge der
 sechs Schritte, geheime Wahrheitswerte belegen nichts, ohne Klassenfarbe gilt
 die Gesinnung statt weiss, und alle 16 Kombinationen der Weichen liefern eine
 Farbe -- kein Zweig faellt durch.
+
+## f1.31.1
+
+**Neuer Befehl `/cell ziel`** (auch `/cell target`) -- Messwerte zum
+Zielrahmen statt Mutmassungen.
+
+Er druckt in einem Durchlauf: welche Einheit der Zielrahmen-Knopf haelt und
+ob er sichtbar ist; was die Einheiten-API zu dieser Einheit herausgibt --
+Name, Stufe, Art, Familie, Einstufung, Boss, Reaktion, Freund, angreifbar,
+Spieler, Klasse, verbunden, markiert -- und bei jedem Wert, ob er **GEHEIM**
+ist, ob die **API fehlt** oder ob sie einen **FEHLER** wirft; die Farbe, die
+tatsaechlich am Balken steht; wie viele Indikatoren in der Zielliste und in
+der Gruppenliste eingeschaltet sind und welche; und fuer Namenstext, Stufe
+und Art, Einstufung und Faehigkeitenbalken, ob sie sichtbar und aktiv sind
+und welchen Text sie tragen.
+
+Jede einzelne Abfrage ist abgesichert: eine fehlende oder werfende API
+unterbricht die Ausgabe nicht, sondern wird als solche benannt. Geprueft mit
+einem Trockenlauf, der genau diese Faelle mischt.
+
+Damit ist nachpruefbar, was bisher behauptet war -- etwa ob Stufe und Art in
+einer Instanz wirklich geheim sind oder ob der Rahmen nur nicht
+aufgefrischt wurde.

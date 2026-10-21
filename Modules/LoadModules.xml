@@ -32,4 +32,6 @@
     <Script file="About\ForeverChangelog.lua"/>
     <Script file="About\Changelogs.lua"/>
     <Script file="About\CodeSnippets.lua"/>
+    <!-- Forever: Messwerte zum Zielrahmen, /cell ziel -->
+    <Script file="About\Zieldiagnose.lua"/>
 </Ui>

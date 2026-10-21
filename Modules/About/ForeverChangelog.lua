@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.31.1</h1>
+        <p>**Neuer Befehl /cell ziel** (auch /cell target) -- Messwerte zum Zielrahmen statt Mutmassungen.</p>
+        <p>Er druckt in einem Durchlauf: welche Einheit der Zielrahmen-Knopf haelt und ob er sichtbar ist; was die Einheiten-API zu dieser Einheit herausgibt -- Name, Stufe, Art, Familie, Einstufung, Boss, Reaktion, Freund, angreifbar, Spieler, Klasse, verbunden, markiert -- und bei jedem Wert, ob er GEHEIM ist, ob die API fehlt oder ob sie einen FEHLER wirft; die Farbe, die tatsaechlich am Balken steht; wie viele Indikatoren in der Zielliste und in der Gruppenliste eingeschaltet sind und welche; und fuer Namenstext, Stufe und Art, Einstufung und Faehigkeitenbalken, ob sie sichtbar und aktiv sind und welchen Text sie tragen.</p>
+        <p>Jede einzelne Abfrage ist abgesichert: eine fehlende oder werfende API unterbricht die Ausgabe nicht, sondern wird als solche benannt. Geprueft mit einem Trockenlauf, der genau diese Faelle mischt.</p>
+        <p>Damit ist nachpruefbar, was bisher behauptet war -- etwa ob Stufe und Art in einer Instanz wirklich geheim sind oder ob der Rahmen nur nicht aufgefrischt wurde.</p>
+        <br/>
         <h1>f1.31.0</h1>
         <p>Die Farbgebung des Lebensbalkens ist neu aufgebaut. Nach mehreren Einzelkorrekturen war klar, dass das Flicken nicht mehr traegt: die Funktion hatte ueber 110 Zeilen und elf Verzweigungen, weil Farbe und Lebensanteil verschraenkt waren.</p>
         <p>Zum Vergleich: ForeverUnitFrames (Elements/Health.lua) braucht fuer dasselbe rund 40 Zeilen und einen SetStatusBarColor. Es rechnet nie mit Werten -- selbst der Verlauf laeuft ueber eine Farbkurve, die der Client auswertet, und die Balkenwerte sind rohe UnitHealth/UnitHealthMax ohne Prozentrechnung. Genau daran ist das hier jetzt angelehnt.</p>

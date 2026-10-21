@@ -1,0 +1,146 @@
+local _, Cell = ...
+local F = Cell.funcs
+
+--[[
+Zieldiagnose (Forever) -- /cell ziel
+
+Druckt in einem Rutsch, was der Zielrahmen gerade sieht: welche Einheit er
+haelt, was die Einheiten-API dazu herausgibt und was davon geheim ist, welche
+Indikatoren in der Zielliste ueberhaupt eingeschaltet sind, und welche Farbe
+am Balken steht.
+
+Gedacht zum Messen statt Mutmassen: jede Abfrage ist einzeln abgesichert,
+die Ausgabe nennt immer die Quelle.
+]]
+
+local function Geheim(wert)
+    return not F.IsValueNonSecret(wert)
+end
+
+-- "wert" | "GEHEIM" | "-" (nicht vorhanden) | "FEHLER"
+local function Wert(fn, ...)
+    if type(fn) ~= "function" then return "- (API fehlt)" end
+    local ok, v = pcall(fn, ...)
+    if not ok then return "FEHLER" end
+    if v == nil then return "nil" end
+    if Geheim(v) then return "|cffff8800GEHEIM|r" end
+    return tostring(v)
+end
+
+local function Sagen(text)
+    print("|cff7fff7fCell|r " .. text)
+end
+
+local function Zeile(name, wert)
+    Sagen(("  %-22s %s"):format(name, wert))
+end
+
+local function ListeZaehlen(liste)
+    if type(liste) ~= "table" then return nil end
+    local an, gesamt, namen = 0, 0, {}
+    for _, t in pairs(liste) do
+        if type(t) == "table" and t["indicatorName"] then
+            gesamt = gesamt + 1
+            if t["enabled"] then
+                an = an + 1
+                namen[#namen + 1] = t["indicatorName"]
+            end
+        end
+    end
+    table.sort(namen)
+    return an, gesamt, namen
+end
+
+function Cell.Zieldiagnose()
+    Sagen("|cffffd700Zieldiagnose|r  " .. (Cell.version or "?"))
+
+    local knopf = Cell.unitButtons and Cell.unitButtons.target
+    if not knopf then
+        Sagen("Kein Zielrahmen-Knopf vorhanden.")
+        return
+    end
+
+    local unit = knopf.states and knopf.states.displayedUnit
+    Zeile("Einheit des Knopfes", tostring(unit))
+    Zeile("Knopf sichtbar", tostring(knopf:IsShown()))
+    Zeile("Attribut unit", tostring(knopf:GetAttribute("unit")))
+    Zeile("states.class", tostring(knopf.states and knopf.states.class))
+    Zeile("Indikatoren bereit", tostring(knopf._indicatorsReady))
+
+    if not unit or not UnitExists(unit) then
+        Sagen("Kein Ziel -- bitte etwas anvisieren und erneut aufrufen.")
+        return
+    end
+
+    Sagen("|cffffd700Einheiten-API|r (GEHEIM = vom Client verborgen)")
+    Zeile("UnitName", Wert(UnitName, unit))
+    Zeile("UnitLevel", Wert(UnitLevel, unit))
+    Zeile("UnitCreatureType", Wert(UnitCreatureType, unit))
+    Zeile("UnitCreatureFamily", Wert(UnitCreatureFamily, unit))
+    Zeile("UnitClassification", Wert(UnitClassification, unit))
+    Zeile("UnitIsBossMob", Wert(UnitIsBossMob, unit))
+    Zeile("UnitReaction", Wert(UnitReaction, unit, "player"))
+    Zeile("UnitIsFriend", Wert(UnitIsFriend, "player", unit))
+    Zeile("UnitCanAttack", Wert(UnitCanAttack, "player", unit))
+    Zeile("UnitIsPlayer", Wert(UnitIsPlayer, unit))
+    Zeile("UnitClassBase", Wert(UnitClassBase, unit))
+    Zeile("UnitIsConnected", Wert(UnitIsConnected, unit))
+    Zeile("UnitIsTapDenied", Wert(UnitIsTapDenied, unit))
+
+    -- UnitClass liefert zwei Werte; die Marke ist die zweite.
+    local ok, _, marke = pcall(UnitClass, unit)
+    Zeile("UnitClass (Marke)", ok and (marke == nil and "nil"
+        or (Geheim(marke) and "|cffff8800GEHEIM|r" or tostring(marke))) or "FEHLER")
+    if C_ClassColor and C_ClassColor.GetClassColor and marke ~= nil then
+        local ok2, farbe = pcall(C_ClassColor.GetClassColor, marke)
+        if ok2 and farbe then
+            Zeile("C_ClassColor -> r", Geheim(farbe.r) and "|cffff8800GEHEIM|r" or tostring(farbe.r))
+        else
+            Zeile("C_ClassColor", "FEHLER")
+        end
+    else
+        Zeile("C_ClassColor", "- (API fehlt oder keine Marke)")
+    end
+
+    Sagen("|cffffd700Was am Balken steht|r")
+    local balken = knopf.widgets and knopf.widgets.healthBar
+    if balken then
+        local ok3, r, g, b, a = pcall(balken.GetStatusBarColor, balken)
+        if ok3 then
+            Zeile("Balkenfarbe", ("%.2f / %.2f / %.2f  (Alpha %.2f)"):format(r or 0, g or 0, b or 0, a or 0))
+        else
+            Zeile("Balkenfarbe", "FEHLER")
+        end
+    end
+
+    Sagen("|cffffd700Indikatoren|r")
+    local layout = Cell.vars and Cell.vars.currentLayoutTable
+    local zAn, zGesamt, zNamen = ListeZaehlen(layout and layout["targetIndicators"])
+    local gAn, gGesamt = ListeZaehlen(layout and layout["indicators"])
+    if zAn then
+        Zeile("Zielliste", ("%d von %d an"):format(zAn, zGesamt))
+        Sagen("  " .. (#zNamen > 0 and table.concat(zNamen, ", ") or "(keiner)"))
+    else
+        Zeile("Zielliste", "fehlt -- Zielrahmen folgt der Gruppenliste")
+    end
+    if gAn then Zeile("Gruppenliste", ("%d von %d an"):format(gAn, gGesamt)) end
+
+    for _, name in ipairs({"nameText", "unitInfo", "classification", "castBar"}) do
+        local i = knopf.indicators and knopf.indicators[name]
+        if i then
+            local pruefe = Cell.iFuncs and Cell.iFuncs.IndikatorAktiv
+            local aktiv = pruefe and pruefe(knopf, name)
+            local txt = ("sichtbar=%s"):format(tostring(i:IsShown()))
+            if i.text and i.text.GetText then
+                local ok4, t = pcall(i.text.GetText, i.text)
+                if ok4 then txt = txt .. ("  Text=%q"):format(tostring(t)) end
+            end
+            if aktiv ~= nil then txt = txt .. "  aktiv=" .. tostring(aktiv) end
+            Zeile(name, txt)
+        else
+            Zeile(name, "nicht vorhanden")
+        end
+    end
+
+    Sagen("Ende der Diagnose.")
+end

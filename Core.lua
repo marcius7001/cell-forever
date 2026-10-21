@@ -1053,6 +1053,14 @@ function SlashCmdList.CELL(msg, editbox)
     if command == "options" or command == "opt" then
         F.ShowOptionsFrame()
 
+    -- Forever: Messwerte zum Zielrahmen statt Mutmassungen
+    elseif command == "ziel" or command == "target" then
+        if Cell.Zieldiagnose then
+            Cell.Zieldiagnose()
+        else
+            print("Cell: Zieldiagnose nicht geladen.")
+        end
+
     elseif command == "healers" then
         F.FirstRun()
 
