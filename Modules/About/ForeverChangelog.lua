@@ -7,6 +7,15 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.31.0</h1>
+        <p>Die Farbgebung des Lebensbalkens ist neu aufgebaut. Nach mehreren Einzelkorrekturen war klar, dass das Flicken nicht mehr traegt: die Funktion hatte ueber 110 Zeilen und elf Verzweigungen, weil Farbe und Lebensanteil verschraenkt waren.</p>
+        <p>Zum Vergleich: ForeverUnitFrames (Elements/Health.lua) braucht fuer dasselbe rund 40 Zeilen und einen SetStatusBarColor. Es rechnet nie mit Werten -- selbst der Verlauf laeuft ueber eine Farbkurve, die der Client auswertet, und die Balkenwerte sind rohe UnitHealth/UnitHealthMax ohne Prozentrechnung. Genau daran ist das hier jetzt angelehnt.</p>
+        <p>• Eine Stelle entscheidet die Farbe (Grundfarbe), in sechs Schritten: nicht verbunden -&gt; grau, bezaubert -&gt; lila, im Fahrzeug -&gt; gruen, Spieler -&gt; Klassenfarbe, Begleiter -&gt; blau, sonst Gesinnung.</p>
+        <p>• **Jede Abfrage laeuft ueber KlarerBool.** Ein geheimer Wert belegt nichts und faellt auf die Annahme dahinter zurueck. Vorher stand ganz vorn ein rohes UnitIsPlayer(unit) -- ein geheimer Wert haette dort jede Einheit in den Spieler-Zweig geschickt.</p>
+        <p>• Der Dauerschalter ist weg. kurvenFarbeOk konnte die Kurvenfaerbung nach einem einzigen Fehlschlag bis zum Neuladen abstellen. Jetzt wird jeder Durchlauf fuer sich abgesichert.</p>
+        <p>• Die Farbmodi (Schwellen, dunkle Varianten, Vollgesundheitsfarbe) rechnen mit den Farbanteilen. Sie greifen deshalb nur, wenn die Farbe lesbar ist; bei einer geheimen Klassenfarbe wird sie unveraendert gesetzt und die Modi entfallen fuer diese eine Einheit -- das ist sichtbar nur dort, wo vorher gar nichts Richtiges herauskam.</p>
+        <p>Geprueft mit einem Trockenlauf gegen den echten Quelltext: Reihenfolge der sechs Schritte, geheime Wahrheitswerte belegen nichts, ohne Klassenfarbe gilt die Gesinnung statt weiss, und alle 16 Kombinationen der Weichen liefern eine Farbe -- kein Zweig faellt durch.</p>
+        <br/>
         <h1>f1.30.3</h1>
         <p>Nach einem Blick in ForeverUnitFrames (Elements/Health.lua) -- dort stimmt beides, und zwar anders als bei mir.</p>
         <p>• Der Rueckfall war genau verkehrt herum. Ist UnitReaction nicht lesbar, galt bisher freundlich. Deshalb erschienen Elitegegner in Instanzen gruen. Die Vorlage macht es umgekehrt: nicht nachweislich befreundet heisst feindlich, und UnitIsFriend ist der einzige Beleg fuer das Gegenteil. Genau so jetzt auch hier -- bewusst eine Quelle, denn eine zweite waere wieder eine Stelle, an der ein unklarer Wert alles auf gruen kippt.</p>

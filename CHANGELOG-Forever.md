@@ -1081,3 +1081,37 @@ stimmt beides, und zwar anders als bei mir.
   dann fuer diese eine Einheit.
 - **Gar keine Klassenfarbe heisst nicht mehr weiss**, sondern die Farbe der
   Gesinnung.
+
+## f1.31.0
+
+**Die Farbgebung des Lebensbalkens ist neu aufgebaut.** Nach mehreren
+Einzelkorrekturen war klar, dass das Flicken nicht mehr traegt: die Funktion
+hatte ueber 110 Zeilen und elf Verzweigungen, weil Farbe und Lebensanteil
+verschraenkt waren.
+
+Zum Vergleich: `ForeverUnitFrames` (`Elements/Health.lua`) braucht fuer
+dasselbe rund 40 Zeilen und **einen** `SetStatusBarColor`. Es rechnet nie mit
+Werten -- selbst der Verlauf laeuft ueber eine Farbkurve, die der Client
+auswertet, und die Balkenwerte sind rohe `UnitHealth`/`UnitHealthMax` ohne
+Prozentrechnung. Genau daran ist das hier jetzt angelehnt.
+
+- **Eine Stelle entscheidet die Farbe** (`Grundfarbe`), in sechs Schritten:
+  nicht verbunden -> grau, bezaubert -> lila, im Fahrzeug -> gruen,
+  Spieler -> Klassenfarbe, Begleiter -> blau, sonst Gesinnung.
+- **Jede Abfrage laeuft ueber `KlarerBool`.** Ein geheimer Wert belegt nichts
+  und faellt auf die Annahme dahinter zurueck. Vorher stand ganz vorn ein
+  rohes `UnitIsPlayer(unit)` -- ein geheimer Wert haette dort jede Einheit in
+  den Spieler-Zweig geschickt.
+- **Der Dauerschalter ist weg.** `kurvenFarbeOk` konnte die Kurvenfaerbung
+  nach einem einzigen Fehlschlag bis zum Neuladen abstellen. Jetzt wird jeder
+  Durchlauf fuer sich abgesichert.
+- **Die Farbmodi** (Schwellen, dunkle Varianten, Vollgesundheitsfarbe)
+  rechnen mit den Farbanteilen. Sie greifen deshalb nur, wenn die Farbe
+  lesbar ist; bei einer geheimen Klassenfarbe wird sie unveraendert gesetzt
+  und die Modi entfallen fuer diese eine Einheit -- das ist sichtbar nur
+  dort, wo vorher gar nichts Richtiges herauskam.
+
+Geprueft mit einem Trockenlauf gegen den echten Quelltext: Reihenfolge der
+sechs Schritte, geheime Wahrheitswerte belegen nichts, ohne Klassenfarbe gilt
+die Gesinnung statt weiss, und alle 16 Kombinationen der Weichen liefern eine
+Farbe -- kein Zweig faellt durch.

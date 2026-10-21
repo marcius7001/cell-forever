@@ -3236,14 +3236,6 @@ local function Gesinnung(unit)
     return "HOSTILE"
 end
 
--- Die Farbe zur Gesinnung -- dieselben Werte, die der NSC-Zweig unten setzt.
-local function GesinnungsFarbe(unit)
-    local g = Gesinnung(unit)
-    if g == "HOSTILE" then return 0.85, 0.2, 0.2 end
-    if g == "NEUTRAL" then return 0.9, 0.8, 0.2 end
-    return 0, 1, 0.2
-end
-
 -- Klassenfarbe, auch wenn die Klassenmarke geheim ist.
 --
 -- RAID_CLASS_COLORS laesst sich mit einer geheimen Marke nicht ansprechen --
@@ -3325,21 +3317,6 @@ UnitButton_UpdateHealthTextColor = function(self)
     end
 end
 
--- Wird false, sobald die Kurvenauswertung einmal scheitert -- dann nicht
--- bei jedem Lebensereignis erneut versuchen.
---
--- Aber nicht fuer immer: in Instanzen sind Werte geheim, die draussen lesbar
--- sind. Ein einziger Fehlschlag dort haette die Kurvenfaerbung sonst bis zum
--- Neuladen abgeschaltet -- auch nach dem Verlassen. Beim Zonenwechsel wird
--- der Merker darum zurueckgesetzt und es wird neu versucht.
-local kurvenFarbeOk
-
-local zonenWaechter = CreateFrame("Frame")
-zonenWaechter:RegisterEvent("PLAYER_ENTERING_WORLD")
-zonenWaechter:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-zonenWaechter:SetScript("OnEvent", function()
-    kurvenFarbeOk = nil
-end)
 
 local function KurvenFarbeAnwenden(self, unit, barKurve, lossKurve, barA, lossA)
     local einheit = self.states.displayedUnit or unit
@@ -3368,82 +3345,100 @@ local function KurvenFarbeAnwenden(self, unit, barKurve, lossKurve, barA, lossA)
     end
 end
 
+-------------------------------------------------
+-- Grundfarbe des Lebensbalkens
+-------------------------------------------------
+--[[
+Eine Stelle entscheidet, welche Farbe eine Einheit hat. Vorbild ist
+ForeverUnitFrames (Elements/Health.lua): entschieden wird in wenigen
+Schritten, und gerechnet wird mit der Farbe nicht -- auf diesem Client
+koennen Klasse, Reaktion und Lebensanteil geheim sein, und geheime Werte
+darf man an Widgets geben, aber weder lesen noch verrechnen.
+
+  1. nicht verbunden  grau
+  2. bezaubert        lila
+  3. im Fahrzeug      gruen
+  4. Spieler          Klassenfarbe (geheime Marke eingeschlossen)
+  5. Begleiter        blau
+  6. sonst            Gesinnung: feindlich, neutral oder freundlich
+
+Jede Abfrage laeuft ueber KlarerBool: ein geheimer Wert belegt nichts und
+faellt auf die Annahme zurueck, die dahintersteht -- nicht umgekehrt.
+
+Rueckgabe: r, g, b, geheim
+]]
+local FARBE_GRAU = {0.4, 0.4, 0.4}
+local FARBE_BEZAUBERT = {0.5, 0, 1}
+local FARBE_FAHRZEUG = {0, 1, 0.2}
+local FARBE_BEGLEITER = {0.5, 0.5, 1}
+local FARBE_GESINNUNG = {
+    ["HOSTILE"] = {0.85, 0.2, 0.2},
+    ["NEUTRAL"] = {0.9, 0.8, 0.2},
+    ["FRIENDLY"] = {0, 1, 0.2},
+}
+
+local function Grundfarbe(self, unit)
+    if not KlarerBool(UnitIsConnected(unit), true) then
+        return FARBE_GRAU[1], FARBE_GRAU[2], FARBE_GRAU[3], false
+    end
+
+    if KlarerBool(UnitIsCharmed(unit), false) then
+        return FARBE_BEZAUBERT[1], FARBE_BEZAUBERT[2], FARBE_BEZAUBERT[3], false
+    end
+
+    if self.states.inVehicle then
+        return FARBE_FAHRZEUG[1], FARBE_FAHRZEUG[2], FARBE_FAHRZEUG[3], false
+    end
+
+    if KlarerBool(UnitIsPlayer(unit), false) or KlarerBool(UnitInPartyIsAI(unit), false) then
+        local r, g, b, geheim = KlassenFarbe(unit)
+        if r ~= nil then return r, g, b, geheim end
+        -- Keine Klassenfarbe zu bekommen: weiter zur Gesinnung. Weiss waere
+        -- hier falsch -- genau so sahen Spieler nach einer Instanz aus.
+    elseif F.IsPet(self.states.guid, self.states.unit) then
+        return FARBE_BEGLEITER[1], FARBE_BEGLEITER[2], FARBE_BEGLEITER[3], false
+    end
+
+    local f = FARBE_GESINNUNG[Gesinnung(unit)]
+    return f[1], f[2], f[3], false
+end
+
 UnitButton_UpdateHealthColor = function(self)
     local unit = self.states.unit
     if not unit then return end
 
-    -- NOTE: Health bar coloring uses non-secret data (class, settings, UnitIsPlayer, etc.)
-    -- so the classic color logic below works on both Midnight and pre-Midnight.
-    -- TODO: implement proper ColorCurve coloring for threshold/gradient modes once
-    -- SetStatusBarColor secret color API is verified on PTR.
-
-    -- Forever: nur uebernehmen, was lesbar ist. In Instanzen ist die Klasse
-    -- zeitweise geheim -- der alte Code hat die bereits gelesene dadurch
-    -- ueberschrieben, und F.GetClassColor faerbt ohne Klasse WEISS. Beim
-    -- Einheitenwechsel raeumt OnAttributeChanged states ohnehin ab, es bleibt
-    -- also nichts vom vorigen Ziel stehen.
-    local klasse = UnitClassBase(unit)
-    if F.IsValueNonSecret(klasse) and type(klasse) == "string" and klasse ~= "" then
-        self.states.class = klasse
+    -- Klasse mitfuehren, andere Stellen lesen states.class. Nur uebernehmen,
+    -- was lesbar ist: eine geheime Marke wuerde die bereits gelesene
+    -- ueberschreiben, und ohne Klasse faerbt F.GetClassColor weiss.
+    local marke = UnitClassBase(unit)
+    if F.IsValueNonSecret(marke) and type(marke) == "string" and marke ~= "" then
+        self.states.class = marke
     end
 
-    local barR, barG, barB
-    -- Nur gesetzt, wenn der Prozentwert geheim ist und der gewaehlte Modus
-    -- ihn braucht. Dann tragen die Kurven die Farbe, nicht barR/lossR.
-    local barKurve, lossKurve
-    local gErmittelt = Cell.isMidnight and self.states.healthPercentSecret or nil
-    local lossR, lossG, lossB
     local barA, lossA = 1, 1
-
     if Cell.loaded then
-        barA =  CellDB["appearance"]["barAlpha"]
-        lossA =  CellDB["appearance"]["lossAlpha"]
+        barA = CellDB["appearance"]["barAlpha"]
+        lossA = CellDB["appearance"]["lossAlpha"]
     end
 
-    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then -- player
-        if not UnitIsConnected(unit) then
-            barR, barG, barB = 0.4, 0.4, 0.4
-            lossR, lossG, lossB = 0.4, 0.4, 0.4
-        elseif F.IsValueNonSecret(UnitIsCharmed(unit)) and UnitIsCharmed(unit) then
-            barR, barG, barB, barA = 0.5, 0, 1, 1
-            lossR, lossG, lossB, lossA = barR*0.2, barG*0.2, barB*0.2, 1
-        elseif self.states.inVehicle then
-            barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0, 1, 0.2, gErmittelt)
-        else
-            -- F.GetClassColor liefert drei Werte. Steht der Aufruf NICHT an
-            -- letzter Stelle der Argumentliste, kuerzt Lua ihn auf den ersten
-            -- Wert -- dann landete gErmittelt (ein Bool) in g, und
-            -- GetHealthBarColor warf beim Rechnen mit g. Deshalb erst auffangen.
-            local klasseR, klasseG, klasseB, farbeGeheim = KlassenFarbe(unit)
-            if klasseR == nil then
-                -- Gar keine Klassenfarbe zu bekommen: lieber die Gesinnung
-                -- als weiss.
-                klasseR, klasseG, klasseB = GesinnungsFarbe(unit)
-            end
-            if farbeGeheim then
-                -- Cells Farbrechnung multipliziert (Schwellen, dunkle
-                -- Varianten); mit geheimen Anteilen geht das nicht. Die Farbe
-                -- wird deshalb unveraendert durchgereicht -- Schwellenmodi
-                -- entfallen fuer diese Einheit.
-                barR, barG, barB = klasseR, klasseG, klasseB
-                lossR, lossG, lossB = klasseR, klasseG, klasseB
-                lossA = lossA * 0.3
-            else
-                barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, klasseR, klasseG, klasseB, gErmittelt)
-            end
-        end
-    elseif F.IsPet(self.states.guid, self.states.unit) then -- pet
-        barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, 0.5, 0.5, 1, gErmittelt)
-    else -- npc
-        -- Forever: feindlich rot, neutral gelb, freundlich gruen wie bisher.
-        local nr, ng, nb = 0, 1, 0.2
-        local gesinnung = Gesinnung(unit)
-        if gesinnung == "HOSTILE" then
-            nr, ng, nb = 0.85, 0.2, 0.2
-        elseif gesinnung == "NEUTRAL" then
-            nr, ng, nb = 0.9, 0.8, 0.2
-        end
-        barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve = F.GetHealthBarColor(self.states.healthPercent, self.states.isDeadOrGhost or self.states.isDead, nr, ng, nb, gErmittelt)
+    local r, g, b, farbeGeheim = Grundfarbe(self, unit)
+
+    local barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve
+    if farbeGeheim then
+        -- Cells Farbmodi rechnen mit den Anteilen (Schwellen, dunkle
+        -- Varianten, Vollgesundheitsfarbe). Mit einer geheimen Farbe geht das
+        -- nicht: sie wird unveraendert gesetzt, die Modi entfallen fuer diese
+        -- eine Einheit.
+        barR, barG, barB = r, g, b
+        lossR, lossG, lossB = r, g, b
+        lossA = lossA * 0.3
+    else
+        -- Ist der Lebensanteil geheim, liefert GetHealthBarColor zusaetzlich
+        -- Farbkurven -- die wertet der Client aus (siehe Ende der Funktion).
+        local anteilGeheim = Cell.isMidnight and self.states.healthPercentSecret or nil
+        barR, barG, barB, lossR, lossG, lossB, barKurve, lossKurve =
+            F.GetHealthBarColor(self.states.healthPercent,
+                self.states.isDeadOrGhost or self.states.isDead, r, g, b, anteilGeheim)
     end
 
     self.widgets.healthBar:SetStatusBarColor(barR, barG, barB, barA)
@@ -3465,14 +3460,13 @@ UnitButton_UpdateHealthColor = function(self)
         end
     end
 
-    -- Geheimer Prozentwert: die Farben oben sind die fuer 0 %. UnitHealthPercent
-    -- wertet die Kurve in C aus und liefert eine Farbe, deren Anteile ungelesen
-    -- an den Setter weitergehen.
-    -- Abgesichert: geht die Auswertung schief, bleibt es bei den Farben oben,
-    -- statt dass UpdateHealthColor reisst und alles danach mitnimmt.
-    if (barKurve or lossKurve) and kurvenFarbeOk ~= false then
-        local ok = pcall(KurvenFarbeAnwenden, self, unit, barKurve, lossKurve, barA, lossA)
-        if not ok then kurvenFarbeOk = false end
+    -- Geheimer Lebensanteil: die Farben oben gelten fuer 0 %. Die Kurve wertet
+    -- der Client aus und liefert eine Farbe, deren Anteile ungelesen an den
+    -- Setter gehen. Schlaegt das fehl, bleibt es bei den Farben oben -- aber
+    -- nur fuer diesen Durchlauf. Ein dauerhafter Schalter hatte die
+    -- Kurvenfaerbung nach einer einzigen Instanz bis zum Neuladen abgestellt.
+    if barKurve or lossKurve then
+        pcall(KurvenFarbeAnwenden, self, unit, barKurve, lossKurve, barA, lossA)
     end
 end
 
