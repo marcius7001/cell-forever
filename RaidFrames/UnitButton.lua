@@ -3283,7 +3283,19 @@ end
 
 -- Wird false, sobald die Kurvenauswertung einmal scheitert -- dann nicht
 -- bei jedem Lebensereignis erneut versuchen.
+--
+-- Aber nicht fuer immer: in Instanzen sind Werte geheim, die draussen lesbar
+-- sind. Ein einziger Fehlschlag dort haette die Kurvenfaerbung sonst bis zum
+-- Neuladen abgeschaltet -- auch nach dem Verlassen. Beim Zonenwechsel wird
+-- der Merker darum zurueckgesetzt und es wird neu versucht.
 local kurvenFarbeOk
+
+local zonenWaechter = CreateFrame("Frame")
+zonenWaechter:RegisterEvent("PLAYER_ENTERING_WORLD")
+zonenWaechter:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+zonenWaechter:SetScript("OnEvent", function()
+    kurvenFarbeOk = nil
+end)
 
 local function KurvenFarbeAnwenden(self, unit, barKurve, lossKurve, barA, lossA)
     local einheit = self.states.displayedUnit or unit
@@ -3321,7 +3333,15 @@ UnitButton_UpdateHealthColor = function(self)
     -- TODO: implement proper ColorCurve coloring for threshold/gradient modes once
     -- SetStatusBarColor secret color API is verified on PTR.
 
-    self.states.class = UnitClassBase(unit) --! update class
+    -- Forever: nur uebernehmen, was lesbar ist. In Instanzen ist die Klasse
+    -- zeitweise geheim -- der alte Code hat die bereits gelesene dadurch
+    -- ueberschrieben, und F.GetClassColor faerbt ohne Klasse WEISS. Beim
+    -- Einheitenwechsel raeumt OnAttributeChanged states ohnehin ab, es bleibt
+    -- also nichts vom vorigen Ziel stehen.
+    local klasse = UnitClassBase(unit)
+    if F.IsValueNonSecret(klasse) and type(klasse) == "string" and klasse ~= "" then
+        self.states.class = klasse
+    end
 
     local barR, barG, barB
     -- Nur gesetzt, wenn der Prozentwert geheim ist und der gewaehlte Modus

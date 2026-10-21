@@ -1041,3 +1041,21 @@ Nach einer Messung im Spiel (Spinne im Ziel: `Reaktion 2`, `angreifbar true`,
   `UnitReaction` geheim oder fehlt sie, wird jetzt zusaetzlich
   `UnitCanAttack` gefragt: was man angreifen kann, wird nicht gruen. Das
   betrifft Lebensbalkenfarbe und Namensfarbe gleichermassen.
+
+## f1.30.2
+
+Zwei Fehler, die erst in Instanzen auftreten -- dort macht Midnight Werte
+geheim, die draussen lesbar sind -- und danach **bestehen bleiben**.
+
+- **Weisse Rahmen.** `UpdateHealthColor` setzte bedingungslos
+  `states.class = UnitClassBase(unit)`. Ist die Klasse gerade geheim oder
+  leer, wurde die bereits gelesene damit ueberschrieben, und
+  `F.GetClassColor` faerbt ohne Klasse **weiss**. Jetzt wird nur uebernommen,
+  was lesbar ist; beim Einheitenwechsel raeumt `OnAttributeChanged` die
+  Zustandstabelle ohnehin ab, es bleibt also nichts vom vorigen Ziel stehen.
+- **Die Kurvenfaerbung schaltete sich dauerhaft ab.** Der Merker
+  `kurvenFarbeOk` steht auf Dateiebene und wurde beim ersten Fehlschlag auf
+  `false` gesetzt -- fuer **alle** Rahmen und bis zum naechsten Neuladen. Eine
+  Instanz mit geheimen Werten genuegte. Jetzt wird er bei
+  `PLAYER_ENTERING_WORLD` und `ZONE_CHANGED_NEW_AREA` wieder freigegeben, es
+  wird also nach jedem Zonenwechsel neu versucht.

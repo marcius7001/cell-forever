@@ -7,6 +7,11 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.30.2</h1>
+        <p>Zwei Fehler, die erst in Instanzen auftreten -- dort macht Midnight Werte geheim, die draussen lesbar sind -- und danach bestehen bleiben.</p>
+        <p>• Weisse Rahmen. UpdateHealthColor setzte bedingungslos states.class = UnitClassBase(unit). Ist die Klasse gerade geheim oder leer, wurde die bereits gelesene damit ueberschrieben, und F.GetClassColor faerbt ohne Klasse weiss. Jetzt wird nur uebernommen, was lesbar ist; beim Einheitenwechsel raeumt OnAttributeChanged die Zustandstabelle ohnehin ab, es bleibt also nichts vom vorigen Ziel stehen.</p>
+        <p>• Die Kurvenfaerbung schaltete sich dauerhaft ab. Der Merker kurvenFarbeOk steht auf Dateiebene und wurde beim ersten Fehlschlag auf false gesetzt -- fuer alle Rahmen und bis zum naechsten Neuladen. Eine Instanz mit geheimen Werten genuegte. Jetzt wird er bei PLAYER_ENTERING_WORLD und ZONE_CHANGED_NEW_AREA wieder freigegeben, es wird also nach jedem Zonenwechsel neu versucht.</p>
+        <br/>
         <h1>f1.30.1</h1>
         <p>Nach einer Messung im Spiel (Spinne im Ziel: Reaktion 2, angreifbar true, Art GEHEIM, Einstufung elite) drei Berichtigungen.</p>
         <p>• Der Zielrahmen blieb beim Zielwechsel stehen. Stufe, Art und Balkenfarbe zeigten noch das vorherige Ziel. Ursache: bei PLAYER_TARGET_CHANGED wird UnitButton_UpdateAll unmittelbar gerufen, und das bricht in seiner ersten Zeile ab, wenn der Rahmen gerade nicht sichtbar ist -- was beim Zielwechsel vorkommt, weil der Unit-Watch ihn kurz ausblendet. Cell hat dafuer ein Netz, _updateRequired, das der Tick alle 0,25 s abarbeitet; es wurde nur nicht gesetzt. Jetzt schon -- ebenso bei den Mitglieder-Zielrahmen, wenn ein Mitglied sein Ziel wechselt.</p>
