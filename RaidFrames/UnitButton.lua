@@ -3540,24 +3540,36 @@ UnitButton_UpdateAll = function(self)
     UnitButton_UpdateHealthColor(self)
     self._laufStand = "Ziel"
     UnitButton_UpdateTarget(self)
+    self._laufStand = "Spielersymbol"
     UnitButton_UpdatePlayerRaidIcon(self)
+    self._laufStand = "Zielsymbol"
     UnitButton_UpdateTargetRaidIcon(self)
+    self._laufStand = "Schilde"
     UnitButton_UpdateShieldAbsorbs(self, true)
+    self._laufStand = "Heilblocker"
     UnitButton_UpdateHealAbsorbs(self, true)
+    self._laufStand = "Reichweite"
     UnitButton_UpdateInRange(self)
+    self._laufStand = "Rolle"
     UnitButton_UpdateRole(self)
+    self._laufStand = "Anfuehrer"
     UnitButton_UpdateLeader(self)
+    self._laufStand = "Bereitschaft"
     UnitButton_UpdateReadyCheck(self)
+    self._laufStand = "Bedrohung"
     UnitButton_UpdateThreat(self)
+    self._laufStand = "Bedrohungsbalken"
     UnitButton_UpdateThreatBar(self)
-    -- UnitButton_UpdateStatusIcon(self)
+    self._laufStand = "Wiederbelebung"
     I.UpdateStatusIcon_Resurrection(self)
 
+    self._laufStand = "Energiezustand"
     UnitButton_UpdatePowerStates(self)
     if Cell.loaded then
         if self._powerUpdateRequired then
             self._powerUpdateRequired = nil
 
+            self._laufStand = "Energieanzeige"
             self._shouldShowPowerText = ShouldShowPowerText(self)
             self._shouldShowPowerBar = ShouldShowPowerBar(self)
             CheckPowerEventRegistration(self)

@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.31.3</h1>
+        <p>Zweiter Abbruch im selben Vollaufbau, eine Stufe weiter. Mit f1.31.2 kam UnitButton_UpdateAll bis zur Balkenfarbe (Stufe, Einstufung und Farbe stimmten damit wieder), warf dann aber:</p>
+        <p>attempt to perform string conversion on a secret string value</p>
+        <p>F.IsPlayer, F.IsPet, F.IsNPC und F.IsVehicle entscheiden mit string.find(guid, "^Player"). In einer Instanz ist die GUID einer Einheit geheim -- string.find wandelt sie dabei in eine Zeichenkette um und wirft. Aufgerufen werden sie aus ShouldShowPowerText und ShouldShowPowerBar, also aus dem Energieteil von UnitButton_UpdateAll; alles ab dort fiel aus (Zielsymbole, Schilde, Reichweite, Rolle, Bedrohung, Energie, Auren).</p>
+        <p>Behoben</p>
+        <p>• Alle vier Pruefungen verlangen jetzt eine lesbare GUID. Ohne sie gibt es keine Antwort: nil heisst "unbekannt", und die Aufrufer behandeln das genau wie eine fehlende GUID -- diesen Weg gibt es dort schon.</p>
+        <p>• Die Einheitenkennung (unit) ist nie geheim. Wo sie vorliegt, entscheidet weiterhin sie (F.IsPet(guid, unit)).</p>
+        <p>Geprueft mit einem Trockenlauf gegen den echten Quelltext: lesbare GUIDs aller vier Arten, geheime GUID, fehlende GUID und der Weg ueber die Einheitenkennung -- 13 Faelle, keiner wirft.</p>
+        <p>**/cell ziel benennt den Stand jetzt feiner** -- jeder Schritt des Vollaufbaus bis hinunter zur Energieanzeige hat einen eigenen Namen. Damit sagt die Diagnose bei jedem weiteren Abbruch sofort, welcher Schritt es war, statt nur den Bereich.</p>
+        <br/>
         <h1>f1.31.2</h1>
         <p>Der Zielrahmen blieb in Instanzen auf dem vorigen Ziel stehen -- Stufe, Art, Einstufung und Balkenfarbe gehoerten noch zum alten Ziel, waehrend Blizzards eigener Rahmen alles richtig zeigte.</p>
         <p>Gefunden im Fehlerspeicher (BugGrabber, Sitzung vom 22.10., 121 Mal):</p>

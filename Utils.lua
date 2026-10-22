@@ -1806,8 +1806,19 @@ function F.IsFriend(unitFlags)
     return (bit.band(unitFlags, OBJECT_AFFILIATION_MINE) ~= 0) or (bit.band(unitFlags, OBJECT_AFFILIATION_RAID) ~= 0) or (bit.band(unitFlags, OBJECT_AFFILIATION_PARTY) ~= 0)
 end
 
+-- Forever: In Instanzen ist die GUID einer Einheit geheim. string.find wandelt
+-- sie dabei in eine Zeichenkette um und wirft ("string conversion on a secret
+-- string value"). Geworfen hat es mitten in UnitButton_UpdateAll (ueber
+-- ShouldShowPowerText/-Bar), womit alles danach ausfiel. Ohne lesbare GUID
+-- gibt es keine Antwort: nil heisst "unbekannt", und die Aufrufer behandeln
+-- das wie eine fehlende GUID. Die Einheitenkennung (unit) ist nie geheim --
+-- wo sie vorliegt, wird weiter mit ihr entschieden.
+local function GuidLesbar(guid)
+    return guid ~= nil and F.IsValueNonSecret(guid)
+end
+
 function F.IsPlayer(guid)
-    if guid then
+    if GuidLesbar(guid) then
         return string.find(guid, "^Player")
     end
 end
@@ -1816,19 +1827,19 @@ function F.IsPet(guid, unit)
     if unit then
         return strfind(unit, "pet%d*$")
     end
-    if guid then
+    if GuidLesbar(guid) then
         return string.find(guid, "^Pet")
     end
 end
 
 function F.IsNPC(guid)
-    if guid then
+    if GuidLesbar(guid) then
         return string.find(guid, "^Creature")
     end
 end
 
 function F.IsVehicle(guid)
-    if guid then
+    if GuidLesbar(guid) then
         return string.find(guid, "^Vehicle")
     end
 end
