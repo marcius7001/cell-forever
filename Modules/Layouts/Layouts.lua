@@ -2231,6 +2231,11 @@ end
 -- wird die Groesse der Hauptknoepfe, live wie mit den Reglern Breite/Hoehe;
 -- die Regler wandern mit. Grenzen wie dort (20 bis 500).
 GriffAnlegen = function()
+    -- Vorab bekannt machen: der Mauszeiger-Text weiter unten fragt Seite()
+    -- schon, bevor die Funktion deklariert waere -- sonst griffe er ins Leere
+    -- (gemessen: "attempt to call a nil value", 33 Mal in einer Sitzung).
+    local Seite
+
     local griff = CreateFrame("Frame", nil, previewButton)
     P.Size(griff, 14, 14)
     griff:SetPoint("BOTTOMLEFT", previewButton, "BOTTOMLEFT", -3, -3)
@@ -2260,7 +2265,7 @@ GriffAnlegen = function()
 
     -- Geaendert wird die Groesse der gerade gewaehlten Seite -- es sei denn,
     -- sie uebernimmt die Groesse der Hauptknoepfe; dann sind das die Hauptknoepfe.
-    local function Seite()
+    Seite = function()
         if selectedPage == "main" then return "main" end
         -- Uebernimmt die Seite die Groesse der Hauptknoepfe, sind ihre Regler
         -- gesperrt -- dann tut der Griff hier auch nichts.

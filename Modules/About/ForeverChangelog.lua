@@ -7,6 +7,11 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.32.2</h1>
+        <p>Die Schriftfarbe des Faehigkeitenbalkens war schwer zu treffen. Die vier Farbwaehler (Wirken, Kanalisieren, Nicht unterbrechbar, Text) standen in zwei Spalten. Die rechte beginnt bei 125 -- die Beschriftung links laeuft ab 24, und "Nicht unterbrechbar" endet bei rund 134, schiebt sich also ueber den Waehler fuer den Text. Jetzt stehen alle vier untereinander; das vertraegt jede Beschriftung in jeder Sprache.</p>
+        <p>Der Weg vom Waehler in die Datenbank und zurueck in den Balken war in Ordnung und ist jetzt mit einem Trockenlauf festgehalten (castfarben_dry.lua): vier Waehler, eine Spalte, vier Hoehen; jeder zeigt den Wert aus der Datenbank, schreibt in sein eigenes Feld, ueberschreibt keinen anderen und meldet die Aenderung weiter.</p>
+        <p>Nebenbei behoben: der Mauszeiger-Text am Groessengriff der Layout-Vorschau rief Seite(), bevor die Funktion deklariert war -- im Fehlerspeicher 33 Mal in einer Sitzung als "attempt to call a nil value". Die Funktion wird jetzt vorab bekannt gemacht.</p>
+        <br/>
         <h1>f1.32.1</h1>
         <p>"Stufe und Art" erschien auch an den Gruppenrahmen, obwohl es nur in der Zielliste eingeschaltet war.</p>
         <p>enabledIndicators ist die Vereinigung beider Listen -- sie sorgt dafuer, dass ein Indikator, der nur am Zielrahmen an ist, trotzdem versorgt wird (Ereignisse, Aurenbeobachtung). Aktiv() las fuer Gruppenknoepfe aber genau diese Vereinigung, und damit galt am Gruppenrahmen als eingeschaltet, was nur am Ziel eingeschaltet war. Sichtbar wurde es bei den Indikatoren, die sich selbst anzeigen (Stufe und Art, Einstufung); die anderen haengen an Rahmen, die HandleIndicators aus der jeweiligen Liste ein- und ausblendet.</p>

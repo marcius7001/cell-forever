@@ -2058,20 +2058,22 @@ local function CreateSetting_CastBarColors(parent)
     local widget
 
     if not settingWidgets["castBarColors"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_CastBarColors", parent, 240, 55)
+        widget = Cell.CreateFrame("CellIndicatorSettings_CastBarColors", parent, 240, 95)
         settingWidgets["castBarColors"] = widget
 
         local waehler = {}
         local beschriftung = {L["Casting"], L["Channeling"], L["Uninterruptible"], L["Text"]}
+        -- Untereinander, nicht zweispaltig: in zwei Spalten schob sich eine
+        -- lange Beschriftung ("Nicht unterbrechbar" beginnt bei 24 und endet
+        -- bei rund 134) ueber den Waehler der rechten Spalte, der bei 125
+        -- anfaengt. Eine Spalte vertraegt jede Beschriftung in jeder Sprache.
         for i = 1, 4 do
             waehler[i] = Cell.CreateColorPicker(widget, beschriftung[i], true, function(r, g, b, a)
                 local f = widget.farben[i]
                 f[1], f[2], f[3], f[4] = r, g, b, a
                 widget.func(widget.farben)
             end)
-            local spalte = (i - 1) % 2
-            local zeile = math.floor((i - 1) / 2)
-            waehler[i]:SetPoint("TOPLEFT", 5 + spalte * 120, -8 - zeile * 20)
+            waehler[i]:SetPoint("TOPLEFT", 5, -8 - (i - 1) * 20)
         end
 
         function widget:SetFunc(func)

@@ -1403,3 +1403,23 @@ Der Trockenlauf `aktiv_dry.lua` prueft das jetzt in beide Richtungen: ein nur
 am Ziel eingeschalteter Indikator steht in der Vereinigung (wird versorgt),
 ist am Zielrahmen an und am Gruppenrahmen aus; umgekehrt bleibt die
 Gruppenliste unberuehrt.
+
+## f1.32.2
+
+**Die Schriftfarbe des Faehigkeitenbalkens war schwer zu treffen.** Die vier
+Farbwaehler (Wirken, Kanalisieren, Nicht unterbrechbar, Text) standen in zwei
+Spalten. Die rechte beginnt bei 125 -- die Beschriftung links laeuft ab 24,
+und "Nicht unterbrechbar" endet bei rund 134, schiebt sich also ueber den
+Waehler fuer den Text. Jetzt stehen alle vier untereinander; das vertraegt
+jede Beschriftung in jeder Sprache.
+
+Der Weg vom Waehler in die Datenbank und zurueck in den Balken war in Ordnung
+und ist jetzt mit einem Trockenlauf festgehalten (`castfarben_dry.lua`): vier
+Waehler, eine Spalte, vier Hoehen; jeder zeigt den Wert aus der Datenbank,
+schreibt in sein eigenes Feld, ueberschreibt keinen anderen und meldet die
+Aenderung weiter.
+
+**Nebenbei behoben:** der Mauszeiger-Text am Groessengriff der Layout-Vorschau
+rief `Seite()`, bevor die Funktion deklariert war -- im Fehlerspeicher 33 Mal
+in einer Sitzung als "attempt to call a nil value". Die Funktion wird jetzt
+vorab bekannt gemacht.
