@@ -35,6 +35,13 @@ local function Zeile(name, wert)
     Sagen(("  %-22s %s"):format(name, wert))
 end
 
+-- Gemerkter Zustand: nil, GEHEIM oder der Wert selbst.
+local function Stand(wert)
+    if wert == nil then return "nil" end
+    if Geheim(wert) then return "|cffff8800GEHEIM|r" end
+    return tostring(wert)
+end
+
 local function ListeZaehlen(liste)
     if type(liste) ~= "table" then return nil end
     local an, gesamt, namen = 0, 0, {}
@@ -62,10 +69,30 @@ function Cell.Zieldiagnose()
 
     local unit = knopf.states and knopf.states.displayedUnit
     Zeile("Einheit des Knopfes", tostring(unit))
-    Zeile("Knopf sichtbar", tostring(knopf:IsShown()))
+    Zeile("Knopf gezeigt", tostring(knopf:IsShown()))
+    Zeile("Knopf sichtbar", tostring(knopf:IsVisible()))
     Zeile("Attribut unit", tostring(knopf:GetAttribute("unit")))
-    Zeile("states.class", tostring(knopf.states and knopf.states.class))
+    local st = knopf.states or {}
+    Zeile("states.class", Stand(st.class))
+    Zeile("states.name", Stand(st.name))
+    Zeile("states.fullName", Stand(st.fullName))
+    Zeile("states.isPlayer", Stand(st.isPlayer))
+    Zeile("states.guid", Stand(st.guid))
     Zeile("Indikatoren bereit", tostring(knopf._indicatorsReady))
+
+    -- Laeuft der Vollaufbau ueberhaupt, und wie weit kommt er?
+    Sagen("|cffffd700Vollaufbau|r (UnitButton_UpdateAll)")
+    Zeile("Durchlaeufe", tostring(knopf._laufNr or 0))
+    Zeile("Stand", tostring(knopf._laufStand))
+    if knopf._laufZeit then
+        Zeile("letzter vollstaendig", ("vor %.1f s"):format(GetTime() - knopf._laufZeit))
+    else
+        Zeile("letzter vollstaendig", "nie")
+    end
+    Zeile("Abbruch unsichtbar", tostring(knopf._abbruchUnsichtbar or 0))
+    Zeile("Aufbaufehler", knopf._lastUpdateError and ("|cffff3333" .. knopf._lastUpdateError .. "|r") or "keiner")
+    Zeile("Ereignisfehler", knopf._lastEventError and ("|cffff3333" .. knopf._lastEventError .. "|r") or "keiner")
+    Zeile("_updateRequired", tostring(knopf._updateRequired))
 
     if not unit or not UnitExists(unit) then
         Sagen("Kein Ziel -- bitte etwas anvisieren und erneut aufrufen.")

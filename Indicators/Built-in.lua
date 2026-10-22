@@ -1236,24 +1236,41 @@ function I.CreateNameText(parent)
             end
         end
 
-        if nameText.name:GetText() then
+        -- Forever: Die Gruppennummer wird VOR den Namen gehaengt. Das ist eine
+        -- Verkettung -- auf einem geheimen Namen wirft sie. Also nur, wenn der
+        -- Text lesbar ist.
+        local vorhanden = nameText.name:GetText()
+        if vorhanden ~= nil and F.IsValueNonSecret(vorhanden) then
             if nameText.isPreview then
                 if nameText.showGroupNumber then
-                    nameText.name:SetText("|cffbbbbbb7-|r"..nameText.name:GetText())
+                    nameText.name:SetText("|cffbbbbbb7-|r"..vorhanden)
                 end
             else
                 if IsInRaid() and nameText.showGroupNumber then
                     local raidIndex = UnitInRaid(parent.states.unit)
                     if raidIndex then
                         local subgroup = select(3, GetRaidRosterInfo(raidIndex))
-                        -- nameText.name:SetText("|TInterface\\AddOns\\Cell\\Media\\Icons\\group"..subgroup..":0:0:0:-1:64:64:6:58:6:58|t"..nameText.name:GetText())
-                        nameText.name:SetText("|cffbbbbbb"..subgroup.."-|r"..nameText.name:GetText())
+                        nameText.name:SetText("|cffbbbbbb"..subgroup.."-|r"..vorhanden)
                     end
                 end
             end
         end
 
-        nameText:SetSize(nameText.name:GetWidth(), nameText.name:GetHeight())
+        -- Forever: Steht im Schriftfeld ein geheimer Text, ist auch seine
+        -- gemessene Breite geheim -- SetSize nimmt sie nicht an und wirft.
+        -- Geworfen hat es hier mitten in UnitButton_UpdateAll: der Name stand
+        -- dann schon, alles danach (Stufe, Einstufung, Balkenfarbe, Zielsymbole)
+        -- fiel aus, und der Rahmen behielt den Inhalt des vorigen Ziels.
+        -- Vorbild ForeverUnitFrames (Elements/Texts.lua): jede Messung einer
+        -- Schrift laeuft ueber Secrets.Number und hat einen Ersatzwert.
+        local breite, hoehe = nameText.name:GetWidth(), nameText.name:GetHeight()
+        if not F.IsValueNonSecret(breite) then
+            breite = parent.widgets.healthBar:GetWidth()
+        end
+        if not F.IsValueNonSecret(hoehe) then
+            hoehe = select(2, nameText.name:GetFont())
+        end
+        nameText:SetSize(math.max(tonumber(breite) or 1, 1), math.max(tonumber(hoehe) or 12, 1))
     end
 
     function nameText:UpdateVehicleName()

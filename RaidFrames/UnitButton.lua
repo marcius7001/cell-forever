@@ -584,19 +584,34 @@ local queue = {}
 local WAITING_FOR_INIT = "WAITING_FOR_INIT"
 local WAITING_FOR_UPDATE = "WAITING_FOR_UPDATE"
 
+local function Verarbeiten(b)
+    if b._status == WAITING_FOR_INIT then
+        -- print("processing_init", GetTime(), b:GetName())
+        b._status = "processing"
+        HandleIndicators(b)
+        UnitButton_UpdateAuras(b)
+    elseif b._status == WAITING_FOR_UPDATE then
+        -- print("processing_update", GetTime(), b:GetName())
+        b._indicatorsReady = true
+        b._status = "processing"
+        UnitButton_UpdateAuras(b)
+    end
+end
+
 local function Process(b)
     if b then
         -- print("Process", GetTime(), b:GetName(), b._status)
-        if b._status == WAITING_FOR_INIT then
-            -- print("processing_init", GetTime(), b:GetName())
-            b._status = "processing"
-            HandleIndicators(b)
-            UnitButton_UpdateAuras(b)
-        elseif b._status == WAITING_FOR_UPDATE then
-            -- print("processing_update", GetTime(), b:GetName())
+        -- Forever: _indicatorsReady setzt HandleIndicators als letzte Zeile.
+        -- Wirft ein einzelner Indikator vorher, bleibt der Merker leer -- und
+        -- dann baut der Takt diesen Rahmen nie wieder vollstaendig auf
+        -- (UnitButton_OnTick verlangt ihn), er behaelt bis zum Neuladen den
+        -- alten Inhalt. Deshalb abgesichert und danach trotzdem als bereit
+        -- gemeldet: der naechste Durchlauf holt nach, was gefehlt hat.
+        local ok, err = pcall(Verarbeiten, b)
+        if not ok then
             b._indicatorsReady = true
-            b._status = "processing"
-            UnitButton_UpdateAuras(b)
+            b._lastUpdateError = tostring(err)
+            F.Debug("Process |cffff0000FAILED:|r", b:GetName(), err)
         end
 
         CellLoadingBar.current = (CellLoadingBar.current or 0) + 1
@@ -3484,7 +3499,15 @@ end)
 -- update all
 -------------------------------------------------
 UnitButton_UpdateAll = function(self)
-    if not self:IsVisible() then return end
+    -- Forever: Messpunkte fuer /cell ziel. Ein Vollaufbau, der nicht laeuft
+    -- oder mittendrin wirft, ist von aussen nicht zu sehen -- der Rahmen
+    -- behaelt dann einfach den Inhalt des vorigen Ziels.
+    if not self:IsVisible() then
+        self._abbruchUnsichtbar = (self._abbruchUnsichtbar or 0) + 1
+        return
+    end
+    self._laufNr = (self._laufNr or 0) + 1
+    self._laufStand = "Beginn"
 
     -- Native Aurencontainer auf die aktuelle Einheit setzen. Muss vor den
     -- Aurenaktualisierungen stehen, damit Blizzard gleich die richtige
@@ -3493,17 +3516,29 @@ UnitButton_UpdateAll = function(self)
 
     -- print(GetTime(), "UpdateAll", self:GetName())
 
+    self._laufStand = "Fahrzeug"
     UnitButton_UpdateVehicleStatus(self)
+    self._laufStand = "Name"
     UnitButton_UpdateName(self)
+    self._laufStand = "Namensfarbe"
     UnitButton_UpdateNameTextColor(self)
+    self._laufStand = "Angaben"
     I.UpdateUnitInfo(self) -- Forever: Stufe und Art
+    self._laufStand = "Einstufung"
     I.UpdateClassification(self) -- Forever: Elite-Abzeichen
+    self._laufStand = "LP-Textfarbe"
     UnitButton_UpdateHealthTextColor(self)
+    self._laufStand = "LP-Max"
     UnitButton_UpdateHealthMax(self)
+    self._laufStand = "LP"
     UnitButton_UpdateHealth(self, nil, true)
+    self._laufStand = "Heilvorschau"
     UnitButton_UpdateHealPrediction(self, true)
+    self._laufStand = "Statustext"
     UnitButton_UpdateStatusText(self)
+    self._laufStand = "Balkenfarbe"
     UnitButton_UpdateHealthColor(self)
+    self._laufStand = "Ziel"
     UnitButton_UpdateTarget(self)
     UnitButton_UpdatePlayerRaidIcon(self)
     UnitButton_UpdateTargetRaidIcon(self)
@@ -3543,7 +3578,11 @@ UnitButton_UpdateAll = function(self)
         end
     end
 
+    self._laufStand = "Auren"
     UnitButton_UpdateAuras(self)
+
+    self._laufStand = "fertig"
+    self._laufZeit = GetTime()
 end
 
 -------------------------------------------------
@@ -3650,6 +3689,7 @@ local function UnitButton_RegisterEvents(self)
     --! OnShowæ—¶ç«‹å³æ‰§è¡Œï¼Œä½†UpdateIndicatorså¯èƒ½å¹¶æœªæ‰§è¡Œå®Œæ¯•ï¼Œå¯¼è‡´åœ¨ResetCustomIndicatorsè¿‡ç¨‹ä¸­æŒ‡ç¤ºå™¨å‘ç”Ÿå˜åŒ–ï¼Œè¿›è€ŒæŠ¥é”™
     local success, result = pcall(UnitButton_UpdateAll, self)
     if not success then
+        self._lastUpdateError = tostring(result)
         F.Debug("UnitButton_UpdateAll |cffff0000FAILED:|r", self:GetName(), result)
     end
 end
@@ -3703,7 +3743,7 @@ function B.RecheckConnection(button)
     end)
 end
 
-local function UnitButton_OnEvent(self, event, unit, arg)
+local function UnitButton_EreignisRoh(self, event, unit, arg)
     if unit and (self.states.displayedUnit == unit or self.states.unit == unit) then
         if  event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITED_VEHICLE" or event == "UNIT_CONNECTION" then
             self._updateRequired = 1
@@ -3852,6 +3892,18 @@ local function UnitButton_OnEvent(self, event, unit, arg)
         -- elseif event == "VOICE_CHAT_CHANNEL_ACTIVATED" or event == "VOICE_CHAT_CHANNEL_DEACTIVATED" then
         -- 	VOICE_CHAT_CHANNEL_MEMBER_SPEAKING_STATE_CHANGED
         end
+    end
+end
+
+-- Forever: Ein Ereignisbehandler, der wirft, bricht mittendrin ab -- die
+-- Aufrufe danach entfallen still, und ohne eingeschaltete Fehleranzeige sieht
+-- man nur veralteten Inhalt. Deshalb abgesichert und der Fehler gemerkt;
+-- /cell ziel nennt ihn.
+local function UnitButton_OnEvent(self, event, unit, arg)
+    local ok, err = pcall(UnitButton_EreignisRoh, self, event, unit, arg)
+    if not ok then
+        self._lastEventError = tostring(event) .. ": " .. tostring(err)
+        F.Debug("UnitButton_OnEvent |cffff0000FAILED:|r", self:GetName(), event, err)
     end
 end
 

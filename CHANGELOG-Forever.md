@@ -1138,3 +1138,52 @@ einem Trockenlauf, der genau diese Faelle mischt.
 Damit ist nachpruefbar, was bisher behauptet war -- etwa ob Stufe und Art in
 einer Instanz wirklich geheim sind oder ob der Rahmen nur nicht
 aufgefrischt wurde.
+
+## f1.31.2
+
+**Der Zielrahmen blieb in Instanzen auf dem vorigen Ziel stehen** -- Stufe,
+Art, Einstufung und Balkenfarbe gehoerten noch zum alten Ziel, waehrend
+Blizzards eigener Rahmen alles richtig zeigte.
+
+Gefunden im Fehlerspeicher (BugGrabber, Sitzung vom 22.10., 121 Mal):
+
+    Indicators/Built-in.lua:1256: bad argument #1 to 'SetSize'
+    (Secret values are only allowed during untainted execution)
+      in function 'UpdateName'
+
+Steht in einem Schriftfeld ein **geheimer** Text -- und genau das ist der
+Einheitenname in einer Instanz --, ist auch seine **gemessene Breite**
+geheim. `SetSize` nimmt sie nicht an und wirft. Die Zeile stand am Ende von
+`nameText:UpdateName()`, und die wird mitten in `UnitButton_UpdateAll`
+aufgerufen: der Name war da schon gesetzt, **alles danach fiel aus** --
+Namensfarbe, Stufe und Art, Einstufung, Balkenfarbe, Zielsymbole, Schilde.
+Von aussen sah es aus, als sei die API geheim; geheim war nur die Textbreite.
+
+**Behoben**
+
+- Jede Messung einer Schrift laeuft jetzt ueber einen Ersatzwert: ist die
+  Breite geheim, gilt die Breite des Lebensbalkens, ist die Hoehe geheim, die
+  Schriftgroesse. Vorbild ist ForeverUnitFrames (`Elements/Texts.lua`), wo
+  jede solche Messung durch `Secrets.Number` geht.
+- Die Gruppennummer wird dem Namen vorangestellt -- eine Verkettung, die auf
+  einem geheimen Namen ebenfalls geworfen haette. Sie greift nur noch bei
+  lesbarem Text.
+- **Ein werfender Indikator legt den Rahmen nicht mehr still.**
+  `HandleIndicators` setzt `_indicatorsReady` als letzte Zeile; wirft davor
+  ein einzelner Indikator, blieb der Merker leer -- und der Takt baut einen
+  solchen Rahmen nie wieder auf. Der Aufbau ist jetzt abgesichert und meldet
+  danach trotzdem bereit, der naechste Durchlauf holt das Fehlende nach.
+- Dasselbe fuer die Ereignisse: ein werfender Behandler brach den Rest still
+  ab. Er ist abgesichert, und der Fehler wird gemerkt.
+
+**`/cell ziel` sagt jetzt auch, ob der Vollaufbau laeuft**: Zahl der
+Durchlaeufe, wie weit der letzte kam (Schritt fuer Schritt benannt), wann der
+letzte vollstaendig war, wie oft er wegen eines unsichtbaren Rahmens abbrach,
+und der letzte Aufbau- und Ereignisfehler im Klartext. Dazu die gemerkten
+Werte des Knopfes (`states.class`, `name`, `fullName`, `isPlayer`, `guid`)
+mit Kennzeichnung, ob sie geheim sind.
+
+Zwei Trockenlaeufe waren veraltet und sind nachgezogen: die Namensfarbe
+prueft jetzt die beabsichtigte Regel (ohne lesbare Reaktion entscheidet
+allein `UnitIsFriend`, ohne Nachweis gilt feindlich), und der Schaltertest
+setzt `istZielSatz`, woran `Aktiv()` den Zielsatz erkennt.

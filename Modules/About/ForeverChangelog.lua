@@ -7,6 +7,19 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.31.2</h1>
+        <p>Der Zielrahmen blieb in Instanzen auf dem vorigen Ziel stehen -- Stufe, Art, Einstufung und Balkenfarbe gehoerten noch zum alten Ziel, waehrend Blizzards eigener Rahmen alles richtig zeigte.</p>
+        <p>Gefunden im Fehlerspeicher (BugGrabber, Sitzung vom 22.10., 121 Mal):</p>
+        <p>Indicators/Built-in.lua:1256: bad argument #1 to 'SetSize' (Secret values are only allowed during untainted execution) in function 'UpdateName'</p>
+        <p>Steht in einem Schriftfeld ein geheimer Text -- und genau das ist der Einheitenname in einer Instanz --, ist auch seine gemessene Breite geheim. SetSize nimmt sie nicht an und wirft. Die Zeile stand am Ende von nameText:UpdateName(), und die wird mitten in UnitButton_UpdateAll aufgerufen: der Name war da schon gesetzt, alles danach fiel aus -- Namensfarbe, Stufe und Art, Einstufung, Balkenfarbe, Zielsymbole, Schilde. Von aussen sah es aus, als sei die API geheim; geheim war nur die Textbreite.</p>
+        <p>Behoben</p>
+        <p>• Jede Messung einer Schrift laeuft jetzt ueber einen Ersatzwert: ist die Breite geheim, gilt die Breite des Lebensbalkens, ist die Hoehe geheim, die Schriftgroesse. Vorbild ist ForeverUnitFrames (Elements/Texts.lua), wo jede solche Messung durch Secrets.Number geht.</p>
+        <p>• Die Gruppennummer wird dem Namen vorangestellt -- eine Verkettung, die auf einem geheimen Namen ebenfalls geworfen haette. Sie greift nur noch bei lesbarem Text.</p>
+        <p>• Ein werfender Indikator legt den Rahmen nicht mehr still. HandleIndicators setzt _indicatorsReady als letzte Zeile; wirft davor ein einzelner Indikator, blieb der Merker leer -- und der Takt baut einen solchen Rahmen nie wieder auf. Der Aufbau ist jetzt abgesichert und meldet danach trotzdem bereit, der naechste Durchlauf holt das Fehlende nach.</p>
+        <p>• Dasselbe fuer die Ereignisse: ein werfender Behandler brach den Rest still ab. Er ist abgesichert, und der Fehler wird gemerkt.</p>
+        <p>**/cell ziel sagt jetzt auch, ob der Vollaufbau laeuft**: Zahl der Durchlaeufe, wie weit der letzte kam (Schritt fuer Schritt benannt), wann der letzte vollstaendig war, wie oft er wegen eines unsichtbaren Rahmens abbrach, und der letzte Aufbau- und Ereignisfehler im Klartext. Dazu die gemerkten Werte des Knopfes (states.class, name, fullName, isPlayer, guid) mit Kennzeichnung, ob sie geheim sind.</p>
+        <p>Zwei Trockenlaeufe waren veraltet und sind nachgezogen: die Namensfarbe prueft jetzt die beabsichtigte Regel (ohne lesbare Reaktion entscheidet allein UnitIsFriend, ohne Nachweis gilt feindlich), und der Schaltertest setzt istZielSatz, woran Aktiv() den Zielsatz erkennt.</p>
+        <br/>
         <h1>f1.31.1</h1>
         <p>**Neuer Befehl /cell ziel** (auch /cell target) -- Messwerte zum Zielrahmen statt Mutmassungen.</p>
         <p>Er druckt in einem Durchlauf: welche Einheit der Zielrahmen-Knopf haelt und ob er sichtbar ist; was die Einheiten-API zu dieser Einheit herausgibt -- Name, Stufe, Art, Familie, Einstufung, Boss, Reaktion, Freund, angreifbar, Spieler, Klasse, verbunden, markiert -- und bei jedem Wert, ob er GEHEIM ist, ob die API fehlt oder ob sie einen FEHLER wirft; die Farbe, die tatsaechlich am Balken steht; wie viele Indikatoren in der Zielliste und in der Gruppenliste eingeschaltet sind und welche; und fuer Namenstext, Stufe und Art, Einstufung und Faehigkeitenbalken, ob sie sichtbar und aktiv sind und welchen Text sie tragen.</p>
