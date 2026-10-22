@@ -1494,3 +1494,43 @@ keine 240er Flaeche ist uebrig, und keiner der 28 Bereiche steht noch auf
 
 Der Entwurf dazu (Raster, Indikatoren-Reiter heute und im Raster, Layouts,
 Allgemein) wurde vorab als Zeichnung abgestimmt.
+
+## f1.34.0
+
+**Gruppenueberschriften in den Indikator-Einstellungen** -- der zweite Teil
+des UI-Umbaus. Die Einstellungen eines Indikators waren eine lange Reihe
+gleich aussehender Flaechen; jetzt gliedern sie sich in **Verhalten**,
+**Farben**, **Inhalt**, **Groesse und Lage** und **Schriftart**, jede mit
+einer schmalen Ueberschrift (11 Punkt, Versalien, Linie darunter, Hoehe 24 --
+alles im Raster aus f1.33.0).
+
+Die Gliederung kommt **nicht** aus den Indikatorlisten, sondern aus dem Namen
+der Einstellung: eine Zuordnung an einer Stelle ordnet `checkbutton*` dem
+Verhalten zu, `*Colors` den Farben, `size*`/`position`/`frameLevel` der Lage
+und `font*` der Schrift. Damit bekommt **jeder** der rund 35 Indikatoren
+dieselbe Gliederung, ohne dass eine einzige Liste angefasst werden musste --
+und ein neuer Indikator bekommt sie von selbst. "Aktiviert" und die
+Hinweiszeilen bleiben ohne Ueberschrift ganz oben.
+
+**Der Haken, der dabei zu loesen war:** die Verwaltung ordnete bisher jeder
+Flaeche ihre Einstellung ueber den **Index** in der Liste zu. Mit
+Ueberschriften dazwischen haette sie jeder Flaeche die falsche Einstellung
+gegeben -- eine Farbe haette eine Position verstellt. `CreateIndicatorSettings`
+gibt deshalb jetzt zusaetzlich zurueck, welche Einstellung zu welcher Flaeche
+gehoert; eine Ueberschrift traegt `false` und laeuft bei der Verwaltung ins
+Leere (ihre `SetDBValue` und `SetFunc` tun nichts). Die Liste wird ausserdem
+mit `ipairs` statt `pairs` durchlaufen -- die Reihenfolge ist jetzt Teil der
+Zusage, nicht Zufall.
+
+Trockenlauf `gruppen_dry.lua` gegen den echten Quelltext: 13 Namen richtig
+einsortiert; eine echte Liste aus 11 Einstellungen ergibt 15 Flaechen mit 4
+Ueberschriften, und **jede Flaeche traegt danach noch ihre eigene
+Einstellung** -- genau der Punkt, an dem es haette brechen koennen; die
+Hinweiszeile und "Aktiviert" stehen ohne Ueberschrift oben; Ueberschriften
+vertragen die Aufrufe der Verwaltung.
+
+**Nicht enthalten:** Beschriftung links, Wert rechts. Cells Regler und
+Auswahlfelder tragen ihre Beschriftung ueber sich, und das steckt in der
+gemeinsamen Widget-Bibliothek -- eine Umstellung aendert die Hoehe jedes
+Feldes (50 auf 28) und damit jeden Reiter im Fenster. Das ist ein eigener
+Schritt, kein Nebenbei.

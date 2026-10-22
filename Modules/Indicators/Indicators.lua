@@ -1929,7 +1929,10 @@ local function ShowIndicatorSettings(id)
         end
     end
 
-    local widgets = Cell.CreateIndicatorSettings(settingsFrame.scrollFrame.content, settingsTable)
+    -- namen sagt, welche Einstellung zu welcher Flaeche gehoert: zwischen den
+    -- Flaechen stehen jetzt Gruppenueberschriften, der blosse Index in
+    -- settingsTable passt also nicht mehr.
+    local widgets, namen = Cell.CreateIndicatorSettings(settingsFrame.scrollFrame.content, settingsTable)
     ziehen.widget, ziehen.name = nil, indicatorName
 
     local last
@@ -1942,7 +1945,9 @@ local function ShowIndicatorSettings(id)
         w:SetPoint("RIGHT")
         last = w
 
-        local currentSetting = settingsTable[i]
+        -- false = eine Ueberschrift; sie trifft keinen der Zweige unten und
+        -- laeuft im gemeinsamen Fall ins Leere (SetDBValue/SetFunc tun nichts).
+        local currentSetting = namen[i] or ""
 
         --! convert currentSetting to ACTUAL TABLE INDEX
         if currentSetting == "color-alpha" or currentSetting == "color-class" or currentSetting == "color-power" then currentSetting = "color" end

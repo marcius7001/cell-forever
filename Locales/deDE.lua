@@ -110,6 +110,12 @@ L["Bar Height"] = "Balkenhöhe"
 L["showInterruptible"] = "Unterbrechbarkeit anzeigen"
 L["showDispellable"] = "Entzauberbares markieren"
 L["showIcon"] = "Symbol anzeigen"
+
+-- Gruppenueberschriften in den Indikator-Einstellungen
+L["Behavior"] = "Verhalten"
+L["Colors"] = "Farben"
+L["Content"] = "Inhalt"
+L["Size and Position"] = "Groesse und Lage"
 L["Uninterruptible"] = "Nicht unterbrechbar"
 L["Shows what the unit is casting"] = "Zeigt, was die Einheit gerade wirkt"
 L["Channeling"] = "Kanalisieren"

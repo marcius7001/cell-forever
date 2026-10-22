@@ -6919,6 +6919,87 @@ local function CreateSetting_ClassFilters(parent)
 end
 
 -----------------------------------------
+-- Gruppen (Forever)
+-----------------------------------------
+-- Die Einstellungen eines Indikators sind eine lange Reihe gleich aussehender
+-- Flaechen. Eine Ueberschrift je Abschnitt gliedert sie, ohne dass eine der
+-- Indikatorlisten angefasst werden muss: die Gruppe ergibt sich aus dem Namen
+-- der Einstellung, also bekommt jeder Indikator dieselbe Gliederung.
+local GRUPPE_TEXT = {
+    verhalten = "Behavior",
+    farben = "Colors",
+    inhalt = "Content",
+    lage = "Size and Position",
+    schrift = "Font",
+}
+
+local GRUPPE_VON = {}
+local function Einordnen(gruppe, namen)
+    for _, n in pairs(namen) do GRUPPE_VON[n] = gruppe end
+end
+Einordnen("verhalten", {"durationVisibility", "orientation", "barOrientation",
+    "highlightType", "shape", "iconStyle", "glowOptions", "targetedSpellsGlow",
+    "privateAuraOptions", "castBy", "aggroEffect"})
+Einordnen("farben", {"color", "color-alpha", "color-class", "color-power",
+    "colors", "castBarColors", "blockColors", "overlayColors", "customColors",
+    "statusColors", "nameClassColors"})
+Einordnen("inhalt", {"healthFormat", "powerFormat", "thresholds", "auras",
+    "auras2", "bigDebuffs", "debuffBlacklist", "dispelBlacklist", "dispelFilters",
+    "targetCounterFilters", "powerTextFilters", "targetedSpellsList",
+    "customAoEHealings", "customDefensives", "customExternals",
+    "customCrowdControls", "actionsList", "actionsPreview", "aoeHealing",
+    "number", "maxValue"})
+Einordnen("lage", {"size", "size-square", "size-normal-big", "size-border",
+    "size-bar", "height", "spacing", "thickness", "textWidth", "alpha",
+    "position", "position-noHCenter", "statusPosition", "shieldBarPosition",
+    "vehicleNamePosition", "anchor"})
+
+-- nil = keine neue Ueberschrift (der Eintrag bleibt beim laufenden Abschnitt)
+local function Gruppe(setting)
+    if type(setting) ~= "string" then return nil end
+    if setting == "enabled" then return nil end
+    if strfind(setting, "^|c") then return nil end          -- Hinweiszeilen
+    if strfind(setting, "^font") then return "schrift" end
+    if strfind(setting, "^checkbutton") then return "verhalten" end
+    if strfind(setting, "^frameLevel") then return "lage" end
+    if strfind(setting, "^num") then return "inhalt" end
+    return GRUPPE_VON[setting]
+end
+
+-- Bis zu so vielen Ueberschriften in einer Liste; mehr Abschnitte hat kein
+-- Indikator, und jede Flaeche wird wie die anderen wiederverwendet.
+local GRUPPEN_MAX = 6
+
+local function CreateSetting_Gruppe(parent, nummer, text)
+    local schluessel = "gruppe" .. nummer
+    local widget = settingWidgets[schluessel]
+
+    if not widget then
+        widget = Cell.CreateFrame("CellIndicatorSettings_Gruppe" .. nummer, parent, FELD, 24)
+        settingWidgets[schluessel] = widget
+
+        widget.text = widget:CreateFontString(nil, "OVERLAY", font_name)
+        widget.text:SetPoint("BOTTOMLEFT", widget, "BOTTOMLEFT", RAND, 7)
+        widget.text:SetTextColor(0.6, 0.6, 0.6)
+
+        widget.linie = widget:CreateTexture(nil, "ARTWORK")
+        widget.linie:SetColorTexture(1, 1, 1, 0.1)
+        widget.linie:SetPoint("BOTTOMLEFT", widget, "BOTTOMLEFT", RAND, 0)
+        widget.linie:SetPoint("BOTTOMRIGHT", widget, "BOTTOMRIGHT", -RAND, 0)
+        widget.linie:SetHeight(1)
+
+        -- Die Verwaltung ruft auf jeder Flaeche SetDBValue und SetFunc; eine
+        -- Ueberschrift hat nichts einzustellen und laesst beides leer laufen.
+        widget.SetDBValue = function() end
+        widget.SetFunc = function() end
+    end
+
+    widget.text:SetText(strupper(text))
+    widget:Show()
+    return widget
+end
+
+-----------------------------------------
 -- update parent height
 -----------------------------------------
 local settingsParent
@@ -7007,8 +7088,23 @@ function Cell.CreateIndicatorSettings(parent, settingsTable)
         w:ClearAllPoints()
     end
 
+    -- Welche Flaeche zu welcher Einstellung gehoert. Vorher ging das ueber den
+    -- Index in settingsTable -- mit den Ueberschriften dazwischen stimmt der
+    -- nicht mehr, und die Verwaltung haette jeder Flaeche die falsche
+    -- Einstellung gegeben.
+    local namenTable = {}
+    local laufende, anzahlGruppen = nil, 0
+
     -- return and show
-    for _, setting in pairs(settingsTable) do
+    for _, setting in ipairs(settingsTable) do
+        local g = Gruppe(setting)
+        if g and g ~= laufende and anzahlGruppen < GRUPPEN_MAX then
+            laufende = g
+            anzahlGruppen = anzahlGruppen + 1
+            tinsert(widgetsTable, CreateSetting_Gruppe(parent, anzahlGruppen, L[GRUPPE_TEXT[g]]))
+            namenTable[#widgetsTable] = false
+        end
+
         if builders[setting] then
             tinsert(widgetsTable, builders[setting](parent))
         elseif setting == "position" then
@@ -7041,7 +7137,9 @@ function Cell.CreateIndicatorSettings(parent, settingsTable)
         else -- tips
             tinsert(widgetsTable, CreateSetting_Tips(parent, setting))
         end
+
+        namenTable[#widgetsTable] = setting
     end
 
-    return widgetsTable
+    return widgetsTable, namenTable
 end
