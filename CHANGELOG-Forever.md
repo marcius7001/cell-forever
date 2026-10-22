@@ -1252,3 +1252,36 @@ roten Balken ablesbar, ob der Spielerzweig gar nicht gegriffen hat (geheimes
 Neuer Trockenlauf `grundfarbe_dry.lua` gegen den echten Quelltext: 13 Faelle,
 alle sechs Zweige, geheime und lesbare Werte -- jeder liefert eine Farbe und
 den erwarteten Zweig.
+
+## f1.31.5
+
+**Die gemessene Breite eines Schriftfelds bleibt geheim, auch nachdem ein
+lesbarer Text darin steht.** Gemessen mit `/cell ziel` beim Wechsel vom Mob
+auf den eigenen Charakter -- dort war jeder einzelne Wert lesbar (Name
+"Ashia", Stufe 21, Art Humanoid, Reaktion 5), und trotzdem:
+
+    Stand                Name
+    Aufbaufehler         Utils.lua:1217: attempt to perform arithmetic
+                         on a secret number value
+    Ereignisfehler       PLAYER_TARGET_CHANGED: dieselbe Stelle
+
+`F.UpdateTextWidth` kuerzt den Namen, bis er in den Rahmen passt, und teilt
+dafuer `fs:GetWidth()` durch den verfuegbaren Platz. Das Schriftfeld hatte
+eben noch den geheimen Namen des Mobs getragen; seine Messung blieb geheim.
+Die Division warf -- und zwar im zweiten Schritt von `UnitButton_UpdateAll`,
+also fiel wieder alles danach aus.
+
+Das ist dieselbe Ursache wie beim frueher beschriebenen Verhalten "nach
+Verlassen der Instanz sind die Zielrahmen wieder kaputt": nicht die Instanz
+macht die Daten geheim, sondern **ein einziger geheimer Name hinterlaesst ein
+Schriftfeld, dessen Breite sich nicht mehr lesen laesst** -- und ab da stand
+jeder weitere Zielwechsel still.
+
+**Behoben:** ist die gemessene Breite nicht lesbar, wird nicht gekuerzt. Der
+volle Text bleibt stehen, der naechste Durchlauf kuerzt ihn, sobald sich
+wieder messen laesst. Genauso haelt es ForeverUnitFrames (`Elements/Texts.lua`),
+wo jede Messung durch `Secrets.Number` geht und einen Ersatzweg hat.
+
+Neuer Trockenlauf `textbreite_dry.lua` gegen den echten Quelltext: lesbar und
+passend, lesbar und zu lang (kuerzt), geheime Messung, unbegrenzt, feste
+Laenge, geheimer Text -- sechs Faelle, keiner wirft.

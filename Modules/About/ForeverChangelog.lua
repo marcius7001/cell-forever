@@ -7,6 +7,14 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.31.5</h1>
+        <p>Die gemessene Breite eines Schriftfelds bleibt geheim, auch nachdem ein lesbarer Text darin steht. Gemessen mit /cell ziel beim Wechsel vom Mob auf den eigenen Charakter -- dort war jeder einzelne Wert lesbar (Name "Ashia", Stufe 21, Art Humanoid, Reaktion 5), und trotzdem:</p>
+        <p>Stand                Name Aufbaufehler         Utils.lua:1217: attempt to perform arithmetic on a secret number value Ereignisfehler       PLAYER_TARGET_CHANGED: dieselbe Stelle</p>
+        <p>F.UpdateTextWidth kuerzt den Namen, bis er in den Rahmen passt, und teilt dafuer fs:GetWidth() durch den verfuegbaren Platz. Das Schriftfeld hatte eben noch den geheimen Namen des Mobs getragen; seine Messung blieb geheim. Die Division warf -- und zwar im zweiten Schritt von UnitButton_UpdateAll, also fiel wieder alles danach aus.</p>
+        <p>Das ist dieselbe Ursache wie beim frueher beschriebenen Verhalten "nach Verlassen der Instanz sind die Zielrahmen wieder kaputt": nicht die Instanz macht die Daten geheim, sondern ein einziger geheimer Name hinterlaesst ein Schriftfeld, dessen Breite sich nicht mehr lesen laesst -- und ab da stand jeder weitere Zielwechsel still.</p>
+        <p>Behoben: ist die gemessene Breite nicht lesbar, wird nicht gekuerzt. Der volle Text bleibt stehen, der naechste Durchlauf kuerzt ihn, sobald sich wieder messen laesst. Genauso haelt es ForeverUnitFrames (Elements/Texts.lua), wo jede Messung durch Secrets.Number geht und einen Ersatzweg hat.</p>
+        <p>Neuer Trockenlauf textbreite_dry.lua gegen den echten Quelltext: lesbar und passend, lesbar und zu lang (kuerzt), geheime Messung, unbegrenzt, feste Laenge, geheimer Text -- sechs Faelle, keiner wirft.</p>
+        <br/>
         <h1>f1.31.4</h1>
         <p>Der Vollaufbau laeuft in der Instanz jetzt durch (Stand fertig). Offen blieb: der eigene Spieler im Ziel bekommt einen roten Balken statt der Klassenfarbe.</p>
         <p>Zwei belegte Folgefehler behoben</p>

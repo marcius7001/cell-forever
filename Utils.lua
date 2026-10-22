@@ -1211,10 +1211,23 @@ function F.UpdateTextWidth(fs, text, width, relativeTo)
         fs:SetText(text)
     elseif width[1] == "percentage" then
         local percent = width[2] or 0.75
-        local width = relativeTo:GetWidth() - 2
+        local raum = relativeTo:GetWidth() - 2
         for i = string.utf8len(text), 0, -1 do
             fs:SetText(string.utf8sub(text, 1, i))
-            if fs:GetWidth() / width <= percent then
+            -- Forever: Hat dieses Schriftfeld eben noch einen geheimen Text
+            -- getragen -- in einer Instanz ist jeder Einheitenname geheim --,
+            -- ist seine gemessene Breite geheim, und zwar auch nach dem
+            -- Setzen eines lesbaren Textes. Die Division warf dann mitten in
+            -- UnitButton_UpdateAll, und alles danach fiel aus: nach einem Mob
+            -- im Ziel blieb jeder folgende Zielwechsel stehen.
+            -- Ohne lesbare Breite laesst sich nicht kuerzen -- dann bleibt der
+            -- volle Text stehen, und der naechste Durchlauf kuerzt ihn.
+            local gemessen = fs:GetWidth()
+            if not F.IsValueNonSecret(gemessen) then
+                fs:SetText(text)
+                return
+            end
+            if gemessen / raum <= percent then
                 break
             end
         end
