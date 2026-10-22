@@ -228,12 +228,22 @@ function I.CreateCastBar(parent)
         local info = Lesen(unit, kanal)
         if type(info[1]) == "nil" then return false end
 
+        -- "nicht unterbrechbar" steht beim Wirken an achter, beim
+        -- Kanalisieren an siebter Stelle. Das Kurzschreiben
+        -- "kanal and info[7] or info[8]" wertet info[7] als Wahrheitswert
+        -- aus -- und der kann geheim sein, dann wirft es. Getroffen hat das
+        -- nur das Kanalisieren: beim Wirken ist kanal falsch, da wird info[7]
+        -- gar nicht angefasst. So blieb der Balken bei Kanalzaubern leer
+        -- (gemessen im Fehlerspeicher, 65 Mal in einer Sitzung).
+        -- Hier wird nur zugewiesen, nicht geprueft.
+        local fest
+        if kanal then fest = info[7] else fest = info[8] end
+
         b.lauf = {
             kanal = kanal,
             ende = info[5],
             dauer = DauerObjekt(unit, kanal),
-            -- beim Wirken an achter, beim Kanalisieren an siebter Stelle
-            fest = kanal and info[7] or info[8],
+            fest = fest,
         }
         b.balken:SetMinMaxValues(info[4], info[5])
         b.balken:SetValue(Jetzt())

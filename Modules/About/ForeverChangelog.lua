@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.32.3</h1>
+        <p>Kanalisierte Zauber wurden nicht angezeigt -- "Arkane Geschosse" blieb am Balken leer, waehrend gewirkte Zauber erschienen.</p>
+        <p>Belegt im Fehlerspeicher, 65 Mal in einer Sitzung:</p>
+        <p>Faehigkeitenbalken.lua:223: attempt to perform boolean test on field '?' (a secret boolean value)   in function 'Starten'</p>
+        <p>"Nicht unterbrechbar" steht beim Wirken an achter, beim Kanalisieren an siebter Stelle. Das Kurzschreiben</p>
+        <p>fest = kanal and info[7] or info[8]</p>
+        <p>wertet info[7] als Wahrheitswert aus -- und der kann auf diesem Client geheim sein, dann wirft es. Betroffen war deshalb nur das Kanalisieren: beim Wirken ist kanal falsch, da wird info[7] gar nicht angefasst. Starten brach ab, bevor der Balken gezeigt wurde.</p>
+        <p>Jetzt wird der Wert zugewiesen, statt ihn zu pruefen -- das ist auf einem Geheimwert erlaubt, und weitergereicht wird er ohnehin nur an den Client (SetVertexColorFromBoolean entscheidet ueber die Farbe, ohne dass der Wert gelesen wird).</p>
+        <p>Trockenlauf kanal_dry.lua gegen den echten Quelltext: Wirken und Kanalisieren, je mit unterbrechbar, nicht unterbrechbar und geheimem Wert, dazu der Fall ohne laufenden Zauber -- sieben Faelle, keiner wirft, und die Leiste laeuft beim Kanalisieren rueckwaerts.</p>
+        <br/>
         <h1>f1.32.2</h1>
         <p>Die Schriftfarbe des Faehigkeitenbalkens war schwer zu treffen. Die vier Farbwaehler (Wirken, Kanalisieren, Nicht unterbrechbar, Text) standen in zwei Spalten. Die rechte beginnt bei 125 -- die Beschriftung links laeuft ab 24, und "Nicht unterbrechbar" endet bei rund 134, schiebt sich also ueber den Waehler fuer den Text. Jetzt stehen alle vier untereinander; das vertraegt jede Beschriftung in jeder Sprache.</p>
         <p>Der Weg vom Waehler in die Datenbank und zurueck in den Balken war in Ordnung und ist jetzt mit einem Trockenlauf festgehalten (castfarben_dry.lua): vier Waehler, eine Spalte, vier Hoehen; jeder zeigt den Wert aus der Datenbank, schreibt in sein eigenes Feld, ueberschreibt keinen anderen und meldet die Aenderung weiter.</p>

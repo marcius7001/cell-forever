@@ -1423,3 +1423,33 @@ Aenderung weiter.
 rief `Seite()`, bevor die Funktion deklariert war -- im Fehlerspeicher 33 Mal
 in einer Sitzung als "attempt to call a nil value". Die Funktion wird jetzt
 vorab bekannt gemacht.
+
+## f1.32.3
+
+**Kanalisierte Zauber wurden nicht angezeigt** -- "Arkane Geschosse" blieb am
+Balken leer, waehrend gewirkte Zauber erschienen.
+
+Belegt im Fehlerspeicher, 65 Mal in einer Sitzung:
+
+    Faehigkeitenbalken.lua:223: attempt to perform boolean test on
+    field '?' (a secret boolean value)   in function 'Starten'
+
+"Nicht unterbrechbar" steht beim Wirken an achter, beim Kanalisieren an
+siebter Stelle. Das Kurzschreiben
+
+    fest = kanal and info[7] or info[8]
+
+wertet `info[7]` als **Wahrheitswert** aus -- und der kann auf diesem Client
+geheim sein, dann wirft es. Betroffen war deshalb nur das Kanalisieren: beim
+Wirken ist `kanal` falsch, da wird `info[7]` gar nicht angefasst. `Starten`
+brach ab, bevor der Balken gezeigt wurde.
+
+Jetzt wird der Wert zugewiesen, statt ihn zu pruefen -- das ist auf einem
+Geheimwert erlaubt, und weitergereicht wird er ohnehin nur an den Client
+(`SetVertexColorFromBoolean` entscheidet ueber die Farbe, ohne dass der Wert
+gelesen wird).
+
+Trockenlauf `kanal_dry.lua` gegen den echten Quelltext: Wirken und
+Kanalisieren, je mit unterbrechbar, nicht unterbrechbar und geheimem Wert,
+dazu der Fall ohne laufenden Zauber -- sieben Faelle, keiner wirft, und die
+Leiste laeuft beim Kanalisieren rueckwaerts.
