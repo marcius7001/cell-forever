@@ -1285,3 +1285,52 @@ wo jede Messung durch `Secrets.Number` geht und einen Ersatzweg hat.
 Neuer Trockenlauf `textbreite_dry.lua` gegen den echten Quelltext: lesbar und
 passend, lesbar und zu lang (kuerzt), geheime Messung, unbegrenzt, feste
 Laenge, geheimer Text -- sechs Faelle, keiner wirft.
+
+## f1.31.6
+
+**Durchsicht auf dieselbe Fehlerklasse im ganzen Addon.** Nachdem vier
+Abbrueche hintereinander denselben Grund hatten -- ein Wert, mit dem Cell
+rechnet, vergleicht, verkettet oder den es als Tabellenschluessel benutzt, ist
+auf diesem Client geheim --, wurden die 122 Dateien, die `Cell_Camelot.toc`
+wirklich laedt, systematisch danach durchsucht. Die Plattformzweige
+(`UnitButton_Mists`, `_Cata_Wrath`, `_Vanilla`) sind ausgenommen, sie laden
+hier nicht.
+
+Gewichtet wurde nach Nachweis, nicht nach Verdacht: **gemessen geheim** sind
+Name, GUID, Klassenmarke, Art und Familie, Lebenswerte, Aurendaten und die
+Gruppenrolle. **Gemessen lesbar** sind Stufe, Einstufung, Reaktion, Freund,
+angreifbar, Spieler, verbunden und markiert -- dort wurde nichts angefasst.
+
+**Behoben, weil im Auffrischpfad der Rahmen**
+
+- `F.GetClassColor` warf schon in der ersten Zeile: `class ~= ""` ist ein
+  Vergleich, und `RAID_CLASS_COLORS[class]` ein Tabellenschluessel -- beides
+  geht auf einer geheimen Marke nicht. Jetzt holt sie die Farbe wie
+  `KlassenFarbe` ueber `C_ClassColor`; ohne diese API bleibt es bei weiss.
+  Aufgerufen wird sie aus der Namens-, Lebens- und Energietextfarbe, also
+  mitten aus `UnitButton_UpdateAll` -- mit eingeschaltetem Lebenstext haette
+  der Zielrahmen in Instanzen erneut festgestanden.
+- `F.GetClassColorStr` gibt bei geheimer Marke neutrales Weiss zurueck; eine
+  Farbzeichenkette laesst sich aus einer geheimen Farbe nicht bauen.
+- **Rollensymbol**: `UnitGroupRolesAssigned` kann eine geheime Zeichenkette
+  liefern (belegt im Fehlerspeicher). Jeder der zehn Vergleiche in
+  `RoleIcon_SetRole` haette geworfen -- ohne lesbare Rolle gibt es jetzt kein
+  Symbol.
+- **Lebenstext**: die Breite wird ueber `SafeTextWidth` gesetzt. Schilde und
+  Heilblocker koennen geheim sein, waehrend Leben und Hoechstwert lesbar sind
+  -- dann traegt das Feld geheimen Text und seine Messung wirft.
+- **Spotlight**: die Suche nach Tanks und Heilern verglich die Rolle
+  ungeprueft. Ohne lesbare Rolle zaehlt die Einheit nicht mit.
+- **GUID als Tabellenschluessel**: `F.HandleUnitButton` und
+  `F.GetUnitButtonByGUID` steigen bei einer geheimen GUID (oder einem geheimen
+  Namen) gleich aus. Cells Zuordnung GUID -> Einheit haelt ohnehin nur lesbare
+  Schluessel, eine geheime koennte dort nichts finden -- aber der Zugriff
+  selbst warf.
+
+**Geprueft und nicht angefasst**: die Kampflog-Indikatoren. Auf Midnight gibt
+es `COMBAT_LOG_EVENT_UNFILTERED` nicht mehr, Cell registriert es dort gar
+nicht; `TargetCounter` und `TargetedSpells` pruefen ihre GUIDs bereits selbst.
+
+Neuer Trockenlauf `klassenfarbe_dry.lua`: lesbare Marke, unbekannte, leere,
+fehlende, geheime Marke, die Farbzeichenkette in beiden Faellen und der Weg
+ohne `C_ClassColor` -- acht Faelle, keiner wirft.

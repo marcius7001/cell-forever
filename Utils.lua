@@ -1146,7 +1146,20 @@ function F.GetUnitButtonByUnit(unit, getSpotlights, getQuickAssist)
     return normal, spotlights, quickAssist
 end
 
+-- Forever: GUIDs aus Ereignissen (Kampflog, Zauber) sind auf diesem Client
+-- geheim, sobald die Einheit nicht zur eigenen Gruppe gehoert. Eine geheime
+-- GUID als Tabellenschluessel wirft ("cannot be indexed with secret keys").
+-- Cells Zuordnung GUID -> Einheit haelt ohnehin nur lesbare Schluessel
+-- (UnitButton_OnTick legt nur solche ab), eine geheime koennte dort also gar
+-- nichts finden -- deshalb hier gleich aussteigen.
+function F.GuidSchluessel(guid)
+    if guid == nil or not F.IsValueNonSecret(guid) then return nil end
+    return guid
+end
+
 function F.GetUnitButtonByGUID(guid, getSpotlights, getQuickAssist)
+    guid = F.GuidSchluessel(guid)
+    if not guid then return end
     return F.GetUnitButtonByUnit(Cell.vars.guids[guid], getSpotlights, getQuickAssist)
 end
 
@@ -1158,8 +1171,12 @@ function F.HandleUnitButton(type, unit, func, ...)
     if not unit then return end
 
     if type == "guid" then
+        unit = F.GuidSchluessel(unit)
+        if not unit then return end
         unit = Cell.vars.guids[unit]
     elseif type == "name" then
+        -- Namen koennen ebenso geheim sein.
+        if not F.IsValueNonSecret(unit) then return end
         unit = Cell.vars.names[unit]
     end
 
@@ -1295,7 +1312,20 @@ local UnitInPartyIsAI = UnitInPartyIsAI or function() end
 -- frame colors
 -------------------------------------------------
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
+-- Forever: Eine geheime Klassenmarke laesst sich weder vergleichen noch als
+-- Tabellenschluessel verwenden -- beides wirft, und zwar schon in der ersten
+-- Zeile. C_ClassColor nimmt sie dagegen so, wie sie ist; die Farbe darf danach
+-- selbst geheim sein, denn sie geht nur an Widgets. Vorbild ist
+-- ForeverUnitFrames (Elements/Health.lua), das es ebenso haelt.
 function F.GetClassColor(class)
+    if class ~= nil and not F.IsValueNonSecret(class) then
+        if C_ClassColor and C_ClassColor.GetClassColor then
+            local ok, c = pcall(C_ClassColor.GetClassColor, class)
+            if ok and c then return c.r, c.g, c.b end
+        end
+        return 1, 1, 1
+    end
+
     if class and class ~= "" and RAID_CLASS_COLORS[class] then
         if CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[class] then
             return CUSTOM_CLASS_COLORS[class].r, CUSTOM_CLASS_COLORS[class].g, CUSTOM_CLASS_COLORS[class].b
@@ -1308,6 +1338,10 @@ function F.GetClassColor(class)
 end
 
 function F.GetClassColorStr(class)
+    -- Eine Farbzeichenkette laesst sich aus einer geheimen Farbe nicht bauen
+    -- (die Verkettung wirft), deshalb hier nur neutral.
+    if class ~= nil and not F.IsValueNonSecret(class) then return "|cffffffff" end
+
     if class and class ~= "" and RAID_CLASS_COLORS[class] then
         if CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[class] then
             return "|c"..CUSTOM_CLASS_COLORS[class].colorStr

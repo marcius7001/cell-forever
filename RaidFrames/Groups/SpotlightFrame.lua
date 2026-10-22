@@ -615,13 +615,21 @@ clear:SetAttribute("_onclick", [[
 -------------------------------------------------
 -- functions
 -------------------------------------------------
+-- Forever: UnitGroupRolesAssigned kann eine geheime Zeichenkette liefern; der
+-- Vergleich darauf wirft. Ohne lesbare Rolle zaehlt die Einheit nicht mit.
+local function Rolle(unit)
+    local r = UnitGroupRolesAssigned(unit)
+    if not F.IsValueNonSecret(r) then return nil end
+    return r
+end
+
 UpdateTanks = function()
     if not tankUpdateRequired then return end
 
     -- search for tanks
     local units = {}
     for unit in F.IterateGroupMembers() do
-        if UnitGroupRolesAssigned(unit) == "TANK" then
+        if Rolle(unit) == "TANK" then
             tinsert(units, unit)
         end
     end
@@ -653,7 +661,7 @@ UpdateHealers = function()
     -- search for healers
     local units = {}
     for unit in F.IterateGroupMembers() do
-        if UnitGroupRolesAssigned(unit) == "HEALER" then
+        if Rolle(unit) == "HEALER" then
             tinsert(units, unit)
         end
     end

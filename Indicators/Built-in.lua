@@ -1727,7 +1727,11 @@ local function HealthText_SetValue(self, health, maxHealth, shields, healAbsorbs
         self.GetHealth2(self.health2, self.health2_hideIfEmptyOrFull, health, maxHealth, shields, healAbsorbs),
         self.GetShields(self.shields, health, maxHealth, shields, healAbsorbs),
         self.GetHealAbsorbs(self.healAbsorbs, health, maxHealth, shields, healAbsorbs))
-    self:SetWidth(self.text:GetStringWidth())
+    -- Auch hier ueber SafeTextWidth: Schilde und Heilblocker koennen geheim
+    -- sein, waehrend Leben und Hoechstwert lesbar sind -- dann traegt das Feld
+    -- geheimen Text, und seine Messung wirft in SetWidth.
+    local _, fontSize = self.text:GetFont()
+    self:SetWidth(SafeTextWidth(self.text, fontSize))
 end
 
 local function HealthText_SetFont(self, font, size, outline, shadow)
@@ -1987,6 +1991,14 @@ local function GetTexCoordsForRoleSmall(role)
 end
 
 local function RoleIcon_SetRole(self, role)
+    -- Forever: UnitGroupRolesAssigned kann eine geheime Zeichenkette liefern.
+    -- Jeder Vergleich darauf wirft, und das Symbol liesse sich ohnehin nicht
+    -- waehlen -- ohne lesbare Rolle also kein Symbol.
+    if role ~= nil and not F.IsValueNonSecret(role) then
+        self:Hide()
+        return
+    end
+
     self.tex:SetTexCoord(0, 1, 0, 1)
     self.tex:SetVertexColor(1, 1, 1)
 

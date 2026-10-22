@@ -7,6 +7,19 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.31.6</h1>
+        <p>Durchsicht auf dieselbe Fehlerklasse im ganzen Addon. Nachdem vier Abbrueche hintereinander denselben Grund hatten -- ein Wert, mit dem Cell rechnet, vergleicht, verkettet oder den es als Tabellenschluessel benutzt, ist auf diesem Client geheim --, wurden die 122 Dateien, die Cell_Camelot.toc wirklich laedt, systematisch danach durchsucht. Die Plattformzweige (UnitButton_Mists, _Cata_Wrath, _Vanilla) sind ausgenommen, sie laden hier nicht.</p>
+        <p>Gewichtet wurde nach Nachweis, nicht nach Verdacht: gemessen geheim sind Name, GUID, Klassenmarke, Art und Familie, Lebenswerte, Aurendaten und die Gruppenrolle. Gemessen lesbar sind Stufe, Einstufung, Reaktion, Freund, angreifbar, Spieler, verbunden und markiert -- dort wurde nichts angefasst.</p>
+        <p>Behoben, weil im Auffrischpfad der Rahmen</p>
+        <p>• F.GetClassColor warf schon in der ersten Zeile: class ~= "" ist ein Vergleich, und RAID_CLASS_COLORS[class] ein Tabellenschluessel -- beides geht auf einer geheimen Marke nicht. Jetzt holt sie die Farbe wie KlassenFarbe ueber C_ClassColor; ohne diese API bleibt es bei weiss. Aufgerufen wird sie aus der Namens-, Lebens- und Energietextfarbe, also mitten aus UnitButton_UpdateAll -- mit eingeschaltetem Lebenstext haette der Zielrahmen in Instanzen erneut festgestanden.</p>
+        <p>• F.GetClassColorStr gibt bei geheimer Marke neutrales Weiss zurueck; eine Farbzeichenkette laesst sich aus einer geheimen Farbe nicht bauen.</p>
+        <p>• Rollensymbol: UnitGroupRolesAssigned kann eine geheime Zeichenkette liefern (belegt im Fehlerspeicher). Jeder der zehn Vergleiche in RoleIcon_SetRole haette geworfen -- ohne lesbare Rolle gibt es jetzt kein Symbol.</p>
+        <p>• Lebenstext: die Breite wird ueber SafeTextWidth gesetzt. Schilde und Heilblocker koennen geheim sein, waehrend Leben und Hoechstwert lesbar sind -- dann traegt das Feld geheimen Text und seine Messung wirft.</p>
+        <p>• Spotlight: die Suche nach Tanks und Heilern verglich die Rolle ungeprueft. Ohne lesbare Rolle zaehlt die Einheit nicht mit.</p>
+        <p>• GUID als Tabellenschluessel: F.HandleUnitButton und F.GetUnitButtonByGUID steigen bei einer geheimen GUID (oder einem geheimen Namen) gleich aus. Cells Zuordnung GUID -&gt; Einheit haelt ohnehin nur lesbare Schluessel, eine geheime koennte dort nichts finden -- aber der Zugriff selbst warf.</p>
+        <p>Geprueft und nicht angefasst: die Kampflog-Indikatoren. Auf Midnight gibt es COMBAT_LOG_EVENT_UNFILTERED nicht mehr, Cell registriert es dort gar nicht; TargetCounter und TargetedSpells pruefen ihre GUIDs bereits selbst.</p>
+        <p>Neuer Trockenlauf klassenfarbe_dry.lua: lesbare Marke, unbekannte, leere, fehlende, geheime Marke, die Farbzeichenkette in beiden Faellen und der Weg ohne C_ClassColor -- acht Faelle, keiner wirft.</p>
+        <br/>
         <h1>f1.31.5</h1>
         <p>Die gemessene Breite eines Schriftfelds bleibt geheim, auch nachdem ein lesbarer Text darin steht. Gemessen mit /cell ziel beim Wechsel vom Mob auf den eigenen Charakter -- dort war jeder einzelne Wert lesbar (Name "Ashia", Stufe 21, Art Humanoid, Reaktion 5), und trotzdem:</p>
         <p>Stand                Name Aufbaufehler         Utils.lua:1217: attempt to perform arithmetic on a secret number value Ereignisfehler       PLAYER_TARGET_CHANGED: dieselbe Stelle</p>
