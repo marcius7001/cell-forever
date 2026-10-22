@@ -1334,3 +1334,28 @@ nicht; `TargetCounter` und `TargetedSpells` pruefen ihre GUIDs bereits selbst.
 Neuer Trockenlauf `klassenfarbe_dry.lua`: lesbare Marke, unbekannte, leere,
 fehlende, geheime Marke, die Farbzeichenkette in beiden Faellen und der Weg
 ohne `C_ClassColor` -- acht Faelle, keiner wirft.
+
+## f1.31.7
+
+**Die Art wird jetzt durchgereicht, statt weggelassen zu werden.** In
+Instanzen sind `UnitCreatureType` und `UnitCreatureFamily` geheim -- lesen
+laesst sich die Art also nicht. Anzeigen aber schon: Text-Setter nehmen
+Geheimwerte an, und der Client zeichnet damit den richtigen Namen. `type()`
+liefert auch auf einem Geheimwert den echten Typ, damit laesst sich pruefen,
+ob es ueberhaupt eine Angabe gibt.
+
+Bisher stand im Code die Begruendung, der Client zeichne stattdessen einen
+Platzhalter -- "eine Spinne erschien so als Humanoid". Das war eine
+Fehldeutung: der Rahmen frischte damals gar nicht mehr auf (die Kette aus
+f1.31.2 bis f1.31.5) und zeigte den Text des vorigen Ziels -- eines Spielers,
+und Spieler sind Humanoide. Ein Symptom war als API-Verhalten ausgelegt
+worden.
+
+Eine selbst gepflegte Liste waere kein Ersatz gewesen: zum Nachschlagen
+braeuchte es einen lesbaren Schluessel, und in der Instanz sind GUID und Name
+beide geheim -- eine Tabelle mit geheimem Schluessel anzusprechen ist
+ausdruecklich gesperrt.
+
+Trockenlauf `angaben_dry.lua` gegen den echten Quelltext: beides lesbar, Art
+geheim, Stufe geheim, beides geheim, Stufe <= 0 und gar keine Art -- sechs
+Faelle, keiner wirft, und die geheime Art geht unveraendert an den Setter.

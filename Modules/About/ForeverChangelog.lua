@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.31.7</h1>
+        <p>Die Art wird jetzt durchgereicht, statt weggelassen zu werden. In Instanzen sind UnitCreatureType und UnitCreatureFamily geheim -- lesen laesst sich die Art also nicht. Anzeigen aber schon: Text-Setter nehmen Geheimwerte an, und der Client zeichnet damit den richtigen Namen. type() liefert auch auf einem Geheimwert den echten Typ, damit laesst sich pruefen, ob es ueberhaupt eine Angabe gibt.</p>
+        <p>Bisher stand im Code die Begruendung, der Client zeichne stattdessen einen Platzhalter -- "eine Spinne erschien so als Humanoid". Das war eine Fehldeutung: der Rahmen frischte damals gar nicht mehr auf (die Kette aus f1.31.2 bis f1.31.5) und zeigte den Text des vorigen Ziels -- eines Spielers, und Spieler sind Humanoide. Ein Symptom war als API-Verhalten ausgelegt worden.</p>
+        <p>Eine selbst gepflegte Liste waere kein Ersatz gewesen: zum Nachschlagen braeuchte es einen lesbaren Schluessel, und in der Instanz sind GUID und Name beide geheim -- eine Tabelle mit geheimem Schluessel anzusprechen ist ausdruecklich gesperrt.</p>
+        <p>Trockenlauf angaben_dry.lua gegen den echten Quelltext: beides lesbar, Art geheim, Stufe geheim, beides geheim, Stufe &lt;= 0 und gar keine Art -- sechs Faelle, keiner wirft, und die geheime Art geht unveraendert an den Setter.</p>
+        <br/>
         <h1>f1.31.6</h1>
         <p>Durchsicht auf dieselbe Fehlerklasse im ganzen Addon. Nachdem vier Abbrueche hintereinander denselben Grund hatten -- ein Wert, mit dem Cell rechnet, vergleicht, verkettet oder den es als Tabellenschluessel benutzt, ist auf diesem Client geheim --, wurden die 122 Dateien, die Cell_Camelot.toc wirklich laedt, systematisch danach durchsucht. Die Plattformzweige (UnitButton_Mists, _Cata_Wrath, _Vanilla) sind ausgenommen, sie laden hier nicht.</p>
         <p>Gewichtet wurde nach Nachweis, nicht nach Verdacht: gemessen geheim sind Name, GUID, Klassenmarke, Art und Familie, Lebenswerte, Aurendaten und die Gruppenrolle. Gemessen lesbar sind Stufe, Einstufung, Reaktion, Freund, angreifbar, Spieler, verbunden und markiert -- dort wurde nichts angefasst.</p>

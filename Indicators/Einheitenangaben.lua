@@ -142,13 +142,20 @@ function I.CreateUnitInfo(parent)
             end
         end
 
-        -- Eine geheime Art bleibt weg. Weiterreichen ginge, aber der Client
-        -- zeichnet dafuer einen Platzhalter -- eine Spinne erschien so als
-        -- "Humanoid". Keine Angabe ist besser als eine falsche.
+        -- Die Art darf geheim sein: gelesen wird sie nicht, sie geht nur an
+        -- SetFormattedText -- und Text-Setter nehmen Geheimwerte an, der
+        -- Client zeichnet dann den richtigen Namen. type() liefert auch auf
+        -- einem Geheimwert den echten Typ, damit laesst sich pruefen, ob es
+        -- ueberhaupt eine Angabe gibt.
+        --
+        -- Frueher stand hier, der Client zeichne stattdessen einen Platzhalter
+        -- ("eine Spinne erschien als Humanoid"). Das war eine Fehldeutung: der
+        -- Rahmen frischte damals gar nicht mehr auf und zeigte den Text des
+        -- vorigen Ziels -- eines Spielers, und Spieler sind Humanoide.
         local art, hatArt
         if zeigeArt then
             art = UnitCreatureType(unit)
-            hatArt = type(art) ~= "nil" and F.IsValueNonSecret(art)
+            hatArt = type(art) ~= "nil"
         end
 
         b:Setzen(stufenText, art, hatArt)
