@@ -1112,6 +1112,14 @@ local function UpdateIndicatorsIntern(layout, indicatorName, setting, value, val
                 F.IterateAllUnitButtons(function(b)
                     UnitButton_UpdateShieldAbsorbs(b)
                 end, true)
+            elseif value == "showIcon" then
+                -- Forever: Faehigkeitenbalken. Neu zeichnen, damit das Symbol
+                -- und die Breite des Balkens gleich stimmen.
+                F.IterateAllUnitButtons(function(b)
+                    local i = b.indicators[indicatorName]
+                    if i and i.Streichen then i:Streichen() end
+                end, true)
+
             elseif value == "showDuration" then
                 -- Forever: Faehigkeitenbalken. "showInterruptible" und
                 -- "showDispellable" brauchen hier nichts: der Balken liest sie

@@ -1359,3 +1359,24 @@ ausdruecklich gesperrt.
 Trockenlauf `angaben_dry.lua` gegen den echten Quelltext: beides lesbar, Art
 geheim, Stufe geheim, beides geheim, Stufe <= 0 und gar keine Art -- sechs
 Faelle, keiner wirft, und die geheime Art geht unveraendert an den Setter.
+
+## f1.32.0
+
+**Das Symbol des Faehigkeitenbalkens laesst sich ausblenden.** Neuer Schalter
+"Symbol anzeigen" in der Indikatorverwaltung, neben den drei vorhandenen.
+Ohne Symbol rueckt der Balken nach links und nimmt die volle Breite ein.
+
+Vorgabe ist an, und bestehende Layouts bekommen den Eintrag beim naechsten
+Start nachgetragen -- der Balken liest den Schalter zwar mit `~= false` und
+haette das Symbol ohnehin weiter gezeigt, aber im Fenster staende das
+Haekchen sonst auf aus. Eine eigene Wahl wird dabei nicht ueberschrieben.
+
+Der Anker wird beim Zeichnen gesetzt, nicht je Bild: `Streichen` laeuft beim
+Start eines Zaubers und wenn sich eine Einstellung aendert. Das Umlegen im
+Fenster wirkt sofort, auch in der Vorschau.
+
+Trockenlauf `symbol_dry.lua` gegen die echten Dateien: Vorgabe vorhanden,
+Einstellung in allen drei Listen (Gruppe, Ziel, Schnellhilfe), Beschriftung in
+beiden Sprachen, die vier Zustaende des Schalters mit ihrem jeweiligen Anker,
+und der Nachtrag -- ergaenzt, ueberschreibt keine eigene Wahl, trifft keinen
+anderen Indikator und vertraegt fehlende Listen.

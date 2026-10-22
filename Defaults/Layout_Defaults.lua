@@ -587,6 +587,7 @@ Cell.defaults.layout = {
             ["showDuration"] = true,
             ["showInterruptible"] = true,
             ["showDispellable"] = false,
+            ["showIcon"] = true,
         }, -- 31
         {
             -- Forever: Stufe und Art der Einheit, etwa "62 Daemon".

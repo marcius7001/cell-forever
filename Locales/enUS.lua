@@ -38,6 +38,7 @@ select(2, ...).L = setmetatable({
     ["Name Color per Class"] = "Name color per class / reaction (takes priority)",
     ["showInterruptible"] = "Mark uninterruptible casts",
     ["showDispellable"] = "Mark dispellable auras",
+    ["showIcon"] = "Show icon",
     ["showAnimation"] = "Show animation",
     ["showStack"] = "Show stack text",
     ["showTooltip"] = "Show aura tooltip",

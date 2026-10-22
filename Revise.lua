@@ -3565,6 +3565,25 @@ function F.Revise()
         end
     end
 
+    -- Forever: Der Faehigkeitenbalken kann sein Symbol ausblenden. Bestehende
+    -- Layouts kennen den Schalter nicht. Der Balken selbst liest ihn mit
+    -- "~= false", zeigt das Symbol also weiter; ohne Eintrag staende aber das
+    -- Haekchen im Fenster auf aus. Deshalb eintragen, wie es bisher aussah.
+    do
+        local i = Cell.defaults.indicatorIndices["castBar"]
+        local function Nachtragen(liste)
+            local t = type(liste) == "table" and liste[i]
+            if type(t) == "table" and t["indicatorName"] == "castBar"
+               and t["showIcon"] == nil then
+                t["showIcon"] = true
+            end
+        end
+        for _, layout in pairs(CellDB["layouts"]) do
+            Nachtragen(layout["indicators"])
+            Nachtragen(layout["targetIndicators"])
+        end
+    end
+
     CellDB["revise"] = Cell.version
     if CellCharacterDB then
         CellCharacterDB["revise"] = Cell.version

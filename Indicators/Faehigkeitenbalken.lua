@@ -152,6 +152,19 @@ function I.CreateCastBar(parent)
         local hoehe = b:GetHeight()
         b.symbol:SetSize(hoehe, hoehe)
         b.marke:SetSize(hoehe * 0.6, hoehe * 0.6)
+
+        -- Ohne Symbol nimmt der Balken die ganze Breite ein. Der Anker wird
+        -- jedes Mal gesetzt: Streichen laeuft nur beim Start eines Zaubers
+        -- und wenn sich eine Einstellung aendert, nicht je Bild.
+        local zeigeSymbol = not b.configs or b.configs["showIcon"] ~= false
+        b.symbol:SetShown(zeigeSymbol)
+        b.balken:ClearAllPoints()
+        if zeigeSymbol then
+            b.balken:SetPoint("TOPLEFT", b.symbol, "TOPRIGHT", 1, 0)
+        else
+            b.balken:SetPoint("TOPLEFT")
+        end
+        b.balken:SetPoint("BOTTOMRIGHT")
         b.name:SetTextColor(Farbe(b, 4))
         b.zeit:SetTextColor(Farbe(b, 4))
 

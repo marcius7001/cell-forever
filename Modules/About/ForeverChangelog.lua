@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.32.0</h1>
+        <p>Das Symbol des Faehigkeitenbalkens laesst sich ausblenden. Neuer Schalter "Symbol anzeigen" in der Indikatorverwaltung, neben den drei vorhandenen. Ohne Symbol rueckt der Balken nach links und nimmt die volle Breite ein.</p>
+        <p>Vorgabe ist an, und bestehende Layouts bekommen den Eintrag beim naechsten Start nachgetragen -- der Balken liest den Schalter zwar mit ~= false und haette das Symbol ohnehin weiter gezeigt, aber im Fenster staende das Haekchen sonst auf aus. Eine eigene Wahl wird dabei nicht ueberschrieben.</p>
+        <p>Der Anker wird beim Zeichnen gesetzt, nicht je Bild: Streichen laeuft beim Start eines Zaubers und wenn sich eine Einstellung aendert. Das Umlegen im Fenster wirkt sofort, auch in der Vorschau.</p>
+        <p>Trockenlauf symbol_dry.lua gegen die echten Dateien: Vorgabe vorhanden, Einstellung in allen drei Listen (Gruppe, Ziel, Schnellhilfe), Beschriftung in beiden Sprachen, die vier Zustaende des Schalters mit ihrem jeweiligen Anker, und der Nachtrag -- ergaenzt, ueberschreibt keine eigene Wahl, trifft keinen anderen Indikator und vertraegt fehlende Listen.</p>
+        <br/>
         <h1>f1.31.7</h1>
         <p>Die Art wird jetzt durchgereicht, statt weggelassen zu werden. In Instanzen sind UnitCreatureType und UnitCreatureFamily geheim -- lesen laesst sich die Art also nicht. Anzeigen aber schon: Text-Setter nehmen Geheimwerte an, und der Client zeichnet damit den richtigen Namen. type() liefert auch auf einem Geheimwert den echten Typ, damit laesst sich pruefen, ob es ueberhaupt eine Angabe gibt.</p>
         <p>Bisher stand im Code die Begruendung, der Client zeichne stattdessen einen Platzhalter -- "eine Spinne erschien so als Humanoid". Das war eine Fehldeutung: der Rahmen frischte damals gar nicht mehr auf (die Kette aus f1.31.2 bis f1.31.5) und zeigte den Text des vorigen Ziels -- eines Spielers, und Spieler sind Humanoide. Ein Symptom war als API-Verhalten ausgelegt worden.</p>
