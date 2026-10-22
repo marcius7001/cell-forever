@@ -7,6 +7,18 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.33.0</h1>
+        <p>Ein Raster fuer alle acht Reiter. Grundmass 4; jede Breite, Hoehe und jeder Abstand ist ein Vielfaches davon.</p>
+        <p>Spalten, beide ergeben die 500 des Inhaltsbereichs:</p>
+        <p>16 | 468 | 16                      ein Reiter ohne zweite Spalte 16 | 226 | 16 | 226 | 16           zwei gleiche Spalten 16 | 144 | 16 | 308 | 16           Indikatoren: Liste und Einstellungen</p>
+        <p>Vorher standen die Flaechen auf 490 beziehungsweise 239 mit 5 Rand -- gleich breit, aber eng an der Kante, und die beiden Spalten des Indikatoren-Reiters (136 und 342) gingen mit ungleichen Abstaenden auf.</p>
+        <p>Der eigentliche Fehler lag eine Ebene tiefer: jedes Einstellungsfeld war fest 240 breit und stand in einer Spalte von 342. Rechts blieben 102 Bildpunkte leer, waehrend sich links die Beschriftungen draengten -- so verdeckte "Nicht unterbrechbar" den Farbwaehler fuer den Text (f1.32.2), und zwei Regler nebeneinander brauchten 250 in einem Feld von 240.</p>
+        <p>Jetzt sind die Masse Konstanten an einer Stelle:</p>
+        <p>FELD   288    Breite eines Feldes (Spalte 308 minus 2 x 10) RAND     8    Innenrand SPALTE  12    Abstand zweier Steuerelemente nebeneinander HALB   130    zwei nebeneinander: 8 + 130 + 12 + 130 + 8 = 288</p>
+        <p>Alle 65 Felder, 29 Regler und 72 Ankerpunkte folgen ihnen; der Abstand zwischen zwei Feldern ist 12 statt 10. Wer ein neues Feld baut, nimmt die Konstanten und sitzt im Raster.</p>
+        <p>Geprueft mit raster_dry.lua gegen die echten Dateien: beide Spaltenformen gehen auf 500 auf, Rand links wie rechts, Luecke wie Rand, das Feld passt in seine Spalte, zwei Steuerelemente passen mit gleichem Rand nebeneinander, keine 240er Flaeche ist uebrig, und keiner der 28 Bereiche steht noch auf 490 oder 239.</p>
+        <p>Der Entwurf dazu (Raster, Indikatoren-Reiter heute und im Raster, Layouts, Allgemein) wurde vorab als Zeichnung abgestimmt.</p>
+        <br/>
         <h1>f1.32.3</h1>
         <p>Kanalisierte Zauber wurden nicht angezeigt -- "Arkane Geschosse" blieb am Balken leer, waehrend gewirkte Zauber erschienen.</p>
         <p>Belegt im Fehlerspeicher, 65 Mal in einer Sitzung:</p>

@@ -1539,8 +1539,8 @@ local function IsValidLayoutName(name)
 end
 
 local function CreateLayoutPane()
-    local layoutPane = Cell.CreateTitledPane(layoutsTab, L["Layout"], 239, 80)
-    layoutPane:SetPoint("TOPLEFT", 5, -5)
+    local layoutPane = Cell.CreateTitledPane(layoutsTab, L["Layout"], 226, 80)
+    layoutPane:SetPoint("TOPLEFT", 16, -5)
 
     -- enabledLayoutText = layoutPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET_TITLE")
     -- enabledLayoutText:SetPoint("BOTTOMRIGHT", layoutPane.line, "TOPRIGHT", 0, P.Scale(2))
@@ -1846,7 +1846,7 @@ local function CreateAutoSwitchPane()
     autoSwitchFrame:Show()
 
     local autoSwitchPane = Cell.CreateTitledPane(autoSwitchFrame, L["Layout Auto Switch"], 150, 400)
-    autoSwitchPane:SetPoint("TOPLEFT", 5, -5)
+    autoSwitchPane:SetPoint("TOPLEFT", 16, -5)
 
     if Cell.isRetail or Cell.isMists then
         -- type switch
@@ -2103,8 +2103,8 @@ end
 
 local groupButtons = {}
 local function CreateGroupFilterPane()
-    local groupFilterPane = Cell.CreateTitledPane(layoutsTab, L["Group Filters"], 239, 80)
-    groupFilterPane:SetPoint("TOPLEFT", 256, -5)
+    local groupFilterPane = Cell.CreateTitledPane(layoutsTab, L["Group Filters"], 226, 80)
+    groupFilterPane:SetPoint("TOPLEFT", 258, -5)
 
     for i = 1, 8 do
         groupButtons[i] = Cell.CreateButton(groupFilterPane, i, "accent-hover", {20, 20})
@@ -2416,8 +2416,8 @@ local function CreateRoleOrderWidget(parent)
 end
 
 local function CreateLayoutSetupPane()
-    local layoutSetupPane = Cell.CreateTitledPane(layoutsTab, L["Layout Setup"], 490, 290)
-    layoutSetupPane:SetPoint("TOPLEFT", 5, -110)
+    local layoutSetupPane = Cell.CreateTitledPane(layoutsTab, L["Layout Setup"], 468, 290)
+    layoutSetupPane:SetPoint("TOPLEFT", 16, -110)
 
     -- buttons
     -- Forever: Zielrahmen als eigene Seite, rechts neben den uebrigen
@@ -3070,8 +3070,8 @@ end
 local barOrientationDropdown, rotateTexCB
 
 local function CreateBarOrientationPane()
-    local barOrientationPane = Cell.CreateTitledPane(layoutsTab, L["Bar Orientation"], 239, 80)
-    barOrientationPane:SetPoint("TOPLEFT", 5, -445)
+    local barOrientationPane = Cell.CreateTitledPane(layoutsTab, L["Bar Orientation"], 226, 80)
+    barOrientationPane:SetPoint("TOPLEFT", 16, -445)
 
     local function SetOrientation(orientation)
         selectedLayoutTable["barOrientation"][1] = orientation
@@ -3130,8 +3130,8 @@ end
 -- misc
 -------------------------------------------------
 local function CreateMiscPane()
-    local miscPane = Cell.CreateTitledPane(layoutsTab, L["Misc"], 239, 80)
-    miscPane:SetPoint("TOPLEFT", 256, -445)
+    local miscPane = Cell.CreateTitledPane(layoutsTab, L["Misc"], 226, 80)
+    miscPane:SetPoint("TOPLEFT", 258, -445)
 
     local powerFilterBtn = Cell.CreateButton(miscPane, L["Power Bar Filters"], "accent-hover", {195, 20})
     Cell.frames.layoutsTab.powerFilterBtn = powerFilterBtn

@@ -17,8 +17,8 @@ local UpdateFont
 -------------------------------------------------
 local descriptionPane
 local function CreateDescriptionPane()
-    descriptionPane = Cell.CreateTitledPane(aboutTab, "Cell", 490, 120)
-    descriptionPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 5, -5)
+    descriptionPane = Cell.CreateTitledPane(aboutTab, "Cell", 468, 120)
+    descriptionPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 16, -5)
 
     local changelogsBtn = Cell.CreateButton(descriptionPane, L["Changelogs"], "accent", {100, 17})
     changelogsBtn:SetPoint("TOPRIGHT")
@@ -46,8 +46,8 @@ end
 -- author
 -------------------------------------------------
 local function CreateAuthorPane()
-    local authorPane = Cell.CreateTitledPane(aboutTab, L["Author"], 239, 50)
-    authorPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 5, -130)
+    local authorPane = Cell.CreateTitledPane(aboutTab, L["Author"], 226, 50)
+    authorPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 16, -130)
 
     authorText = authorPane:CreateFontString(nil, "OVERLAY")
     authorText:SetPoint("TOPLEFT", 5, -27)
@@ -62,8 +62,8 @@ end
 -- slash
 -------------------------------------------------
 local function CreateSlashPane()
-    local slashPane = Cell.CreateTitledPane(aboutTab, L["Slash Commands"], 239, 50)
-    slashPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 256, -130)
+    local slashPane = Cell.CreateTitledPane(aboutTab, L["Slash Commands"], 226, 50)
+    slashPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 258, -130)
 
     local commandText = slashPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     commandText:SetPoint("TOPLEFT", 5, -27)
@@ -74,8 +74,8 @@ end
 -- translators
 -------------------------------------------------
 local function CreateTranslatorsPane()
-    local translatorsPane = Cell.CreateTitledPane(aboutTab, L["Translators"], 490, 120)
-    translatorsPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 5, -185)
+    local translatorsPane = Cell.CreateTitledPane(aboutTab, L["Translators"], 468, 120)
+    translatorsPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 16, -185)
 
     -- zhTW
     translatorsTextCN = translatorsPane:CreateFontString(nil, "OVERLAY")
@@ -170,8 +170,8 @@ end
 -- special thanks
 -------------------------------------------------
 local function CreateSpecialThanksPane()
-    local specialThanksPane = Cell.CreateTitledPane(aboutTab, L["Special Thanks"], 490, 120)
-    specialThanksPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 5, -320)
+    local specialThanksPane = Cell.CreateTitledPane(aboutTab, L["Special Thanks"], 468, 120)
+    specialThanksPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 16, -320)
 
     specialThanksText = specialThanksPane:CreateFontString(nil, "OVERLAY")
     specialThanksText.font = UNIT_NAME_FONT_CHINESE
@@ -429,8 +429,8 @@ local function CreateLink(parent, id, icon, onEnter)
 end
 
 local function CreateLinksPane()
-    local linksPane = Cell.CreateTitledPane(aboutTab, L["Links"], 490, 100)
-    linksPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 5, -480)
+    local linksPane = Cell.CreateTitledPane(aboutTab, L["Links"], 468, 100)
+    linksPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 16, -480)
 
     local current
 
@@ -521,8 +521,8 @@ end
 -- import & export
 -------------------------------------------------
 local function CreateImportExportPane()
-    local iePane = Cell.CreateTitledPane(aboutTab, L["Import & Export All Settings"], 490, 50)
-    iePane:SetPoint("TOPLEFT", 5, -595)
+    local iePane = Cell.CreateTitledPane(aboutTab, L["Import & Export All Settings"], 468, 50)
+    iePane:SetPoint("TOPLEFT", 16, -595)
 
     local importBtn = Cell.CreateButton(iePane, L["Import"], "accent-hover", {134, 20})
     importBtn:SetPoint("TOPLEFT", 5, -27)
@@ -545,8 +545,8 @@ end
 -------------------------------------------------
 local function CreateProfilePane()
     local Profile = Cell.Profile
-    local profilePane = Cell.CreateTitledPane(aboutTab, L["Profiles"], 490, 50)
-    profilePane:SetPoint("TOPLEFT", 5, -650)
+    local profilePane = Cell.CreateTitledPane(aboutTab, L["Profiles"], 468, 50)
+    profilePane:SetPoint("TOPLEFT", 16, -650)
 
     local profilDropdown = Cell.CreateDropdown(profilePane, 192)
     profilDropdown:SetPoint("TOPLEFT", 5, -27)

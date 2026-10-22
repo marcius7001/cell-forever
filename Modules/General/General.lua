@@ -15,8 +15,8 @@ generalTab:Hide()
 local hideBlizzardPartyCB, hideBlizzardRaidCB, hideRaidManagerCB
 
 local function CreateVisibilityPane()
-    local visibilityPane = Cell.CreateTitledPane(generalTab, L["Visibility"], 239, 80)
-    visibilityPane:SetPoint("TOPLEFT", generalTab, "TOPLEFT", 5, -5)
+    local visibilityPane = Cell.CreateTitledPane(generalTab, L["Visibility"], 226, 80)
+    visibilityPane:SetPoint("TOPLEFT", generalTab, "TOPLEFT", 16, -5)
 
     -- showSoloCB = Cell.CreateCheckButton(visibilityPane, L["Show Solo"], function(checked, self)
     --     CellDB["general"]["showSolo"] = checked
@@ -91,8 +91,8 @@ local function UpdateTooltipsOptions()
 end
 
 local function CreateTooltipsPane()
-    local tooltipsPane = Cell.CreateTitledPane(generalTab, L["Tooltips"], 239, 270)
-    tooltipsPane:SetPoint("TOPLEFT", generalTab, "TOPLEFT", 256, -5)
+    local tooltipsPane = Cell.CreateTitledPane(generalTab, L["Tooltips"], 226, 270)
+    tooltipsPane:SetPoint("TOPLEFT", generalTab, "TOPLEFT", 258, -5)
 
     enableTooltipsCB = Cell.CreateCheckButton(tooltipsPane, L["Enabled"], function(checked, self)
         CellDB["general"]["enableTooltips"] = checked
@@ -185,7 +185,7 @@ end
 local lockCB, fadeOutCB, menuPositionDD
 
 local function CreatePositionPane()
-    local positionPane = Cell.CreateTitledPane(generalTab, L["Position"], 239, 120)
+    local positionPane = Cell.CreateTitledPane(generalTab, L["Position"], 226, 120)
     positionPane:SetPoint("TOPLEFT", generalTab, 5, -120)
 
     lockCB = Cell.CreateCheckButton(positionPane, L["Lock Cell Frames"], function(checked, self)
@@ -231,7 +231,7 @@ end
 -------------------------------------------------
 local nicknameEB, syncCB
 local function CreateNicknamePane()
-    local nicknamePane = Cell.CreateTitledPane(generalTab, L["Nickname"], 239, 130)
+    local nicknamePane = Cell.CreateTitledPane(generalTab, L["Nickname"], 226, 130)
     nicknamePane:SetPoint("TOPLEFT", generalTab, 5, -300)
 
     -- my nickname
@@ -306,7 +306,7 @@ end
 local alwaysUpdateAurasCB, translitCB, spracheDD
 
 local function CreateMiscPane()
-    local miscPane = Cell.CreateTitledPane(generalTab, L["Misc"], 239, 140)
+    local miscPane = Cell.CreateTitledPane(generalTab, L["Misc"], 226, 140)
     miscPane:SetPoint("TOPLEFT", generalTab, 256, -300)
 
     alwaysUpdateAurasCB = Cell.CreateCheckButton(miscPane, L["Always Update Auras"], function(checked, self)
@@ -449,7 +449,7 @@ local function CreateFramePriorityWidget(parent)
 end
 
 local function CreateLibGetFramePane()
-    local miscPane = Cell.CreateTitledPane(generalTab, "LibGetFrame", 490, 80)
+    local miscPane = Cell.CreateTitledPane(generalTab, "LibGetFrame", 468, 80)
     miscPane:SetPoint("TOPLEFT", generalTab, 5, -450)
 
     framePriorityWidget = CreateFramePriorityWidget(miscPane)

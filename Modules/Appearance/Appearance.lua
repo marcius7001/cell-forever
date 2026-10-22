@@ -18,8 +18,8 @@ appearanceTab:Hide()
 local scaleSlider, strataDropdown, accentColorDropdown, accentColorPicker, optionsFontSizeOffset, useGameFontCB
 
 local function CreateCellPane()
-    local cellPane = Cell.CreateTitledPane(appearanceTab, "Cell", 490, 140)
-    cellPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -5)
+    local cellPane = Cell.CreateTitledPane(appearanceTab, "Cell", 468, 140)
+    cellPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -5)
 
     -- global scale
     scaleSlider = Cell.CreateSlider(L["Scale"], cellPane, 0.5, 2, 141, 0.01, nil, nil, nil, L["Scale"])
@@ -927,8 +927,8 @@ local function UpdateColorPickers()
 end
 
 local function CreateUnitButtonStylePane()
-    local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 490, 410)
-    unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -160)
+    local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 468, 410)
+    unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -160)
 
     -- texture
     textureDropdown = Cell.CreateDropdown(unitButtonPane, 160, "texture")
@@ -1563,8 +1563,8 @@ end
 -- Spalte: Schalter, darunter der Regler; der Regler ist nur bei
 -- eingeschaltetem Effekt bedienbar.
 local function CreateFrameEffectsPane()
-    local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Visual Effects"], 490, 160)
-    effectsPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -595)
+    local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Visual Effects"], 468, 160)
+    effectsPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -595)
 
     -- linke Kante der drei Spalten; "Abgerundete Ecken" braucht etwas mehr Platz
     local SPALTE_X = {5, 155, 290}
@@ -1656,8 +1656,8 @@ end
 local curseCP, diseaseCP, magicCP, poisonCP, bleedCP
 
 local function CreateDebuffTypeColorPane()
-    local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 490, 60)
-    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -780)
+    local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 468, 60)
+    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -780)
 
     -- curse
     curseCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"], false, nil, function(r, g, b)
@@ -1821,8 +1821,8 @@ end
 local rangeDropdowns = {}
 
 local function CreateRangeCheckPane()
-    local rangePane = Cell.CreateTitledPane(appearanceTab, L["Range Check"], 490, 140)
-    rangePane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -865)
+    local rangePane = Cell.CreateTitledPane(appearanceTab, L["Range Check"], 468, 140)
+    rangePane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -865)
 
     local arten = {
         {"friendly", L["Friendly"], 5, -27},

@@ -1175,8 +1175,10 @@ end
 local layoutDropdown, LoadLayoutDropdown, LoadSyncDropdown
 
 local function CreateLayoutPane()
-    local layoutPane = Cell.CreateTitledPane(indicatorsTab, L["Layout"], 136, 50)
-    layoutPane:SetPoint("TOPLEFT", indicatorsTab, "TOPLEFT", 5, -5)
+    -- Forever: Spalten 16 | 144 | 16 | 308 | 16 = 500. Die linke Spalte
+    -- traegt Layout, Abgleich und die Liste, die rechte die Einstellungen.
+    local layoutPane = Cell.CreateTitledPane(indicatorsTab, L["Layout"], 144, 50)
+    layoutPane:SetPoint("TOPLEFT", indicatorsTab, "TOPLEFT", 16, -5)
 
     layoutDropdown = Cell.CreateDropdown(layoutPane, 136)
     layoutDropdown:SetPoint("TOPLEFT", 0, -25)
@@ -1388,8 +1390,8 @@ LoadSyncDropdown = function()
 end
 
 local function CreateSyncPane()
-    local syncPane = Cell.CreateTitledPane(indicatorsTab, L["Sync With"], 136, 50)
-    syncPane:SetPoint("TOPLEFT", 5, -60)
+    local syncPane = Cell.CreateTitledPane(indicatorsTab, L["Sync With"], 144, 50)
+    syncPane:SetPoint("TOPLEFT", 16, -60)
 
     -- tip
     syncTip = Cell.CreateButton(syncPane, nil, "accent-hover", {17, 17}, nil, nil, nil, nil, nil, L["Indicator Sync"], L["syncTips"])
@@ -1500,8 +1502,8 @@ local auraTypeItems = {
 }
 
 local function CreateListPane()
-    local listPane = Cell.CreateTitledPane(indicatorsTab, L["Indicators"], 136, 487)
-    listPane:SetPoint("TOPLEFT", 5, -115)
+    local listPane = Cell.CreateTitledPane(indicatorsTab, L["Indicators"], 144, 487)
+    listPane:SetPoint("TOPLEFT", 16, -115)
 
     listFrame = Cell.CreateFrame("IndicatorsTab_ListFrame", listPane)
     listFrame:SetPoint("TOPLEFT", 0, -25)
@@ -1616,8 +1618,8 @@ end
 local settingsFrame
 
 local function CreateSettingsPane()
-    local settingsPane = Cell.CreateTitledPane(indicatorsTab, L["Indicator Settings"], 342, 597)
-    settingsPane:SetPoint("TOPLEFT", 153, P.Scale(-5))
+    local settingsPane = Cell.CreateTitledPane(indicatorsTab, L["Indicator Settings"], 308, 597)
+    settingsPane:SetPoint("TOPLEFT", 176, P.Scale(-5))
 
     -- settings frame
     settingsFrame = Cell.CreateFrame("IndicatorsTab_SettingsFrame", settingsPane, 10, 10, true)

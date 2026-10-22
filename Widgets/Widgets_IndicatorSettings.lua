@@ -9,6 +9,18 @@ local P = Cell.pixelPerfectFuncs
 local LCG = LibStub("LibCustomGlow-1.0")
 
 -----------------------------------------
+-- Raster (Forever)
+-----------------------------------------
+-- Ein Einstellungsfeld ist so breit wie seine Spalte, nie schmaler: vorher
+-- stand jedes Feld fest auf 240 in einer Spalte von 342 -- rechts blieben
+-- 102 Bildpunkte leer, waehrend sich links die Beschriftungen draengten und
+-- einander verdeckten. Alle Masse sind Vielfache von 4.
+local FELD = 288            -- Breite eines Feldes (Spalte 308 minus 2 x 10)
+local RAND = 8              -- Innenrand im Feld
+local SPALTE = 12           -- Abstand zweier Steuerelemente nebeneinander
+local HALB = (FELD - 2 * RAND - SPALTE) / 2   -- 130: zwei nebeneinander
+
+-----------------------------------------
 -- Color
 -----------------------------------------
 local colors = {
@@ -47,11 +59,11 @@ local function CreateSetting_Enabled(parent)
     local widget
 
     if not settingWidgets["enabled"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Enabled", parent, 240, 30)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Enabled", parent, FELD, 30)
         settingWidgets["enabled"] = widget
 
         widget.cb = Cell.CreateCheckButton(widget, L["Enabled"])
-        widget.cb:SetPoint("TOPLEFT", 5, -8)
+        widget.cb:SetPoint("TOPLEFT", RAND, -8)
 
         -- callback
         function widget:SetFunc(func)
@@ -75,7 +87,7 @@ local function CreateSetting_Position(parent)
     local widget
 
     if not settingWidgets["position"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Position", parent, 240, 141)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Position", parent, FELD, 141)
         settingWidgets["position"] = widget
 
         local function GetResult()
@@ -84,7 +96,7 @@ local function CreateSetting_Position(parent)
 
         -- anchor
         widget.anchor = Cell.CreateDropdown(widget, 110)
-        widget.anchor:SetPoint("TOPLEFT", 5, -20)
+        widget.anchor:SetPoint("TOPLEFT", RAND, -20)
         local items = {}
         for _, point in pairs(anchorPoints) do
             tinsert(items, {
@@ -146,14 +158,14 @@ local function CreateSetting_Position(parent)
         widget.relativeToText:SetPoint("BOTTOMLEFT", widget.relativeTo, "TOPLEFT", 0, 1)
 
         -- x
-        widget.x = Cell.CreateSlider(L["X Offset"], widget, -150, 150, 110, 1)
+        widget.x = Cell.CreateSlider(L["X Offset"], widget, -150, 150, HALB, 1)
         widget.x:SetPoint("TOPLEFT", widget.relativeTo, "BOTTOMLEFT", 0, -25)
         widget.x.afterValueChangedFn = function(value)
             widget.func(GetResult())
         end
 
         -- y
-        widget.y = Cell.CreateSlider(L["Y Offset"], widget, -150, 150, 110, 1)
+        widget.y = Cell.CreateSlider(L["Y Offset"], widget, -150, 150, HALB, 1)
         widget.y:SetPoint("TOPLEFT", widget.x, "TOPRIGHT", 25, 0)
         widget.y.afterValueChangedFn = function(value)
             widget.func(GetResult())
@@ -185,7 +197,7 @@ local function CreateSetting_PositionNoHCenter(parent)
     local widget
 
     if not settingWidgets["position_noHCenter"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_PositionNoHCenter", parent, 240, 95)
+        widget = Cell.CreateFrame("CellIndicatorSettings_PositionNoHCenter", parent, FELD, 95)
         settingWidgets["position_noHCenter"] = widget
 
         local function GetResult()
@@ -194,7 +206,7 @@ local function CreateSetting_PositionNoHCenter(parent)
 
         -- anchor
         widget.anchor = Cell.CreateDropdown(widget, 110)
-        widget.anchor:SetPoint("TOPLEFT", 5, -20)
+        widget.anchor:SetPoint("TOPLEFT", RAND, -20)
         local items = {}
         for _, point in pairs(anchorPoints_noHCenter) do
             tinsert(items, {
@@ -256,14 +268,14 @@ local function CreateSetting_PositionNoHCenter(parent)
         widget.relativeToText:SetPoint("BOTTOMLEFT", widget.relativeTo, "TOPLEFT", 0, 1)
 
         -- x
-        widget.x = Cell.CreateSlider(L["X Offset"], widget, -150, 150, 110, 1)
+        widget.x = Cell.CreateSlider(L["X Offset"], widget, -150, 150, HALB, 1)
         widget.x:SetPoint("TOPLEFT", widget.relativeTo, "BOTTOMLEFT", 0, -25)
         widget.x.afterValueChangedFn = function(value)
             widget.func(GetResult())
         end
 
         -- y
-        widget.y = Cell.CreateSlider(L["Y Offset"], widget, -150, 150, 110, 1)
+        widget.y = Cell.CreateSlider(L["Y Offset"], widget, -150, 150, HALB, 1)
         widget.y:SetPoint("TOPLEFT", widget.x, "TOPRIGHT", 25, 0)
         widget.y.afterValueChangedFn = function(value)
             widget.func(GetResult())
@@ -294,11 +306,11 @@ local function CreateSetting_ShieldBarPosition(parent)
     local widget
 
     if not settingWidgets["shieldBarPosition"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_PositionNoHCenter", parent, 240, 95)
+        widget = Cell.CreateFrame("CellIndicatorSettings_PositionNoHCenter", parent, FELD, 95)
         settingWidgets["shieldBarPosition"] = widget
 
         widget.anchor = Cell.CreateDropdown(widget, 110)
-        widget.anchor:SetPoint("TOPLEFT", 5, -20)
+        widget.anchor:SetPoint("TOPLEFT", RAND, -20)
         local items = {}
         for _, point in pairs(anchorPoints_noHCenter) do
             tinsert(items, {
@@ -325,7 +337,7 @@ local function CreateSetting_ShieldBarPosition(parent)
         widget.anchorText:SetPoint("BOTTOMLEFT", widget.anchor, "TOPLEFT", 0, 1)
 
         widget.relativePoint = Cell.CreateDropdown(widget, 110)
-        widget.relativePoint:SetPoint("LEFT", widget.anchor, "RIGHT", 25, 0)
+        widget.relativePoint:SetPoint("LEFT", widget.anchor, "RIGHT", SPALTE, 0)
         items = {}
         for _, point in pairs(anchorPoints_noHCenter) do
             tinsert(items, {
@@ -342,13 +354,13 @@ local function CreateSetting_ShieldBarPosition(parent)
         widget.relativePointText:SetText(L["To UnitButton's"])
         widget.relativePointText:SetPoint("BOTTOMLEFT", widget.relativePoint, "TOPLEFT", 0, 1)
 
-        widget.x = Cell.CreateSlider(L["X Offset"], widget, -150, 150, 110, 1)
+        widget.x = Cell.CreateSlider(L["X Offset"], widget, -150, 150, HALB, 1)
         widget.x:SetPoint("TOPLEFT", widget.anchor, "BOTTOMLEFT", 0, -25)
         widget.x.afterValueChangedFn = function(value)
             widget.func({widget.anchor:GetSelected(), nil, widget.relativePoint:GetSelected(), value, widget.y:GetValue()})
         end
 
-        widget.y = Cell.CreateSlider(L["Y Offset"], widget, -150, 150, 110, 1)
+        widget.y = Cell.CreateSlider(L["Y Offset"], widget, -150, 150, HALB, 1)
         widget.y:SetPoint("TOPLEFT", widget.relativePoint, "BOTTOMLEFT", 0, -25)
         widget.y.afterValueChangedFn = function(value)
             widget.func({widget.anchor:GetSelected(), nil, widget.relativePoint:GetSelected(), widget.x:GetValue(), value})
@@ -380,11 +392,11 @@ local function CreateSetting_Anchor(parent)
     local widget
 
     if not settingWidgets["anchor"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Anchor", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Anchor", parent, FELD, 50)
         settingWidgets["anchor"] = widget
 
         widget.anchor = Cell.CreateDropdown(widget, 170)
-        widget.anchor:SetPoint("TOPLEFT", 5, -20)
+        widget.anchor:SetPoint("TOPLEFT", RAND, -20)
 
         widget.anchor:SetItems({
             {
@@ -442,11 +454,11 @@ local function CreateSetting_FrameLevel(parent)
     local widget
 
     if not settingWidgets["frameLevel"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_FrameLevel", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_FrameLevel", parent, FELD, 50)
         settingWidgets["frameLevel"] = widget
 
-        widget.frameLevel = Cell.CreateSlider(L["Frame Level"], widget, 1, 100, 110, 1)
-        widget.frameLevel:SetPoint("TOPLEFT", widget, 5, -20)
+        widget.frameLevel = Cell.CreateSlider(L["Frame Level"], widget, 1, 100, HALB, 1)
+        widget.frameLevel:SetPoint("TOPLEFT", widget, RAND, -20)
         widget.frameLevel.afterValueChangedFn = function(value)
             widget.func(value)
         end
@@ -473,17 +485,17 @@ local function CreateSetting_Size(parent)
     local widget
 
     if not settingWidgets["size"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Size", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Size", parent, FELD, 50)
         settingWidgets["size"] = widget
 
-        widget.width = Cell.CreateSlider(L["Width"], widget, 3, 500, 110, 1)
-        widget.width:SetPoint("TOPLEFT", widget, 5, -20)
+        widget.width = Cell.CreateSlider(L["Width"], widget, 3, 500, HALB, 1)
+        widget.width:SetPoint("TOPLEFT", widget, RAND, -20)
         widget.width.afterValueChangedFn = function(value)
             widget.func({value, widget.height:GetValue()})
         end
 
-        widget.height = Cell.CreateSlider(L["Height"], widget, 3, 500, 110, 1)
-        widget.height:SetPoint("LEFT", widget.width, "RIGHT", 25, 0)
+        widget.height = Cell.CreateSlider(L["Height"], widget, 3, 500, HALB, 1)
+        widget.height:SetPoint("LEFT", widget.width, "RIGHT", SPALTE, 0)
         widget.height.afterValueChangedFn = function(value)
             widget.func({widget.width:GetValue(), value})
         end
@@ -510,17 +522,17 @@ end
 --     local widget
 
 --     if not settingWidgets["size-bar"] then
---         widget = Cell.CreateFrame("CellIndicatorSettings_SizeBar", parent, 240, 50)
+--         widget = Cell.CreateFrame("CellIndicatorSettings_SizeBar", parent, FELD, 50)
 --         settingWidgets["size-bar"] = widget
 
---         widget.width = Cell.CreateSlider(L["Width"], widget, 3, 500, 110, 1)
---         widget.width:SetPoint("TOPLEFT", widget, 5, -20)
+--         widget.width = Cell.CreateSlider(L["Width"], widget, 3, 500, HALB, 1)
+--         widget.width:SetPoint("TOPLEFT", widget, RAND, -20)
 --         widget.width.afterValueChangedFn = function(value)
 --             widget.func({value, widget.height:GetValue()})
 --         end
 
---         widget.height = Cell.CreateSlider(L["Height"], widget, 3, 500, 110, 1)
---         widget.height:SetPoint("LEFT", widget.width, "RIGHT", 25, 0)
+--         widget.height = Cell.CreateSlider(L["Height"], widget, 3, 500, HALB, 1)
+--         widget.height:SetPoint("LEFT", widget.width, "RIGHT", SPALTE, 0)
 --         widget.height.afterValueChangedFn = function(value)
 --             widget.func({widget.width:GetValue(), value})
 --         end
@@ -547,11 +559,11 @@ local function CreateSetting_SizeSquare(parent)
     local widget
 
     if not settingWidgets["size-square"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_SizeSquare", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_SizeSquare", parent, FELD, 50)
         settingWidgets["size-square"] = widget
 
-        widget.size = Cell.CreateSlider(L["Size"], widget, 1, 200, 110, 1)
-        widget.size:SetPoint("TOPLEFT", widget, 5, -20)
+        widget.size = Cell.CreateSlider(L["Size"], widget, 1, 200, HALB, 1)
+        widget.size:SetPoint("TOPLEFT", widget, RAND, -20)
         widget.size.afterValueChangedFn = function(value)
             widget.func({value, value})
         end
@@ -577,18 +589,18 @@ local function CreateSetting_Spacing(parent)
     local widget
 
     if not settingWidgets["spacing"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Spacing", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Spacing", parent, FELD, 50)
         settingWidgets["spacing"] = widget
 
-        widget.x = Cell.CreateSlider(L["Spacing"].." X", widget, -1, 50, 110, 1)
-        widget.x:SetPoint("TOPLEFT", widget, 5, -20)
+        widget.x = Cell.CreateSlider(L["Spacing"].." X", widget, -1, 50, HALB, 1)
+        widget.x:SetPoint("TOPLEFT", widget, RAND, -20)
         widget.x.afterValueChangedFn = function(value)
             widget.spacing[1] = value
             widget.func(widget.spacing)
         end
 
-        widget.y = Cell.CreateSlider(L["Spacing"].." Y", widget, -1, 50, 110, 1)
-        widget.y:SetPoint("LEFT", widget.x, "RIGHT", 25, 0)
+        widget.y = Cell.CreateSlider(L["Spacing"].." Y", widget, -1, 50, HALB, 1)
+        widget.y:SetPoint("LEFT", widget.x, "RIGHT", SPALTE, 0)
         widget.y.afterValueChangedFn = function(value)
             widget.spacing[2] = value
             widget.func(widget.spacing)
@@ -617,11 +629,11 @@ local function CreateSetting_Thickness(parent)
     local widget
 
     if not settingWidgets["thickness"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Thickness", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Thickness", parent, FELD, 50)
         settingWidgets["thickness"] = widget
 
-        widget.size = Cell.CreateSlider(L["Size"], widget, 1, 15, 110, 1)
-        widget.size:SetPoint("TOPLEFT", widget, 5, -20)
+        widget.size = Cell.CreateSlider(L["Size"], widget, 1, 15, HALB, 1)
+        widget.size:SetPoint("TOPLEFT", widget, RAND, -20)
         widget.size.afterValueChangedFn = function(value)
             widget.func(value)
         end
@@ -647,17 +659,17 @@ local function CreateSetting_SizeNormalBig(parent)
     local widget
 
     if not settingWidgets["size-normal-big"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_SizeNormalBig", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_SizeNormalBig", parent, FELD, 50)
         settingWidgets["size-normal-big"] = widget
 
-        widget.sizeNormal = Cell.CreateSlider(L["Size"], widget, 1, 200, 110, 1)
-        widget.sizeNormal:SetPoint("TOPLEFT", widget, 5, -20)
+        widget.sizeNormal = Cell.CreateSlider(L["Size"], widget, 1, 200, HALB, 1)
+        widget.sizeNormal:SetPoint("TOPLEFT", widget, RAND, -20)
         widget.sizeNormal.afterValueChangedFn = function(value)
             widget.func({{value, value}, {widget.sizeBig:GetValue(), widget.sizeBig:GetValue()}})
         end
 
-        widget.sizeBig = Cell.CreateSlider(L["Size (Big)"], widget, 1, 200, 110, 1)
-        widget.sizeBig:SetPoint("LEFT", widget.sizeNormal, "RIGHT", 25, 0)
+        widget.sizeBig = Cell.CreateSlider(L["Size (Big)"], widget, 1, 200, HALB, 1)
+        widget.sizeBig:SetPoint("LEFT", widget.sizeNormal, "RIGHT", SPALTE, 0)
         widget.sizeBig.afterValueChangedFn = function(value)
             widget.func({{widget.sizeNormal:GetValue(), widget.sizeNormal:GetValue()}, {value, value}})
         end
@@ -684,17 +696,17 @@ local function CreateSetting_SizeAndBorder(parent)
     local widget
 
     if not settingWidgets["size-border"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_SizeAndBorder", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_SizeAndBorder", parent, FELD, 50)
         settingWidgets["size-border"] = widget
 
-        widget.size = Cell.CreateSlider(L["Size"], widget, 1, 200, 110, 1)
-        widget.size:SetPoint("TOPLEFT", widget, 5, -20)
+        widget.size = Cell.CreateSlider(L["Size"], widget, 1, 200, HALB, 1)
+        widget.size:SetPoint("TOPLEFT", widget, RAND, -20)
         widget.size.afterValueChangedFn = function(value)
             widget.func({value, value, widget.border:GetValue()})
         end
 
-        widget.border = Cell.CreateSlider(L["Border"], widget, 1, 10, 110, 1)
-        widget.border:SetPoint("LEFT", widget.size, "RIGHT", 25, 0)
+        widget.border = Cell.CreateSlider(L["Border"], widget, 1, 10, HALB, 1)
+        widget.border:SetPoint("LEFT", widget.size, "RIGHT", SPALTE, 0)
         widget.border.afterValueChangedFn = function(value)
             widget.func({widget.size:GetValue(), widget.size:GetValue(), value})
         end
@@ -721,11 +733,11 @@ local function CreateSetting_Height(parent)
     local widget
 
     if not settingWidgets["height"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Height", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Height", parent, FELD, 50)
         settingWidgets["height"] = widget
 
-        widget.height = Cell.CreateSlider(L["Height"], widget, 1, 300, 110, 1)
-        widget.height:SetPoint("TOPLEFT", widget, 5, -20)
+        widget.height = Cell.CreateSlider(L["Height"], widget, 1, 300, HALB, 1)
+        widget.height:SetPoint("TOPLEFT", widget, RAND, -20)
         widget.height.afterValueChangedFn = function(value)
             widget.func(value)
         end
@@ -751,11 +763,11 @@ local function CreateSetting_TextWidth(parent)
     local widget
 
     if not settingWidgets["textWidth"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_TextWidth", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_TextWidth", parent, FELD, 50)
         settingWidgets["textWidth"] = widget
 
         widget.textWidth = Cell.CreateDropdown(widget, 110)
-        widget.textWidth:SetPoint("TOPLEFT", 5, -20)
+        widget.textWidth:SetPoint("TOPLEFT", RAND, -20)
         widget.textWidth:SetItems({
             {
                 ["text"] = L["Unlimited"],
@@ -944,11 +956,11 @@ local function CreateSetting_Alpha(parent)
     local widget
 
     if not settingWidgets["alpha"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Alpha", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Alpha", parent, FELD, 50)
         settingWidgets["alpha"] = widget
 
-        widget.alpha = Cell.CreateSlider(L["Alpha"], widget, 0, 1, 110, 0.01)
-        widget.alpha:SetPoint("TOPLEFT", widget, 5, -20)
+        widget.alpha = Cell.CreateSlider(L["Alpha"], widget, 0, 1, HALB, 0.01)
+        widget.alpha:SetPoint("TOPLEFT", widget, RAND, -20)
         widget.alpha.afterValueChangedFn = function(value)
             widget.func(value)
         end
@@ -974,11 +986,11 @@ local function CreateSetting_Num(parent)
     local widget
 
     if not settingWidgets["num"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Num", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Num", parent, FELD, 50)
         settingWidgets["num"] = widget
 
-        widget.num = Cell.CreateSlider(L["Max Displayed"], widget, 1, 5, 110, 1)
-        widget.num:SetPoint("TOPLEFT", 5, -20)
+        widget.num = Cell.CreateSlider(L["Max Displayed"], widget, 1, 5, HALB, 1)
+        widget.num:SetPoint("TOPLEFT", RAND, -20)
         widget.num.afterValueChangedFn = function(value)
             widget.func(value)
         end
@@ -1005,11 +1017,11 @@ local function CreateSetting_NumPerLine(parent)
     local widget
 
     if not settingWidgets["numPerLine"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_NumPerLine", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_NumPerLine", parent, FELD, 50)
         settingWidgets["numPerLine"] = widget
 
-        widget.num = Cell.CreateSlider(L["Displayed Per Line"], widget, 1, 5, 110, 1)
-        widget.num:SetPoint("TOPLEFT", 5, -20)
+        widget.num = Cell.CreateSlider(L["Displayed Per Line"], widget, 1, 5, HALB, 1)
+        widget.num:SetPoint("TOPLEFT", RAND, -20)
         widget.num.afterValueChangedFn = function(value)
             widget.func(value)
         end
@@ -1036,7 +1048,7 @@ local function CreateSetting_HealthFormat(parent)
     local widget
 
     if not settingWidgets["healthFormat"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_HealthFormat", parent, 240, 380)
+        widget = Cell.CreateFrame("CellIndicatorSettings_HealthFormat", parent, FELD, 380)
         settingWidgets["healthFormat"] = widget
 
         local health, healthMax = 213777, 300000
@@ -1119,7 +1131,7 @@ local function CreateSetting_HealthFormat(parent)
 
         -- health1 ------------------------------
         widget.health1FormatDropdown = Cell.CreateDropdown(widget, 127)
-        widget.health1FormatDropdown:SetPoint("TOPLEFT", 5, -20)
+        widget.health1FormatDropdown:SetPoint("TOPLEFT", RAND, -20)
         widget.health1FormatDropdown:SetItems(GetItems("health1", healthList))
 
         local health1Text = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
@@ -1392,11 +1404,11 @@ local function CreateSetting_PowerFormat(parent)
     local widget
 
     if not settingWidgets["powerFormat"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_PowerFormat", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_PowerFormat", parent, FELD, 50)
         settingWidgets["powerFormat"] = widget
 
         widget.format = Cell.CreateDropdown(widget, 127)
-        widget.format:SetPoint("TOPLEFT", 5, -20)
+        widget.format:SetPoint("TOPLEFT", RAND, -20)
         widget.format:SetItems({
             {
                 ["text"] = "50%",
@@ -1446,11 +1458,11 @@ local function CreateSetting_DurationVisibility(parent)
     local widget
 
     if not settingWidgets["durationVisibility"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_DurationVisibility", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_DurationVisibility", parent, FELD, 50)
         settingWidgets["durationVisibility"] = widget
 
         widget.durationVisibility = Cell.CreateDropdown(widget, 245)
-        widget.durationVisibility:SetPoint("TOPLEFT", 5, -20)
+        widget.durationVisibility:SetPoint("TOPLEFT", RAND, -20)
         widget.durationVisibility:SetItems({
             {
                 ["text"] = L["Never"],
@@ -1542,11 +1554,11 @@ local function CreateSetting_Orientation(parent)
     local widget
 
     if not settingWidgets["orientation"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Orientation", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Orientation", parent, FELD, 50)
         settingWidgets["orientation"] = widget
 
         widget.orientation = Cell.CreateDropdown(widget, 245)
-        widget.orientation:SetPoint("TOPLEFT", 5, -20)
+        widget.orientation:SetPoint("TOPLEFT", RAND, -20)
         widget.orientation:SetItems({
             {
                 ["text"] = L["left-to-right"],
@@ -1599,11 +1611,11 @@ local function CreateSetting_BarOrientation(parent)
     local widget
 
     if not settingWidgets["barOrientation"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_BarOrientation", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_BarOrientation", parent, FELD, 50)
         settingWidgets["barOrientation"] = widget
 
         widget.orientation = Cell.CreateDropdown(widget, 153)
-        widget.orientation:SetPoint("TOPLEFT", 5, -20)
+        widget.orientation:SetPoint("TOPLEFT", RAND, -20)
         widget.orientation:SetItems({
             {
                 ["text"] = L["Horizontal"],
@@ -1646,11 +1658,11 @@ local function CreateSetting_VehicleNamePosition(parent)
     local widget
 
     if not settingWidgets["vehicleNamePosition"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_VehicleNamePosition", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_VehicleNamePosition", parent, FELD, 50)
         settingWidgets["vehicleNamePosition"] = widget
 
         widget.position = Cell.CreateDropdown(widget, 110)
-        widget.position:SetPoint("TOPLEFT", 5, -20)
+        widget.position:SetPoint("TOPLEFT", RAND, -20)
         widget.position:SetItems({
             {
                 ["text"] = L["TOP"],
@@ -1679,7 +1691,7 @@ local function CreateSetting_VehicleNamePosition(parent)
         widget.positionText:SetText(L["Vehicle Name Position"])
         widget.positionText:SetPoint("BOTTOMLEFT", widget.position, "TOPLEFT", 0, 1)
 
-        widget.yOffset = Cell.CreateSlider(L["Y Offset"], widget, -50, 50, 110, 1)
+        widget.yOffset = Cell.CreateSlider(L["Y Offset"], widget, -50, 50, HALB, 1)
         widget.yOffset:SetPoint("TOPLEFT", widget.position, "TOPRIGHT", 25, 0)
         widget.yOffset.afterValueChangedFn = function(value)
             widget.func({widget.position:GetSelected(), value})
@@ -1707,11 +1719,11 @@ local function CreateSetting_StatusPosition(parent)
     local widget
 
     if not settingWidgets["statusPosition"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_StatusPosition", parent, 240, 95)
+        widget = Cell.CreateFrame("CellIndicatorSettings_StatusPosition", parent, FELD, 95)
         settingWidgets["statusPosition"] = widget
 
         widget.position = Cell.CreateDropdown(widget, 110)
-        widget.position:SetPoint("TOPLEFT", 5, -20)
+        widget.position:SetPoint("TOPLEFT", RAND, -20)
         widget.position:SetItems({
             {
                 ["text"] = L["TOP"],
@@ -1759,7 +1771,7 @@ local function CreateSetting_StatusPosition(parent)
             },
         })
 
-        widget.yOffset = Cell.CreateSlider(L["Y Offset"], widget, -150, 150, 110, 1)
+        widget.yOffset = Cell.CreateSlider(L["Y Offset"], widget, -150, 150, HALB, 1)
         widget.yOffset:SetPoint("TOPLEFT", widget.position, "BOTTOMLEFT", 0, -25)
         widget.yOffset.afterValueChangedFn = function(value)
             widget.func({widget.position:GetSelected(), value, widget.justify:GetSelected()})
@@ -1788,7 +1800,7 @@ local function CreateSetting_FontNoOffset(parent)
     local widget
 
     if not settingWidgets["font-noOffset"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_FontNoOffset", parent, 240, 95)
+        widget = Cell.CreateFrame("CellIndicatorSettings_FontNoOffset", parent, FELD, 95)
         settingWidgets["font-noOffset"] = widget
 
         widget.Update = function()
@@ -1800,7 +1812,7 @@ local function CreateSetting_FontNoOffset(parent)
         end
 
         widget.font = Cell.CreateDropdown(widget, 110, "font")
-        widget.font:SetPoint("TOPLEFT", 5, -20)
+        widget.font:SetPoint("TOPLEFT", RAND, -20)
         local items, fonts, defaultFontName, defaultFont = F.GetFontItems()
         for _, item in pairs(items) do
             item["onClick"] = widget.Update
@@ -1812,7 +1824,7 @@ local function CreateSetting_FontNoOffset(parent)
         widget.fontText:SetPoint("BOTTOMLEFT", widget.font, "TOPLEFT", 0, 1)
 
         widget.outline = Cell.CreateDropdown(widget, 110)
-        widget.outline:SetPoint("LEFT", widget.font, "RIGHT", 25, 0)
+        widget.outline:SetPoint("LEFT", widget.font, "RIGHT", SPALTE, 0)
         widget.outline:SetItems({
             {
                 ["text"] = L["None"],
@@ -1835,7 +1847,7 @@ local function CreateSetting_FontNoOffset(parent)
         widget.outlineText:SetText(L["Outline"])
         widget.outlineText:SetPoint("BOTTOMLEFT", widget.outline, "TOPLEFT", 0, 1)
 
-        widget.fontSize = Cell.CreateSlider(L["Size"], widget, 5, 50, 110, 1)
+        widget.fontSize = Cell.CreateSlider(L["Size"], widget, 5, 50, HALB, 1)
         widget.fontSize:SetPoint("TOPLEFT", widget.font, "BOTTOMLEFT", 0, -25)
         widget.fontSize.afterValueChangedFn = widget.Update
 
@@ -1883,11 +1895,11 @@ local function CreateSetting_Font(parent, index)
 
         -- title
         widget.title = widget:CreateFontString(nil, "OVERLAY", font_class_name)
-        widget.title:SetPoint("TOPLEFT", 5, -5)
+        widget.title:SetPoint("TOPLEFT", RAND, -5)
 
         -- font
         widget.font = Cell.CreateDropdown(widget, 110, "font")
-        -- widget.font:SetPoint("TOPLEFT", 5, -40)
+        -- widget.font:SetPoint("TOPLEFT", RAND, -40)
         local items, fonts, defaultFontName, defaultFont = F.GetFontItems()
         for _, item in pairs(items) do
             item["onClick"] = widget.Update
@@ -1924,7 +1936,7 @@ local function CreateSetting_Font(parent, index)
         widget.outlineText:SetPoint("BOTTOMLEFT", widget.outline, "TOPLEFT", 0, 1)
 
         -- size
-        widget.fontSize = Cell.CreateSlider(L["Size"], widget, 5, 50, 110, 1)
+        widget.fontSize = Cell.CreateSlider(L["Size"], widget, 5, 50, HALB, 1)
         widget.fontSize:SetPoint("TOPLEFT", widget.font, "BOTTOMLEFT", 0, -25)
         widget.fontSize.afterValueChangedFn = widget.Update
 
@@ -1950,12 +1962,12 @@ local function CreateSetting_Font(parent, index)
         widget.anchorText:SetPoint("BOTTOMLEFT", widget.anchor, "TOPLEFT", 0, 1)
 
         -- x
-        widget.xOffset = Cell.CreateSlider(L["X Offset"], widget, -50, 50, 110, 1)
+        widget.xOffset = Cell.CreateSlider(L["X Offset"], widget, -50, 50, HALB, 1)
         widget.xOffset:SetPoint("TOPLEFT", widget.anchor, "TOPRIGHT", 25, 0)
         widget.xOffset.afterValueChangedFn = widget.Update
 
         -- y
-        widget.yOffset = Cell.CreateSlider(L["Y Offset"], widget, -50, 50, 110, 1)
+        widget.yOffset = Cell.CreateSlider(L["Y Offset"], widget, -50, 50, HALB, 1)
         widget.yOffset:SetPoint("TOPLEFT", widget.xOffset, "BOTTOMLEFT", 0, -40)
         widget.yOffset.afterValueChangedFn = widget.Update
 
@@ -1989,10 +2001,10 @@ local function CreateSetting_Font(parent, index)
             -- title
             if title then
                 widget.title:SetText(L[title])
-                widget.font:SetPoint("TOPLEFT", 5, -40)
+                widget.font:SetPoint("TOPLEFT", RAND, -40)
                 height = height + 20
             else
-                widget.font:SetPoint("TOPLEFT", 5, -20)
+                widget.font:SetPoint("TOPLEFT", RAND, -20)
             end
 
             -- color
@@ -2023,7 +2035,7 @@ local function CreateSetting_Color(parent)
     local widget
 
     if not settingWidgets["color"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Color", parent, 240, 30)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Color", parent, FELD, 30)
         settingWidgets["color"] = widget
 
         local colorPicker = Cell.CreateColorPicker(widget, L["Color"], false, function(r, g, b, a)
@@ -2032,7 +2044,7 @@ local function CreateSetting_Color(parent)
             widget.colorTable[3] = b
             widget.func(widget.colorTable)
         end)
-        colorPicker:SetPoint("TOPLEFT", 5, -8)
+        colorPicker:SetPoint("TOPLEFT", RAND, -8)
 
         -- callback
         function widget:SetFunc(func)
@@ -2058,7 +2070,7 @@ local function CreateSetting_CastBarColors(parent)
     local widget
 
     if not settingWidgets["castBarColors"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_CastBarColors", parent, 240, 95)
+        widget = Cell.CreateFrame("CellIndicatorSettings_CastBarColors", parent, FELD, 95)
         settingWidgets["castBarColors"] = widget
 
         local waehler = {}
@@ -2073,7 +2085,7 @@ local function CreateSetting_CastBarColors(parent)
                 f[1], f[2], f[3], f[4] = r, g, b, a
                 widget.func(widget.farben)
             end)
-            waehler[i]:SetPoint("TOPLEFT", 5, -8 - (i - 1) * 20)
+            waehler[i]:SetPoint("TOPLEFT", RAND, -8 - (i - 1) * 20)
         end
 
         function widget:SetFunc(func)
@@ -2100,7 +2112,7 @@ local function CreateSetting_ColorAlpha(parent)
     local widget
 
     if not settingWidgets["color-alpha"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_ColorAlpha", parent, 240, 30)
+        widget = Cell.CreateFrame("CellIndicatorSettings_ColorAlpha", parent, FELD, 30)
         settingWidgets["color-alpha"] = widget
 
         local colorPicker = Cell.CreateColorPicker(widget, L["Color"], true, function(r, g, b, a)
@@ -2110,7 +2122,7 @@ local function CreateSetting_ColorAlpha(parent)
             widget.colorTable[4] = a
             widget.func(widget.colorTable)
         end)
-        colorPicker:SetPoint("TOPLEFT", 5, -8)
+        colorPicker:SetPoint("TOPLEFT", RAND, -8)
 
         -- callback
         function widget:SetFunc(func)
@@ -2134,7 +2146,7 @@ local function CreateSetting_Colors(parent)
     local widget
 
     if not settingWidgets["colors"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Colors", parent, 240, 96)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Colors", parent, FELD, 96)
         settingWidgets["colors"] = widget
 
         local normalColor = Cell.CreateColorPicker(widget, L["Normal"], true, function(r, g, b, a)
@@ -2144,7 +2156,7 @@ local function CreateSetting_Colors(parent)
             widget.colorsTable[1][4] = a
             widget.func(widget.colorsTable)
         end)
-        normalColor:SetPoint("TOPLEFT", 5, -8)
+        normalColor:SetPoint("TOPLEFT", RAND, -8)
 
         local percentColor, percentDropdown
 
@@ -2320,12 +2332,12 @@ local function CreateSetting_BlockColors(parent)
     local widget
 
     if not settingWidgets["blockColors"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_BlockColors", parent, 240, 136)
+        widget = Cell.CreateFrame("CellIndicatorSettings_BlockColors", parent, FELD, 136)
         settingWidgets["blockColors"] = widget
 
         -- colorBy
         local colorBy = Cell.CreateDropdown(widget, 260)
-        colorBy:SetPoint("TOPLEFT", 5, -20)
+        colorBy:SetPoint("TOPLEFT", RAND, -20)
 
         colorByText = widget:CreateFontString(nil, "OVERLAY", font_name)
         colorByText:SetText(L["Color By"])
@@ -2648,7 +2660,7 @@ local function CreateSetting_OverlayColors(parent)
     local widget
 
     if not settingWidgets["overlayColors"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_ColorsWithBG", parent, 240, 74)
+        widget = Cell.CreateFrame("CellIndicatorSettings_ColorsWithBG", parent, FELD, 74)
         settingWidgets["overlayColors"] = widget
 
         local normalColor = Cell.CreateColorPicker(widget, L["Normal"], true, function(r, g, b, a)
@@ -2658,7 +2670,7 @@ local function CreateSetting_OverlayColors(parent)
             widget.colorsTable[1][4] = a
             widget.func(widget.colorsTable)
         end)
-        normalColor:SetPoint("TOPLEFT", 5, -8)
+        normalColor:SetPoint("TOPLEFT", RAND, -8)
 
         local percentColor, percentDropdown
 
@@ -2800,12 +2812,12 @@ local function CreateSetting_CustomColors(parent)
     local widget
 
     if not settingWidgets["customColors"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_CustomColors", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_CustomColors", parent, FELD, 50)
         settingWidgets["customColors"] = widget
 
         -- dropdown
         widget.color = Cell.CreateDropdown(widget, 170)
-        widget.color:SetPoint("TOPLEFT", 5, -20)
+        widget.color:SetPoint("TOPLEFT", RAND, -20)
 
         widget.buffItems = {
             {
@@ -3142,11 +3154,11 @@ local function CreateSetting_ClassColor(parent)
     local widget
 
     if not settingWidgets["classColor"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_ClassColor", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_ClassColor", parent, FELD, 50)
         settingWidgets["classColor"] = widget
 
         widget.colorDropdown = Cell.CreateDropdown(widget, 127)
-        widget.colorDropdown:SetPoint("TOPLEFT", 5, -20)
+        widget.colorDropdown:SetPoint("TOPLEFT", RAND, -20)
         widget.colorDropdown:SetItems({
             {
                 ["text"] = L["Class Color"],
@@ -3216,11 +3228,11 @@ local function CreateSetting_NameClassColors(parent)
     local widget
 
     if not settingWidgets["nameClassColors"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_NameClassColors", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_NameClassColors", parent, FELD, 50)
         settingWidgets["nameClassColors"] = widget
 
         local titel = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
-        titel:SetPoint("TOPLEFT", 5, -5)
+        titel:SetPoint("TOPLEFT", RAND, -5)
         titel:SetText(L["Name Color per Class"])
 
         widget.zeilen = {}
@@ -3291,7 +3303,7 @@ local function CreateSetting_AggroEffect(parent)
     local widget
 
     if not settingWidgets["aggroEffect"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_AggroEffect", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_AggroEffect", parent, FELD, 50)
         settingWidgets["aggroEffect"] = widget
 
         local function Melden()
@@ -3299,7 +3311,7 @@ local function CreateSetting_AggroEffect(parent)
         end
 
         widget.effekt = Cell.CreateDropdown(widget, 110)
-        widget.effekt:SetPoint("TOPLEFT", 5, -20)
+        widget.effekt:SetPoint("TOPLEFT", RAND, -20)
         widget.effekt:SetItems({
             {["text"] = L["Blink"], ["value"] = "blink", ["onClick"] = Melden},
             {["text"] = L["Pulse"], ["value"] = "pulse", ["onClick"] = Melden},
@@ -3336,11 +3348,11 @@ local function CreateSetting_PowerColor(parent)
     local widget
 
     if not settingWidgets["powerColor"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_PowerColor", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_PowerColor", parent, FELD, 50)
         settingWidgets["powerColor"] = widget
 
         widget.colorDropdown = Cell.CreateDropdown(widget, 135) -- Forever: "Ressourcenfarbe" ganz lesbar
-        widget.colorDropdown:SetPoint("TOPLEFT", 5, -20)
+        widget.colorDropdown:SetPoint("TOPLEFT", RAND, -20)
         widget.colorDropdown:SetItems({
             {
                 ["text"] = L["Power Color"],
@@ -3404,7 +3416,7 @@ local function CreateSetting_StatusColors(parent)
     local widget
 
     if not settingWidgets["statusColors"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_StatusColors", parent, 240, 100)
+        widget = Cell.CreateFrame("CellIndicatorSettings_StatusColors", parent, FELD, 100)
         settingWidgets["statusColors"] = widget
 
         local afkColor = Cell.CreateColorPicker(widget, L["AFK"], true, function(r, g, b, a)
@@ -3414,7 +3426,7 @@ local function CreateSetting_StatusColors(parent)
             widget.colorsTable["AFK"][4] = a
             widget.func()
         end)
-        afkColor:SetPoint("TOPLEFT", 5, -7)
+        afkColor:SetPoint("TOPLEFT", RAND, -7)
 
         local offlineColor = Cell.CreateColorPicker(widget, L["OFFLINE"], true, function(r, g, b, a)
             widget.colorsTable["OFFLINE"][1] = r
@@ -3548,11 +3560,11 @@ local function CreateSetting_CheckButton(parent)
     local widget
 
     if not settingWidgets["checkbutton"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton", parent, 240, 30)
+        widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton", parent, FELD, 30)
         settingWidgets["checkbutton"] = widget
 
         widget.cb = Cell.CreateCheckButton(widget, "checkbutton")
-        widget.cb:SetPoint("TOPLEFT", 5, -8)
+        widget.cb:SetPoint("TOPLEFT", RAND, -8)
 
         -- callback
         function widget:SetFunc(func)
@@ -3583,11 +3595,11 @@ local function CreateSetting_CheckButton2(parent)
     local widget
 
     if not settingWidgets["checkbutton2"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton2", parent, 240, 30)
+        widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton2", parent, FELD, 30)
         settingWidgets["checkbutton2"] = widget
 
         widget.cb = Cell.CreateCheckButton(widget, "checkbutton2")
-        widget.cb:SetPoint("TOPLEFT", 5, -8)
+        widget.cb:SetPoint("TOPLEFT", RAND, -8)
 
         -- callback
         function widget:SetFunc(func)
@@ -3618,11 +3630,11 @@ local function CreateSetting_CheckButton3(parent)
     local widget
 
     if not settingWidgets["checkbutton3"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton3", parent, 240, 30)
+        widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton3", parent, FELD, 30)
         settingWidgets["checkbutton3"] = widget
 
         widget.cb = Cell.CreateCheckButton(widget, "checkbutton3")
-        widget.cb:SetPoint("TOPLEFT", 5, -8)
+        widget.cb:SetPoint("TOPLEFT", RAND, -8)
 
         -- callback
         function widget:SetFunc(func)
@@ -3653,11 +3665,11 @@ local function CreateSetting_CheckButton4(parent)
     local widget
 
     if not settingWidgets["checkbutton4"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton4", parent, 240, 30)
+        widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton4", parent, FELD, 30)
         settingWidgets["checkbutton4"] = widget
 
         widget.cb = Cell.CreateCheckButton(widget, "checkbutton4")
-        widget.cb:SetPoint("TOPLEFT", 5, -8)
+        widget.cb:SetPoint("TOPLEFT", RAND, -8)
 
         -- callback
         function widget:SetFunc(func)
@@ -3688,7 +3700,7 @@ local function CreateSetting_Duration(parent)
     local widget
 
     if not settingWidgets["duration"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Duration", parent, 240, 97)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Duration", parent, FELD, 97)
         settingWidgets["duration"] = widget
 
         -- duration
@@ -3696,7 +3708,7 @@ local function CreateSetting_Duration(parent)
             widget.durationTbl[1] = checked
             widget.func(widget.durationTbl)
         end)
-        widget.durationCB:SetPoint("TOPLEFT", 5, -8)
+        widget.durationCB:SetPoint("TOPLEFT", RAND, -8)
 
         -- duration round up
         widget.durationRoundUpCB = Cell.CreateCheckButton(widget, L["Round Up Duration Text"], function(checked, self)
@@ -3758,7 +3770,7 @@ local function CreateSetting_Stack(parent)
     local widget
 
     if not settingWidgets["stack"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Stack", parent, 240, 52)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Stack", parent, FELD, 52)
         settingWidgets["stack"] = widget
 
         -- show stack
@@ -3767,7 +3779,7 @@ local function CreateSetting_Stack(parent)
             widget.func(widget.stackTbl)
             -- widget.circledStackCB:SetEnabled(checked)
         end)
-        widget.stackCB:SetPoint("TOPLEFT", 5, -8)
+        widget.stackCB:SetPoint("TOPLEFT", RAND, -8)
 
         -- circled stack nums
         widget.circledStackCB = Cell.CreateCheckButton(widget, L["circledStackNums"], function(checked, self)
@@ -3803,11 +3815,11 @@ local function CreateSetting_RoleTexture(parent)
     local widget
 
     if not settingWidgets["roleTexture"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_RoleTexture", parent, 240, 180)
+        widget = Cell.CreateFrame("CellIndicatorSettings_RoleTexture", parent, FELD, 180)
         settingWidgets["roleTexture"] = widget
 
         widget.texture = Cell.CreateDropdown(widget, 260)
-        widget.texture:SetPoint("TOPLEFT", 5, -20)
+        widget.texture:SetPoint("TOPLEFT", RAND, -20)
 
         local blizzard = F.UpperFirst(SLASH_TEXTTOSPEECH_BLIZZARD)
         local indices = {"default", "default2", "blizzard", "blizzard2", "blizzard3", "blizzard4", "ffxiv", "miirgui", "mattui", "custom"}
@@ -3930,11 +3942,11 @@ local function CreateSetting_Glow(parent)
     local widget
 
     if not settingWidgets["glow"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Glow", parent, 240, 145)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Glow", parent, FELD, 145)
         settingWidgets["glow"] = widget
 
         widget.glowType = Cell.CreateDropdown(widget, 110)
-        widget.glowType:SetPoint("TOPLEFT", 5, -20)
+        widget.glowType:SetPoint("TOPLEFT", RAND, -20)
         widget.glowType:SetItems({
             {
                 ["text"] = L["None"],
@@ -4074,7 +4086,7 @@ local function CreateSetting_Glow(parent)
             widget.glow[2] = {r, g, b, 1}
             widget.func(widget.glow)
         end)
-        widget.glowColor:SetPoint("LEFT", widget.glowType, "RIGHT", 25, 0)
+        widget.glowColor:SetPoint("LEFT", widget.glowType, "RIGHT", SPALTE, 0)
 
         -- glowNumber
         widget.glowLines = Cell.CreateSlider(L["Lines"], widget, 1, 30, 110, 1, function(value)
@@ -4209,12 +4221,12 @@ local function CreateSetting_Texture(parent)
     local widget
 
     if not settingWidgets["texture"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Texture", parent, 240, 100)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Texture", parent, FELD, 100)
         settingWidgets["texture"] = widget
 
         widget.pathBox = Cell.CreateFrame(nil, widget, 216, 20)
         Cell.StylizeFrame(widget.pathBox, {0.115, 0.115, 0.115, 1}, {0, 0, 0, 1})
-        widget.pathBox:SetPoint("TOPLEFT", 5, -20)
+        widget.pathBox:SetPoint("TOPLEFT", RAND, -20)
         widget.pathBox:Show()
 
         widget.path = widget.pathBox:CreateFontString(nil, "OVERLAY", font_name)
@@ -4237,7 +4249,7 @@ local function CreateSetting_Texture(parent)
         widget.pathText:SetText(L["Texture"])
         widget.pathText:SetPoint("BOTTOMLEFT", widget.pathBox, "TOPLEFT", 0, 1)
 
-        widget.rotation = Cell.CreateSlider(L["Rotation"], widget, -180, 180, 110, 1)
+        widget.rotation = Cell.CreateSlider(L["Rotation"], widget, -180, 180, HALB, 1)
         widget.rotation:SetPoint("TOPLEFT", widget.pathBox, "BOTTOMLEFT", 0, -25)
         widget.rotation.afterValueChangedFn = function(value)
             widget.func({widget.selected, value, widget.colorPicker:GetColor()})
@@ -4736,7 +4748,7 @@ local function CreateSetting_Auras(parent, index)
             end
         end)
         Cell.StylizeFrame(auraImportExportFrame.textArea.scrollFrame, {0, 0, 0, 0}, Cell.GetAccentColorTable())
-        auraImportExportFrame.textArea:SetPoint("TOPLEFT", 5, -22)
+        auraImportExportFrame.textArea:SetPoint("TOPLEFT", RAND, -22)
         auraImportExportFrame.textArea:SetPoint("BOTTOMRIGHT", -5, 5)
         auraImportExportFrame.textArea.eb:SetAutoFocus(true)
 
@@ -4782,7 +4794,7 @@ local function CreateSetting_Auras(parent, index)
         settingWidgets["auras"..index] = widget
 
         widget.frame = Cell.CreateFrame(nil, widget, 20, 20)
-        widget.frame:SetPoint("TOPLEFT", 5, -22)
+        widget.frame:SetPoint("TOPLEFT", RAND, -22)
         widget.frame:SetPoint("RIGHT", -5, 0)
         widget.frame:Show()
         Cell.StylizeFrame(widget.frame, {0.15, 0.15, 0.15, 1})
@@ -5176,11 +5188,11 @@ local function CreateSetting_CleuAuras(parent)
     local widget
 
     if not settingWidgets["cleuAuras"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_CleuAuras", parent, 240, 128)
+        widget = Cell.CreateFrame("CellIndicatorSettings_CleuAuras", parent, FELD, 128)
         settingWidgets["cleuAuras"] = widget
 
         widget.frame = Cell.CreateFrame(nil, widget, 20, 20)
-        widget.frame:SetPoint("TOPLEFT", 5, -20)
+        widget.frame:SetPoint("TOPLEFT", RAND, -20)
         widget.frame:SetPoint("RIGHT", -5, 0)
         widget.frame:Show()
         Cell.StylizeFrame(widget.frame, {0.15, 0.15, 0.15, 1})
@@ -5290,7 +5302,7 @@ local function CreateSpellButtons(parent, class, spells, disableds)
 
         spellButtons[buttonIndex]:ClearAllPoints()
         if n == 1 then
-            spellButtons[buttonIndex]:SetPoint("TOPLEFT", 5, -20)
+            spellButtons[buttonIndex]:SetPoint("TOPLEFT", RAND, -20)
         elseif (n - 1) % 10 == 0 then
             spellButtons[buttonIndex]:SetPoint("TOPLEFT", spellButtons[buttonIndex-10], "BOTTOMLEFT", 0, -5)
         else
@@ -5313,7 +5325,7 @@ local function CreateClassFrames(parent, builtIns, disableds)
         if not classFrames[class] then
             classFrames[class] = Cell.CreateFrame("CellIndicatorSettings_BuiltIns_"..class, parent, nil, nil, true)
             classFrames[class].text = classFrames[class]:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
-            classFrames[class].text:SetPoint("TOPLEFT", 5, -5)
+            classFrames[class].text:SetPoint("TOPLEFT", RAND, -5)
         end
 
         local f = classFrames[class]
@@ -5360,11 +5372,11 @@ local function CreateSetting_BuiltIns(parent)
     local widget
 
     if not settingWidgets["builtIns"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_BuiltIns", parent, 240, 128)
+        widget = Cell.CreateFrame("CellIndicatorSettings_BuiltIns", parent, FELD, 128)
         settingWidgets["builtIns"] = widget
 
         widget.frame = Cell.CreateFrame(nil, widget, 20, 20)
-        widget.frame:SetPoint("TOPLEFT", 5, -20)
+        widget.frame:SetPoint("TOPLEFT", RAND, -20)
         widget.frame:SetPoint("RIGHT", -5, 0)
         widget.frame:Show()
         Cell.StylizeFrame(widget.frame, {0.15, 0.15, 0.15, 1})
@@ -5429,12 +5441,12 @@ local function CreateSetting_ActionsPreview(parent)
     local widget
 
     if not settingWidgets["actionsPreview"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_ActionsPreview", parent, 240, 220)
+        widget = Cell.CreateFrame("CellIndicatorSettings_ActionsPreview", parent, FELD, 220)
         settingWidgets["actionsPreview"] = widget
 
         local typeA = CreateActionPreview(widget, "A")
         typeA:SetSize(70, 50)
-        typeA:SetPoint("TOPLEFT", 5, -5)
+        typeA:SetPoint("TOPLEFT", RAND, -5)
 
         local typeB = CreateActionPreview(widget, "B")
         typeB:SetSize(70, 50)
@@ -5788,7 +5800,7 @@ local function CreateSetting_ActionsList(parent)
     local widget
 
     if not settingWidgets["actionsList"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_ActionsList", parent, 240, 128)
+        widget = Cell.CreateFrame("CellIndicatorSettings_ActionsList", parent, FELD, 128)
         settingWidgets["actionsList"] = widget
 
         widget.text = widget:CreateFontString(nil, "OVERLAY", font_name)
@@ -5810,7 +5822,7 @@ local function CreateSetting_ActionsList(parent)
         end)
 
         widget.frame = Cell.CreateFrame(nil, widget, 20, 20)
-        widget.frame:SetPoint("TOPLEFT", 5, -27)
+        widget.frame:SetPoint("TOPLEFT", RAND, -27)
         widget.frame:SetPoint("RIGHT", -5, 0)
         widget.frame:Show()
         Cell.StylizeFrame(widget.frame, {0.15, 0.15, 0.15, 1})
@@ -5975,7 +5987,7 @@ local function CreateSetting_Thresholds(parent)
     local widget
 
     if not settingWidgets["thresholds"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Thresholds", parent, 240, 128)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Thresholds", parent, FELD, 128)
         settingWidgets["thresholds"] = widget
 
         widget.text = widget:CreateFontString(nil, "OVERLAY", font_name)
@@ -5983,7 +5995,7 @@ local function CreateSetting_Thresholds(parent)
         widget.text:SetText(L["Only one threshold is displayed at a time"])
 
         widget.frame = Cell.CreateFrame(nil, widget, 100, 20)
-        widget.frame:SetPoint("TOPLEFT", 5, -27)
+        widget.frame:SetPoint("TOPLEFT", RAND, -27)
         -- widget.frame:SetPoint("RIGHT", -5, 0)
         widget.frame:Show()
         Cell.StylizeFrame(widget.frame, {0.15, 0.15, 0.15, 1})
@@ -6015,12 +6027,12 @@ local function CreateSetting_HighlightType(parent)
     local widget
 
     if not settingWidgets["highlightType"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_HighlightType", parent, 240, 50)
-        -- widget = Cell.CreateFrame("CellIndicatorSettings_HighlightType", parent, 240, 117)
+        widget = Cell.CreateFrame("CellIndicatorSettings_HighlightType", parent, FELD, 50)
+        -- widget = Cell.CreateFrame("CellIndicatorSettings_HighlightType", parent, FELD, 117)
         settingWidgets["highlightType"] = widget
 
         widget.highlightType = Cell.CreateDropdown(widget, 245)
-        widget.highlightType:SetPoint("TOPLEFT", 5, -20)
+        widget.highlightType:SetPoint("TOPLEFT", RAND, -20)
         widget.highlightType:SetItems({
             {
                 ["text"] = L["None"],
@@ -6139,11 +6151,11 @@ local function CreateSetting_PrivateAuraOptions(parent)
     local widget
 
     if not settingWidgets["privateAuraOptions"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_PrivateAuraOptions", parent, 240, 55)
+        widget = Cell.CreateFrame("CellIndicatorSettings_PrivateAuraOptions", parent, FELD, 55)
         settingWidgets["privateAuraOptions"] = widget
 
         widget.cb1 = Cell.CreateCheckButton(widget, L["Show countdown swipe"])
-        widget.cb1:SetPoint("TOPLEFT", 5, -8)
+        widget.cb1:SetPoint("TOPLEFT", RAND, -8)
         widget.cb2 = Cell.CreateCheckButton(widget, L["Show countdown number"])
         widget.cb2:SetPoint("TOPLEFT", widget.cb1, "BOTTOMLEFT", 0, -7)
 
@@ -6176,7 +6188,7 @@ local function CreateSetting_Tips(parent, text)
     local widget
 
     if not settingWidgets["tips"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Tips", parent, 240, 30)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Tips", parent, FELD, 30)
         settingWidgets["tips"] = widget
 
         -- widget.text = widget:CreateFontString(nil, "OVERLAY", font_name)
@@ -6204,7 +6216,7 @@ local function CreateSetting_Shape(parent)
     local widget
 
     if not settingWidgets["shape"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_Shape", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_Shape", parent, FELD, 50)
         settingWidgets["shape"] = widget
 
         local shapes = {"circle", "square", "rhombus", "hexagon", "octagon"}
@@ -6219,7 +6231,7 @@ local function CreateSetting_Shape(parent)
             widget.buttons[s].id = s
 
             if i == 1 then
-                widget.buttons[s]:SetPoint("TOPLEFT", 5, -20)
+                widget.buttons[s]:SetPoint("TOPLEFT", RAND, -20)
             else
                 widget.buttons[s]:SetPoint("TOPLEFT", widget.buttons[shapes[i-1]], "TOPRIGHT", 5, 0)
             end
@@ -6230,7 +6242,7 @@ local function CreateSetting_Shape(parent)
         end)
 
         -- widget.shape = Cell.CreateDropdown(widget, 153)
-        -- widget.shape:SetPoint("TOPLEFT", 5, -20)
+        -- widget.shape:SetPoint("TOPLEFT", RAND, -20)
         -- widget.shape:SetItems({
         --     {
         --         ["text"] = "|TInterface\\AddOns\\Cell\\Media\\Shapes\\circle_filled:0|t",
@@ -6302,11 +6314,11 @@ local function CreateSetting_TargetCounterFilters(parent)
     local widget
 
     if not settingWidgets["targetCounterFilters"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_TargetCounterFilters", parent, 240, 74)
+        widget = Cell.CreateFrame("CellIndicatorSettings_TargetCounterFilters", parent, FELD, 74)
         settingWidgets["targetCounterFilters"] = widget
 
         widget.outdoor = Cell.CreateCheckButton(widget, L["Outdoor"])
-        widget.outdoor:SetPoint("TOPLEFT", 5, -8)
+        widget.outdoor:SetPoint("TOPLEFT", RAND, -8)
 
         widget.pve = Cell.CreateCheckButton(widget, "PvE")
         widget.pve:SetPoint("TOPLEFT", widget.outdoor, "BOTTOMLEFT", 0, -8)
@@ -6349,11 +6361,11 @@ local function CreateSetting_DispelFilters(parent)
     local widget
 
     if not settingWidgets["dispelFilters"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_DispelFilters", parent, 240, 96)
+        widget = Cell.CreateFrame("CellIndicatorSettings_DispelFilters", parent, FELD, 96)
         settingWidgets["dispelFilters"] = widget
 
         widget.dispellableByMe = Cell.CreateCheckButton(widget, L["dispellableByMe"])
-        widget.dispellableByMe:SetPoint("TOPLEFT", 5, -8)
+        widget.dispellableByMe:SetPoint("TOPLEFT", RAND, -8)
 
         widget.curse = Cell.CreateCheckButton(widget, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"])
         widget.curse:SetPoint("TOPLEFT", widget.dispellableByMe, "BOTTOMLEFT", 0, -8)
@@ -6420,11 +6432,11 @@ local function CreateSetting_CastBy(parent)
     local widget
 
     if not settingWidgets["castBy"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_CastBy", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_CastBy", parent, FELD, 50)
         settingWidgets["castBy"] = widget
 
         widget.castBy = Cell.CreateDropdown(widget, 245)
-        widget.castBy:SetPoint("TOPLEFT", 5, -20)
+        widget.castBy:SetPoint("TOPLEFT", RAND, -20)
         widget.castBy:SetItems({
             {
                 ["text"] = L["Me"],
@@ -6474,11 +6486,11 @@ end
 --     local widget
 
 --     if not settingWidgets["showOn"] then
---         widget = Cell.CreateFrame("CellIndicatorSettings_ShowOn", parent, 240, 50)
+--         widget = Cell.CreateFrame("CellIndicatorSettings_ShowOn", parent, FELD, 50)
 --         settingWidgets["showOn"] = widget
 
 --         widget.showOn = Cell.CreateDropdown(widget, 245)
---         widget.showOn:SetPoint("TOPLEFT", 5, -20)
+--         widget.showOn:SetPoint("TOPLEFT", RAND, -20)
 --         widget.showOn:SetItems({
 --             {
 --                 ["text"] = L["All"],
@@ -6542,14 +6554,14 @@ local function CreateSetting_MaxValue(parent)
     local widget
 
     if not settingWidgets["maxValue"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_MaxValue", parent, 240, 80)
+        widget = Cell.CreateFrame("CellIndicatorSettings_MaxValue", parent, FELD, 80)
         settingWidgets["maxValue"] = widget
 
         widget.cb = Cell.CreateCheckButton(widget, L["Set Bar Max Value"], function(checked)
             Cell.SetEnabled(checked, widget.maxValue, widget.secText, widget.allowSmaller)
             widget.func({checked, tonumber(widget.maxValue:GetText()) or 0, widget.allowSmaller:GetChecked()})
         end)
-        widget.cb:SetPoint("TOPLEFT", 5, -8)
+        widget.cb:SetPoint("TOPLEFT", RAND, -8)
 
         widget.maxValue = Cell.CreateEditBox(widget, 50, 20, nil, nil, true)
         widget.maxValue:SetPoint("TOPLEFT", widget.cb, "BOTTOMLEFT", 0, -8)
@@ -6593,11 +6605,11 @@ local function CreateSetting_IconStyle(parent)
     local widget
 
     if not settingWidgets["iconStyle"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_IconStyle", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_IconStyle", parent, FELD, 50)
         settingWidgets["iconStyle"] = widget
 
         widget.iconStyle = Cell.CreateDropdown(widget, 245)
-        widget.iconStyle:SetPoint("TOPLEFT", 5, -20)
+        widget.iconStyle:SetPoint("TOPLEFT", RAND, -20)
 
         -- dispels
         do
@@ -6765,7 +6777,7 @@ local function CreateSetting_RoleFilters(parent)
     local widget
 
     if not settingWidgets["roleFilters"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_RoleFilters", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_RoleFilters", parent, FELD, 50)
         settingWidgets["roleFilters"] = widget
 
         -- filters
@@ -6777,7 +6789,7 @@ local function CreateSetting_RoleFilters(parent)
             if last then
                 widget.filters[class]:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -5)
             else
-                widget.filters[class]:SetPoint("TOPLEFT", 5, -5)
+                widget.filters[class]:SetPoint("TOPLEFT", RAND, -5)
             end
             last = widget.filters[class]
         end
@@ -6851,7 +6863,7 @@ local function CreateSetting_ClassFilters(parent)
     local widget
 
     if not settingWidgets["classFilters"] then
-        widget = Cell.CreateFrame("CellIndicatorSettings_ClassFilters", parent, 240, 50)
+        widget = Cell.CreateFrame("CellIndicatorSettings_ClassFilters", parent, FELD, 50)
         settingWidgets["classFilters"] = widget
 
         -- filters
@@ -6876,7 +6888,7 @@ local function CreateSetting_ClassFilters(parent)
                     widget.filters[class]:SetPoint("TOPLEFT", last, "TOPRIGHT", 5, 0)
                 end
             else
-                widget.filters[class]:SetPoint("TOPLEFT", 5, -5)
+                widget.filters[class]:SetPoint("TOPLEFT", RAND, -5)
                 lastRow = widget.filters[class]
             end
             i = i + 1
@@ -6918,7 +6930,7 @@ function Cell.UpdateIndicatorSettingsHeight()
             height = height + w:GetHeight()
         end
     end
-    settingsParent:SetHeight(height + (count-1)*P.Scale(10))
+    settingsParent:SetHeight(height + (count-1)*P.Scale(12))
 end
 
 -----------------------------------------
