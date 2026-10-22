@@ -7,6 +7,14 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.31.4</h1>
+        <p>Der Vollaufbau laeuft in der Instanz jetzt durch (Stand fertig). Offen blieb: der eigene Spieler im Ziel bekommt einen roten Balken statt der Klassenfarbe.</p>
+        <p>Zwei belegte Folgefehler behoben</p>
+        <p>• Die gemerkte Klasse wurde mit einem Geheimwert ueberschrieben. UnitButton_UpdateName setzte states.class = UnitClassBase(unit) ohne Pruefung; in der Instanz ist die Marke geheim, und /cell ziel zeigte entsprechend states.class GEHEIM. Eine geheime Marke wirft als Tabellenschluessel, und F.GetClassColor faerbt damit weiss. Uebernommen wird jetzt nur eine lesbare Marke.</p>
+        <p>• Beim Zielwechsel gilt die Klasse des vorigen Ziels nicht mehr. Sie wird bei PLAYER_TARGET_CHANGED geleert. In Instanzen entfaellt Cells sonstige Erkennung des Einheitenwechsels, weil sie GUIDs vergleicht -- und die sind dort geheim.</p>
+        <p>**Messpunkt statt Vermutung: _farbQuelle.** Jede der sechs Weichen in Grundfarbe haelt fest, welcher Zweig gegriffen hat -- nicht verbunden, bezaubert, im Fahrzeug, Klassenfarbe (lesbar oder geheim), Begleiter, oder Gesinnung mit Angabe von feindlich/neutral/freundlich, bei einem Spieler ohne Klassenfarbe mit dem Zusatz, dass es ueber den Spielerzweig dorthin kam. /cell ziel gibt das als gewaehlter Zweig aus, dazu UnitIsUnit(.., player), UnitInParty, UnitInRaid und die eigene Klasse. Damit ist beim roten Balken ablesbar, ob der Spielerzweig gar nicht gegriffen hat (geheimes UnitIsPlayer) oder ob die Klassenfarbe nicht zu bekommen war.</p>
+        <p>Neuer Trockenlauf grundfarbe_dry.lua gegen den echten Quelltext: 13 Faelle, alle sechs Zweige, geheime und lesbare Werte -- jeder liefert eine Farbe und den erwarteten Zweig.</p>
+        <br/>
         <h1>f1.31.3</h1>
         <p>Zweiter Abbruch im selben Vollaufbau, eine Stufe weiter. Mit f1.31.2 kam UnitButton_UpdateAll bis zur Balkenfarbe (Stufe, Einstufung und Farbe stimmten damit wieder), warf dann aber:</p>
         <p>attempt to perform string conversion on a secret string value</p>

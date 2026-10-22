@@ -110,6 +110,9 @@ function Cell.Zieldiagnose()
     Zeile("UnitIsFriend", Wert(UnitIsFriend, "player", unit))
     Zeile("UnitCanAttack", Wert(UnitCanAttack, "player", unit))
     Zeile("UnitIsPlayer", Wert(UnitIsPlayer, unit))
+    Zeile("UnitIsUnit(.., player)", Wert(UnitIsUnit, unit, "player"))
+    Zeile("UnitInParty", Wert(UnitInParty, unit))
+    Zeile("UnitInRaid", Wert(UnitInRaid, unit))
     Zeile("UnitClassBase", Wert(UnitClassBase, unit))
     Zeile("UnitIsConnected", Wert(UnitIsConnected, unit))
     Zeile("UnitIsTapDenied", Wert(UnitIsTapDenied, unit))
@@ -130,6 +133,8 @@ function Cell.Zieldiagnose()
     end
 
     Sagen("|cffffd700Was am Balken steht|r")
+    Zeile("gewaehlter Zweig", tostring(knopf._farbQuelle))
+    Zeile("eigene Klasse", tostring(Cell.vars and Cell.vars.playerClass))
     local balken = knopf.widgets and knopf.widgets.healthBar
     if balken then
         local ok3, r, g, b, a = pcall(balken.GetStatusBarColor, balken)

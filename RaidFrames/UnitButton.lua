@@ -3213,7 +3213,12 @@ local function UnitButton_UpdateName(self)
     -- However, any NAME COMPARISONS (name == something) will error if name is secret
     self.states.name = UnitName(unit)
     self.states.fullName = F.UnitFullName(unit)
-    self.states.class = UnitClassBase(unit)
+    -- Forever: Eine geheime Klassenmarke darf die gemerkte nicht ersetzen.
+    -- Als Tabellenschluessel wirft sie, und F.GetClassColor faerbt damit
+    -- weiss. Was nicht lesbar ist, aendert die gemerkte Klasse nicht --
+    -- beim Zielwechsel wird sie dafuer eigens geleert (PLAYER_TARGET_CHANGED).
+    local marke = UnitClassBase(unit)
+    if F.IsValueNonSecret(marke) then self.states.class = marke end
     self.states.guid = UnitGUID(unit)
     self.states.isPlayer = UnitIsPlayer(unit)
 
@@ -3392,29 +3397,43 @@ local FARBE_GESINNUNG = {
     ["FRIENDLY"] = {0, 1, 0.2},
 }
 
+-- self._farbQuelle haelt fest, welcher Zweig gegriffen hat. /cell ziel gibt
+-- ihn aus -- damit ist nachzulesen, warum eine Einheit die Farbe hat, die sie
+-- hat, statt es aus dem Ergebnis zu erraten.
 local function Grundfarbe(self, unit)
     if not KlarerBool(UnitIsConnected(unit), true) then
+        self._farbQuelle = "nicht verbunden"
         return FARBE_GRAU[1], FARBE_GRAU[2], FARBE_GRAU[3], false
     end
 
     if KlarerBool(UnitIsCharmed(unit), false) then
+        self._farbQuelle = "bezaubert"
         return FARBE_BEZAUBERT[1], FARBE_BEZAUBERT[2], FARBE_BEZAUBERT[3], false
     end
 
     if self.states.inVehicle then
+        self._farbQuelle = "im Fahrzeug"
         return FARBE_FAHRZEUG[1], FARBE_FAHRZEUG[2], FARBE_FAHRZEUG[3], false
     end
 
+    local nachspann = ""
     if KlarerBool(UnitIsPlayer(unit), false) or KlarerBool(UnitInPartyIsAI(unit), false) then
         local r, g, b, geheim = KlassenFarbe(unit)
-        if r ~= nil then return r, g, b, geheim end
+        if r ~= nil then
+            self._farbQuelle = geheim and "Klassenfarbe (geheim)" or "Klassenfarbe"
+            return r, g, b, geheim
+        end
         -- Keine Klassenfarbe zu bekommen: weiter zur Gesinnung. Weiss waere
         -- hier falsch -- genau so sahen Spieler nach einer Instanz aus.
+        nachspann = "Spieler ohne Klassenfarbe -> "
     elseif F.IsPet(self.states.guid, self.states.unit) then
+        self._farbQuelle = "Begleiter"
         return FARBE_BEGLEITER[1], FARBE_BEGLEITER[2], FARBE_BEGLEITER[3], false
     end
 
-    local f = FARBE_GESINNUNG[Gesinnung(unit)]
+    local gesinnung = Gesinnung(unit)
+    self._farbQuelle = nachspann .. "Gesinnung " .. gesinnung
+    local f = FARBE_GESINNUNG[gesinnung]
     return f[1], f[2], f[3], false
 end
 
@@ -3880,6 +3899,8 @@ local function UnitButton_EreignisRoh(self, event, unit, arg)
                 -- Deshalb zusaetzlich anfordern: der Tick holt es nach,
                 -- sobald der Rahmen wieder steht.
                 self._updateRequired = 1
+                -- Neues Ziel: die gemerkte Klasse gehoerte dem vorigen.
+                self.states.class = nil
                 UnitButton_UpdateAll(self)
             end
 

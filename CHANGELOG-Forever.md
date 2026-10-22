@@ -1219,3 +1219,36 @@ Einheitenkennung -- 13 Faelle, keiner wirft.
 Vollaufbaus bis hinunter zur Energieanzeige hat einen eigenen Namen. Damit
 sagt die Diagnose bei jedem weiteren Abbruch sofort, welcher Schritt es war,
 statt nur den Bereich.
+
+## f1.31.4
+
+Der Vollaufbau laeuft in der Instanz jetzt durch (`Stand fertig`). Offen
+blieb: der eigene Spieler im Ziel bekommt einen **roten** Balken statt der
+Klassenfarbe.
+
+**Zwei belegte Folgefehler behoben**
+
+- **Die gemerkte Klasse wurde mit einem Geheimwert ueberschrieben.**
+  `UnitButton_UpdateName` setzte `states.class = UnitClassBase(unit)` ohne
+  Pruefung; in der Instanz ist die Marke geheim, und `/cell ziel` zeigte
+  entsprechend `states.class GEHEIM`. Eine geheime Marke wirft als
+  Tabellenschluessel, und `F.GetClassColor` faerbt damit weiss. Uebernommen
+  wird jetzt nur eine lesbare Marke.
+- **Beim Zielwechsel gilt die Klasse des vorigen Ziels nicht mehr.** Sie wird
+  bei `PLAYER_TARGET_CHANGED` geleert. In Instanzen entfaellt Cells sonstige
+  Erkennung des Einheitenwechsels, weil sie GUIDs vergleicht -- und die sind
+  dort geheim.
+
+**Messpunkt statt Vermutung: `_farbQuelle`.** Jede der sechs Weichen in
+`Grundfarbe` haelt fest, welcher Zweig gegriffen hat -- nicht verbunden,
+bezaubert, im Fahrzeug, Klassenfarbe (lesbar oder geheim), Begleiter, oder
+Gesinnung mit Angabe von feindlich/neutral/freundlich, bei einem Spieler ohne
+Klassenfarbe mit dem Zusatz, dass es ueber den Spielerzweig dorthin kam.
+`/cell ziel` gibt das als **gewaehlter Zweig** aus, dazu `UnitIsUnit(..,
+player)`, `UnitInParty`, `UnitInRaid` und die eigene Klasse. Damit ist beim
+roten Balken ablesbar, ob der Spielerzweig gar nicht gegriffen hat (geheimes
+`UnitIsPlayer`) oder ob die Klassenfarbe nicht zu bekommen war.
+
+Neuer Trockenlauf `grundfarbe_dry.lua` gegen den echten Quelltext: 13 Faelle,
+alle sechs Zweige, geheime und lesbare Werte -- jeder liefert eine Farbe und
+den erwarteten Zweig.
