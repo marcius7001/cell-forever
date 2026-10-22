@@ -145,9 +145,15 @@ local zielBooleans, zielColors, zielCustoms = {}, {}, {}
 -- Gruppenliste an ist.
 local zielEnabled = {}
 
+-- Und dasselbe fuer die Gruppe: enabledIndicators ist die VEREINIGUNG beider
+-- Listen und darf deshalb nicht entscheiden, was ein Gruppenrahmen anzeigt --
+-- sonst erscheint dort, was nur am Zielrahmen eingeschaltet ist (gemeldet fuer
+-- "Stufe und Art"). Die reine Gruppenliste steht hier.
+local gruppeEnabled = {}
+
 local function Aktiv(b, name)
     if b.istZielSatz then return zielEnabled[name] end
-    return enabledIndicators[name]
+    return gruppeEnabled[name]
 end
 
 -- Auch die Indikatoren in eigenen Dateien fragen hier nach -- sie zeigen
@@ -207,7 +213,7 @@ local function ZielWerteLesen()
     local liste = type(Cell.vars.currentLayoutTable) == "table"
         and Cell.vars.currentLayoutTable["targetIndicators"]
     if type(liste) ~= "table" then
-        for k, v in pairs(enabledIndicators) do zielEnabled[k] = v end
+        for k, v in pairs(gruppeEnabled) do zielEnabled[k] = v end
         return
     end
 
@@ -266,12 +272,14 @@ end
 
 local function ResetIndicators()
     wipe(enabledIndicators)
+    wipe(gruppeEnabled)
     wipe(indicatorNums)
 
     for _, t in next, Cell.vars.currentLayoutTable["indicators"] do
         -- update enabled
         if t["enabled"] then
             enabledIndicators[t["indicatorName"]] = true
+            gruppeEnabled[t["indicatorName"]] = true
         end
         -- update num
         if t["num"] then
@@ -770,7 +778,10 @@ local function UpdateIndicatorsIntern(layout, indicatorName, setting, value, val
     else
         -- changed in IndicatorsTab
         if setting == "enabled" then
+            -- Hier kommen nur Aenderungen der Gruppenliste an; der Zielsatz
+            -- meldet sich ueber UpdateTargetIndicators und baut sich neu auf.
             enabledIndicators[indicatorName] = value
+            gruppeEnabled[indicatorName] = value
 
             if indicatorName == "combatIcon" then
                 F.IterateAllUnitButtons(function(b)

@@ -1380,3 +1380,26 @@ Einstellung in allen drei Listen (Gruppe, Ziel, Schnellhilfe), Beschriftung in
 beiden Sprachen, die vier Zustaende des Schalters mit ihrem jeweiligen Anker,
 und der Nachtrag -- ergaenzt, ueberschreibt keine eigene Wahl, trifft keinen
 anderen Indikator und vertraegt fehlende Listen.
+
+## f1.32.1
+
+**"Stufe und Art" erschien auch an den Gruppenrahmen**, obwohl es nur in der
+Zielliste eingeschaltet war.
+
+`enabledIndicators` ist die **Vereinigung** beider Listen -- sie sorgt dafuer,
+dass ein Indikator, der nur am Zielrahmen an ist, trotzdem versorgt wird
+(Ereignisse, Aurenbeobachtung). `Aktiv()` las fuer Gruppenknoepfe aber genau
+diese Vereinigung, und damit galt am Gruppenrahmen als eingeschaltet, was nur
+am Ziel eingeschaltet war. Sichtbar wurde es bei den Indikatoren, die sich
+selbst anzeigen (Stufe und Art, Einstufung); die anderen haengen an Rahmen,
+die `HandleIndicators` aus der jeweiligen Liste ein- und ausblendet.
+
+**Behoben:** neben der Zielliste steht jetzt die reine Gruppenliste. Die
+Vereinigung entscheidet weiter, was *gerechnet* wird, die beiden Listen, was
+*angezeigt* wird. Auch der Rueckfall -- Zielrahmen ohne eigene Liste -- nimmt
+die reine Gruppenliste statt der Vereinigung.
+
+Der Trockenlauf `aktiv_dry.lua` prueft das jetzt in beide Richtungen: ein nur
+am Ziel eingeschalteter Indikator steht in der Vereinigung (wird versorgt),
+ist am Zielrahmen an und am Gruppenrahmen aus; umgekehrt bleibt die
+Gruppenliste unberuehrt.

@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.32.1</h1>
+        <p>"Stufe und Art" erschien auch an den Gruppenrahmen, obwohl es nur in der Zielliste eingeschaltet war.</p>
+        <p>enabledIndicators ist die Vereinigung beider Listen -- sie sorgt dafuer, dass ein Indikator, der nur am Zielrahmen an ist, trotzdem versorgt wird (Ereignisse, Aurenbeobachtung). Aktiv() las fuer Gruppenknoepfe aber genau diese Vereinigung, und damit galt am Gruppenrahmen als eingeschaltet, was nur am Ziel eingeschaltet war. Sichtbar wurde es bei den Indikatoren, die sich selbst anzeigen (Stufe und Art, Einstufung); die anderen haengen an Rahmen, die HandleIndicators aus der jeweiligen Liste ein- und ausblendet.</p>
+        <p>Behoben: neben der Zielliste steht jetzt die reine Gruppenliste. Die Vereinigung entscheidet weiter, was gerechnet wird, die beiden Listen, was angezeigt wird. Auch der Rueckfall -- Zielrahmen ohne eigene Liste -- nimmt die reine Gruppenliste statt der Vereinigung.</p>
+        <p>Der Trockenlauf aktiv_dry.lua prueft das jetzt in beide Richtungen: ein nur am Ziel eingeschalteter Indikator steht in der Vereinigung (wird versorgt), ist am Zielrahmen an und am Gruppenrahmen aus; umgekehrt bleibt die Gruppenliste unberuehrt.</p>
+        <br/>
         <h1>f1.32.0</h1>
         <p>Das Symbol des Faehigkeitenbalkens laesst sich ausblenden. Neuer Schalter "Symbol anzeigen" in der Indikatorverwaltung, neben den drei vorhandenen. Ohne Symbol rueckt der Balken nach links und nimmt die volle Breite ein.</p>
         <p>Vorgabe ist an, und bestehende Layouts bekommen den Eintrag beim naechsten Start nachgetragen -- der Balken liest den Schalter zwar mit ~= false und haette das Symbol ohnehin weiter gezeigt, aber im Fenster staende das Haekchen sonst auf aus. Eine eigene Wahl wird dabei nicht ueberschrieben.</p>
