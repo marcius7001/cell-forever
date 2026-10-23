@@ -130,3 +130,27 @@ nächsten Anlass.
 Auch das war kein Geheimwert, sondern ein Konstruktionsfehler, der seit der
 Einführung der Mitglieder-Zielrahmen bestand — auf Forever genauso. Sichtbar
 wurde er erst, als jemand im Kampf auf ein fremdes Ziel geklickt hat.
+
+## m1.0.5
+
+Übernimmt `f1.34.6`. Eine vollständig gespielte Instanz auf diesem Client
+brachte **keinen einzigen Geheimwert-Fehler** mehr — das ist der erste Lauf
+ohne. Im Fehlerspeicher standen nur noch zwei andere Dinge, beide je einmal,
+und beide betreffen Forever genauso.
+
+**Der Zielrahmen wurde im Kampf verschoben.** `ADDON_ACTION_BLOCKED` auf
+`CellTargetFrame:ClearAllPoints()`. Der Zielrahmen trägt Unit-Knöpfe und gilt
+dem Spiel deshalb als geschützt; `UpdatePosition` wurde aber unter anderem aus
+`GROUP_ROSTER_UPDATE` gerufen, und das feuert auch mitten im Kampf. Die Prüfung
+sitzt jetzt in `UpdatePosition` selbst: im Kampf wird die Stellung vorgemerkt
+und vom laufenden Takt nachgeholt, sobald der Kampf vorbei ist. Damit sind alle
+fünf Aufrufstellen abgedeckt, auch künftige.
+
+**Eine Auren-API, die es hier nicht gibt.** `AuraUtil.FindAura` ruft innerlich
+eine Funktion, die auf diesem Client fehlt. `F.FindAuraById` läuft jetzt über
+`pcall`; ein Fehlschlag gilt als „kein Urteil möglich" — genau wie eine
+gesperrte Aura —, und der Aufrufer lässt den gemerkten Zustand stehen statt ihn
+fälschlich zu löschen.
+
+Beides ist kein Geheimwert, sondern erst sichtbar geworden, nachdem die
+Geheimwerte aus dem Weg waren.

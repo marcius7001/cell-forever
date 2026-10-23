@@ -7,6 +7,17 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.34.6</h1>
+        <p>Eine vollstaendig gespielte Instanz auf dem Midnight-Client brachte keinen einzigen Geheimwert-Fehler mehr. Zwei andere Dinge standen aber im Fehlerspeicher, beide je einmal -- und beide betreffen Forever genauso.</p>
+        <p>### Der Zielrahmen wurde im Kampf verschoben</p>
+        <p>[ADDON_ACTION_BLOCKED] AddOn 'Cell' hat versucht die geschuetzte Funktion 'CellTargetFrame:ClearAllPoints()' aufzurufen &lt;- PixelPerfect.lua:218 ClearPoints</p>
+        <p>Der Zielrahmen traegt Unit-Knoepfe und gilt dem Spiel deshalb als geschuetzt: Seine Stellung darf im Kampf nicht geaendert werden. UpdatePosition wurde aber unter anderem aus GROUP_ROSTER_UPDATE gerufen -- und das feuert auch mitten im Kampf, wenn jemand stirbt oder die Gruppe verlaesst.</p>
+        <p>UpdatePosition prueft das jetzt selbst, statt sich auf seine Aufrufer zu verlassen: im Kampf wird die Stellung vorgemerkt und nachgeholt, sobald der Kampf vorbei ist -- vom Takt, der ohnehin laeuft. Damit sind alle fuenf Aufrufstellen abgedeckt, auch kuenftige.</p>
+        <p>### Eine Auren-API, die es nicht ueberall gibt</p>
+        <p>Blizzard_FrameXMLUtil/AuraUtil.lua:28: attempt to call a nil value &lt;- Cell/Indicators/StatusIcon.lua:85  (Seelenstein-Erkennung)</p>
+        <p>AuraUtil.FindAura ruft innerlich eine Funktion, die auf diesem Client nicht mehr existiert. Der Aufruf laeuft jetzt ueber pcall, und ein Fehlschlag gilt als "kein Urteil moeglich" -- genau wie eine gesperrte Aura. Dafuer gibt es den zweiten Rueckgabewert schon; der Aufrufer laesst den gemerkten Zustand dann stehen, statt ihn faelschlich zu loeschen.</p>
+        <p>Neuer Trockenlauf kampf_dry.lua: ausserhalb des Kampfes wird gestellt, im Kampf nicht angefasst und vorgemerkt, danach nachgeholt und die Vormerkung geloescht -- dazu die Pruefung, dass der Takt das Nachholen wirklich enthaelt.</p>
+        <br/>
         <h1>f1.34.5</h1>
         <p>Die Zielrahmen der Mitglieder loesten die Klickzauber der Gruppe aus.</p>
         <p>Der Zielrahmen hat seit f1.27 einen eigenen Satz Klickzauber. Verteilt wurde er aber nur an einen Knopf:</p>
