@@ -340,7 +340,15 @@ local mitglieder = {} -- [Gruppenknopf] = Zielknopf
 local function IstMitglied(unit, t)
     if type(unit) ~= "string" then return false end
     if unit == "player" then return not t["enabled"] end
-    return strfind(unit, "^party%d$") ~= nil or strfind(unit, "^raid%d+$") ~= nil
+    if strfind(unit, "^party%d$") or strfind(unit, "^raid%d+$") then return true end
+    -- Begleiter nur auf Wunsch. "pet" ist der eigene, "partypetN" und
+    -- "raidpetN" die der Mitglieder; das Ziel heisst bei allen Einheit
+    -- .. "target" (bestaetigt: UnitToken, Suffix target gilt fuer jedes Token).
+    if t["petTargets"] and (unit == "pet"
+        or strfind(unit, "^partypet%d$") or strfind(unit, "^raidpet%d+$")) then
+        return true
+    end
+    return false
 end
 
 -- Der Spieler selbst hat kein "playertarget" -- seine Einheit heisst "target".
