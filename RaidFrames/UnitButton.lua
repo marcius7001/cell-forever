@@ -120,6 +120,19 @@ end
 local UnitButton_UpdateAll
 local UnitButton_UpdateAuras, UnitButton_UpdateRole, UnitButton_UpdateLeader, UnitButton_UpdateStatusText
 local UnitButton_UpdateHealthColor, UnitButton_UpdateNameTextColor, UnitButton_UpdateHealthTextColor
+
+-- Viele Unit-Abfragen koennen geheime Wahrheitswerte liefern; ein Test darauf
+-- wirft. vorgabe = was gelten soll, wenn der Wert nicht lesbar ist. Steht ganz
+-- vorn, weil die erste Verwendung weit oben in der Datei liegt.
+--
+-- Welche Abfrage wann geheim ist, haengt vom Client ab: auf Forever sind
+-- UnitIsPlayer, UnitIsUnit und UnitReaction lesbar, auf Midnight nicht
+-- durchgehend. Deshalb wird hier nicht nach Client unterschieden -- ein
+-- Waechter kostet nichts, ein ungeschuetzter Test legt einen Rahmen still.
+local function KlarerBool(wert, vorgabe)
+    if F.IsValueNonSecret(wert) then return wert and true or false end
+    return vorgabe
+end
 local UnitButton_UpdatePowerMax, UnitButton_UpdatePower, UnitButton_UpdatePowerType, UnitButton_UpdatePowerText, UnitButton_UpdatePowerTextColor
 local UnitButton_UpdateShieldAbsorbs
 local CheckPowerEventRegistration, ShouldShowPowerText, ShouldShowPowerBar
@@ -2457,7 +2470,10 @@ local function UnitButton_UpdateTarget(self)
     local unit = self.states.displayedUnit
     if not unit then return end
 
-    if UnitIsUnit(unit, "target") then
+    -- Ohne Nachweis keine Hervorhebung: auf Midnight liefert UnitIsUnit einen
+    -- geheimen Wahrheitswert, und diese Stelle laeuft bei jedem Layout ueber
+    -- alle Knoepfe -- ungeschuetzt ergab das eine Flut von Fehlern.
+    if KlarerBool(UnitIsUnit(unit, "target"), false) then
         if highlightEnabled then self.widgets.targetHighlight:Show() end
     else
         self.widgets.targetHighlight:Hide()
@@ -3242,14 +3258,6 @@ local function UnitButton_UpdateName(self)
     self.states.isPlayer = UnitIsPlayer(unit)
 
     self.indicators.nameText:UpdateName()
-end
-
--- Forever: UnitIsConnected, UnitIsPlayer, UnitInPartyIsAI und UnitIsCharmed
--- koennen geheime Booleans liefern. Ein Wahrheitstest darauf wirft.
--- vorgabe = was gelten soll, wenn der Wert nicht lesbar ist.
-local function KlarerBool(wert, vorgabe)
-    if F.IsValueNonSecret(wert) then return wert and true or false end
-    return vorgabe
 end
 
 -- Forever: Gesinnung einer Einheit ohne Klasse -- dieselbe Einteilung, die

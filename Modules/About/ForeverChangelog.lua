@@ -7,6 +7,14 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.34.1</h1>
+        <p>**UnitIsUnit abgesichert.** Ein Lauf des Pakets auf dem Midnight-Client ergab eine Flut von</p>
+        <p>UnitButton.lua:2460: attempt to perform boolean test on a secret boolean value   (ueber UpdateLayout / TargetFrame_UpdateLayout)</p>
+        <p>Zeile 2460 war if UnitIsUnit(unit, "target") then in UnitButton_UpdateTarget -- die Stelle, die entscheidet, ob ein Knopf als aktuelles Ziel hervorgehoben wird. Sie laeuft bei jedem Layout ueber alle Knoepfe, daher die Menge.</p>
+        <p>Auf Forever ist UnitIsUnit lesbar; bei der Durchsicht in f1.31.6 wurde die Stelle deshalb ausdruecklich stehen gelassen. Auf Midnight gilt das nicht. Jetzt laeuft sie ueber KlarerBool: ohne Nachweis keine Hervorhebung.</p>
+        <p>KlarerBool selbst stand erst bei Zeile 3250 und damit weit hinter der ersten Verwendung; es ist an den Anfang der Datei gezogen. Der Kommentar dort haelt jetzt auch fest, dass die Antwort auf "ist dieser Wert geheim" vom Client abhaengt und ein Waechter deshalb nicht nach Client unterschieden wird.</p>
+        <p>Der Trockenlauf grundfarbe_dry.lua schneidet seinen Quelltext an zwei Stellen statt an einer und laeuft weiter gegen die echte Datei.</p>
+        <br/>
         <h1>f1.34.0</h1>
         <p>Gruppenueberschriften in den Indikator-Einstellungen -- der zweite Teil des UI-Umbaus. Die Einstellungen eines Indikators waren eine lange Reihe gleich aussehender Flaechen; jetzt gliedern sie sich in Verhalten, Farben, Inhalt, Groesse und Lage und Schriftart, jede mit einer schmalen Ueberschrift (11 Punkt, Versalien, Linie darunter, Hoehe 24 -- alles im Raster aus f1.33.0).</p>
         <p>Die Gliederung kommt nicht aus den Indikatorlisten, sondern aus dem Namen der Einstellung: eine Zuordnung an einer Stelle ordnet checkbutton* dem Verhalten zu, *Colors den Farben, size*/position/frameLevel der Lage und font* der Schrift. Damit bekommt jeder der rund 35 Indikatoren dieselbe Gliederung, ohne dass eine einzige Liste angefasst werden musste -- und ein neuer Indikator bekommt sie von selbst. "Aktiviert" und die Hinweiszeilen bleiben ohne Ueberschrift ganz oben.</p>

@@ -1534,3 +1534,29 @@ Auswahlfelder tragen ihre Beschriftung ueber sich, und das steckt in der
 gemeinsamen Widget-Bibliothek -- eine Umstellung aendert die Hoehe jedes
 Feldes (50 auf 28) und damit jeden Reiter im Fenster. Das ist ein eigener
 Schritt, kein Nebenbei.
+
+## f1.34.1
+
+**`UnitIsUnit` abgesichert.** Ein Lauf des Pakets auf dem Midnight-Client
+ergab eine Flut von
+
+    UnitButton.lua:2460: attempt to perform boolean test on a secret
+    boolean value   (ueber UpdateLayout / TargetFrame_UpdateLayout)
+
+Zeile 2460 war `if UnitIsUnit(unit, "target") then` in
+`UnitButton_UpdateTarget` -- die Stelle, die entscheidet, ob ein Knopf als
+aktuelles Ziel hervorgehoben wird. Sie laeuft bei jedem Layout ueber alle
+Knoepfe, daher die Menge.
+
+Auf Forever ist `UnitIsUnit` lesbar; bei der Durchsicht in f1.31.6 wurde die
+Stelle deshalb ausdruecklich stehen gelassen. Auf Midnight gilt das nicht.
+Jetzt laeuft sie ueber `KlarerBool`: ohne Nachweis keine Hervorhebung.
+
+`KlarerBool` selbst stand erst bei Zeile 3250 und damit weit hinter der
+ersten Verwendung; es ist an den Anfang der Datei gezogen. Der Kommentar
+dort haelt jetzt auch fest, dass die Antwort auf "ist dieser Wert geheim"
+vom Client abhaengt und ein Waechter deshalb nicht nach Client
+unterschieden wird.
+
+Der Trockenlauf `grundfarbe_dry.lua` schneidet seinen Quelltext an zwei
+Stellen statt an einer und laeuft weiter gegen die echte Datei.
