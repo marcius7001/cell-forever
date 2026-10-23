@@ -165,3 +165,10 @@ Option an, zählen sie mit, und ihre Zieleinheit ergibt sich wie überall aus
 
 Nichts davon ist client-eigen — die Unterscheidung steckt allein in
 `IstMitglied`, und die Einheiten-Token sind auf beiden Clients dieselben.
+
+## m1.1.1
+
+Übernimmt `f1.35.1`: Mitglieder-Zielrahmen erbten als Kinder ihres
+Besitzerknopfes dessen Durchsichtigkeit — ein Begleiter außer Reichweite ließ
+also auch das Bild seines Ziels verblassen. `SetIgnoreParentAlpha(true)` beim
+Anlegen; jeder Zielrahmen zeigt jetzt die Reichweite seiner eigenen Einheit.

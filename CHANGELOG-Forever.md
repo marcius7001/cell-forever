@@ -1786,3 +1786,24 @@ Begleiter-Option, der Spieler mit und ohne grossen Rahmen, alle drei
 Begleiter-Token, und die Gegenprobe, dass die Zielknoepfe selbst
 (`target`, `pettarget`, `party1target`) nicht als Mitglieder gelten -- sonst
 haengt an jedem Zielrahmen wieder einer.
+
+## f1.35.1
+
+### Zielrahmen verblassten mit ihrem Besitzer
+
+Im ersten Lauf mit den Begleiter-Zielen fiel auf, dass der Zielrahmen des
+Begleiters blasser stand als der des Spielers -- obwohl beide dieselbe
+Einheit zeigten, denselben Mob, direkt nebeneinander.
+
+Die Ursache liegt nicht bei den Begleitern, sondern gilt fuer alle
+Mitglieder-Zielrahmen: Der Rahmen haengt als **Kind** am Knopf seines
+Besitzers und erbt dessen Durchsichtigkeit. War der Besitzer ausser
+Reichweite -- und ein Begleiter ist das staendig, er kaempft ja vorne --,
+dann verblasste mit ihm auch das Bild seines Ziels. Beide Alpha-Werte
+multiplizieren sich sogar, denn der Zielrahmen prueft seine eigene Reichweite
+ohnehin selbst.
+
+`zk:SetIgnoreParentAlpha(true)` beim Anlegen. Damit zeigt jeder Zielrahmen
+die Reichweite **seiner** Einheit, nicht die seines Besitzers. Blizzards
+eigener Begleiterknopf loest es an derselben Stelle genauso
+(`PartyFrame.lua:120`) -- nachgesehen statt ausgedacht.
