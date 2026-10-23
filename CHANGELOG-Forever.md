@@ -1560,3 +1560,37 @@ unterschieden wird.
 
 Der Trockenlauf `grundfarbe_dry.lua` schneidet seinen Quelltext an zwei
 Stellen statt an einer und laeuft weiter gegen die echte Datei.
+
+## f1.34.2
+
+**`F.IsInRange` durchgaengig abgesichert.** Der erste gemessene Lauf auf dem
+Midnight-Client (Fehlerspeicher, eine Sitzung von fuenf Minuten) ergab genau
+einen Cell-Fehler -- aber **1197 Mal**:
+
+    Utils.lua:2886: attempt to perform boolean test on a secret boolean value
+      in F.IsInRange  <- UnitButton_UpdateInRange <- OnTick <- OnUpdate
+
+Zeile 2886 war `if UnitIsUnit("player", unit) then`. Die Funktion laeuft bei
+jedem Takt fuer jeden Knopf, daher die Menge. `UnitIsUnit` aus f1.34.1 taucht
+nicht mehr auf -- die Absicherung dort wirkt.
+
+In derselben Funktion standen **sechs weitere** ungeschuetzte Abfragen, die
+nur deshalb nicht gemeldet wurden, weil Zeile 2886 vorher warf:
+`UnitCanAssist`, `UnitIsConnected`, `UnitInSamePhase`, `UnitIsDead` (zweimal),
+`UnitIsUnit(unit, "pet")` und `UnitCanAttack`. Sie waeren der naechste Lauf
+gewesen. Nach dem Grundsatz des Midnight-Zweigs ist deshalb die ganze Funktion
+abgesichert, nicht nur die gemeldete Zeile.
+
+**Die Vorgaben sind so gewaehlt, dass im Zweifel nicht ausgeblendet wird.**
+Ein grauer Rahmen ohne Not ist schlimmer als eine Reichweitenanzeige, die
+einmal zu wohlwollend ist -- dieselbe Richtung, die der Waechter auf
+`UnitIsVisible` schon vorgab.
+
+**`KlarerBool` ist jetzt `F.KlarerBool`** und steht in `Utils.lua`, damit
+beide Dateien dieselbe Fassung benutzen; `UnitButton.lua` uebernimmt sie in
+einer Zeile und alle bisherigen Aufrufstellen bleiben unveraendert.
+
+Neuer Trockenlauf `reichweite_dry.lua` gegen den echten Quelltext: 13 Faelle,
+jede einzelne Abfrage einmal geheim und einmal alle zusammen -- keiner wirft.
+Dazu die Zusage, auf die es ankommt, als eigene Pruefung: **ein geheimer Wert
+blendet nie aus** (sieben Faelle).

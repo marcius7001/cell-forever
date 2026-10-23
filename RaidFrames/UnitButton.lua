@@ -129,10 +129,7 @@ local UnitButton_UpdateHealthColor, UnitButton_UpdateNameTextColor, UnitButton_U
 -- UnitIsPlayer, UnitIsUnit und UnitReaction lesbar, auf Midnight nicht
 -- durchgehend. Deshalb wird hier nicht nach Client unterschieden -- ein
 -- Waechter kostet nichts, ein ungeschuetzter Test legt einen Rahmen still.
-local function KlarerBool(wert, vorgabe)
-    if F.IsValueNonSecret(wert) then return wert and true or false end
-    return vorgabe
-end
+local KlarerBool = F.KlarerBool
 local UnitButton_UpdatePowerMax, UnitButton_UpdatePower, UnitButton_UpdatePowerType, UnitButton_UpdatePowerText, UnitButton_UpdatePowerTextColor
 local UnitButton_UpdateShieldAbsorbs
 local CheckPowerEventRegistration, ShouldShowPowerText, ShouldShowPowerBar

@@ -46,3 +46,32 @@ Verlauf.
 
 Mitgebracht wird damit auch die erste Midnight-Korrektur, die auf `master`
 entstand: `UnitIsUnit` in `UnitButton_UpdateTarget` läuft über `KlarerBool`.
+
+## m1.0.1
+
+Übernimmt `f1.34.1` und `f1.34.2` aus `master` — beide entstanden aus
+Messungen auf **diesem** Client:
+
+- **`UnitIsUnit` in `UnitButton_UpdateTarget`** (f1.34.1). Warf bei jedem
+  Layout-Durchlauf über alle Knöpfe.
+- **`F.IsInRange` durchgängig** (f1.34.2). Der erste Lauf mit BugGrabber ergab
+  genau einen Cell-Fehler, aber 1197 Mal in fünf Minuten: `Utils.lua:2886`,
+  wieder `UnitIsUnit`, diesmal beim Reichweitentest, der bei jedem Takt für
+  jeden Knopf läuft. Sechs weitere Abfragen in derselben Funktion wären als
+  nächste drangewesen und sind mit abgesichert.
+
+Damit ist der Grundsatz dieses Zweigs zum ersten Mal angewandt worden: nicht
+nur die gemeldete Zeile, sondern die ganze Funktion.
+
+### Zwei Dinge, die beim Arbeiten mit zwei Zweigen auffielen
+
+**`git push --mirror` ist seit dem Abzweig verboten.** Es spiegelt exakt und
+hätte den Midnight-Zweig samt Tag aus dem Spiegel gelöscht, weil der
+Forever-Ordner ihn nicht kennt. Git hat es abgelehnt, aber dabei vier
+Sperrdateien hinterlassen, die jeden weiteren Push blockierten. Richtig ist
+`git push <ziel> master --tags` beziehungsweise `… midnight --tags`.
+
+**Die `.toc`-Dateien kollidieren bei jedem Übernehmen**, weil beide Zweige
+dieselbe Zeile führen — `f…` hier, `m…` dort. Das ist kein Fehler, sondern
+die Folge des eigenen Versionsschemas: Konflikt zugunsten dieses Zweigs
+auflösen, Version setzen, `ForeverChangelog.lua` neu erzeugen.

@@ -7,6 +7,15 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.34.2</h1>
+        <p>**F.IsInRange durchgaengig abgesichert. Der erste gemessene Lauf auf dem Midnight-Client (Fehlerspeicher, eine Sitzung von fuenf Minuten) ergab genau einen Cell-Fehler -- aber 1197 Mal**:</p>
+        <p>Utils.lua:2886: attempt to perform boolean test on a secret boolean value in F.IsInRange  &lt;- UnitButton_UpdateInRange &lt;- OnTick &lt;- OnUpdate</p>
+        <p>Zeile 2886 war if UnitIsUnit("player", unit) then. Die Funktion laeuft bei jedem Takt fuer jeden Knopf, daher die Menge. UnitIsUnit aus f1.34.1 taucht nicht mehr auf -- die Absicherung dort wirkt.</p>
+        <p>In derselben Funktion standen sechs weitere ungeschuetzte Abfragen, die nur deshalb nicht gemeldet wurden, weil Zeile 2886 vorher warf: UnitCanAssist, UnitIsConnected, UnitInSamePhase, UnitIsDead (zweimal), UnitIsUnit(unit, "pet") und UnitCanAttack. Sie waeren der naechste Lauf gewesen. Nach dem Grundsatz des Midnight-Zweigs ist deshalb die ganze Funktion abgesichert, nicht nur die gemeldete Zeile.</p>
+        <p>Die Vorgaben sind so gewaehlt, dass im Zweifel nicht ausgeblendet wird. Ein grauer Rahmen ohne Not ist schlimmer als eine Reichweitenanzeige, die einmal zu wohlwollend ist -- dieselbe Richtung, die der Waechter auf UnitIsVisible schon vorgab.</p>
+        <p>**KlarerBool ist jetzt F.KlarerBool** und steht in Utils.lua, damit beide Dateien dieselbe Fassung benutzen; UnitButton.lua uebernimmt sie in einer Zeile und alle bisherigen Aufrufstellen bleiben unveraendert.</p>
+        <p>Neuer Trockenlauf reichweite_dry.lua gegen den echten Quelltext: 13 Faelle, jede einzelne Abfrage einmal geheim und einmal alle zusammen -- keiner wirft. Dazu die Zusage, auf die es ankommt, als eigene Pruefung: ein geheimer Wert blendet nie aus (sieben Faelle).</p>
+        <br/>
         <h1>f1.34.1</h1>
         <p>**UnitIsUnit abgesichert.** Ein Lauf des Pakets auf dem Midnight-Client ergab eine Flut von</p>
         <p>UnitButton.lua:2460: attempt to perform boolean test on a secret boolean value   (ueber UpdateLayout / TargetFrame_UpdateLayout)</p>
