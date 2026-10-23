@@ -1794,33 +1794,44 @@ function F.GetGroupType()
     end
 end
 
+-- Forever: Eine oder-Kette wertet jedes Glied als Wahrheitswert aus -- ein
+-- geheimer Wert wirft also schon beim Durchlaufen. Gemessen auf Midnight:
+-- 951 Mal in einer Sitzung, aus F.IsInRange heraus, das bei jedem Takt fuer
+-- jeden Knopf laeuft. Ohne Nachweis gilt "nicht in der Gruppe"; die Aufrufer
+-- weichen dann auf die allgemeinen Pruefungen aus.
 function F.UnitInGroup(unit, ignorePets)
+    if F.KlarerBool(UnitIsUnit(unit, "player"), false) then return true end
+    if not ignorePets and F.KlarerBool(UnitIsUnit(unit, "pet"), false) then return true end
+    if F.KlarerBool(UnitInPartyIsAI(unit), false) then return true end
+
     if ignorePets then
-        return UnitIsUnit(unit, "player") or UnitInParty(unit) or UnitInRaid(unit) or UnitInPartyIsAI(unit)
-    else
-        return UnitIsUnit(unit, "player") or UnitIsUnit(unit, "pet") or UnitPlayerOrPetInParty(unit) or UnitPlayerOrPetInRaid(unit) or UnitInPartyIsAI(unit)
+        return F.KlarerBool(UnitInParty(unit), false)
+            or F.KlarerBool(UnitInRaid(unit), false)
     end
+    return F.KlarerBool(UnitPlayerOrPetInParty(unit), false)
+        or F.KlarerBool(UnitPlayerOrPetInRaid(unit), false)
 end
 
 -- UnitTokenFromGUID
 function F.GetTargetUnitID(target)
-    if UnitIsUnit(target, "player") then
+    if F.KlarerBool(UnitIsUnit(target, "player"), false) then
         return "player"
-    elseif UnitIsUnit(target, "pet") then
+    elseif F.KlarerBool(UnitIsUnit(target, "pet"), false) then
         return "pet"
     end
 
     if not F.UnitInGroup(target) then return end
 
-    if UnitIsPlayer(target) or UnitInPartyIsAI(target) then
+    if F.KlarerBool(UnitIsPlayer(target), false)
+    or F.KlarerBool(UnitInPartyIsAI(target), false) then
         for unit in F.IterateGroupMembers() do
-            if UnitIsUnit(target, unit) then
+            if F.KlarerBool(UnitIsUnit(target, unit), false) then
                 return unit
             end
         end
     else
         for unit in F.IterateGroupPets() do
-            if UnitIsUnit(target, unit) then
+            if F.KlarerBool(UnitIsUnit(target, unit), false) then
                 return unit
             end
         end
@@ -1828,15 +1839,16 @@ function F.GetTargetUnitID(target)
 end
 
 function F.GetTargetPetID(target)
-    if UnitIsUnit(target, "player") then
+    if F.KlarerBool(UnitIsUnit(target, "player"), false) then
         return "pet"
     end
 
     if not F.UnitInGroup(target) then return end
 
-    if UnitIsPlayer(target) or UnitInPartyIsAI(target) then
+    if F.KlarerBool(UnitIsPlayer(target), false)
+    or F.KlarerBool(UnitInPartyIsAI(target), false) then
         for unit in F.IterateGroupMembers() do
-            if UnitIsUnit(target, unit) then
+            if F.KlarerBool(UnitIsUnit(target, unit), false) then
                 return F.GetPetUnit(unit)
             end
         end

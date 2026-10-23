@@ -1594,3 +1594,54 @@ Neuer Trockenlauf `reichweite_dry.lua` gegen den echten Quelltext: 13 Faelle,
 jede einzelne Abfrage einmal geheim und einmal alle zusammen -- keiner wirft.
 Dazu die Zusage, auf die es ankommt, als eigene Pruefung: **ein geheimer Wert
 blendet nie aus** (sieben Faelle).
+
+## f1.34.3
+
+Zwei Dinge aus demselben Lauf auf dem Midnight-Client.
+
+### F.UnitInGroup abgesichert
+
+Der naechste gemessene Fehler, **951 Mal in einer Sitzung**, derselbe Pfad wie
+zuvor -- nur eine Ebene tiefer:
+
+    Utils.lua:1801  in F.UnitInGroup  <- F.IsInRange <- UpdateInRange
+                                      <- OnTick <- OnUpdate
+
+Dort stand eine **oder-Kette**:
+
+    return UnitIsUnit(unit, "player") or UnitIsUnit(unit, "pet")
+        or UnitPlayerOrPetInParty(unit) or ...
+
+Eine oder-Kette wertet jedes Glied als Wahrheitswert aus -- ein geheimer Wert
+wirft also schon beim Durchlaufen, ganz ohne `if`. Diese Form hat die
+Durchsicht in f1.31.6 nicht gesucht und f1.32.3 schon einmal getroffen
+(`kanal and info[7] or info[8]`). Jedes Glied laeuft jetzt einzeln ueber
+`F.KlarerBool`; ohne Nachweis gilt "nicht in der Gruppe", und die Aufrufer
+weichen auf die allgemeinen Pruefungen aus. `F.GetTargetUnitID` und
+`F.GetTargetPetID` daneben gleich mit.
+
+### Zielrahmen der Mitglieder erschienen verspaetet
+
+Gemeldet: nach dem Anmelden fehlen die Ziele der Gruppenmitglieder eine Weile.
+Eine absichtliche Verzoegerung gibt es nicht, aber zwei Bremsen:
+
+1. `MitgliederNachziehen` bricht in der ersten Zeile ab, wenn gerade gekaempft
+   wird -- im Kampf lassen sich keine Attribute setzen, das ist eine Regel des
+   Spiels, keine Entscheidung dieses Addons.
+2. Beim Anmelden kann `PLAYER_ENTERING_WORLD` feuern, **bevor** die
+   Gruppenrahmen ueberhaupt stehen. Dann findet die Funktion nichts, und bis
+   zum naechsten Ereignis entsteht nichts.
+
+Statt einer festen Wartezeit prueft der ohnehin laufende Takt jetzt, **ob
+etwas fehlt**: gibt es einen sichtbaren Gruppenknopf, der einen Zielrahmen
+haben soll und keinen hat, wird nachgezogen. Das heilt beide Faelle und auch
+jeden spaeteren Gruppenwechsel.
+
+Zwei Vorsichtsmassnahmen dabei: Die Pruefung stellt **dieselbe** Frage wie das
+Nachziehen und liest die Einheit aus derselben Quelle -- sonst koennte etwas
+als fehlend gelten, das dort gar nicht erzeugt wird, und der Takt liefe
+endlos. Und zwischen zwei Versuchen liegen mindestens zwei Sekunden.
+
+Neuer Trockenlauf `gruppe_dry.lua`: zwoelf Faelle fuer `F.UnitInGroup` --
+selbst, Begleiter, Gruppe, Schlachtzug, KI, mit und ohne `ignorePets`, einzeln
+geheim und alles geheim.
