@@ -2513,11 +2513,16 @@ function F.FindAuraById(unit, type, spellId)
     -- ZWEITER RUECKGABEWERT "gesperrt": ohne ihn kann der Aufrufer
     -- "nicht drauf" nicht von "darf ich nicht wissen" unterscheiden.
     if F.AurenGesperrt() then return nil, true end
-    if type == "BUFF" then
-        return AuraUtil.FindAura(predicate, unit, "HELPFUL", spellId)
-    else
-        return AuraUtil.FindAura(predicate, unit, "HARMFUL", spellId)
-    end
+
+    -- AuraUtil.FindAura ruft innerlich eine API, die es nicht auf jedem
+    -- Client gibt (gemessen auf Midnight: "AuraUtil.lua:28: attempt to call a
+    -- nil value"). Schlaegt der Aufruf fehl, ist das dasselbe wie eine
+    -- gesperrte Aura: kein Urteil moeglich. Der Aufrufer laesst den
+    -- gemerkten Zustand dann stehen, statt ihn faelschlich zu loeschen.
+    local ok, gefunden = pcall(AuraUtil.FindAura, predicate, unit,
+        type == "BUFF" and "HELPFUL" or "HARMFUL", spellId)
+    if not ok then return nil, true end
+    return gefunden
 end
 
 if Cell.isRetail then

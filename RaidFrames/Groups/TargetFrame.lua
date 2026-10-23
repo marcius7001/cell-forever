@@ -63,6 +63,7 @@ if Cell.MenuePille then
 end
 
 local UpdatePosition, Grundversatz, MitgliederNachziehen
+local positionOffen
 
 -- Aus der Lage nach dem Ziehen den Versatz zur Gruppe errechnen. Beide Rahmen
 -- haengen unter CellParent, haben also dieselbe Skalierung; GetLeft/GetTop
@@ -190,6 +191,18 @@ end
 UpdatePosition = function()
     local t = Cell.vars.currentLayoutTable and Cell.vars.currentLayoutTable["target"]
     if not t then return end
+
+    -- Der Zielrahmen traegt Unit-Knoepfe und gilt dem Spiel deshalb als
+    -- geschuetzt: ClearAllPoints ist im Kampf verboten. GROUP_ROSTER_UPDATE
+    -- feuert aber auch mitten im Kampf (jemand stirbt, jemand geht), und dann
+    -- stand hier eine Meldung "AddOn 'Cell' hat versucht die geschuetzte
+    -- Funktion CellTargetFrame:ClearAllPoints() aufzurufen". Also vormerken
+    -- und nachholen, sobald der Kampf vorbei ist.
+    if InCombatLockdown() then
+        positionOffen = true
+        return
+    end
+    positionOffen = nil
 
     local gx, gy = Grundversatz(t)
     P.ClearPoints(targetFrame)
@@ -485,11 +498,16 @@ takt:SetScript("OnUpdate", function(_, elapsed)
 
     -- Hoechstens alle zwei Sekunden: bleibt etwas dauerhaft unerzeugbar,
     -- laeuft die Pruefung nicht in jedem Takt.
-    nachzugSperre = nachzugSperre - TAKT
-    if nachzugSperre <= 0 and not InCombatLockdown() and EtwasFehlt() then
-        nachzugSperre = 2
-        MitgliederNachziehen()
-        UpdatePosition()
+    if not InCombatLockdown() then
+        -- Im Kampf verschobene Stellung nachholen
+        if positionOffen then UpdatePosition() end
+
+        nachzugSperre = nachzugSperre - TAKT
+        if nachzugSperre <= 0 and EtwasFehlt() then
+            nachzugSperre = 2
+            MitgliederNachziehen()
+            UpdatePosition()
+        end
     end
 
     for _, zk in pairs(mitglieder) do
