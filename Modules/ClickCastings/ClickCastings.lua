@@ -732,17 +732,22 @@ function F.UpdateClickCastings(noReload, onlyqueued)
     -- end
 
     -- Gruppenrahmen und alles Uebrige
-    local zielKnopf = Cell.unitButtons.target
     F.IterateAllUnitButtons(function(b)
-        if b ~= zielKnopf then
+        if not b.istZielSatz then
             F.UpdateClickCastOnFrame(b, snippet, gruppe, previousGroupCastings)
         end
     end, false, true)
 
-    -- Forever: der Zielrahmen hat seinen eigenen Satz
-    if zielKnopf then
-        F.UpdateClickCastOnFrame(zielKnopf, F.GetBindingSnippet(ziel), ziel, previousTargetCastings, true)
-    end
+    -- Forever: der Zielsatz gilt fuer den grossen Zielrahmen UND fuer die
+    -- Zielrahmen der Gruppenmitglieder -- beide tragen istZielSatz. Vorher
+    -- stand hier nur Cell.unitButtons.target; die Rahmen der Mitglieder
+    -- bekamen dadurch den Gruppensatz und loesten dessen Zauber aus.
+    local zielSchnipsel = F.GetBindingSnippet(ziel)
+    F.IterateAllUnitButtons(function(b)
+        if b.istZielSatz then
+            F.UpdateClickCastOnFrame(b, zielSchnipsel, ziel, previousTargetCastings, true)
+        end
+    end, false, true)
 
     previousGroupCastings = F.Copy(gruppe)
     previousTargetCastings = ziel and F.Copy(ziel) or nil
