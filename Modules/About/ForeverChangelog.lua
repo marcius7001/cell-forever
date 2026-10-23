@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.34.5</h1>
+        <p>Die Zielrahmen der Mitglieder loesten die Klickzauber der Gruppe aus.</p>
+        <p>Der Zielrahmen hat seit f1.27 einen eigenen Satz Klickzauber. Verteilt wurde er aber nur an einen Knopf:</p>
+        <p>local zielKnopf = Cell.unitButtons.target F.IterateAllUnitButtons(function(b) if b ~= zielKnopf then ... Gruppensatz ... end end) if zielKnopf then ... Zielsatz ... end</p>
+        <p>Die Zielrahmen der Gruppenmitglieder sind eigene Knoepfe; sie stehen in Cell.unitButtons.memberTarget und sind damit nicht zielKnopf. Sie bekamen den Gruppensatz -- ein Klick auf das Ziel eines Mitglieds wirkte den Zauber, der fuer Gruppenrahmen eingestellt ist.</p>
+        <p>Beide Satzzuweisungen gehen jetzt ueber istZielSatz, dasselbe Kennzeichen, an dem auch die Indikatoren, Farben und Schalter den Zielsatz erkennen.</p>
+        <p>Dazu: frisch erzeugte Knoepfe bekamen gar keine Klickzauber. Die Verteilung laeuft bei bestimmten Anlaessen; ein Knopf, der dazwischen entsteht -- und seit f1.34.3 entstehen sie, sobald etwas fehlt --, blieb bis zum naechsten Anlass unversorgt. MitgliederNachziehen stoesst die Verteilung jetzt selbst an, wenn es neue Knoepfe angelegt hat. Im Kampf ist die Funktion ohnehin schon in ihrer ersten Zeile ausgestiegen; Attribute lassen sich dort nicht setzen, und das ist eine Regel des Spiels.</p>
+        <p>Damit erklaert sich auch die Beobachtung "nach Kampfende und neuem Ziel hat es regulaer reagiert": nach dem Kampf lief das Nachziehen, und damit die Verteilung.</p>
+        <p>Neuer Trockenlauf klickzauber_dry.lua gegen den echten Quelltext: fuenf Knoepfe -- zwei Gruppenrahmen, der grosse Zielrahmen, zwei Zielrahmen von Mitgliedern. Jeder bekommt genau einen Satz, und zwar den richtigen.</p>
+        <br/>
         <h1>f1.34.4</h1>
         <p>Ein Rahmen, den es noch nicht gab. Gemeldet aus dem Spiel:</p>
         <p>Rueckruf UpdateIndicators / UnitButton_UpdateIndicators fehlgeschlagen: Libs/PixelPerfect.lua:218: attempt to index local 'frame' (a nil value)</p>

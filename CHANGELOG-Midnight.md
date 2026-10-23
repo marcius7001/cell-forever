@@ -118,3 +118,15 @@ drei kamen alle aus derselben Familie; dieser hier ist eine gewöhnliche
 Rennbedingung, die der Midnight-Lauf nur deshalb aufgedeckt hat, weil dort
 häufiger neue Knöpfe entstehen. Er trifft Forever genauso — und ist dort
 mitbehoben.
+
+## m1.0.4
+
+Übernimmt `f1.34.5`: Die Zielrahmen der Gruppenmitglieder lösten die
+Klickzauber der **Gruppe** aus, weil der Zielsatz nur an den einen großen
+Zielrahmen verteilt wurde. Beide Zuweisungen gehen jetzt über `istZielSatz`.
+Dazu bekommen frisch erzeugte Knöpfe ihre Klickzauber sofort statt erst beim
+nächsten Anlass.
+
+Auch das war kein Geheimwert, sondern ein Konstruktionsfehler, der seit der
+Einführung der Mitglieder-Zielrahmen bestand — auf Forever genauso. Sichtbar
+wurde er erst, als jemand im Kampf auf ein fremdes Ziel geklickt hat.

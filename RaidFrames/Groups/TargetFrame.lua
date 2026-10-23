@@ -428,6 +428,13 @@ MitgliederNachziehen = function()
     -- B.SetTexture, und sein eigener Empfaenger springt nur bei
     -- which == "rundung" oder "reset" an.
     if neue then
+        -- Ein frisch erzeugter Knopf traegt noch keine Klickzauber. Ohne das
+        -- hier bekaeme er sie erst beim naechsten Anlass -- und bis dahin
+        -- reagiert er gar nicht oder nach dem falschen Satz. Im Kampf ist
+        -- diese Funktion ohnehin schon oben ausgestiegen; Attribute lassen
+        -- sich dort nicht setzen.
+        if F.UpdateClickCastings then pcall(F.UpdateClickCastings, true) end
+
         local tex = F.GetBarTexture()
         for _, zk in ipairs(Cell.unitButtons.memberTarget) do
             B.SetTexture(zk, tex)
