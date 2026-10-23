@@ -444,10 +444,47 @@ end
 
 local takt = CreateFrame("Frame")
 local seit = 0
+-- Fehlt einem Gruppenknopf sein Zielrahmen, obwohl er einen haben soll?
+-- MitgliederNachziehen bricht im Kampf ab (Attribute lassen sich dort nicht
+-- setzen), und beim Anmelden kann PLAYER_ENTERING_WORLD feuern, bevor die
+-- Gruppenrahmen ueberhaupt stehen -- dann entstand bis zum naechsten
+-- Ereignis gar nichts. Statt einer festen Wartezeit wird im Takt geprueft,
+-- ob etwas fehlt; das heilt beide Faelle und kostet einen Vergleich.
+local nachzugSperre = 0
+
+local function EtwasFehlt()
+    local t = Cell.vars.currentLayoutTable
+    t = t and t["target"]
+    if not (t and t["memberTargets"]) or Cell.vars.isHidden then return false end
+
+    local fehlt = false
+    F.IterateAllUnitButtons(function(gk)
+        if fehlt then return end
+        -- Dieselbe Frage wie in MitgliederNachziehen, mit derselben Quelle
+        -- fuer die Einheit -- sonst koennte hier etwas fehlen, was dort nicht
+        -- erzeugt wird, und der Takt liefe endlos nach.
+        if gk ~= Cell.unitButtons.target and gk:IsShown()
+           and IstMitglied(gk.states and gk.states.unit, t) and not mitglieder[gk] then
+            fehlt = true
+        end
+    end, true)
+    return fehlt
+end
+
 takt:SetScript("OnUpdate", function(_, elapsed)
     seit = seit + elapsed
     if seit < TAKT then return end
     seit = 0
+
+    -- Hoechstens alle zwei Sekunden: bleibt etwas dauerhaft unerzeugbar,
+    -- laeuft die Pruefung nicht in jedem Takt.
+    nachzugSperre = nachzugSperre - TAKT
+    if nachzugSperre <= 0 and not InCombatLockdown() and EtwasFehlt() then
+        nachzugSperre = 2
+        MitgliederNachziehen()
+        UpdatePosition()
+    end
+
     for _, zk in pairs(mitglieder) do
         if zk:IsShown() then
             B.UpdateHealthMax(zk)

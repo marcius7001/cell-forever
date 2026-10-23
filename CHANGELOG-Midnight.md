@@ -75,3 +75,29 @@ Sperrdateien hinterlassen, die jeden weiteren Push blockierten. Richtig ist
 dieselbe Zeile führen — `f…` hier, `m…` dort. Das ist kein Fehler, sondern
 die Folge des eigenen Versionsschemas: Konflikt zugunsten dieses Zweigs
 auflösen, Version setzen, `ForeverChangelog.lua` neu erzeugen.
+
+## m1.0.2
+
+Übernimmt `f1.34.3`. Beides stammt wieder aus einer Messung auf diesem
+Client:
+
+- **`F.UnitInGroup`** warf 951 Mal in einer Sitzung — eine **oder-Kette**,
+  die jedes Glied als Wahrheitswert auswertet und deshalb ohne jedes `if`
+  wirft. Dieselbe Form, die schon beim Fähigkeitenbalken zugeschlagen hat
+  (`kanal and info[7] or info[8]`). Sie steht nicht auf der Liste, nach der
+  die Durchsicht in f1.31.6 gesucht hat — das ist die Lücke, die dieser Zweig
+  sichtbar macht.
+- **Die Zielrahmen der Mitglieder** erscheinen nach dem Anmelden sofort,
+  sobald die Gruppenrahmen stehen, statt auf das nächste Ereignis zu warten.
+
+### Beobachtung nach drei Durchläufen
+
+Jeder Lauf meldet genau **einen** Fehler, aber vierstellig oft — weil alle
+bisherigen im Takt-Pfad lagen, der viermal je Sekunde für jeden Knopf läuft.
+Und jedes Mal lag der nächste eine Ebene tiefer: erst
+`UnitButton_UpdateTarget`, dann `F.IsInRange`, dann `F.UnitInGroup`. Der erste
+Fehler verdeckt alle folgenden, weil er die Kette abbricht.
+
+Daraus folgt für das weitere Vorgehen: nicht die gemeldete Zeile absichern,
+sondern die **ganze aufgerufene Kette** — sonst kostet jede Ebene einen
+Spieldurchlauf.
