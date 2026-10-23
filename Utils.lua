@@ -2873,6 +2873,15 @@ function F.GetRangeCheckSpellNames()
     return spell_friend, spell_harm, spell_dead, spell_pet
 end
 
+-- Forever: Viele Unit-Abfragen koennen einen geheimen Wahrheitswert liefern;
+-- ein Test darauf wirft. vorgabe = was gelten soll, wenn der Wert nicht
+-- lesbar ist. Welche Abfrage wann geheim ist, haengt vom Client ab -- deshalb
+-- wird hier nicht nach Client unterschieden.
+function F.KlarerBool(wert, vorgabe)
+    if F.IsValueNonSecret(wert) then return wert and true or false end
+    return vorgabe
+end
+
 function F.IsInRange(unit, check)
     -- Forever: UnitIsVisible kann einen Geheimwert liefern, und ein "not"
     -- darauf wirft. Nur ausblenden, wenn die Einheit NACHWEISLICH unsichtbar
@@ -2883,7 +2892,14 @@ function F.IsInRange(unit, check)
         return false
     end
 
-    if UnitIsUnit("player", unit) then
+    -- Ab hier laeuft jede Abfrage ueber KlarerBool. Gemessen hat es
+    -- UnitIsUnit erwischt (auf Midnight geheim, 1197 Mal in fuenf Minuten,
+    -- weil diese Funktion bei jedem Takt fuer jeden Knopf laeuft) -- die
+    -- sechs Abfragen danach stehen in derselben Funktion und waeren als
+    -- naechste drangewesen. Die Vorgaben sind so gewaehlt, dass im Zweifel
+    -- NICHT ausgeblendet wird: ein grauer Rahmen ohne Not ist schlimmer als
+    -- eine Reichweitenanzeige, die einmal zu wohlwollend ist.
+    if F.KlarerBool(UnitIsUnit("player", unit), false) then
         return true
 
     elseif not check and F.UnitInGroup(unit) then
@@ -2900,12 +2916,13 @@ function F.IsInRange(unit, check)
         return inRange
 
     else
-        if UnitCanAssist("player", unit) then -- or UnitCanCooperate("player", unit)
-            if not (UnitIsConnected(unit) and UnitInSamePhase(unit)) then
+        if F.KlarerBool(UnitCanAssist("player", unit), false) then
+            if not (F.KlarerBool(UnitIsConnected(unit), true)
+                and F.KlarerBool(UnitInSamePhase(unit), true)) then
                 return false
             end
 
-            if UnitIsDead(unit) then
+            if F.KlarerBool(UnitIsDead(unit), false) then
                 if spell_dead then
                     return UnitInSpellRange(spell_dead, unit)
                 end
@@ -2921,13 +2938,13 @@ function F.IsInRange(unit, check)
                 return inRange
             end
 
-            if UnitIsUnit(unit, "pet") and spell_pet then
+            if F.KlarerBool(UnitIsUnit(unit, "pet"), false) and spell_pet then
                 -- no spell_friend, use spell_pet
                 return UnitInSpellRange(spell_pet, unit)
             end
 
-        elseif UnitCanAttack("player", unit) then
-            if UnitIsDead(unit) then
+        elseif F.KlarerBool(UnitCanAttack("player", unit), false) then
+            if F.KlarerBool(UnitIsDead(unit), false) then
                 return CheckInteractDistance(unit, 4) -- 28 yards
             elseif spell_harm then
                 return UnitInSpellRange(spell_harm, unit)
