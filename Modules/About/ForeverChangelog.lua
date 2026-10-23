@@ -7,6 +7,15 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.34.4</h1>
+        <p>Ein Rahmen, den es noch nicht gab. Gemeldet aus dem Spiel:</p>
+        <p>Rueckruf UpdateIndicators / UnitButton_UpdateIndicators fehlgeschlagen: Libs/PixelPerfect.lua:218: attempt to index local 'frame' (a nil value)</p>
+        <p>Zeile 218 ist P.ClearPoints(frame). Der Rahmen war nil, weil die Verteilung einer Einstellung einen Knopf traf, dessen Indikatoren noch nicht erzeugt waren: Ein Knopf steht in den Listen, sobald er angemeldet ist, aber HandleIndicators laeuft ueber eine Warteschlange und damit verzoegert.</p>
+        <p>Das ist eine Nebenwirkung von f1.34.3. Seit der Takt fehlende Zielrahmen der Mitglieder nachzieht, koennen solche Knoepfe jederzeit entstehen -- auch waehrend das Optionsfenster offen ist und gerade eine Einstellung verteilt wird. Vorher entstanden sie nur bei Ereignissen, und die Luecke war schmal genug, um sie nie zu treffen.</p>
+        <p>Behoben: Jede Verteilschleife steigt aus, wenn es den Indikator an diesem Knopf noch nicht gibt -- 20 Stellen mit einer lokalen Variablen und 31 direkte Zugriffe. Der Aufbau setzt den Knopf gleich darauf ohnehin vollstaendig, es geht also nichts verloren.</p>
+        <p>Neuer Trockenlauf indikator_dry.lua, der den Quelltext Zeile fuer Zeile prueft: kein Zugriff auf b.indicators[indicatorName] ohne Pruefung davor, und P.ClearPoints(indicator) steht nirgends ohne Absicherung.</p>
+        <p>Der Trockenlauf hat sich gleich bewaehrt: Mein erster Durchgang hatte zwei Stellen uebersprungen, weil die Pruefung "if indicator" als Teilzeichenkette suchte -- und if indicatorName == "statusText" enthaelt das. Eine davon war genau die gemeldete.</p>
+        <br/>
         <h1>f1.34.3</h1>
         <p>Zwei Dinge aus demselben Lauf auf dem Midnight-Client.</p>
         <p>### F.UnitInGroup abgesichert</p>
