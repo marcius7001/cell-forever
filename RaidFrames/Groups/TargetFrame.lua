@@ -427,6 +427,12 @@ MitgliederNachziehen = function()
             -- wie der grosse Zielrahmen: die Zuordnung guid/name -> unit der
             -- Gruppenknoepfe darf dieser Knopf nicht ueberschreiben
             zk.isSpotlight = true
+            -- Der Rahmen haengt als Kind am Gruppen- oder Begleiterknopf und
+            -- erbte damit dessen Durchsichtigkeit: war der Besitzer ausser
+            -- Reichweite, verblasste auch das Bild seines Ziels -- obwohl das
+            -- Ziel danebenstand. Er prueft seine Reichweite selbst; Blizzards
+            -- Begleiterknopf loest es genauso (PartyFrame.lua).
+            zk:SetIgnoreParentAlpha(true)
             mitglieder[gk] = zk
             tinsert(Cell.unitButtons.memberTarget, zk)
             B.ZielKnopfAnmelden(zk)

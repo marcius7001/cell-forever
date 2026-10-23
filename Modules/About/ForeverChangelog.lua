@@ -7,6 +7,12 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.35.1</h1>
+        <p>### Zielrahmen verblassten mit ihrem Besitzer</p>
+        <p>Im ersten Lauf mit den Begleiter-Zielen fiel auf, dass der Zielrahmen des Begleiters blasser stand als der des Spielers -- obwohl beide dieselbe Einheit zeigten, denselben Mob, direkt nebeneinander.</p>
+        <p>Die Ursache liegt nicht bei den Begleitern, sondern gilt fuer alle Mitglieder-Zielrahmen: Der Rahmen haengt als Kind am Knopf seines Besitzers und erbt dessen Durchsichtigkeit. War der Besitzer ausser Reichweite -- und ein Begleiter ist das staendig, er kaempft ja vorne --, dann verblasste mit ihm auch das Bild seines Ziels. Beide Alpha-Werte multiplizieren sich sogar, denn der Zielrahmen prueft seine eigene Reichweite ohnehin selbst.</p>
+        <p>zk:SetIgnoreParentAlpha(true) beim Anlegen. Damit zeigt jeder Zielrahmen die Reichweite seiner Einheit, nicht die seines Besitzers. Blizzards eigener Begleiterknopf loest es an derselben Stelle genauso (PartyFrame.lua:120) -- nachgesehen statt ausgedacht.</p>
+        <br/>
         <h1>f1.35.0</h1>
         <p>### Ziele der Begleiter</p>
         <p>Neue Option im Layout-Reiter, Seite "Ziel": Ziele der Begleiter. Sie steht unter "Ziele der Mitglieder" und ist standardmaessig aus.</p>
