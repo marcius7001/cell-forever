@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.35.0</h1>
+        <p>### Ziele der Begleiter</p>
+        <p>Neue Option im Layout-Reiter, Seite "Ziel": Ziele der Begleiter. Sie steht unter "Ziele der Mitglieder" und ist standardmaessig aus.</p>
+        <p>Bisher liess IstMitglied nur player, party1-4 und raid1-40 durch -- Begleiterknoepfe (pet, partypetN, raidpetN) fielen durch das Raster und bekamen keinen Zielrahmen. Ist die Option an, zaehlen sie mit. Die Zieleinheit ergibt sich wie bei allen anderen aus Einheit .. "target"; nachgesehen statt geraten: nach der UnitToken-Regel darf das Suffix target an jedes Token gehaengt werden, also sind pettarget, partypet1target und raidpet12target gueltig.</p>
+        <p>Zwei Dinge begrenzen sich dabei von selbst, ohne zusaetzliche Einstellung:</p>
+        <p>• Ein Zielrahmen haengt immer an einem Begleiterknopf. Zeigt das Layout keine Begleiter -- im Schlachtzug ist das die Voreinstellung --, gibt es nichts, woran er haengen koennte, und also auch keine vierzig neuen Rahmen.</p>
+        <p>• Seite und Versatz teilen die Begleiter mit den Mitgliedern. Ein eigener Satz Regler waere eine Einstellung mehr fuer einen Fall, den es so noch nicht gibt.</p>
+        <p>Der grosse Zielrahmen nimmt dem Spieler weiterhin seinen kleinen, damit dessen Ziel nicht doppelt steht -- den Begleitern nimmt er nichts, denn pettarget ist nicht target.</p>
+        <p>Neuer Trockenlauf pettarget_dry.lua, 25 Faelle: Mitglieder mit und ohne Begleiter-Option, der Spieler mit und ohne grossen Rahmen, alle drei Begleiter-Token, und die Gegenprobe, dass die Zielknoepfe selbst (target, pettarget, party1target) nicht als Mitglieder gelten -- sonst haengt an jedem Zielrahmen wieder einer.</p>
+        <br/>
         <h1>f1.34.6</h1>
         <p>Eine vollstaendig gespielte Instanz auf dem Midnight-Client brachte keinen einzigen Geheimwert-Fehler mehr. Zwei andere Dinge standen aber im Fehlerspeicher, beide je einmal -- und beide betreffen Forever genauso.</p>
         <p>### Der Zielrahmen wurde im Kampf verschoben</p>

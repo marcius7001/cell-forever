@@ -117,6 +117,10 @@ Cell.defaults.layout = {
         -- sich mit dem grossen Zielrahmen; eigens einstellbar sind nur diese
         -- drei Werte.
         ["memberTargets"] = false,
+        -- Begleiter zaehlen nicht als Mitglieder: ihr Ziel bekommt nur einen
+        -- Rahmen, wenn das hier an ist. Voraussetzung bleibt ein sichtbarer
+        -- Begleiterknopf -- ohne den gibt es nichts, woran er haengen koennte.
+        ["petTargets"] = false,
         ["memberSide"] = "RIGHT",
         ["memberOffset"] = {0, 0},
         ["position"] = {},

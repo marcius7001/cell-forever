@@ -154,3 +154,14 @@ fälschlich zu löschen.
 
 Beides ist kein Geheimwert, sondern erst sichtbar geworden, nachdem die
 Geheimwerte aus dem Weg waren.
+
+## m1.1.0
+
+Übernimmt `f1.35.0`: **Ziele der Begleiter** als eigene Option im Layout-Reiter,
+standardmäßig aus. Begleiterknöpfe (`pet`, `partypetN`, `raidpetN`) galten
+bisher nicht als Mitglieder und bekamen deshalb keinen Zielrahmen; ist die
+Option an, zählen sie mit, und ihre Zieleinheit ergibt sich wie überall aus
+`Einheit .. "target"`.
+
+Nichts davon ist client-eigen — die Unterscheidung steckt allein in
+`IstMitglied`, und die Einheiten-Token sind auf beiden Clients dieselben.

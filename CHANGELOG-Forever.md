@@ -1752,3 +1752,37 @@ dann stehen, statt ihn faelschlich zu loeschen.
 Neuer Trockenlauf `kampf_dry.lua`: ausserhalb des Kampfes wird gestellt, im
 Kampf nicht angefasst und vorgemerkt, danach nachgeholt und die Vormerkung
 geloescht -- dazu die Pruefung, dass der Takt das Nachholen wirklich enthaelt.
+
+## f1.35.0
+
+### Ziele der Begleiter
+
+Neue Option im Layout-Reiter, Seite "Ziel": **Ziele der Begleiter**. Sie steht
+unter "Ziele der Mitglieder" und ist standardmaessig aus.
+
+Bisher liess `IstMitglied` nur `player`, `party1-4` und `raid1-40` durch --
+Begleiterknoepfe (`pet`, `partypetN`, `raidpetN`) fielen durch das Raster und
+bekamen keinen Zielrahmen. Ist die Option an, zaehlen sie mit. Die Zieleinheit
+ergibt sich wie bei allen anderen aus `Einheit .. "target"`; nachgesehen statt
+geraten: nach der UnitToken-Regel darf das Suffix `target` an jedes Token
+gehaengt werden, also sind `pettarget`, `partypet1target` und `raidpet12target`
+gueltig.
+
+Zwei Dinge begrenzen sich dabei von selbst, ohne zusaetzliche Einstellung:
+
+- Ein Zielrahmen haengt immer an einem Begleiterknopf. Zeigt das Layout keine
+  Begleiter -- im Schlachtzug ist das die Voreinstellung --, gibt es nichts,
+  woran er haengen koennte, und also auch keine vierzig neuen Rahmen.
+- Seite und Versatz teilen die Begleiter mit den Mitgliedern. Ein eigener
+  Satz Regler waere eine Einstellung mehr fuer einen Fall, den es so noch
+  nicht gibt.
+
+Der grosse Zielrahmen nimmt dem Spieler weiterhin seinen kleinen, damit dessen
+Ziel nicht doppelt steht -- den Begleitern nimmt er nichts, denn `pettarget`
+ist nicht `target`.
+
+Neuer Trockenlauf `pettarget_dry.lua`, 25 Faelle: Mitglieder mit und ohne
+Begleiter-Option, der Spieler mit und ohne grossen Rahmen, alle drei
+Begleiter-Token, und die Gegenprobe, dass die Zielknoepfe selbst
+(`target`, `pettarget`, `party1target`) nicht als Mitglieder gelten -- sonst
+haengt an jedem Zielrahmen wieder einer.

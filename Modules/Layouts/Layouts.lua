@@ -2188,7 +2188,7 @@ local sameSizeAsMainCB, sameArrangementAsMainCB
 local combineGroupsCB, sortByRoleCB, roleOrderWidget, hideSelfCB
 local showNpcCB, separateNpcCB, spotlightCB, hidePlaceholderCB, spotlightOrientationDropdown
 local targetCB, targetAnchorDropdown, targetXSlider, targetYSlider -- Forever: Zielrahmen
-local memberTargetsCB, memberSideDropdown, memberXSlider, memberYSlider -- Forever: Ziele der Mitglieder
+local memberTargetsCB, petTargetsCB, memberSideDropdown, memberXSlider, memberYSlider -- Forever: Ziele der Mitglieder
 local soloPetCB, partyPetsCB, partyPetsDetachedCB, raidPetsCB
 
 local function UpdateSize()
@@ -2898,6 +2898,16 @@ local function CreateLayoutSetupPane()
     L["Size and indicators are the ones of the target frame above"])
     memberTargetsCB:SetPoint("TOPLEFT", 355, -27)
 
+    -- Begleiter sind keine Mitglieder: ihre Knoepfe tragen "pet",
+    -- "partypetN" oder "raidpetN". Seite und Versatz teilen sie sich mit den
+    -- Mitgliedern, es gibt also nur das Kaestchen.
+    petTargetsCB = Cell.CreateCheckButton(pages.target, L["Pet Targets"], function(checked)
+        selectedLayoutTable["target"]["petTargets"] = checked
+        MitgliedGeaendert()
+    end, L["Pet Targets"], L["Also show what pets are targeting"],
+    L["Only where a pet button is shown"])
+    petTargetsCB:SetPoint("TOPLEFT", memberTargetsCB, 0, -22)
+
     memberSideDropdown = Cell.CreateDropdown(pages.target, 117)
     memberSideDropdown:SetPoint("TOPLEFT", 355, -110)
     local function MitgliedSeite(wert)
@@ -3264,6 +3274,7 @@ LoadLayoutDB = function(layout, dontShowPreview)
     targetXSlider:SetValue(selectedLayoutTable["target"]["offset"][1])
     targetYSlider:SetValue(selectedLayoutTable["target"]["offset"][2])
     memberTargetsCB:SetChecked(selectedLayoutTable["target"]["memberTargets"])
+    petTargetsCB:SetChecked(selectedLayoutTable["target"]["petTargets"])
     memberSideDropdown:SetSelectedValue(selectedLayoutTable["target"]["memberSide"] or "RIGHT")
     memberXSlider:SetValue(selectedLayoutTable["target"]["memberOffset"][1])
     memberYSlider:SetValue(selectedLayoutTable["target"]["memberOffset"][2])
