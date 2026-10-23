@@ -1645,3 +1645,35 @@ endlos. Und zwischen zwei Versuchen liegen mindestens zwei Sekunden.
 Neuer Trockenlauf `gruppe_dry.lua`: zwoelf Faelle fuer `F.UnitInGroup` --
 selbst, Begleiter, Gruppe, Schlachtzug, KI, mit und ohne `ignorePets`, einzeln
 geheim und alles geheim.
+
+## f1.34.4
+
+**Ein Rahmen, den es noch nicht gab.** Gemeldet aus dem Spiel:
+
+    Rueckruf UpdateIndicators / UnitButton_UpdateIndicators fehlgeschlagen:
+    Libs/PixelPerfect.lua:218: attempt to index local 'frame' (a nil value)
+
+Zeile 218 ist `P.ClearPoints(frame)`. Der Rahmen war `nil`, weil die
+Verteilung einer Einstellung einen Knopf traf, dessen Indikatoren noch nicht
+erzeugt waren: Ein Knopf steht in den Listen, sobald er angemeldet ist, aber
+`HandleIndicators` laeuft ueber eine Warteschlange und damit verzoegert.
+
+**Das ist eine Nebenwirkung von f1.34.3.** Seit der Takt fehlende Zielrahmen
+der Mitglieder nachzieht, koennen solche Knoepfe jederzeit entstehen -- auch
+waehrend das Optionsfenster offen ist und gerade eine Einstellung verteilt
+wird. Vorher entstanden sie nur bei Ereignissen, und die Luecke war schmal
+genug, um sie nie zu treffen.
+
+**Behoben:** Jede Verteilschleife steigt aus, wenn es den Indikator an diesem
+Knopf noch nicht gibt -- 20 Stellen mit einer lokalen Variablen und 31 direkte
+Zugriffe. Der Aufbau setzt den Knopf gleich darauf ohnehin vollstaendig, es
+geht also nichts verloren.
+
+Neuer Trockenlauf `indikator_dry.lua`, der den Quelltext Zeile fuer Zeile
+prueft: kein Zugriff auf `b.indicators[indicatorName]` ohne Pruefung davor,
+und `P.ClearPoints(indicator)` steht nirgends ohne Absicherung.
+
+Der Trockenlauf hat sich gleich bewaehrt: Mein erster Durchgang hatte zwei
+Stellen uebersprungen, weil die Pruefung `"if indicator"` als Teilzeichenkette
+suchte -- und `if indicatorName == "statusText"` enthaelt das. Eine davon war
+genau die gemeldete.

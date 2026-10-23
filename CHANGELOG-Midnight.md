@@ -101,3 +101,20 @@ Fehler verdeckt alle folgenden, weil er die Kette abbricht.
 Daraus folgt für das weitere Vorgehen: nicht die gemeldete Zeile absichern,
 sondern die **ganze aufgerufene Kette** — sonst kostet jede Ebene einen
 Spieldurchlauf.
+
+## m1.0.3
+
+Übernimmt `f1.34.4`: Die Verteilung einer Einstellung traf Knöpfe, deren
+Indikatoren noch nicht erzeugt waren — `P.ClearPoints` bekam `nil`. Das war
+eine Nebenwirkung des Nachziehens aus `m1.0.2`: seither können
+Mitglieder-Zielrahmen jederzeit entstehen, auch während das Optionsfenster
+gerade eine Einstellung verteilt.
+
+51 Zugriffe sind jetzt abgesichert, und `indikator_dry.lua` prüft den
+Quelltext zeilenweise darauf.
+
+**Erster Fehler in diesem Zweig, der kein Geheimwert war.** Die bisherigen
+drei kamen alle aus derselben Familie; dieser hier ist eine gewöhnliche
+Rennbedingung, die der Midnight-Lauf nur deshalb aufgedeckt hat, weil dort
+häufiger neue Knöpfe entstehen. Er trifft Forever genauso — und ist dort
+mitbehoben.
