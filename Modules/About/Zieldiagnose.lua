@@ -68,6 +68,31 @@ function Cell.Zieldiagnose()
     end
 
     local unit = knopf.states and knopf.states.displayedUnit
+    -- Wo steht der grosse Rahmen, und woraus ergibt sich das? Die Lage
+    -- haengt an der gemessenen Ausdehnung der Gruppe; stimmt sie nicht,
+    -- steht der Rahmen zu weit aussen oder zu weit innen.
+    local haupt = Cell.frames and Cell.frames.mainFrame
+    local ziel = Cell.frames and Cell.frames.targetFrame
+    if haupt and ziel and F.ZielBlockMasse then
+        local okM, bw, bh = pcall(F.ZielBlockMasse)
+        Zeile("Gruppenblock gemessen",
+            okM and bw and (math.floor(bw + 0.5) .. " x " .. math.floor((bh or 0) + 0.5))
+            or "-")
+        local hl, ht = haupt:GetLeft(), haupt:GetTop()
+        local zl, zt = ziel:GetLeft(), ziel:GetTop()
+        if hl and ht and zl and zt then
+            Zeile("Zielrahmen steht bei",
+                math.floor(zl - hl + 0.5) .. " / " .. math.floor(zt - ht + 0.5)
+                .. " (zur Ecke des Hauptrahmens)")
+        end
+        local lt = Cell.vars.currentLayoutTable and Cell.vars.currentLayoutTable["target"]
+        if lt then
+            Zeile("Seite / Mitglieder-Seite",
+                tostring(lt["attachTo"]) .. " / "
+                .. (lt["memberTargets"] and tostring(lt["memberSide"] or "RIGHT") or "aus"))
+        end
+    end
+
     Zeile("Einheit des Knopfes", tostring(unit))
     Zeile("Knopf gezeigt", tostring(knopf:IsShown()))
     Zeile("Knopf sichtbar", tostring(knopf:IsVisible()))

@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.36.1</h1>
+        <p>### Der grosse Zielrahmen wanderte nach aussen</p>
+        <p>Gemeldet mit Bild: Der Zielrahmen stand weit rechts neben der Gruppe, mit einer Luecke von der Breite eines weiteren Rahmens.</p>
+        <p>Die Ursache sass in BlockMasse. Die Funktion misst, wie weit der Gruppenblock reicht -- CellMainFrame ist nur so gross wie ein einzelner Knopf, die Knoepfe wachsen darueber hinaus --, und der grosse Rahmen haengt sich an diese Kante. Gemessen wurde aber jeder sichtbare Unit-Knopf, und seit den Mitglieder-Zielrahmen stehen deren Knoepfe mit in der Liste. Hatte also ein Gruppenmitglied ein Ziel, wuchs der gemessene Block um dessen Rahmenbreite, und der grosse Zielrahmen rueckte entsprechend nach aussen. Fiel das Ziel weg, blieb er dort stehen: Eine neue Messung gibt es nur bei einem Anlass, nicht bei jedem Zielwechsel in der Gruppe.</p>
+        <p>Zwei Aenderungen, die zusammengehoeren:</p>
+        <p>• BlockMasse ueberspringt die Zielrahmen. Sie gehoeren nicht zur Ausdehnung der Gruppe, sie haengen schon aussen dran. Begleiterknoepfe zaehlen weiter mit -- die gehoeren dazu.</p>
+        <p>• Grundversatz rechnet den Platz der Mitglieder-Rahmen fest ein, wenn sie auf derselben Seite stehen wie der grosse Rahmen: Breite (oder Hoehe) aus dem Layout plus Grundabstand, unabhaengig davon, ob gerade jemand ein Ziel hat. Die Luecke steht damit auch dann, wenn niemand eines hat -- dafuer springt nichts mehr.</p>
+        <p>/cell ziel nennt jetzt zusaetzlich den gemessenen Gruppenblock, die Lage des Zielrahmens zur Ecke des Hauptrahmens und die beiden eingestellten Seiten. Damit laesst sich beim naechsten Mal nachsehen statt vermuten.</p>
+        <p>Neuer Trockenlauf zielpos_dry.lua, 18 Faelle: Messung mit und ohne sichtbare Mitglieder-Rahmen, Begleiter zaehlt mit, Platzberechnung fuer alle vier Seiten mit Haupt- und eigener Groesse, und der Grundversatz fuer rechts, links und unten -- auch fuer den Fall, dass Mitglieder und grosser Rahmen auf verschiedenen Seiten stehen.</p>
+        <br/>
         <h1>f1.36.0</h1>
         <p>### Fähigkeitenbalken: der Client fuehrt ihn jetzt selbst</p>
         <p>Aus der API-Durchsicht. Der Balken hatte zwei Eigenbauten, fuer die es seit 12.0.0 fertige Wege gibt.</p>

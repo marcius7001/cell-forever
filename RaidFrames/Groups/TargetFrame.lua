@@ -161,7 +161,12 @@ local function BlockMasse()
     local skala = CellParent:GetEffectiveScale()
     local breite, hoehe = 0, 0
     F.IterateAllUnitButtons(function(b)
-        if b == Cell.unitButtons.target or not b:IsShown() then return end
+        -- Die Zielrahmen selbst gehoeren nicht zur Gruppe. Wurden sie
+        -- mitgemessen, wanderte der grosse Rahmen: Hatte ein Mitglied ein
+        -- Ziel, rueckte er um dessen Breite nach aussen und blieb dort
+        -- stehen, wenn das Ziel wegfiel -- bis zum naechsten Anlass.
+        if b == Cell.unitButtons.target or b.istMitgliedZiel then return end
+        if not b:IsShown() then return end
         local l, o = b:GetLeft(), b:GetTop()
         if not (l and o) then return end
         breite = math.max(breite, (l + b:GetWidth() - hl) * skala)
@@ -172,20 +177,42 @@ local function BlockMasse()
     return breite, hoehe
 end
 
+-- Zwischen Gruppe und grossem Rahmen stehen die Zielrahmen der Mitglieder,
+-- sofern beide dieselbe Seite nehmen. Ihr Platz wird fest eingerechnet und
+-- nicht gemessen: Gemessen haengt er daran, ob gerade jemand ein Ziel hat,
+-- und der grosse Rahmen spraenge bei jedem Zielwechsel in der Gruppe hin und
+-- her. Lieber steht die Luecke auch dann, wenn niemand ein Ziel hat.
+local function MitgliederPlatz(t, seite)
+    if not t["memberTargets"] then return 0 end
+    if (t["memberSide"] or "RIGHT") ~= seite then return 0 end
+    local w, h
+    if t["sameSizeAsMain"] then
+        w, h = unpack(Cell.vars.currentLayoutTable["main"]["size"])
+    else
+        w, h = unpack(t["size"])
+    end
+    if seite == "LEFT" or seite == "RIGHT" then return w + LUECKE end
+    return h + LUECKE
+end
+
+-- Fuer die Diagnose: dieselbe Messung, die der Rahmen benutzt.
+F.ZielBlockMasse = function() return BlockMasse() end
+
 Grundversatz = function(t)
     local mw, mh = unpack(Cell.vars.currentLayoutTable["main"]["size"])
     local bw, bh = BlockMasse()
     mw, mh = bw or mw, bh or mh
     local w, h = targetFrame.width or 0, targetFrame.height or 0
     local seite = t["attachTo"]
+    local platz = MitgliederPlatz(t, seite)
     if seite == "TOP" then
-        return 0, h + LUECKE
+        return 0, h + LUECKE + platz
     elseif seite == "LEFT" then
-        return -(w + LUECKE), 0
+        return -(w + LUECKE + platz), 0
     elseif seite == "RIGHT" then
-        return mw + LUECKE, 0
+        return mw + LUECKE + platz, 0
     end
-    return 0, -(mh + LUECKE) -- BOTTOM
+    return 0, -(mh + LUECKE + platz) -- BOTTOM
 end
 
 UpdatePosition = function()
@@ -427,6 +454,9 @@ MitgliederNachziehen = function()
             -- wie der grosse Zielrahmen: die Zuordnung guid/name -> unit der
             -- Gruppenknoepfe darf dieser Knopf nicht ueberschreiben
             zk.isSpotlight = true
+            -- Kennzeichen fuer BlockMasse: dieser Knopf gehoert nicht zur
+            -- Ausdehnung der Gruppe, sondern haengt schon aussen dran.
+            zk.istMitgliedZiel = true
             -- Der Rahmen haengt als Kind am Gruppen- oder Begleiterknopf und
             -- erbte damit dessen Durchsichtigkeit: war der Besitzer ausser
             -- Reichweite, verblasste auch das Bild seines Ziels -- obwohl das
