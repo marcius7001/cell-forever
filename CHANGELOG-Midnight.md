@@ -172,3 +172,16 @@ Nichts davon ist client-eigen — die Unterscheidung steckt allein in
 Besitzerknopfes dessen Durchsichtigkeit — ein Begleiter außer Reichweite ließ
 also auch das Bild seines Ziels verblassen. `SetIgnoreParentAlpha(true)` beim
 Anlegen; jeder Zielrahmen zeigt jetzt die Reichweite seiner eigenen Einheit.
+
+## m1.2.0
+
+Übernimmt `f1.36.0`: Der Fähigkeitenbalken wird vom Client selbst gefüllt
+(`UnitCastingDuration` / `UnitChannelDuration` → `StatusBar:SetTimerDuration`)
+und über die `UNIT_SPELLCAST_*`-Ereignisse gestartet statt zehnmal je Sekunde
+abgefragt. Zielrahmen fragen weiter ab, weil zusammengesetzte Einheiten-Token
+nicht als Ereignisfilter taugen.
+
+Für diesen Zweig ist das die interessantere Hälfte: Auf Midnight sind Anfang
+und Ende eines Zaubers in Instanzen geheim, und das Dauer-Objekt ist genau
+dafür gemacht — es wird weitergereicht, nie gelesen. Fehlt `SetTimerDuration`
+oder nimmt es das Objekt nicht, greift unverändert der bisherige Weg.

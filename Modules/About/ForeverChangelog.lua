@@ -7,6 +7,20 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.36.0</h1>
+        <p>### Fähigkeitenbalken: der Client fuehrt ihn jetzt selbst</p>
+        <p>Aus der API-Durchsicht. Der Balken hatte zwei Eigenbauten, fuer die es seit 12.0.0 fertige Wege gibt.</p>
+        <p>Gefuellt wird er nicht mehr aus Lua. UnitCastingDuration und UnitChannelDuration liefern ein Dauer-Objekt, das auch dann weitergereicht werden darf, wenn es geheim ist; StatusBar:SetTimerDuration nimmt es entgegen und die Engine zeichnet Bild fuer Bild. Wir hatten das Objekt schon geholt -- aber nur fuer die Zahl rechts, waehrend der Balken selbst je Bild ein SetValue(GetTime()*1000) bekam.</p>
+        <p>Das war nicht nur Aufwand, sondern ungenau: Ein StatusBar rechnet in einfacher Genauigkeit, und bei Zeitstempeln um eine Milliarde Millisekunden ist die kleinste darstellbare Stufe rund 60 ms. Der Balken sprang also in Stufen, und das war mit keinem OnUpdate zu beheben.</p>
+        <p>Fehlt SetTimerDuration auf einem Client, greift unveraendert der bisherige Weg. Dasselbe, wenn der Aufruf das Objekt nicht annimmt.</p>
+        <p>Gestartet wird er ueber Ereignisse. Bisher fragte jeder Knopf zehnmal je Sekunde UnitCastingInfo und UnitChannelInfo ab -- im Schlachtzug 400 Abfragen in der Sekunde. Jetzt melden die Knoepfe UNIT_SPELLCAST_START, _DELAYED, _CHANNEL_START, _CHANNEL_UPDATE, _STOP, _CHANNEL_STOP, _INTERRUPTED und _FAILED fuer ihre Einheit an, und beim Einheitenwechsel einmal neu. Welche Ereignisse der Client kennt, sagt C_EventUtils.IsEventValid -- RegisterUnitEvent wirft sonst bei einem unbekannten.</p>
+        <p>Zwei Ausnahmen, beide notwendig:</p>
+        <p>• Die Zielrahmen fragen weiter ab. Ihre Einheiten heissen party1target oder targettarget, und solche zusammengesetzten Token taugen nicht als Ereignisfilter -- angemeldet wird es, an kommt nichts. target und focus selbst sind echte Einheiten und bekommen ihre Ereignisse.</p>
+        <p>• Ein Waechter sieht bei den uebrigen Knoepfen einmal je Sekunde nach, ob ueberhaupt noch etwas laeuft. Er faengt ein verlorenes Ereignis ab.</p>
+        <p>Dazu eine neue Regel in Starten: Ein laufender Zauber wird nicht neu aufgesetzt, solange er nachweislich derselbe ist (gleiche Betriebsart, gleiches lesbares Ende). Ohne sie setzte die Abfrage den Engine-Balken zehnmal je Sekunde zurueck. Ereignisse erzwingen den Neubeginn, denn dort ist er belegt.</p>
+        <p>Neuer Trockenlauf castbar_dry.lua (Ereignisliste, Siebung ueber IsEventValid, welche Einheiten abfragen statt lauschen, kein Nachfuehren im Engine-Zweig); kanal_dry.lua um fuenf Faelle erweitert: Engine-Weg fuer Wirken und Kanalisieren, Rueckfall ohne SetTimerDuration, Rueckfall wenn der Aufruf wirft, und der Nicht-Neustart bei gleichem Zauber.</p>
+        <p>Zu beobachten: Das Dauer-Objekt traegt seine Richtung in sich -- Wirken laeuft vorwaerts, Kanalisieren rueckwaerts --, deshalb setzt der Engine-Weg kein eigenes SetReverseFill. So haelt es auch Platynator, dessen Castbar auf diesem Weg laeuft. Sollte ein Kanalzauber trotzdem vorwaerts laufen, ist genau das die Stelle.</p>
+        <br/>
         <h1>f1.35.1</h1>
         <p>### Zielrahmen verblassten mit ihrem Besitzer</p>
         <p>Im ersten Lauf mit den Begleiter-Zielen fiel auf, dass der Zielrahmen des Begleiters blasser stand als der des Spielers -- obwohl beide dieselbe Einheit zeigten, denselben Mob, direkt nebeneinander.</p>

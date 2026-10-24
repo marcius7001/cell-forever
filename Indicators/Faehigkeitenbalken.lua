@@ -17,12 +17,63 @@ Geheime Werte
   Auch "nicht unterbrechbar" kann geheim sein; SetVertexColorFromBoolean
   faerbt danach ein, ohne den Wert zu lesen.
 
-Statt auf die UNIT_SPELLCAST-Ereignisse zu lauschen (die muessten bei jedem
-Einheitenwechsel neu angemeldet werden) fragt der Balken zehnmal je Sekunde
-nach -- und nur, solange sein Knopf sichtbar ist.
+Zeitfuehrung
+  Der Balken laeuft ueber die Ereignisse UNIT_SPELLCAST_*, nicht ueber eine
+  Abfrage je Bild. Beim Einheitenwechsel werden sie einmal neu angemeldet
+  (RegisterUnitEvent); das ist ein Aufruf je Wechsel statt zehn Abfragen je
+  Sekunde und Knopf -- im Schlachtzug der Unterschied zwischen 40 und 400
+  Aufrufen in der Sekunde.
+
+  Gefuellt wird er, wenn der Client es kann, vom Client selbst:
+  UnitCastingDuration/UnitChannelDuration liefern ein Dauer-Objekt, und
+  StatusBar:SetTimerDuration nimmt es entgegen -- auch wenn es geheim ist.
+  Die Engine zeichnet dann Bild fuer Bild, ohne Lua. Fehlt die Funktion,
+  greift der bisherige Weg: Anfang und Ende als Bereich, die Uhr als Wert.
+  Der bringt ein Problem mit, das der Engine-Weg nicht hat -- ein StatusBar
+  rechnet in einfacher Genauigkeit, und bei Zeitstempeln um eine Milliarde
+  Millisekunden ist die kleinste Stufe rund 60 ms. Der Balken springt also.
+
+  Ein Waechter sieht einmal je Sekunde nach, ob ueberhaupt noch etwas laeuft.
+  Er faengt verlorene Ereignisse ab, startet aber nie neu, solange ein Lauf
+  steht -- sonst setzte er den Engine-Balken jedesmal zurueck.
 ]]
 
-local JE_SEKUNDE = 0.1
+local WAECHTER = 1.0
+local ABFRAGE = 0.1
+
+-- Welche Ereignisse einen Lauf beginnen, und ob es ein Kanalzauber ist.
+-- Alles andere aus der Liste heisst nur: nachsehen, ob noch etwas laeuft.
+local BEGINNT = {
+    ["UNIT_SPELLCAST_START"] = false,
+    ["UNIT_SPELLCAST_DELAYED"] = false,
+    ["UNIT_SPELLCAST_CHANNEL_START"] = true,
+    ["UNIT_SPELLCAST_CHANNEL_UPDATE"] = true,
+}
+
+local EREIGNISSE = {
+    "UNIT_SPELLCAST_START",
+    "UNIT_SPELLCAST_DELAYED",
+    "UNIT_SPELLCAST_CHANNEL_START",
+    "UNIT_SPELLCAST_CHANNEL_UPDATE",
+    "UNIT_SPELLCAST_STOP",
+    "UNIT_SPELLCAST_CHANNEL_STOP",
+    "UNIT_SPELLCAST_INTERRUPTED",
+    "UNIT_SPELLCAST_FAILED",
+}
+
+-- Nicht jeder Client kennt jedes Ereignis, und RegisterUnitEvent wirft bei
+-- einem unbekannten. Einmal aussieben statt raten.
+local gueltige
+local function Gueltige()
+    if gueltige then return gueltige end
+    gueltige = {}
+    for _, e in ipairs(EREIGNISSE) do
+        if not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid(e) then
+            tinsert(gueltige, e)
+        end
+    end
+    return gueltige
+end
 
 -- Vorgabefarben: wirken, kanalisieren, nicht unterbrechbar, Text
 local FARBEN = {
@@ -224,9 +275,19 @@ function I.CreateCastBar(parent)
         b.zeit:SetText("")
     end
 
-    function b:Starten(unit, kanal)
+    -- "erzwingen" kommt von den Ereignissen: dort ist der Neubeginn belegt.
+    -- Die Abfrage dagegen sieht denselben Zauber immer wieder und darf ihn
+    -- nicht jedesmal neu aufsetzen -- ein zweiter SetTimerDuration-Aufruf
+    -- liesse den Balken von vorn anfangen.
+    function b:Starten(unit, kanal, erzwingen)
         local info = Lesen(unit, kanal)
         if type(info[1]) == "nil" then return false end
+
+        if not erzwingen and b.lauf and b.lauf.kanal == kanal
+            and F.IsValueNonSecret(info[5]) and F.IsValueNonSecret(b.lauf.ende)
+            and info[5] == b.lauf.ende then
+            return true
+        end
 
         -- "nicht unterbrechbar" steht beim Wirken an achter, beim
         -- Kanalisieren an siebter Stelle. Das Kurzschreiben
@@ -245,9 +306,23 @@ function I.CreateCastBar(parent)
             dauer = DauerObjekt(unit, kanal),
             fest = fest,
         }
-        b.balken:SetMinMaxValues(info[4], info[5])
-        b.balken:SetValue(Jetzt())
-        b.balken:SetReverseFill(kanal and true or false)
+        -- Kann der Client den Balken selbst fuehren, bekommt er das
+        -- Dauer-Objekt und macht den Rest ohne uns. Es traegt seine Richtung
+        -- in sich: UnitCastingDuration laeuft vorwaerts, UnitChannelDuration
+        -- rueckwaerts -- deshalb hier kein SetReverseFill (so haelt es auch
+        -- Platynator, dessen Castbar auf diesem Weg laeuft).
+        b.lauf.engine = false
+        if b.lauf.dauer ~= nil and b.balken.SetTimerDuration then
+            b.balken:SetReverseFill(false)
+            if pcall(b.balken.SetTimerDuration, b.balken, b.lauf.dauer) then
+                b.lauf.engine = true
+            end
+        end
+        if not b.lauf.engine then
+            b.balken:SetMinMaxValues(info[4], info[5])
+            b.balken:SetValue(Jetzt())
+            b.balken:SetReverseFill(kanal and true or false)
+        end
         b.name:SetText(info[1])
         b.symbol:SetTexture(info[3])
         b:Streichen()
@@ -259,6 +334,69 @@ function I.CreateCastBar(parent)
         b.koerper:Show()
         return true
     end
+
+    -- Zusammengesetzte Einheiten -- "party1target", "targettarget" -- lassen
+    -- sich nicht als Ereignisfilter verwenden; RegisterUnitEvent nimmt sie
+    -- zwar an, aber es kommt nichts an. Solche Knoepfe (die Zielrahmen)
+    -- fragen weiter zehnmal je Sekunde nach. "target" und "focus" selbst
+    -- sind echte Einheiten und bekommen ihre Ereignisse.
+    local function BrauchtAbfrage(unit)
+        if not unit or unit == "target" or unit == "focus" then return false end
+        return strfind(unit, "target$") ~= nil or strfind(unit, "focus$") ~= nil
+    end
+
+    -- Laeuft ueberhaupt etwas? Billiger als Starten, und vor allem ohne
+    -- Nebenwirkung: der Waechter darf einen stehenden Lauf nicht neu setzen.
+    local function LaeuftNoch(unit)
+        if type((UnitCastingInfo(unit))) ~= "nil" then return true end
+        return type((UnitChannelInfo(unit))) ~= "nil"
+    end
+
+    function b:Nachsehen(unit, erzwingen)
+        if not unit then b:Beenden() return end
+        if not b:Starten(unit, false, erzwingen)
+            and not b:Starten(unit, true, erzwingen) then
+            b:Beenden()
+        end
+    end
+
+    -- Die Ereignisse haengen an einer Einheit. Wechselt sie -- Gruppenwechsel,
+    -- Fahrzeug, ein Zielrahmen bekommt ein neues Ziel --, werden sie einmal
+    -- neu angemeldet und der laufende Zauber nachgetragen; fuer den hat es
+    -- kein Ereignis mehr gegeben.
+    function b:Anmelden(unit)
+        if b.angemeldet == unit then return end
+        b.angemeldet = unit
+        b.abfrage = BrauchtAbfrage(unit)
+        b:UnregisterAllEvents()
+        if not unit then b:Beenden() return end
+        if not b.abfrage then
+            for _, e in ipairs(Gueltige()) do
+                pcall(b.RegisterUnitEvent, b, e, unit)
+            end
+        end
+        b:Nachsehen(unit)
+    end
+
+    b:SetScript("OnEvent", function(_, ereignis, einheit)
+        if b.parent.isPreview then return end
+        if einheit ~= b.angemeldet then return end
+        local kanal = BEGINNT[ereignis]
+        if kanal ~= nil then
+            if not b:Starten(einheit, kanal, true) then b:Nachsehen(einheit) end
+        else
+            -- Ende, Unterbrechung, Fehlschlag: nachsehen statt blind beenden.
+            -- Ein Fehlschlag kann den vorigen Zauber meinen, waehrend schon
+            -- der naechste laeuft.
+            b:Nachsehen(einheit)
+        end
+    end)
+
+    b:SetScript("OnHide", function()
+        b.angemeldet = nil
+        b:UnregisterAllEvents()
+        b:Beenden()
+    end)
 
     -- Vorschau im Einstellungsfenster: ein stehendes Beispiel
     function b:Vorschau()
@@ -278,26 +416,36 @@ function I.CreateCastBar(parent)
         if b.parent.isPreview then return end
 
         local unit = b.parent.states and b.parent.states.displayedUnit
-        if not unit then b:Beenden() return end
+        if unit ~= b.angemeldet then b:Anmelden(unit) end
+        if not unit then return end
 
         if b.lauf then
             local jetzt = Jetzt()
-            b.balken:SetValue(jetzt)
-            if F.IsValueNonSecret(b.lauf.ende) and type(b.lauf.ende) == "number"
-                and jetzt >= b.lauf.ende then
-                -- Das Ende ist lesbar und erreicht -- Beleg genug.
-                b:Beenden()
-                return
+            -- Fuehrt der Client den Balken selbst, bleibt hier nur die Zahl.
+            if not b.lauf.engine then
+                b.balken:SetValue(jetzt)
+                if F.IsValueNonSecret(b.lauf.ende) and type(b.lauf.ende) == "number"
+                    and jetzt >= b.lauf.ende then
+                    -- Das Ende ist lesbar und erreicht -- Beleg genug.
+                    b:Beenden()
+                    return
+                end
             end
             b:ZeitZeigen(jetzt)
         end
 
         seit = seit + elapsed
-        if seit < JE_SEKUNDE then return end
+        if seit < (b.abfrage and ABFRAGE or WAECHTER) then return end
         seit = 0
 
-        if not b:Starten(unit, false) and not b:Starten(unit, true) then
-            b:Beenden()
+        -- Knoepfe mit Ereignissen brauchen hier nur einen Waechter fuer den
+        -- seltenen verlorenen Fall; die Zielrahmen leben von dieser Abfrage.
+        -- Beides laeuft gleich: beenden, wenn nichts mehr laeuft, sonst
+        -- nachsehen -- ohne einen stehenden Lauf neu aufzusetzen.
+        if not LaeuftNoch(unit) then
+            if b.lauf then b:Beenden() end
+        else
+            b:Nachsehen(unit)
         end
     end)
 
