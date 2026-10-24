@@ -185,3 +185,10 @@ Für diesen Zweig ist das die interessantere Hälfte: Auf Midnight sind Anfang
 und Ende eines Zaubers in Instanzen geheim, und das Dauer-Objekt ist genau
 dafür gemacht — es wird weitergereicht, nie gelesen. Fehlt `SetTimerDuration`
 oder nimmt es das Objekt nicht, greift unverändert der bisherige Weg.
+
+## m1.2.1
+
+Übernimmt `f1.36.1`: Der große Zielrahmen wanderte nach außen, weil die
+Mitglieder-Zielrahmen in die Messung des Gruppenblocks eingingen. Sie werden
+jetzt übersprungen, und ihr Platz wird stattdessen fest eingerechnet.
+`/cell ziel` zeigt die Messung mit an.

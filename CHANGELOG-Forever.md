@@ -1864,3 +1864,41 @@ laeuft vorwaerts, Kanalisieren rueckwaerts --, deshalb setzt der Engine-Weg
 kein eigenes `SetReverseFill`. So haelt es auch Platynator, dessen Castbar
 auf diesem Weg laeuft. Sollte ein Kanalzauber trotzdem vorwaerts laufen, ist
 genau das die Stelle.
+
+## f1.36.1
+
+### Der grosse Zielrahmen wanderte nach aussen
+
+Gemeldet mit Bild: Der Zielrahmen stand weit rechts neben der Gruppe, mit
+einer Luecke von der Breite eines weiteren Rahmens.
+
+Die Ursache sass in `BlockMasse`. Die Funktion misst, wie weit der
+Gruppenblock reicht -- `CellMainFrame` ist nur so gross wie ein einzelner
+Knopf, die Knoepfe wachsen darueber hinaus --, und der grosse Rahmen haengt
+sich an diese Kante. Gemessen wurde aber **jeder** sichtbare Unit-Knopf, und
+seit den Mitglieder-Zielrahmen stehen deren Knoepfe mit in der Liste. Hatte
+also ein Gruppenmitglied ein Ziel, wuchs der gemessene Block um dessen
+Rahmenbreite, und der grosse Zielrahmen rueckte entsprechend nach aussen.
+Fiel das Ziel weg, blieb er dort stehen: Eine neue Messung gibt es nur bei
+einem Anlass, nicht bei jedem Zielwechsel in der Gruppe.
+
+Zwei Aenderungen, die zusammengehoeren:
+
+- `BlockMasse` ueberspringt die Zielrahmen. Sie gehoeren nicht zur Ausdehnung
+  der Gruppe, sie haengen schon aussen dran. Begleiterknoepfe zaehlen weiter
+  mit -- die gehoeren dazu.
+- `Grundversatz` rechnet den Platz der Mitglieder-Rahmen **fest** ein, wenn
+  sie auf derselben Seite stehen wie der grosse Rahmen: Breite (oder Hoehe)
+  aus dem Layout plus Grundabstand, unabhaengig davon, ob gerade jemand ein
+  Ziel hat. Die Luecke steht damit auch dann, wenn niemand eines hat -- dafuer
+  springt nichts mehr.
+
+`/cell ziel` nennt jetzt zusaetzlich den gemessenen Gruppenblock, die Lage des
+Zielrahmens zur Ecke des Hauptrahmens und die beiden eingestellten Seiten.
+Damit laesst sich beim naechsten Mal nachsehen statt vermuten.
+
+Neuer Trockenlauf `zielpos_dry.lua`, 18 Faelle: Messung mit und ohne
+sichtbare Mitglieder-Rahmen, Begleiter zaehlt mit, Platzberechnung fuer alle
+vier Seiten mit Haupt- und eigener Groesse, und der Grundversatz fuer rechts,
+links und unten -- auch fuer den Fall, dass Mitglieder und grosser Rahmen auf
+verschiedenen Seiten stehen.
