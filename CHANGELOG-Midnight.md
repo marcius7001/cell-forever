@@ -235,3 +235,15 @@ Für diesen Zweig zusätzlich interessant: Die Auswahlart ist damit eine
 weitere Quelle, die in Instanzen tragen könnte, wo `UnitReaction` geheim ist.
 Ob sie dort lesbar bleibt, zeigt `/cell ziel` in der nächsten Instanz — die
 Zeile steht jetzt mit drin.
+
+## m1.3.4
+
+Übernimmt `f1.37.4`: Ein neutrales Ziel wird rot, wenn es gegen **uns**
+kämpft — die Gesinnung selbst ändert sich nie. Gemessen am angegriffenen
+Wildtier: `UnitSelectionType` 2 und `UnitReaction` 4, mitten im Kampf.
+Entscheidend ist jetzt die Bedrohungslage, ersatzweise der beiderseitige
+Kampfzustand.
+
+Für Instanzen auf diesem Client bleibt alles beim Alten: Dort sind die
+Gesinnungsquellen geheim, und was nicht nachweislich befreundet ist, gilt
+ohnehin als feindlich.

@@ -2035,3 +2035,40 @@ bisherigen Stufen bleiben also unveraendert darunter stehen.
 `gesinnung_dry.lua` um zehn Faelle erweitert: alle Auswahlarten, der Fall um
 den es geht (Auswahl 0 bei Reaktion 4), und die drei Weiterreichungen bei
 unbrauchbarer, geheimer oder fehlender Auswahlart.
+
+## f1.37.4
+
+### Das Tier bleibt neutral -- auch waehrend es uns beisst
+
+Dritte Messung, dritte Erkenntnis. Mit `UnitSelectionType` in der Diagnose
+stand beim angegriffenen Wildtier bei 30% Leben:
+
+    UnitSelectionType  2        UnitReaction  4
+    UnitIsFriend  false         UnitCanAttack  true
+
+**Beide** Quellen bleiben neutral, mitten im Kampf. Das Spiel meint mit
+"neutral" nicht "kaempft gerade nicht", sondern "greift nicht von sich aus
+an" -- und das bleibt wahr, auch wenn das Tier zurueckschlaegt. Die Gesinnung
+aendert sich hier also nie. Wer rot sehen will, muss den Kampf fragen, nicht
+die Gesinnung. Das war der Denkfehler in f1.37.1 bis f1.37.3.
+
+`Gesinnung` hat jetzt eine dritte Stufe: Wo sie NEUTRAL ergibt, wird
+geprueft, ob die Einheit gegen **uns** kaempft.
+
+1. `UnitThreatSituation("player", unit)` -- steht dort etwas, auch die 0,
+   haben wir einen Platz auf ihrer Bedrohungsliste. Das ist der Beleg.
+2. Sonst: Einheit angreifbar und beide im Kampf. Das ist eine **Annahme**,
+   keine Messung, und sie trifft daneben, wenn in der Naehe ein angreifbares
+   Wesen mit jemand anderem kaempft, waehrend wir selbst kaempfen. Ohne diese
+   Stufe bliebe alles gelb, wo es keine Bedrohungstabelle gibt -- und genau
+   dort stand der Fall.
+
+Freundliche und feindliche Ziele beruehrt das nicht: Die Stufe greift nur,
+wo die Gesinnung NEUTRAL lautet.
+
+`/cell ziel` zeigt jetzt auch Bedrohungslage und beide Kampfzustaende. Bleibt
+der Rahmen gelb, steht dort, welche der drei Stufen nicht getragen hat.
+
+`gesinnung_dry.lua` um elf Faelle erweitert: Bedrohungslage 0 und 1, nur
+eine Seite im Kampf, nicht angreifbar, derselbe Weg ueber die Reaktion ohne
+Auswahlart, und die Gegenprobe, dass ein freundliches Ziel freundlich bleibt.
