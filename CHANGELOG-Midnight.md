@@ -192,3 +192,14 @@ oder nimmt es das Objekt nicht, greift unverändert der bisherige Weg.
 Mitglieder-Zielrahmen in die Messung des Gruppenblocks eingingen. Sie werden
 jetzt übersprungen, und ihr Platz wird stattdessen fest eingerechnet.
 `/cell ziel` zeigt die Messung mit an.
+
+## m1.3.0
+
+Übernimmt `f1.37.0`: Der **Einzeltasten-Assistent** steht jetzt in der Liste
+der allgemeinen Klickzauber-Aktionen. Gebunden wird nicht ein Zauber, sondern
+der Aktionsleisten-Platz, auf dem der Assistent liegt (`type = "action"`) —
+welcher Zauber dort steckt, schreibt das Spiel im Kampf selbst fort.
+
+Auf diesem Client ist der Assistent zu Hause: Die Blizzard-Oberfläche dafür
+ist mit 12.0 gekommen. Auf Forever prüft derselbe Code, ob es die API
+überhaupt gibt, und blendet den Eintrag sonst aus.
