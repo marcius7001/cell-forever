@@ -2275,11 +2275,20 @@ if Cell.isRetail or Cell.isMists then
         local info = GetSpellInfo(spellId)
         if not info then return end
 
-        if not info.iconID then -- when?
-            info.iconID = GetSpellTexture(spellId)
+        -- Gemessen und in der Blizzard-Doku so beschrieben: iconID ist das
+        -- Symbol des ERSETZENDEN Zaubers, sobald einer gelernt ist --
+        -- originalIconID bleibt das eigene. (Priester 12.0: Machtwort:
+        -- Schild (17) wird durch Gebet der Besserung (33076) ersetzt, und
+        -- GetSpellInfo(17) liefert dessen Symbol bei eigenem Namen.)
+        -- Cell zeigt den eigenen Namen, also gehoert auch das eigene
+        -- Symbol daneben, sonst passen Bild und Beschriftung nicht
+        -- zusammen und die Zeile sieht nach falscher Kennung aus.
+        local icon = info.originalIconID or info.iconID
+        if not icon then -- when?
+            icon = GetSpellTexture(spellId)
         end
 
-        return info.name, info.iconID, rank
+        return info.name, icon, rank
     end
 else
     local GetSpellInfo = GetSpellInfo
@@ -2290,6 +2299,25 @@ else
         local name, _, icon = GetSpellInfo(spellId)
         return name, icon, tonumber(rank)
     end
+end
+
+--- Welcher Zauber wird statt `spellId` gewirkt? Gibt Kennung und Namen des
+--- ersetzenden Zaubers zurueck, sonst nichts.
+---
+--- Das ist keine Spielerei: ein Makro wirkt ueber den NAMEN, und ein Name
+--- loest laut Blizzard-Doku immer die Ersetzung mit auf. Wer sich
+--- Machtwort: Schild auf eine Taste legt und dafuer Gebet der Besserung
+--- bekommt, soll das in der Liste sehen koennen, statt die Kennung fuer
+--- falsch zu halten.
+function F.ErsetzenderZauber(spellId)
+    if type(spellId) == "string" then spellId = tonumber(spellId:match("^(%d+)")) end
+    if type(spellId) ~= "number" then return end
+    local CS = _G.C_Spell
+    if not (CS and CS.GetOverrideSpell) then return end
+    local ok, anderer = pcall(CS.GetOverrideSpell, spellId)
+    if not ok or type(anderer) ~= "number" or anderer == spellId then return end
+    local name = CS.GetSpellName and CS.GetSpellName(anderer)
+    return anderer, name
 end
 
 if Cell.isWrath or Cell.isTBC or Cell.isVanilla then

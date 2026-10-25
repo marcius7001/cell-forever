@@ -146,3 +146,14 @@ ungetestet.
 - Ist die Tipp-Zeile unten im Layouts-Reiter verschwunden?
 - Klick-Zuweisung: Steht „Aktuelles Profil" jetzt in einer Flucht mit
   „Profile" darüber, mit gleichem Rand links und rechts?
+
+### Ersetzte Zauber (f1.41.0)
+
+- Klickzauber öffnen: Passt bei jeder Zeile das Symbol zum Namen? (Vorher
+  zeigte ein ersetzter Zauber das Symbol seines Ersatzes.)
+- Hat Forever überhaupt Zauber-Ersetzungen? Wenn ja: Steht in der
+  Belegungs- und in der Auswahlliste der graue Pfeil „→ <Ersatz>" dahinter?
+  Wenn nein: Bleibt alles so wie bisher, ohne Pfeil und ohne Fehler?
+- Indikatoren: Werden Defensive, Externe und Massenkontrolle auf Forever
+  weiter über alle Rang-Kennungen erkannt? (Die Tabelle gilt dort
+  unverändert -- `Cell.hasSpellRanks` muss auf Forever wahr sein.)

@@ -106,6 +106,15 @@ local gleicherName = {
 function I.GetForeverSpellIds(id, ziel)
     ziel = ziel or {}
     ziel[id] = true
+    -- NUR auf dem Forever-Client. Die Tabelle besteht aus klassischen
+    -- Rang-IDs (Vanilla bis Wrath) und Forever-eigenen IDs ab 1200000 --
+    -- und genau dieser hohe Bereich ist auf Midnight gerade in Benutzung:
+    -- die Schlachtzug-Zauber in RaidDebuffs_Midnight.lua liegen zwischen
+    -- 1201553 und 1287702, also mitten zwischen den 29 Forever-IDs hier.
+    -- Dort bedeuten dieselben Zahlen also andere Zauber, und der
+    -- Aurencontainer wuerde Fremdes unter "Baumrinde" oder "Verwandlung"
+    -- einsammeln. Dieselbe Wache wie ueberall sonst: Cell.hasSpellRanks.
+    if not Cell.hasSpellRanks then return ziel end
     local weitere = gleicherName[id]
     if weitere then
         for i = 1, #weitere do ziel[weitere[i]] = true end
@@ -113,8 +122,11 @@ function I.GetForeverSpellIds(id, ziel)
     return ziel
 end
 
---- Nur zur Anzeige in der Diagnose: wie viele Zwillinge kennt die Tabelle?
+--- Nur zur Anzeige in der Diagnose: wie viele Zwillinge sind in Kraft?
+--- Ausserhalb von Forever keine -- die Diagnose soll zeigen, was wirkt,
+--- nicht was in der Datei steht.
 function I.GetForeverSpellIdCount()
+    if not Cell.hasSpellRanks then return 0, 0 end
     local namen, ids = 0, 0
     for _, w in pairs(gleicherName) do namen = namen + 1; ids = ids + #w end
     return namen, ids

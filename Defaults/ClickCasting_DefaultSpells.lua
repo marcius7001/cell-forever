@@ -581,6 +581,13 @@ function F.GetClickCastingSpellList(class, spec)
             -- Klickzauber-Oberflaeche von selbst ein Rang-Untermenue ein
             -- (Modules/ClickCastings/ClickCastings.lua, "if t[5] and t[5] >= 1").
             local maxRank = F.GetMaxSpellRank and F.GetMaxSpellRank(spellId) or nil
+            -- Ersetzt ein Talent diesen Zauber, wirkt das Makro den
+            -- anderen -- das gehoert schon in die Auswahl, nicht erst in
+            -- die fertige Belegung. (Utils.lua, F.ErsetzenderZauber)
+            local _, ersatzName = F.ErsetzenderZauber and F.ErsetzenderZauber(spellId)
+            if ersatzName then
+                name = name .. " |cff777777\226\134\146 " .. ersatzName .. "|r"
+            end
             spells[i] = {icon, name, spellType, spellId, maxRank}
         else
             F.Debug("|cffff0000[INVALID]|r click-casting spell:", spellId)
