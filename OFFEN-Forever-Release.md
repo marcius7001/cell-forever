@@ -113,3 +113,10 @@ ungetestet.
   springt es beim Wechsel zu einem anderen Reiter wieder auf die alte Breite?
 - Stehen die Vorschauen rechts neben dem Fenster noch richtig?
 - Steht „Überschild Textur" vollständig in seinem Block?
+
+### Raster in Allgemein und Aussehen (f1.40.1, f1.40.2)
+
+- Allgemein: Gleiche Lücke zwischen allen Blöcken? Steht „Raid Manager
+  ausblenden" frei, nicht auf der Kante? Liegt „Nickname Blockliste" im
+  Block? Enden „Position" und „Tooltips" auf gleicher Höhe?
+- Aussehen: Sind „Cell" und „Effekte" gleich hoch?

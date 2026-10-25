@@ -2302,3 +2302,28 @@ Zwei Hinweise bleiben bewusst stehen:
 - **Allgemein:** "Sichtbarkeit" (80) neben "Tooltips" (270). Links folgen
   zwei weitere Bloecke, rechts einer -- die Spalten sind unterschiedlich
   gestaffelt.
+
+## f1.40.2
+
+### Allgemein bekommt ein Raster
+
+Gemeldet: LibGetFrame klebe an den Bloecken darueber, die Anordnung sei
+unruhig, und in "Sichtbarkeit" sitze das unterste Kaestchen zu dicht am Rand.
+
+Nachgemessen stimmte alles drei. Die Luecken zwischen den Bloecken waren
+**35, 60, 25 und 10** Punkte -- vier verschiedene Abstaende in einem Reiter.
+"Sichtbarkeit" war mit 80 Punkten zu niedrig fuer seine drei Kaestchen (die
+brauchen 93), und "Spitzname" mit 140 zu niedrig fuer Eingabefeld, Kaestchen
+und zwei Knoepfe -- "Nickname Blockliste" lag auf der Kante.
+
+Das Raster jetzt, mit einer einzigen Luecke von 25:
+
+      links                      rechts
+        5 - 110  Sichtbarkeit      5 - 275  Tooltips
+      135 - 275  Position
+      300 - 455  Spitzname       300 - 455  Verschiedenes
+      480 - 560  LibGetFrame (ueber beide Spalten)
+
+Damit enden "Position" und "Tooltips" auf derselben Hoehe, "Spitzname" und
+"Verschiedenes" beginnen und enden gemeinsam, und LibGetFrame hat denselben
+Abstand nach oben wie alle anderen. Der Reiter ist 585 statt 535 hoch.

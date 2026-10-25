@@ -7,6 +7,14 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.40.2</h1>
+        <p>### Allgemein bekommt ein Raster</p>
+        <p>Gemeldet: LibGetFrame klebe an den Bloecken darueber, die Anordnung sei unruhig, und in "Sichtbarkeit" sitze das unterste Kaestchen zu dicht am Rand.</p>
+        <p>Nachgemessen stimmte alles drei. Die Luecken zwischen den Bloecken waren 35, 60, 25 und 10 Punkte -- vier verschiedene Abstaende in einem Reiter. "Sichtbarkeit" war mit 80 Punkten zu niedrig fuer seine drei Kaestchen (die brauchen 93), und "Spitzname" mit 140 zu niedrig fuer Eingabefeld, Kaestchen und zwei Knoepfe -- "Nickname Blockliste" lag auf der Kante.</p>
+        <p>Das Raster jetzt, mit einer einzigen Luecke von 25:</p>
+        <p>links                      rechts 5 - 110  Sichtbarkeit      5 - 275  Tooltips 135 - 275  Position 300 - 455  Spitzname       300 - 455  Verschiedenes 480 - 560  LibGetFrame (ueber beide Spalten)</p>
+        <p>Damit enden "Position" und "Tooltips" auf derselben Hoehe, "Spitzname" und "Verschiedenes" beginnen und enden gemeinsam, und LibGetFrame hat denselben Abstand nach oben wie alle anderen. Der Reiter ist 585 statt 535 hoch.</p>
+        <br/>
         <h1>f1.40.1</h1>
         <p>### Gleiche Hoehe in einer Reihe</p>
         <p>"Cell" und "Effekte" stehen nebeneinander, waren aber verschieden hoch (140 und 160) -- dadurch begann die zweite Reihe links und rechts auf verschiedener Hoehe. Beide sind jetzt 160 hoch, und die zweite Reihe beginnt beidseitig bei 190. "Cell" braucht die zusaetzlichen zwanzig Punkte nicht, sein Inhalt steht jetzt etwas luftiger -- das faellt weniger auf als ein Versatz zwischen den Spalten.</p>
