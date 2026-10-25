@@ -2072,3 +2072,47 @@ der Rahmen gelb, steht dort, welche der drei Stufen nicht getragen hat.
 `gesinnung_dry.lua` um elf Faelle erweitert: Bedrohungslage 0 und 1, nur
 eine Seite im Kampf, nicht angreifbar, derselbe Weg ueber die Reaktion ohne
 Auswahlart, und die Gegenprobe, dass ein freundliches Ziel freundlich bleibt.
+
+## f1.38.0
+
+### Auren-Suche ohne AuraUtil
+
+`F.FindAuraById` lief ueber `AuraUtil.FindAura` mit einem Praedikat auf
+`select(13, ...)` -- der alten `UnitAura`-Signatur. Dessen Innenleben ruft
+eine Funktion, die es auf diesem Client nicht gibt; seit f1.34.6 fing ein
+`pcall` den Fehler ab, aber gefunden wurde damit nie etwas.
+
+Jetzt direkt ueber `C_UnitAuras` -- die Grundlage, auf der auch AuraUtil
+arbeitet, nur ohne die FrameXML-Hilfen dazwischen: `GetAuraSlots` liefert
+Fortsetzungsmarke und Platznummern, `GetAuraDataBySlot` die Aura. Die
+Fortsetzung wird mitgefuehrt, sonst blieben Auren jenseits der ersten Ausgabe
+ungesehen. Eine geheime Zauberkennung wird uebersprungen statt verglichen --
+der Vergleich wuerde werfen.
+
+**Geaendertes Rueckgabeformat:** Die Funktion gibt jetzt die Aura-Tabelle
+zurueck (`duration`, `expirationTime`, `spellId` ...), nicht mehr die alte
+`UnitAura`-Reihe. Der eine Aufrufer, der `select(5, ...)` benutzte
+(Kampfwiederbelebung in `StatusIcon.lua`), ist mitgezogen. Der zweite
+Rueckgabewert "gesperrt" bleibt, damit "liegt nicht an" und "darf ich nicht
+wissen" unterscheidbar sind.
+
+### F.IsSpellReady rechnete ungeschuetzt
+
+Beim Nachsehen fiel etwas auf, das nicht auf der Liste stand:
+`F.GetSpellCooldown` nutzt laengst `C_Spell.GetSpellCooldown` und faellt nur
+auf alten Clients auf die globale Funktion zurueck -- dort war nichts zu
+tun. **`F.IsSpellReady` dagegen** verglich die Rueckgaben ungeprueft
+(`start == 0 or duration == 0`, dann `start + duration - GetTime()`). Sind
+die Zeiten geheim, wirft schon der erste Vergleich.
+
+Jetzt zuerst `C_Spell.GetSpellCooldownDuration`: dessen `IsZero` ist ein
+Wahrheitswert, den man lesen darf, auch wenn die Zeiten selbst geheim sind.
+Der bisherige Weg bleibt darunter stehen, jetzt mit Pruefung -- ohne lesbare
+Zahlen gilt der Zauber als bereit. Eine falsche Sperre faellt mehr auf als
+ein Versuch, der ins Leere geht.
+
+Neuer Trockenlauf `auren_dry.lua`, 22 Faelle: Aura in der ersten und in einer
+spaeteren Ausgabe, nicht vorhanden, geheime Kennung, gesperrte Auren, eine
+werfende API -- dazu Dauer-Objekt mit und ohne Restzeit, geheimes `IsZero`,
+der Rueckfall auf Anfang und Dauer, die globale Abklingzeit und alle drei
+Faelle mit geheimen Zahlen.

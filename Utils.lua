@@ -2456,11 +2456,34 @@ else
 end
 
 function F.IsSpellReady(spellId)
+    -- Bevorzugt das Dauer-Objekt: "IsZero" ist ein Wahrheitswert, den man
+    -- lesen darf, auch wenn die Zeiten selbst geheim sind. Erst danach der
+    -- bisherige Weg ueber Anfang und Dauer.
+    if C_Spell and C_Spell.GetSpellCooldownDuration then
+        local ok, dauer = pcall(C_Spell.GetSpellCooldownDuration, spellId)
+        if ok and dauer then
+            local okZ, fertig = pcall(dauer.IsZero, dauer)
+            if okZ and F.IsValueNonSecret(fertig) then
+                if fertig then return true end
+                local okR, rest = pcall(dauer.GetRemainingDuration, dauer)
+                if okR and F.IsValueNonSecret(rest) then return false, rest end
+                return false
+            end
+        end
+    end
+
     local start, duration = F.GetSpellCooldown(spellId)
+    -- Ohne lesbare Zahlen wirft schon der Vergleich. Im Zweifel gilt der
+    -- Zauber als bereit: eine falsche Sperre faellt mehr auf als ein
+    -- Versuch, der ins Leere geht.
+    if not (F.IsValueNonSecret(start) and F.IsValueNonSecret(duration)) then
+        return true
+    end
     if start == 0 or duration == 0 then
         return true
     else
         local _, gcd = F.GetSpellCooldown(61304) --! check gcd
+        if not F.IsValueNonSecret(gcd) then return true end
         if duration == gcd then -- spell ready
             return true
         else
@@ -2500,27 +2523,47 @@ end
 -- NOTE: FrameXML/AuraUtil.lua
 -- AuraUtil.FindAura(predicate, unit, filter, predicateArg1, predicateArg2, predicateArg3)
 -- predicate(predicateArg1, predicateArg2, predicateArg3, ...)
-local function predicate(...)
-    local idToFind = ...
-    local id = select(13, ...)
-    return idToFind == id
-end
-
-function F.FindAuraById(unit, type, spellId)
-    -- Steigt bei gesperrten Auren aus, wie F.FindDebuffByIds und
-    -- F.FindAuraByDebuffTypes: Die Auren-API wirft dann fuer getainteten Code.
-    --
-    -- ZWEITER RUECKGABEWERT "gesperrt": ohne ihn kann der Aufrufer
-    -- "nicht drauf" nicht von "darf ich nicht wissen" unterscheiden.
+-- Sucht eine Aura ueber ihre Zauberkennung.
+--
+-- Rueckgabe: die Aura-Tabelle von C_UnitAuras (Felder duration,
+-- expirationTime, applications, spellId ...) oder nil -- dazu als ZWEITER
+-- WERT "gesperrt", wenn kein Urteil moeglich war. Ohne den koennte der
+-- Aufrufer "liegt nicht an" nicht von "darf ich nicht wissen" unterscheiden
+-- und wuerde einen gemerkten Zustand faelschlich loeschen.
+--
+-- Frueher lief das ueber AuraUtil.FindAura mit einem Praedikat auf
+-- select(13, ...) -- der alten UnitAura-Signatur. Dessen Innenleben ruft eine
+-- Funktion, die es auf diesem Client nicht gibt ("AuraUtil.lua:28: attempt to
+-- call a nil value", gemessen auf Midnight). C_UnitAuras ist die Grundlage,
+-- auf der AuraUtil selbst arbeitet, und braucht keine FrameXML-Hilfen.
+function F.FindAuraById(unit, art, spellId)
     if F.AurenGesperrt() then return nil, true end
+    if not (C_UnitAuras and C_UnitAuras.GetAuraSlots and C_UnitAuras.GetAuraDataBySlot) then
+        return nil, true
+    end
 
-    -- AuraUtil.FindAura ruft innerlich eine API, die es nicht auf jedem
-    -- Client gibt (gemessen auf Midnight: "AuraUtil.lua:28: attempt to call a
-    -- nil value"). Schlaegt der Aufruf fehl, ist das dasselbe wie eine
-    -- gesperrte Aura: kein Urteil moeglich. Der Aufrufer laesst den
-    -- gemerkten Zustand dann stehen, statt ihn faelschlich zu loeschen.
-    local ok, gefunden = pcall(AuraUtil.FindAura, predicate, unit,
-        type == "BUFF" and "HELPFUL" or "HARMFUL", spellId)
+    local filter = art == "BUFF" and "HELPFUL" or "HARMFUL"
+
+    local ok, gefunden = pcall(function()
+        -- GetAuraSlots liefert zuerst die Fortsetzungsmarke, dann die
+        -- Platznummern. Ohne die Schleife blieben Auren jenseits der ersten
+        -- Ausgabe ungesehen.
+        local marke
+        repeat
+            local ausgabe = {C_UnitAuras.GetAuraSlots(unit, filter, nil, marke)}
+            marke = ausgabe[1]
+            for i = 2, #ausgabe do
+                local aura = C_UnitAuras.GetAuraDataBySlot(unit, ausgabe[i])
+                -- Eine geheime Kennung laesst sich nicht vergleichen; solche
+                -- Auren werden uebersprungen, statt den Vergleich zu wagen.
+                if aura and F.IsValueNonSecret(aura.spellId) and aura.spellId == spellId then
+                    return aura
+                end
+            end
+        until not marke
+        return nil
+    end)
+
     if not ok then return nil, true end
     return gefunden
 end

@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.38.0</h1>
+        <p>### Auren-Suche ohne AuraUtil</p>
+        <p>F.FindAuraById lief ueber AuraUtil.FindAura mit einem Praedikat auf select(13, ...) -- der alten UnitAura-Signatur. Dessen Innenleben ruft eine Funktion, die es auf diesem Client nicht gibt; seit f1.34.6 fing ein pcall den Fehler ab, aber gefunden wurde damit nie etwas.</p>
+        <p>Jetzt direkt ueber C_UnitAuras -- die Grundlage, auf der auch AuraUtil arbeitet, nur ohne die FrameXML-Hilfen dazwischen: GetAuraSlots liefert Fortsetzungsmarke und Platznummern, GetAuraDataBySlot die Aura. Die Fortsetzung wird mitgefuehrt, sonst blieben Auren jenseits der ersten Ausgabe ungesehen. Eine geheime Zauberkennung wird uebersprungen statt verglichen -- der Vergleich wuerde werfen.</p>
+        <p>Geaendertes Rueckgabeformat: Die Funktion gibt jetzt die Aura-Tabelle zurueck (duration, expirationTime, spellId ...), nicht mehr die alte UnitAura-Reihe. Der eine Aufrufer, der select(5, ...) benutzte (Kampfwiederbelebung in StatusIcon.lua), ist mitgezogen. Der zweite Rueckgabewert "gesperrt" bleibt, damit "liegt nicht an" und "darf ich nicht wissen" unterscheidbar sind.</p>
+        <p>### F.IsSpellReady rechnete ungeschuetzt</p>
+        <p>Beim Nachsehen fiel etwas auf, das nicht auf der Liste stand: F.GetSpellCooldown nutzt laengst C_Spell.GetSpellCooldown und faellt nur auf alten Clients auf die globale Funktion zurueck -- dort war nichts zu tun. **F.IsSpellReady dagegen** verglich die Rueckgaben ungeprueft (start == 0 or duration == 0, dann start + duration - GetTime()). Sind die Zeiten geheim, wirft schon der erste Vergleich.</p>
+        <p>Jetzt zuerst C_Spell.GetSpellCooldownDuration: dessen IsZero ist ein Wahrheitswert, den man lesen darf, auch wenn die Zeiten selbst geheim sind. Der bisherige Weg bleibt darunter stehen, jetzt mit Pruefung -- ohne lesbare Zahlen gilt der Zauber als bereit. Eine falsche Sperre faellt mehr auf als ein Versuch, der ins Leere geht.</p>
+        <p>Neuer Trockenlauf auren_dry.lua, 22 Faelle: Aura in der ersten und in einer spaeteren Ausgabe, nicht vorhanden, geheime Kennung, gesperrte Auren, eine werfende API -- dazu Dauer-Objekt mit und ohne Restzeit, geheimes IsZero, der Rueckfall auf Anfang und Dauer, die globale Abklingzeit und alle drei Faelle mit geheimen Zahlen.</p>
+        <br/>
         <h1>f1.37.4</h1>
         <p>### Das Tier bleibt neutral -- auch waehrend es uns beisst</p>
         <p>Dritte Messung, dritte Erkenntnis. Mit UnitSelectionType in der Diagnose stand beim angegriffenen Wildtier bei 30% Leben:</p>
