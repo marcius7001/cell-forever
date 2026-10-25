@@ -231,7 +231,7 @@ end
 -------------------------------------------------
 local nicknameEB, syncCB
 local function CreateNicknamePane()
-    local nicknamePane = Cell.CreateTitledPane(generalTab, L["Nickname"], 226, 130)
+    local nicknamePane = Cell.CreateTitledPane(generalTab, L["Nickname"], 226, 140)
     nicknamePane:SetPoint("TOPLEFT", generalTab, 16, -300)
 
     -- my nickname

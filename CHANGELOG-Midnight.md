@@ -292,3 +292,9 @@ Dazu war der Block „Einheit Taste Stil" zu niedrig für seine letzte Zeile.
 
 Das Fenster hat damit eine Breite je Reiter (`tabWidth`); alle anderen
 bleiben bei 500.
+
+## m1.6.1
+
+Übernimmt `f1.40.1`: „Cell" und „Effekte" sind jetzt gleich hoch, die zweite
+Reihe beginnt in beiden Spalten auf gleicher Höhe. Im Reiter „Allgemein"
+wurden „Spitzname" und „Verschiedenes" angeglichen.

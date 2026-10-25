@@ -2273,3 +2273,32 @@ gelesen, die Randregel laesst in einem breiten Reiter die zweite Spalte bei
 500 zu, und "ragt rechts hinaus" rechnet gegen die wirkliche Breite statt
 gegen feste 484. Gegenprobe gemacht: ein zu schmaler Reiter meldet drei
 Bloecke, ein zu niedriger den Block, der unten herausfaellt.
+
+## f1.40.1
+
+### Gleiche Hoehe in einer Reihe
+
+"Cell" und "Effekte" stehen nebeneinander, waren aber verschieden hoch (140
+und 160) -- dadurch begann die zweite Reihe links und rechts auf
+verschiedener Hoehe. Beide sind jetzt 160 hoch, und die zweite Reihe beginnt
+beidseitig bei 190. "Cell" braucht die zusaetzlichen zwanzig Punkte nicht,
+sein Inhalt steht jetzt etwas luftiger -- das faellt weniger auf als ein
+Versatz zwischen den Spalten.
+
+Im Reiter "Allgemein" waren "Spitzname" (130) und "Verschiedenes" (140)
+ebenfalls knapp ungleich; beide stehen jetzt auf 140.
+
+`reiter_dry.lua` sieht sich Reihen jetzt an: Bloecke, die auf derselben Hoehe
+beginnen, sollten gleich hoch sein. Das ist allerdings **kein Fehler**,
+sondern ein **Hinweis** -- manchmal ist es gewollt, etwa im Aussehen-Reiter,
+wo links ein hoher Block steht und rechts zwei kurze untereinander. Der
+Trockenlauf zaehlt diese Faelle und nennt sie, bricht aber nicht ab;
+entscheiden muss das ein Blick auf den Bildschirm.
+
+Zwei Hinweise bleiben bewusst stehen:
+
+- **Aussehen:** "Einheit Taste Stil" (440) neben "Schwaechungsfarben" (85).
+  Darunter steht rechts noch die Reichweitenpruefung; der Rest ist Luft.
+- **Allgemein:** "Sichtbarkeit" (80) neben "Tooltips" (270). Links folgen
+  zwei weitere Bloecke, rechts einer -- die Spalten sind unterschiedlich
+  gestaffelt.
