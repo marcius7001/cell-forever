@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.42.0</h1>
+        <p>### Die Klickzauber-Liste kennt jetzt Ersetzungen</p>
+        <p>f1.41.0 hat nur gesagt, dass etwas ersetzt wird. Richtig ist, es gar nicht erst anzubieten -- und ein Eintrag in der Liste war schlicht falsch.</p>
+        <p>Der Datenfehler. Warcraft Wiki, Patch 12.0.0 vom 20.01.2026, zu Gebet der Besserung: „Now a level 11 Holy ability (was a row 2 class talent) and replaces [Power Word: Shield]." Machtwort: Schild ist seitdem Diszi-eigen (die Diszi-Kernpassive 1256903 führt es auf). In Cells Tabelle stand es aber unter common, also für alle drei Spezialisierungen -- und auf Heilig wirkte die Taste deshalb das Gebet. Es steht jetzt unter [256], mit der Quelle als Kommentar daneben.</p>
+        <p>Der allgemeine Teil. Eine gepflegte Tabelle kann das nicht lösen: Ersetzungen hängen an Spezialisierung und Talenten, nicht an der Klasse, und sie ändern sich mit jedem Aufbau. F.GetClickCastingSpellList fragt deshalb jetzt bei jedem Eintrag F.ErsetzenderZauber (aus f1.41.0) und tauscht den Zauber gegen seinen Ersatz -- Kennung, Name und Symbol. Was dabei doppelt wird, fällt raus: Heilig sieht „Gebet der Besserung" einmal und Machtwort: Schild gar nicht, ohne dass jemand eine Liste pflegen muss. Das gilt für jede Klasse und jeden Talentaufbau.</p>
+        <p>Der graue Pfeil aus f1.41.0 bleibt dort, wo er hingehört: an einer bereits gespeicherten Belegung. Eine bestehende Belegung wird nicht stillschweigend umgeschrieben -- sie steht mit „&gt; &lt;Ersatz&gt;" da, und man entscheidet selbst.</p>
+        <p>Nebenbei aufgeräumt. Die Gültigkeitsprüfung sammelte Indizes und entfernte sie rückwärts mit tremove -- das setzt voraus, dass pairs über ein Feld aufsteigend läuft, was Lua nirgends zusichert. Jetzt wird die Liste in einem Durchgang neu aufgebaut: ohne Rohwerte, ohne Doppelte, ohne Annahme über die Reihenfolge.</p>
+        <p>### Neuer Trockenlauf</p>
+        <p>klickliste_dry.lua lädt die echte Datei gegen eine Attrappen-Umgebung und ruft F.GetClickCastingSpellList für Diszi, Heilig und Schatten: kein Machtwort: Schild auf Heilig und Schatten, eines auf Diszi, der Ersatz genau einmal. Dazu ein Fall, in dem ein Zauber einen anderen aus derselben Liste ersetzt -- erst der deckt Tausch und Doppeltenfilter wirklich ab. Die erste Fassung des Tests tat das nicht: beide Gegenproben liefen grün durch, weil nach dem Datenfix auf Heilig gar kein ersetzter Zauber mehr vorkam.</p>
+        <br/>
         <h1>f1.41.0</h1>
         <p>### Ersetzte Zauber werden sichtbar, und die Forever-ID-Tabelle bleibt auf Forever</p>
         <p>Gemeldet: im Midnight-Zweig schienen die Zauber-Kennungen nicht zu stimmen -- „Machtwort: Schild" und „Gebet der Besserung" lösten beide das Gebet aus und zeigten beide dessen Symbol.</p>

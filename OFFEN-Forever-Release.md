@@ -157,3 +157,15 @@ ungetestet.
 - Indikatoren: Werden Defensive, Externe und Massenkontrolle auf Forever
   weiter über alle Rang-Kennungen erkannt? (Die Tabelle gilt dort
   unverändert -- `Cell.hasSpellRanks` muss auf Forever wahr sein.)
+
+### Klickzauber-Liste und Ersetzungen (f1.42.0)
+
+- Klickzauber, Zauber auswählen: Steht in der Liste ein Zauber, den dein
+  Talentaufbau ersetzt? Dann ist etwas durchgerutscht -- es sollte der
+  Ersatz dastehen, und zwar nur einmal.
+- Hat Forever überhaupt Ersetzungen? Wenn nicht, muss die Liste unverändert
+  aussehen wie vor f1.42.0 (gleiche Zauber, gleiche Reihenfolge).
+- Priester auf Forever: Machtwort: Schild steht jetzt unter Diszi. Auf einem
+  Forever-Priester ohne Spezialisierungen greift der Zusammenführungs-Zweig
+  in `GetClickCastingSpellList` -- taucht Machtwort: Schild dort weiterhin
+  auf?

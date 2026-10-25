@@ -356,3 +356,23 @@ Dazu: `I.GetForeverSpellIds` wirkt nur noch auf Forever. Die Tabelle trägt
 Kennungen ab 1200000, und dieser Bereich ist auf Midnight echter Inhalt
 (die Schlachtzug-Zauber liegen zwischen 1201553 und 1287702) -- der
 Aurencontainer sammelte dort Fremdes unter den Namen der Defensiven ein.
+
+## m1.8.0
+
+f1.42.0 übernommen -- die eigentliche Antwort auf „die Zauber-Kennungen
+stimmen nicht".
+
+Eine Kennung stand tatsächlich falsch: Machtwort: Schild (17) führte Cell
+unter `common`, also für alle drei Priester-Spezialisierungen. Laut
+Warcraft Wiki, Patch 12.0.0 vom 20.01.2026, ersetzt Gebet der Besserung es
+auf Heilig („now a level 11 Holy ability ... and replaces [Power Word:
+Shield]"); seitdem ist es Diszi-eigen. Es steht jetzt unter `[256]`.
+
+Wichtiger ist der allgemeine Teil: die Auswahlliste fragt bei jedem Eintrag
+nach, ob ein Talent ihn ersetzt, und **tauscht** ihn dann gegen den Ersatz,
+Doppelte fallen raus. Damit taucht ein ersetzter Zauber gar nicht mehr auf
+-- für jede Klasse und jeden Talentaufbau, ohne gepflegte Liste.
+
+Bereits gespeicherte Belegungen bleiben, wie sie sind, und tragen weiter
+den grauen Pfeil „→ <Ersatz>" aus m1.7.0. Eine Belegung auf einen Zauber,
+den dein Aufbau ersetzt, lohnt sich nicht mehr -- die kannst du neu vergeben.
