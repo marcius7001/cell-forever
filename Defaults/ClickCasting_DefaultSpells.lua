@@ -211,7 +211,7 @@ local defaultSpells = {
             21562, -- Power Word: Fortitude - 真言术：韧
             2006, -- Resurrection - 复活术
             1706, -- Levitate - 漂浮术
-            17, -- Power Word: Shield - 真言术：盾
+            -- 17, -- Power Word: Shield (nur noch Diszi in 12.0, siehe [256])
             2061, -- Flash Heal - 快速治疗
             2096, -- Mind Vision - 心灵视界
             -- "139C", -- Renew - 恢复 (removed in 12.0)
@@ -222,6 +222,13 @@ local defaultSpells = {
         },
         -- 256 - Discipline
         [256] = {
+            -- Machtwort: Schild stand bis f1.41.0 unter "common". In 12.0.0
+            -- ist es Diszi-eigen: "Prayer of Mending ... now a level 11 Holy
+            -- ability and replaces [Power Word: Shield]" (Warcraft Wiki,
+            -- Patch 12.0.0 vom 20.01.2026). Auf Heilig wirkte die Taste
+            -- deshalb das Gebet -- ein Makro wirkt ueber den Namen, und ein
+            -- Name loest die Ersetzung mit auf.
+            17, -- Power Word: Shield - 真言术：盾
             212036, -- Mass Resurrection - 群体复活
             527, -- Purify - 纯净术
             47540, -- Penance - 苦修
@@ -561,7 +568,6 @@ function F.GetClickCastingSpellList(class, spec)
         end
     end
 
-    local invalid
 
     -- fill data
     for i, v in pairs(spells) do
@@ -576,32 +582,45 @@ function F.GetClickCastingSpellList(class, spec)
         end
 
         local name, icon = F.GetSpellInfo(spellId)
+
+        -- Ersetzt ein Talent diesen Zauber, ist der Ersatz das, was die
+        -- Taste tatsaechlich wirken wird. Dann gehoert der Ersatz in die
+        -- Liste, nicht der ersetzte Zauber. Das faengt alle Faelle ab, die
+        -- eine gepflegte Tabelle nicht kennen kann: Ersetzungen haengen an
+        -- Spezialisierung und Talenten, nicht an der Klasse.
+        if name and F.ErsetzenderZauber then
+            local ersatzId, ersatzName = F.ErsetzenderZauber(spellId)
+            if ersatzId and ersatzName then
+                local _, ersatzIcon = F.GetSpellInfo(ersatzId)
+                spellId, name, icon = ersatzId, ersatzName, ersatzIcon or icon
+            end
+        end
+
         if name then
             -- Fuenftes Feld: hoechster Rang. Ist es gesetzt, blendet die
             -- Klickzauber-Oberflaeche von selbst ein Rang-Untermenue ein
             -- (Modules/ClickCastings/ClickCastings.lua, "if t[5] and t[5] >= 1").
             local maxRank = F.GetMaxSpellRank and F.GetMaxSpellRank(spellId) or nil
-            -- Ersetzt ein Talent diesen Zauber, wirkt das Makro den
-            -- anderen -- das gehoert schon in die Auswahl, nicht erst in
-            -- die fertige Belegung. (Utils.lua, F.ErsetzenderZauber)
-            local _, ersatzName = F.ErsetzenderZauber and F.ErsetzenderZauber(spellId)
-            if ersatzName then
-                name = name .. " |cff777777\226\134\146 " .. ersatzName .. "|r"
-            end
             spells[i] = {icon, name, spellType, spellId, maxRank}
         else
             F.Debug("|cffff0000[INVALID]|r click-casting spell:", spellId)
-            if not invalid then invalid = {} end
-            tinsert(invalid, i)
         end
     end
 
-    -- check invalid ids
-    if invalid then
-        for i = #invalid, 1, -1 do
-            tremove(spells, invalid[i])
+    -- Aufraeumen in einem Durchgang: was keinen Namen hatte, ist ein
+    -- Rohwert geblieben und faellt raus; und jeder Zauber steht nur einmal
+    -- drin. Doppelte entstehen jetzt von selbst -- ein ersetzter Zauber
+    -- und sein Ersatz werden zur selben Kennung (Heilig: Machtwort: Schild
+    -- und Gebet der Besserung).
+    local sauber, gesehen = {}, {}
+    for i = 1, #spells do
+        local e = spells[i]
+        if type(e) == "table" and not gesehen[e[4]] then
+            gesehen[e[4]] = true
+            sauber[#sauber+1] = e
         end
     end
+    spells = sauber
 
     -- texplore(spells)
     return spells
