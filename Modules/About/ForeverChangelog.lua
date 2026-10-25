@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.37.3</h1>
+        <p>### Die Reaktion aendert sich beim Angriff gar nicht</p>
+        <p>Die Diagnose hat es entschieden. Beim angegriffenen Wildtier stand dort:</p>
+        <p>UnitSelectionType  --      UnitReaction  4 gemerkte Gesinnung  NEUTRAL UnitIsFriend  false        UnitCanAttack  true fehlende Ereignisse  keine</p>
+        <p>Also kein verlorenes Ereignis und kein zu seltener Takt -- UnitReaction meldet schlicht weiterhin 4, auch wenn man das Tier angreift. Zwei Versionen lang habe ich den Melder gesucht, obwohl die Quelle selbst nichts zu melden hatte.</p>
+        <p>Blizzards Rahmen wird trotzdem rot, weil er eine andere Quelle benutzt: UnitSelectionType -- dieselbe, aus der auch der Auswahlkreis am Boden seine Farbe nimmt. Die beruecksichtigt den Angriff. Sie steht auf beiden Clients zur Verfuegung (Forever seit 1.60.1, Midnight seit jeher).</p>
+        <p>Gesinnung fragt jetzt zuerst dort nach: 0 und 1 feindlich, 2 neutral, 3 bis 8 sowie 13 und 16 freundlich. Was nichts ueber Freund oder Feind sagt -- Kommentator-Ansichten, die Housing-Modi -- wird weitergereicht an UnitReaction und, wenn auch das geheim ist, an UnitIsFriend. Die beiden bisherigen Stufen bleiben also unveraendert darunter stehen.</p>
+        <p>/cell ziel zeigt die Auswahlart jetzt mit an, gleich ueber der Reaktion.</p>
+        <p>gesinnung_dry.lua um zehn Faelle erweitert: alle Auswahlarten, der Fall um den es geht (Auswahl 0 bei Reaktion 4), und die drei Weiterreichungen bei unbrauchbarer, geheimer oder fehlender Auswahlart.</p>
+        <br/>
         <h1>f1.37.2</h1>
         <p>### Die Umfaerbung kam nicht an</p>
         <p>Gemessen statt vermutet: Ein Wildtier draussen, angegriffen, Blizzards eigener Zielrahmen laengst rot -- der Cell-Rahmen blieb gelb. Der Weg aus f1.37.1 ueber UNIT_THREAT_LIST_UPDATE trug also nicht. Das Ereignis bezieht sich auf das Bedrohungssystem, und das laeuft draussen bei einem einzelnen Wildtier nicht; UNIT_FACTION meldet den Wechsel ohnehin nicht.</p>

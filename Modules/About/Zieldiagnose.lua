@@ -131,6 +131,7 @@ function Cell.Zieldiagnose()
     Zeile("UnitCreatureFamily", Wert(UnitCreatureFamily, unit))
     Zeile("UnitClassification", Wert(UnitClassification, unit))
     Zeile("UnitIsBossMob", Wert(UnitIsBossMob, unit))
+    Zeile("UnitSelectionType", Wert(UnitSelectionType, unit))
     Zeile("UnitReaction", Wert(UnitReaction, unit, "player"))
     -- Woraus sich die Balkenfarbe ergibt, und ob die Ereignisse da sind, die
     -- einen Wechsel melden koennten.

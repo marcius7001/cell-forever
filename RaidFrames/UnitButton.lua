@@ -3350,6 +3350,25 @@ end
 -- der Lebensbalken fuer gruen, gelb und rot verwendet. Ist der Wert geheim
 -- oder fehlt er, gilt freundlich (so faerbt auch der Balken).
 local function Gesinnung(unit)
+    -- Zuerst die Auswahlart. Das ist die Quelle, aus der auch Blizzards
+    -- eigener Zielrahmen seine Farbe nimmt, und sie beruecksichtigt den
+    -- Angriff. Gemessen an einem neutralen Wildtier draussen: UnitReaction
+    -- blieb bei 4, waehrend der Auswahlkreis am Boden und Blizzards Rahmen
+    -- laengst rot waren. Die Reaktion aendert sich beim Angriff also gar
+    -- nicht -- die Auswahlart tut es.
+    --   0 feindlich, 1 unfreundlich, 2 neutral, 3 freundlich,
+    --   4-8 Spieler/Gruppe/Freund, 13 freundlich im Schlachtfeld,
+    --   16 verbuendet. Alles darueber (Kommentator, Housing) sagt nichts
+    --   ueber Freund oder Feind -- dann entscheiden die Quellen darunter.
+    if UnitSelectionType then
+        local ok, art = pcall(UnitSelectionType, unit)
+        if ok and F.IsValueNonSecret(art) and type(art) == "number" then
+            if art <= 1 then return "HOSTILE" end
+            if art == 2 then return "NEUTRAL" end
+            if art <= 8 or art == 13 or art == 16 then return "FRIENDLY" end
+        end
+    end
+
     local r = UnitReaction(unit, "player")
     if F.IsValueNonSecret(r) and type(r) == "number" then
         if r <= 3 then return "HOSTILE" end
