@@ -276,3 +276,10 @@ Reine Oberfläche — nichts davon berührt die Geheimwerte.
 Übernimmt `f1.39.1`: Auf der Zielseite ragten die beiden Kästchen und die
 rechte Reglerspalte über den Fensterrand. Dritte Spalte auf 345, Kästchen in
 eine eigene breite Spalte bei 250.
+
+## m1.5.2
+
+Übernimmt `f1.39.2`: Positionsfehler in Allgemein (Blöcke 11 Punkte zu weit
+links) und Aussehen (Beschriftung auf der Titellinie, „Krankheiten" am
+Nachbarwähler, zu niedrige Farbfläche). Der Prüfer misst jetzt alle fünf
+Reiter.

@@ -2200,3 +2200,45 @@ einen deutschen Text zu wenig uebrig.
 
 Gegenprobe gemacht: Mit den alten Werten meldet der Trockenlauf beide
 Stellen, mit den neuen keine.
+
+## f1.39.2
+
+### Positionsfehler in Allgemein und Aussehen
+
+Mit Bildern gemeldet. Vier Dinge, drei davon aelter als der Umbau von
+gestern.
+
+**Allgemein: die unteren Bloecke standen 11 Punkte zu weit links.** Oben
+16 und 258, unten 5 und 256 -- deshalb ragten "Eigene Spitznamen", "Nickname
+Blockliste" und der Knopf in "LibGetFrame" links aus der Flucht. Alle vier
+auf 16 beziehungsweise 258.
+
+**Aussehen, Reichweitenpruefung: die Beschriftung lag auf der Titellinie.**
+`SetLabel` setzt den Text eines Auswahlfeldes **ueber** das Feld; bei y = -27
+landete er auf der Linie der Flaeche, die bei -17 sitzt. Die beiden Reihen
+stehen jetzt auf -40 und -85.
+
+**Aussehen, Schwaechungsfarben: "Krankheiten" stiess an den naechsten
+Waehler.** Der Text eines Farbwaehlers zaehlt nicht zu seiner Breite, der
+Abstand von 95 reichte fuer die deutschen Woerter nicht. Jetzt 105. Dazu war
+die Flaeche mit 60 Punkten zu niedrig fuer ihre zwei Reihen -- "Blutung" ragte
+unten heraus; sie ist jetzt 85 hoch, und die Luecken zwischen allen Bloecken
+des Reiters sind einheitlich 25 (vorher 15 und dreimal 25).
+
+**Zwei Bloecke hiessen `miscPane`.** In General.lua trugen der Block
+"Verschiedenes" und der Block "LibGetFrame" denselben Namen. Beim Nachmessen
+wurden sie dadurch verwechselt. Der zweite heisst jetzt `libGetFramePane`.
+
+### Der Pruefer misst jetzt alle Reiter
+
+`reiter_dry.lua` kannte bisher nur Layouts, Indikatoren und Klick-Zuweisung.
+Jetzt auch Allgemein und Aussehen -- und er kennt drei Schreibweisen des
+Ankers statt zwei, sonst sieht er die Haelfte der Bloecke nicht. Neue Regel:
+Ein Auswahlfeld mit Beschriftung braucht mindestens 40 Punkte Abstand nach
+oben, sonst liegt sein Text auf der Titellinie.
+
+**Gegenprobe gemacht, und sie hat sich gelohnt:** Beim ersten Versuch meldete
+der Pruefer mit den alten, falschen Werten **nichts** -- seine Muster passten
+auf die tatsaechlichen Schreibweisen gar nicht. Erst nach der Korrektur meldet
+er beide Stellen namentlich und mit Zahlen. Ein Trockenlauf, der schweigt, ist
+kein Beweis; er muss den Fehler, den er finden soll, auch wirklich finden.

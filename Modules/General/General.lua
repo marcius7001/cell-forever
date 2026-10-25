@@ -186,7 +186,7 @@ local lockCB, fadeOutCB, menuPositionDD
 
 local function CreatePositionPane()
     local positionPane = Cell.CreateTitledPane(generalTab, L["Position"], 226, 120)
-    positionPane:SetPoint("TOPLEFT", generalTab, 5, -120)
+    positionPane:SetPoint("TOPLEFT", generalTab, 16, -120)
 
     lockCB = Cell.CreateCheckButton(positionPane, L["Lock Cell Frames"], function(checked, self)
         CellDB["general"]["locked"] = checked
@@ -232,7 +232,7 @@ end
 local nicknameEB, syncCB
 local function CreateNicknamePane()
     local nicknamePane = Cell.CreateTitledPane(generalTab, L["Nickname"], 226, 130)
-    nicknamePane:SetPoint("TOPLEFT", generalTab, 5, -300)
+    nicknamePane:SetPoint("TOPLEFT", generalTab, 16, -300)
 
     -- my nickname
     nicknameEB = Cell.CreateEditBox(nicknamePane, 195, 20)
@@ -307,7 +307,7 @@ local alwaysUpdateAurasCB, translitCB, spracheDD
 
 local function CreateMiscPane()
     local miscPane = Cell.CreateTitledPane(generalTab, L["Misc"], 226, 140)
-    miscPane:SetPoint("TOPLEFT", generalTab, 256, -300)
+    miscPane:SetPoint("TOPLEFT", generalTab, 258, -300)
 
     alwaysUpdateAurasCB = Cell.CreateCheckButton(miscPane, L["Always Update Auras"], function(checked, self)
         CellDB["general"]["alwaysUpdateAuras"] = checked
@@ -448,14 +448,17 @@ local function CreateFramePriorityWidget(parent)
     return f
 end
 
+-- Hiess bis f1.39.2 ebenfalls miscPane -- denselben Namen wie der Block
+-- darueber. Beim Nachmessen der Lage sind die beiden dadurch
+-- verwechselt worden; ein eigener Name macht das unmoeglich.
 local function CreateLibGetFramePane()
-    local miscPane = Cell.CreateTitledPane(generalTab, "LibGetFrame", 468, 80)
-    miscPane:SetPoint("TOPLEFT", generalTab, 5, -450)
+    local libGetFramePane = Cell.CreateTitledPane(generalTab, "LibGetFrame", 468, 80)
+    libGetFramePane:SetPoint("TOPLEFT", generalTab, 16, -450)
 
-    framePriorityWidget = CreateFramePriorityWidget(miscPane)
+    framePriorityWidget = CreateFramePriorityWidget(libGetFramePane)
     framePriorityWidget:SetPoint("TOPLEFT", 5, -45)
 
-    -- framePriorityDD = Cell.CreateDropdown(miscPane, 250)
+    -- framePriorityDD = Cell.CreateDropdown(libGetFramePane, 250)
     -- framePriorityDD:SetPoint("TOPLEFT", alwaysUpdateAurasCB, "BOTTOMLEFT", 0, -29)
     -- framePriorityDD:SetItems({
     --     {
@@ -481,7 +484,7 @@ local function CreateLibGetFramePane()
     --     },
     -- })
 
-    local framePriorityText = miscPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+    local framePriorityText = libGetFramePane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     framePriorityText:SetPoint("BOTTOMLEFT", framePriorityWidget, "TOPLEFT", 0, 7)
     framePriorityText:SetText(L["Frame priorities for LibGetFrame"])
 end

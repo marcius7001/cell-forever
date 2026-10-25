@@ -111,4 +111,16 @@ Alle Blöcke sind um 32 nach unten gerückt, die Reiterhöhen mit ihnen.
 - Layouts, Seite Ziel: Stehen beide Kästchen („Ziele der Mitglieder",
   „Ziele der Begleiter") vollständig im Fenster? Endet die rechte
   Reglerspalte vor dem Rand?
+<<<<<<< HEAD
 >>>>>>> e9fb097b925480008ae5703aeadd1b67782fac8e
+=======
+
+### Allgemein und Aussehen (f1.39.2)
+
+- Allgemein: Stehen alle sechs Blöcke in einer Flucht? Bleiben die Knöpfe
+  „Eigene Spitznamen", „Nickname Blockliste" und „Haupt" innerhalb ihres
+  Blocks?
+- Aussehen: Steht „Freundlich" unter der Linie statt auf ihr? Hat
+  „Krankheiten" Abstand zum Magie-Wähler? Steht „Blutung" vollständig im
+  Block?
+>>>>>>> 9df7fda9d11d644feceeb81ffb6712b86e6817a5
