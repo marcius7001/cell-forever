@@ -927,8 +927,8 @@ local function UpdateColorPickers()
 end
 
 local function CreateUnitButtonStylePane()
-    local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 468, 410)
-    unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -170)
+    local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 468, 440)
+    unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -170)  -- linke Spalte
 
     -- texture
     textureDropdown = Cell.CreateDropdown(unitButtonPane, 160, "texture")
@@ -1564,7 +1564,7 @@ end
 -- eingeschaltetem Effekt bedienbar.
 local function CreateFrameEffectsPane()
     local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Visual Effects"], 468, 160)
-    effectsPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -605)
+    effectsPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 500, -5)    -- rechte Spalte
 
     -- linke Kante der drei Spalten; "Abgerundete Ecken" braucht etwas mehr Platz
     local SPALTE_X = {5, 155, 290}
@@ -1657,7 +1657,7 @@ local curseCP, diseaseCP, magicCP, poisonCP, bleedCP
 
 local function CreateDebuffTypeColorPane()
     local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 468, 85)
-    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -790)
+    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 500, -190)
 
     -- curse
     curseCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"], false, nil, function(r, g, b)
@@ -1822,7 +1822,7 @@ local rangeDropdowns = {}
 
 local function CreateRangeCheckPane()
     local rangePane = Cell.CreateTitledPane(appearanceTab, L["Range Check"], 468, 140)
-    rangePane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -900)
+    rangePane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 500, -300)
 
     local arten = {
         {"friendly", L["Friendly"], 5, -40},

@@ -106,3 +106,10 @@ ungetestet.
 - Aussehen: Steht „Freundlich" unter der Linie statt auf ihr? Hat
   „Krankheiten" Abstand zum Magie-Wähler? Steht „Blutung" vollständig im
   Block?
+
+### Aussehen zweispaltig (f1.40.0)
+
+- Aussehen öffnen: Ist das Fenster breiter als bei den anderen Reitern, und
+  springt es beim Wechsel zu einem anderen Reiter wieder auf die alte Breite?
+- Stehen die Vorschauen rechts neben dem Fenster noch richtig?
+- Steht „Überschild Textur" vollständig in seinem Block?

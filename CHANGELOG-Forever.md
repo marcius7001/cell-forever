@@ -2242,3 +2242,34 @@ der Pruefer mit den alten, falschen Werten **nichts** -- seine Muster passten
 auf die tatsaechlichen Schreibweisen gar nicht. Erst nach der Korrektur meldet
 er beide Stellen namentlich und mit Zahlen. Ein Trockenlauf, der schweigt, ist
 kein Beweis; er muss den Fehler, den er finden soll, auch wirklich finden.
+
+## f1.40.0
+
+### Aussehen geht in die Breite
+
+Gemeldet: "Ueberschild Textur" stand auf der Unterkante seines Blocks, und
+der Reiter sei ohnehin sehr lang.
+
+Beides stimmte. Der Block "Einheit Taste Stil" war mit 410 Punkten zu
+niedrig fuer seine letzte Zeile -- jetzt 440. Und der ganze Reiter war mit
+ueber tausend Punkten so lang, dass er auf jedem Bildschirm scrollte.
+
+**Das Fenster hat jetzt eine Breite je Reiter.** Bisher waren es ueberall
+500; `tabWidth` in OptionsFrame.lua traegt Ausnahmen, und `Anordnen` setzt
+sie beim Reiterwechsel -- Huelle, Kopfzeile und Seitenleiste haengen daran
+und gehen mit. Wer nichts eintraegt, bleibt bei 500; nur "Aussehen" steht auf
+984, also zwei Spalten zu 468 plus Raender.
+
+Die Bloecke verteilen sich so:
+
+- **links** Cell und Einheit Taste Stil,
+- **rechts** Effekte, Schwaechungsfarben und Reichweitenpruefung.
+
+Aus 1045 Punkten Laenge werden 640. Der Reiter passt damit ohne Scrollen auf
+jeden gaengigen Bildschirm.
+
+`reiter_dry.lua` kennt die Breite jetzt auch: Sie wird aus `tabWidth`
+gelesen, die Randregel laesst in einem breiten Reiter die zweite Spalte bei
+500 zu, und "ragt rechts hinaus" rechnet gegen die wirkliche Breite statt
+gegen feste 484. Gegenprobe gemacht: ein zu schmaler Reiter meldet drei
+Bloecke, ein zu niedriger den Block, der unten herausfaellt.

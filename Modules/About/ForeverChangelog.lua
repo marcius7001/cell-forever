@@ -7,6 +7,17 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.40.0</h1>
+        <p>### Aussehen geht in die Breite</p>
+        <p>Gemeldet: "Ueberschild Textur" stand auf der Unterkante seines Blocks, und der Reiter sei ohnehin sehr lang.</p>
+        <p>Beides stimmte. Der Block "Einheit Taste Stil" war mit 410 Punkten zu niedrig fuer seine letzte Zeile -- jetzt 440. Und der ganze Reiter war mit ueber tausend Punkten so lang, dass er auf jedem Bildschirm scrollte.</p>
+        <p>Das Fenster hat jetzt eine Breite je Reiter. Bisher waren es ueberall 500; tabWidth in OptionsFrame.lua traegt Ausnahmen, und Anordnen setzt sie beim Reiterwechsel -- Huelle, Kopfzeile und Seitenleiste haengen daran und gehen mit. Wer nichts eintraegt, bleibt bei 500; nur "Aussehen" steht auf 984, also zwei Spalten zu 468 plus Raender.</p>
+        <p>Die Bloecke verteilen sich so:</p>
+        <p>• links Cell und Einheit Taste Stil,</p>
+        <p>• rechts Effekte, Schwaechungsfarben und Reichweitenpruefung.</p>
+        <p>Aus 1045 Punkten Laenge werden 640. Der Reiter passt damit ohne Scrollen auf jeden gaengigen Bildschirm.</p>
+        <p>reiter_dry.lua kennt die Breite jetzt auch: Sie wird aus tabWidth gelesen, die Randregel laesst in einem breiten Reiter die zweite Spalte bei 500 zu, und "ragt rechts hinaus" rechnet gegen die wirkliche Breite statt gegen feste 484. Gegenprobe gemacht: ein zu schmaler Reiter meldet drei Bloecke, ein zu niedriger den Block, der unten herausfaellt.</p>
+        <br/>
         <h1>f1.39.2</h1>
         <p>### Positionsfehler in Allgemein und Aussehen</p>
         <p>Mit Bildern gemeldet. Vier Dinge, drei davon aelter als der Umbau von gestern.</p>
