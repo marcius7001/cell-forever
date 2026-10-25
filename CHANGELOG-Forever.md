@@ -2002,3 +2002,36 @@ er sofort statt nach bis zu einer halben Sekunde.
 
 `gesinnung_dry.lua` um vier Faelle erweitert: der Takt prueft, vergleicht,
 braucht eine Einheit und laesst Knoepfe ohne gemerkte Gesinnung aus.
+
+## f1.37.3
+
+### Die Reaktion aendert sich beim Angriff gar nicht
+
+Die Diagnose hat es entschieden. Beim angegriffenen Wildtier stand dort:
+
+    UnitSelectionType  --      UnitReaction  4
+    gemerkte Gesinnung  NEUTRAL
+    UnitIsFriend  false        UnitCanAttack  true
+    fehlende Ereignisse  keine
+
+Also kein verlorenes Ereignis und kein zu seltener Takt -- `UnitReaction`
+meldet schlicht weiterhin **4**, auch wenn man das Tier angreift. Zwei
+Versionen lang habe ich den Melder gesucht, obwohl die Quelle selbst nichts
+zu melden hatte.
+
+Blizzards Rahmen wird trotzdem rot, weil er eine andere Quelle benutzt:
+`UnitSelectionType` -- dieselbe, aus der auch der Auswahlkreis am Boden seine
+Farbe nimmt. Die beruecksichtigt den Angriff. Sie steht auf beiden Clients
+zur Verfuegung (Forever seit 1.60.1, Midnight seit jeher).
+
+`Gesinnung` fragt jetzt zuerst dort nach: 0 und 1 feindlich, 2 neutral, 3 bis
+8 sowie 13 und 16 freundlich. Was nichts ueber Freund oder Feind sagt --
+Kommentator-Ansichten, die Housing-Modi -- wird weitergereicht an
+`UnitReaction` und, wenn auch das geheim ist, an `UnitIsFriend`. Die beiden
+bisherigen Stufen bleiben also unveraendert darunter stehen.
+
+`/cell ziel` zeigt die Auswahlart jetzt mit an, gleich ueber der Reaktion.
+
+`gesinnung_dry.lua` um zehn Faelle erweitert: alle Auswahlarten, der Fall um
+den es geht (Auswahl 0 bei Reaktion 4), und die drei Weiterreichungen bei
+unbrauchbarer, geheimer oder fehlender Auswahlart.

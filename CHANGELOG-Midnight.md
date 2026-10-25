@@ -223,3 +223,15 @@ einem einzelnen Wildtier nicht, `UNIT_FACTION` meldet den Wechsel nicht.
 Auf diesem Client ändert das in Instanzen nichts: Dort ist `UnitReaction`
 geheim, die Gesinnung kommt aus `UnitIsFriend`, und die ändert sich beim
 Angriff nicht — ein nicht befreundetes Ziel war schon vorher rot.
+
+## m1.3.3
+
+Übernimmt `f1.37.3`: Die Gesinnung kommt jetzt in erster Linie aus
+`UnitSelectionType` — derselben Quelle wie Blizzards Zielrahmen und der
+Auswahlkreis am Boden. `UnitReaction` meldet beim Angriff auf ein neutrales
+Ziel weiterhin 4; die Auswahlart wechselt dagegen auf 0.
+
+Für diesen Zweig zusätzlich interessant: Die Auswahlart ist damit eine
+weitere Quelle, die in Instanzen tragen könnte, wo `UnitReaction` geheim ist.
+Ob sie dort lesbar bleibt, zeigt `/cell ziel` in der nächsten Instanz — die
+Zeile steht jetzt mit drin.
