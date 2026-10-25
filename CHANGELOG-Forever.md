@@ -1976,3 +1976,29 @@ Die Umfaerbung betrifft damit die Welt draussen, wo die Reaktion lesbar ist.
 Neuer Trockenlauf `gesinnung_dry.lua`, 18 Faelle: alle acht Reaktionsstufen,
 der Wechsel neutral -> feindlich, geheime Reaktion mit und ohne nachweisbare
 Freundschaft, gar keine Auskunft, und die Bedingungen im Bedrohungszweig.
+
+## f1.37.2
+
+### Die Umfaerbung kam nicht an
+
+Gemessen statt vermutet: Ein Wildtier draussen, angegriffen, Blizzards
+eigener Zielrahmen laengst rot -- der Cell-Rahmen blieb gelb. Der Weg aus
+f1.37.1 ueber `UNIT_THREAT_LIST_UPDATE` trug also nicht. Das Ereignis
+bezieht sich auf das Bedrohungssystem, und das laeuft draussen bei einem
+einzelnen Wildtier nicht; `UNIT_FACTION` meldet den Wechsel ohnehin nicht.
+
+Statt ein drittes Ereignis zu suchen, sieht jetzt der Takt nach. Der laeuft
+pro Knopf ohnehin alle halbe Sekunde: Er vergleicht die Gesinnung mit der
+gemerkten und faerbt nur, wenn sie eine andere ist. Kosten sind ein
+`UnitReaction`-Aufruf je Knopf und halber Sekunde -- und auch das nur fuer
+Knoepfe, die ueberhaupt eine Gesinnungsfarbe tragen. Alles mit Klassenfarbe
+hat keine gemerkte Gesinnung und faellt in der ersten Zeile heraus.
+
+Der Weg ueber die Bedrohungsliste bleibt daneben stehen: Wo er greift, faerbt
+er sofort statt nach bis zu einer halben Sekunde.
+
+`/cell ziel` nennt jetzt die gemerkte Gesinnung und ob `UNIT_FACTION` oder
+`UNIT_THREAT_LIST_UPDATE` auf diesem Client fehlen.
+
+`gesinnung_dry.lua` um vier Faelle erweitert: der Takt prueft, vergleicht,
+braucht eine Einheit und laesst Knoepfe ohne gemerkte Gesinnung aus.

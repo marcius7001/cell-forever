@@ -213,3 +213,13 @@ auf das kein Verlass ist.
 Auf diesem Client greift das nur außerhalb von Instanzen. Drinnen ist
 `UnitReaction` geheim, dort entscheidet weiterhin `UnitIsFriend`, und alles
 nicht nachweislich Befreundete ist ohnehin rot.
+
+## m1.3.2
+
+Übernimmt `f1.37.2`: Der Wechsel neutral → feindlich wird jetzt im Takt
+geprüft statt über Ereignisse. `UNIT_THREAT_LIST_UPDATE` trug draußen bei
+einem einzelnen Wildtier nicht, `UNIT_FACTION` meldet den Wechsel nicht.
+
+Auf diesem Client ändert das in Instanzen nichts: Dort ist `UnitReaction`
+geheim, die Gesinnung kommt aus `UnitIsFriend`, und die ändert sich beim
+Angriff nicht — ein nicht befreundetes Ziel war schon vorher rot.

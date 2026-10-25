@@ -132,6 +132,16 @@ function Cell.Zieldiagnose()
     Zeile("UnitClassification", Wert(UnitClassification, unit))
     Zeile("UnitIsBossMob", Wert(UnitIsBossMob, unit))
     Zeile("UnitReaction", Wert(UnitReaction, unit, "player"))
+    -- Woraus sich die Balkenfarbe ergibt, und ob die Ereignisse da sind, die
+    -- einen Wechsel melden koennten.
+    Zeile("gemerkte Gesinnung", tostring(knopf._gesinnung))
+    local fehlend = {}
+    for _, e in ipairs({"UNIT_FACTION", "UNIT_THREAT_LIST_UPDATE"}) do
+        if Cell.unavailableEvents and Cell.unavailableEvents[e] then
+            fehlend[#fehlend+1] = e
+        end
+    end
+    Zeile("fehlende Ereignisse", #fehlend > 0 and table.concat(fehlend, ", ") or "keine")
     Zeile("UnitIsFriend", Wert(UnitIsFriend, "player", unit))
     Zeile("UnitCanAttack", Wert(UnitCanAttack, "player", unit))
     Zeile("UnitIsPlayer", Wert(UnitIsPlayer, unit))
