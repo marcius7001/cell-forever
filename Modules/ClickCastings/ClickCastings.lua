@@ -506,6 +506,32 @@ local previousClickCastings
 -- Das Attribut selbst ist zum Zeitpunkt des Fehlers bereits gesetzt, pcall
 -- genuegt also, um die restlichen Belegungen zu retten.
 -------------------------------------------------
+-------------------------------------------------
+-- Einzeltasten-Assistent
+-------------------------------------------------
+-- Der Assistent ist kein Zauber mit fester Kennung, sondern ein Platz auf
+-- der Aktionsleiste: GetActionInfo meldet dort type "spell" mit subType
+-- "assistedcombat", und welcher Zauber dahintersteckt, wechselt im Kampf
+-- laufend. Eine Kennung ins Attribut zu schreiben hilft deshalb nicht --
+-- der sichere Knopf bekommt stattdessen den Platz (type "action"), dessen
+-- Inhalt das Spiel selbst fortschreibt.
+local function AssistentMoeglich()
+    return C_ActionBar ~= nil
+        and type(C_ActionBar.FindAssistedCombatActionButtons) == "function"
+end
+
+local function AssistentenPlatz()
+    if not AssistentMoeglich() then return nil end
+    local ok, plaetze = pcall(C_ActionBar.FindAssistedCombatActionButtons)
+    if not ok or type(plaetze) ~= "table" then return nil end
+    for _, platz in ipairs(plaetze) do
+        if type(platz) == "number" and platz > 0 then return platz end
+    end
+    return nil
+end
+F.AssistentenPlatz = AssistentenPlatz
+F.AssistentMoeglich = AssistentMoeglich
+
 local function SetAttr(frame, name, value)
     pcall(frame.SetAttribute, frame, name, value)
 end
@@ -530,6 +556,8 @@ local function ClearClickCastings(b, vorher)
         attr = string.gsub(bindKey, "type", "macrotext")
         SetAttr(b, attr, nil)
         attr = string.gsub(bindKey, "type", "item")
+        SetAttr(b, attr, nil)
+        attr = string.gsub(bindKey, "type", "action")
         SetAttr(b, attr, nil)
         -- attr = string.gsub(bindKey, "type", "click")
         -- b:SetAttribute(attr, nil)
@@ -581,7 +609,18 @@ local function ApplyClickCastings(b, tabelle, istZiel)
             bindKey = GetMouseWheelBindKey(t[1])
         end
 
-        if t[2] == "togglemenu_nocombat" then
+        if t[2] == "assistedcombat" then
+            -- Liegt der Assistent auf keiner Leiste, gibt es nichts
+            -- auszuloesen: dann bleibt die Taste lieber unbelegt, statt eine
+            -- Aktion zu setzen, die ins Leere greift.
+            local platz = AssistentenPlatz()
+            if platz then
+                SetAttr(b, bindKey, "action")
+                SetAttr(b, string.gsub(bindKey, "type", "action"), platz)
+            else
+                SetAttr(b, bindKey, nil)
+            end
+        elseif t[2] == "togglemenu_nocombat" then
             SetAttr(b, "menu", bindKey)
         ------------------------------------------------------------------
         --* 已修复：实际上载具（宠物按钮）无法选中的原因是没有 SetAttribute("toggleForVehicle", false)
@@ -685,6 +724,52 @@ function F.UpdateClickCastOnFrame(frame, snippet, tabelle, vorher, istZiel)
         -- load db and set attribute
         ApplyClickCastings(frame, tabelle, istZiel)
     end
+end
+
+-- Verschiebt der Spieler den Assistenten auf eine andere Taste der
+-- Aktionsleiste, zeigt die gesetzte Aktion auf den alten Platz. Das Spiel
+-- meldet jede Aenderung an einem Platz; wir sehen nach, ob der Assistent
+-- jetzt woanders liegt, und setzen die Belegungen neu -- ausserhalb des
+-- Kampfes, denn im Kampf lassen sich Attribute nicht aendern.
+local assistentWache = CreateFrame("Frame")
+local assistentPlatzZuletzt
+
+local function AssistentGebunden()
+    for _, tabelle in pairs({GroupTable(), TargetTable()}) do
+        if type(tabelle) == "table" then
+            for _, eintrag in pairs(tabelle) do
+                if eintrag[2] == "assistedcombat" then return true end
+            end
+        end
+    end
+    return false
+end
+
+assistentWache:SetScript("OnEvent", function()
+    if not AssistentMoeglich() then return end
+    local platz = AssistentenPlatz()
+    if platz == assistentPlatzZuletzt then return end
+    -- Erst der Kampf, dann merken: Wechselt der Platz mitten im Kampf -- eine
+    -- Bonusleiste, ein Formwechsel --, liessen sich die Attribute ohnehin
+    -- nicht setzen. Haetten wir den neuen Platz schon vermerkt, saehe
+    -- PLAYER_REGEN_ENABLED danach keine Aenderung mehr und das Nachziehen
+    -- unterbliebe fuer immer.
+    if InCombatLockdown() then return end
+    assistentPlatzZuletzt = platz
+    if not AssistentGebunden() then return end
+    if F.UpdateClickCastings then pcall(F.UpdateClickCastings, true) end
+end)
+
+if C_EventUtils and C_EventUtils.IsEventValid then
+    for _, e in ipairs({"ACTIONBAR_SLOT_CHANGED", "PLAYER_REGEN_ENABLED",
+                        "UPDATE_BONUS_ACTIONBAR", "PLAYER_ENTERING_WORLD"}) do
+        if C_EventUtils.IsEventValid(e) then
+            pcall(assistentWache.RegisterEvent, assistentWache, e)
+        end
+    end
+else
+    pcall(assistentWache.RegisterEvent, assistentWache, "ACTIONBAR_SLOT_CHANGED")
+    pcall(assistentWache.RegisterEvent, assistentWache, "PLAYER_ENTERING_WORLD")
 end
 
 function F.UpdateClickCastings(noReload, onlyqueued)
@@ -1198,6 +1283,21 @@ local function ShowActionsMenu(index, b)
                 end,
             },
             {
+                ["text"] = L["Assisted Combat"],
+                ["onClick"] = function()
+                    changed[index] = changed[index] or {b}
+                    if b.bindAction ~= "assistedcombat" then
+                        changed[index]["bindAction"] = "assistedcombat"
+                        b.actionGrid:SetText(L["Assisted Combat"])
+                    else
+                        changed[index]["bindAction"] = nil
+                        b.actionGrid:SetText(L[b.bindAction])
+                    end
+                    CheckChanged(index, b)
+                    CheckChanges()
+                end,
+            },
+            {
                 ["text"] = L["Menu"],
                 ["onClick"] = function()
                     changed[index] = changed[index] or {b}
@@ -1228,6 +1328,16 @@ local function ShowActionsMenu(index, b)
                 end,
             },
         }
+
+        -- Den Assistenten nur dort anbieten, wo der Client ihn kennt --
+        -- sonst stuende im Fenster eine Wahl, die nichts ausloesen kann.
+        if not AssistentMoeglich() then
+            for i = #items, 1, -1 do
+                if items[i]["text"] == L["Assisted Combat"] then
+                    tremove(items, i)
+                end
+            end
+        end
 
     elseif bindType == "custom" then
         items = {}

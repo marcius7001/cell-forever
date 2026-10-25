@@ -1902,3 +1902,47 @@ sichtbare Mitglieder-Rahmen, Begleiter zaehlt mit, Platzberechnung fuer alle
 vier Seiten mit Haupt- und eigener Groesse, und der Grundversatz fuer rechts,
 links und unten -- auch fuer den Fall, dass Mitglieder und grosser Rahmen auf
 verschiedenen Seiten stehen.
+
+## f1.37.0
+
+### Einzeltasten-Assistent als Klickzauber
+
+Neue Wahl in der Liste der allgemeinen Aktionen, neben "Ziel", "Fokus" und
+"Unterstuetzen": **Einzeltasten-Assistent**.
+
+Der Assistent ist kein Zauber mit fester Kennung. Er ist ein **Platz auf der
+Aktionsleiste**: `GetActionInfo` meldet dort `type = "spell"` mit
+`subType = "assistedcombat"`, und welcher Zauber dahintersteckt, schreibt das
+Spiel im Kampf laufend fort. Eine Kennung ins Attribut zu schreiben hilft
+also nicht -- und im Kampf waere es ohnehin verboten. Gebunden wird deshalb
+der Platz selbst: `type = "action"` mit der Nummer, die
+`C_ActionBar.FindAssistedCombatActionButtons()` nennt. Der Platz steht fest,
+sein Inhalt wechselt -- genau dafuer ist er gemacht.
+
+Zwei Voraussetzungen, beide werden geprueft statt vorausgesetzt:
+
+- **Der Client muss die API kennen.** Tut er es nicht, verschwindet der
+  Eintrag aus dem Menue, statt eine Wahl anzubieten, die nichts ausloest.
+- **Der Assistent muss auf einer Leiste liegen.** Liegt er nirgends, bleibt
+  die Taste unbelegt, statt auf einen leeren Platz zu zeigen.
+
+Zieht der Assistent um, zieht die Belegung nach: Eine Wache lauscht auf
+`ACTIONBAR_SLOT_CHANGED`, `UPDATE_BONUS_ACTIONBAR`, `PLAYER_ENTERING_WORLD`
+und `PLAYER_REGEN_ENABLED` -- gesiebt ueber `C_EventUtils.IsEventValid` -- und
+setzt die Belegungen neu, sobald der Platz ein anderer ist. Im Kampf merkt
+sie sich den neuen Platz **nicht**: Attribute liessen sich dort nicht setzen,
+und mit vermerktem Platz saehe `PLAYER_REGEN_ENABLED` danach keine Aenderung
+mehr -- das Nachziehen unterbliebe fuer immer.
+
+**Zu beobachten:** Blizzards Beschreibung zu `type = "action"` sagt, das
+`unit`-Attribut werde beruecksichtigt, "soweit moeglich". Ob der Assistent
+seinen Zauber damit auf den angeklickten Rahmen richtet oder weiter auf das
+eigene Ziel, steht nirgends. Fuer einen Klick auf den Zielrahmen ist beides
+dasselbe; bei einem Klick auf ein Gruppenmitglied ist es der Unterschied
+zwischen "heilt den Angeklickten" und "greift mein Ziel an". Das muss im
+Spiel gemessen werden.
+
+Neuer Trockenlauf `assistent_dry.lua`, 16 Faelle: Client ohne die API, API
+ohne Assistenten auf der Leiste, ein Platz, mehrere Plaetze, eine API die
+wirft oder Unsinn liefert, die Zuweisung des Platzes statt eines Zaubers, das
+Aufraeumen des Attributs und die Reihenfolge in der Wache.

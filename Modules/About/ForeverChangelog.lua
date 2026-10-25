@@ -7,6 +7,17 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.37.0</h1>
+        <p>### Einzeltasten-Assistent als Klickzauber</p>
+        <p>Neue Wahl in der Liste der allgemeinen Aktionen, neben "Ziel", "Fokus" und "Unterstuetzen": Einzeltasten-Assistent.</p>
+        <p>Der Assistent ist kein Zauber mit fester Kennung. Er ist ein Platz auf der Aktionsleiste: GetActionInfo meldet dort type = "spell" mit subType = "assistedcombat", und welcher Zauber dahintersteckt, schreibt das Spiel im Kampf laufend fort. Eine Kennung ins Attribut zu schreiben hilft also nicht -- und im Kampf waere es ohnehin verboten. Gebunden wird deshalb der Platz selbst: type = "action" mit der Nummer, die C_ActionBar.FindAssistedCombatActionButtons() nennt. Der Platz steht fest, sein Inhalt wechselt -- genau dafuer ist er gemacht.</p>
+        <p>Zwei Voraussetzungen, beide werden geprueft statt vorausgesetzt:</p>
+        <p>• Der Client muss die API kennen. Tut er es nicht, verschwindet der Eintrag aus dem Menue, statt eine Wahl anzubieten, die nichts ausloest.</p>
+        <p>• Der Assistent muss auf einer Leiste liegen. Liegt er nirgends, bleibt die Taste unbelegt, statt auf einen leeren Platz zu zeigen.</p>
+        <p>Zieht der Assistent um, zieht die Belegung nach: Eine Wache lauscht auf ACTIONBAR_SLOT_CHANGED, UPDATE_BONUS_ACTIONBAR, PLAYER_ENTERING_WORLD und PLAYER_REGEN_ENABLED -- gesiebt ueber C_EventUtils.IsEventValid -- und setzt die Belegungen neu, sobald der Platz ein anderer ist. Im Kampf merkt sie sich den neuen Platz nicht: Attribute liessen sich dort nicht setzen, und mit vermerktem Platz saehe PLAYER_REGEN_ENABLED danach keine Aenderung mehr -- das Nachziehen unterbliebe fuer immer.</p>
+        <p>Zu beobachten: Blizzards Beschreibung zu type = "action" sagt, das unit-Attribut werde beruecksichtigt, "soweit moeglich". Ob der Assistent seinen Zauber damit auf den angeklickten Rahmen richtet oder weiter auf das eigene Ziel, steht nirgends. Fuer einen Klick auf den Zielrahmen ist beides dasselbe; bei einem Klick auf ein Gruppenmitglied ist es der Unterschied zwischen "heilt den Angeklickten" und "greift mein Ziel an". Das muss im Spiel gemessen werden.</p>
+        <p>Neuer Trockenlauf assistent_dry.lua, 16 Faelle: Client ohne die API, API ohne Assistenten auf der Leiste, ein Platz, mehrere Plaetze, eine API die wirft oder Unsinn liefert, die Zuweisung des Platzes statt eines Zaubers, das Aufraeumen des Attributs und die Reihenfolge in der Wache.</p>
+        <br/>
         <h1>f1.36.1</h1>
         <p>### Der grosse Zielrahmen wanderte nach aussen</p>
         <p>Gemeldet mit Bild: Der Zielrahmen stand weit rechts neben der Gruppe, mit einer Luecke von der Breite eines weiteren Rahmens.</p>
