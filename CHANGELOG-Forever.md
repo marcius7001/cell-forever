@@ -1946,3 +1946,33 @@ Neuer Trockenlauf `assistent_dry.lua`, 16 Faelle: Client ohne die API, API
 ohne Assistenten auf der Leiste, ein Platz, mehrere Plaetze, eine API die
 wirft oder Unsinn liefert, die Zuweisung des Platzes statt eines Zaubers, das
 Aufraeumen des Attributs und die Reihenfolge in der Wache.
+
+## f1.37.1
+
+### Ein neutrales Ziel wird rot, sobald man es angreift
+
+Die Gesinnungsfarbe gab es schon -- gruen, gelb, rot aus `UnitReaction` --,
+aber sie wurde nach dem Zielwechsel kaum noch nachgerechnet. Greift man ein
+neutrales Ziel an, wird es feindlich; der Rahmen blieb gelb.
+
+Das zustaendige Ereignis waere `UNIT_FACTION`, und es ist auch registriert
+(Cell braucht es fuer Gedankenkontrolle). Verlassen kann man sich darauf
+nicht. Was sich beim Angriff dagegen zwangslaeufig aendert, ist die
+Bedrohungsliste der Einheit -- `UNIT_THREAT_LIST_UPDATE` wird ohnehin schon
+empfangen, bisher nur fuer die Bedrohungsanzeige.
+
+Dort wird jetzt die Gesinnung verglichen: Der Knopf merkt sie sich beim
+Faerben (`self._gesinnung`), und nur wenn sie beim Bedrohungswechsel eine
+andere ist, werden Balken und Name neu gefaerbt. Ohne diesen Vergleich liefe
+im Kampf bei jedem Knopf staendig eine Neuberechnung mit.
+
+Was das **nicht** aendert: In Instanzen ist `UnitReaction` auf Midnight
+geheim. Dort entscheidet weiterhin `UnitIsFriend`, und was nicht nachweislich
+befreundet ist, gilt als feindlich -- neutral und feindlich sehen dort also
+beide rot aus. Das ist die Entscheidung aus f1.31.x und bleibt richtig: Gruen
+war die schlechtere Annahme, genau so erschienen Elitegegner in Instanzen.
+Die Umfaerbung betrifft damit die Welt draussen, wo die Reaktion lesbar ist.
+
+Neuer Trockenlauf `gesinnung_dry.lua`, 18 Faelle: alle acht Reaktionsstufen,
+der Wechsel neutral -> feindlich, geheime Reaktion mit und ohne nachweisbare
+Freundschaft, gar keine Auskunft, und die Bedingungen im Bedrohungszweig.

@@ -3545,6 +3545,9 @@ local function Grundfarbe(self, unit)
     end
 
     local gesinnung = Gesinnung(unit)
+    -- Gemerkt fuer den Vergleich beim Bedrohungswechsel: greift man ein
+    -- neutrales Ziel an, wird es feindlich, und gelb muss rot werden.
+    self._gesinnung = gesinnung
     self._farbQuelle = nachspann .. "Gesinnung " .. gesinnung
     local f = FARBE_GESINNUNG[gesinnung]
     return f[1], f[2], f[3], false
@@ -4019,6 +4022,18 @@ local function UnitButton_EreignisRoh(self, event, unit, arg)
 
         elseif event == "UNIT_THREAT_LIST_UPDATE" then
             UnitButton_UpdateThreatBar(self)
+            -- Ein neutrales Ziel wird feindlich, sobald man es angreift.
+            -- UNIT_FACTION meldet das nicht zuverlaessig, die Bedrohungsliste
+            -- aendert sich dabei aber zwangslaeufig. Neu gefaerbt wird nur,
+            -- wenn die Gesinnung jetzt wirklich eine andere ist -- sonst liefe
+            -- das im Kampf bei jedem Knopf staendig mit.
+            if self._gesinnung then
+                local jetzt = Gesinnung(self.states.displayedUnit or self.states.unit)
+                if jetzt ~= self._gesinnung then
+                    UnitButton_UpdateNameTextColor(self)
+                    UnitButton_UpdateHealthColor(self)
+                end
+            end
 
         elseif event == "RAID_TARGET_UPDATE" then
             UnitButton_UpdatePlayerRaidIcon(self)

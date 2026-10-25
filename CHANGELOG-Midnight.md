@@ -203,3 +203,13 @@ welcher Zauber dort steckt, schreibt das Spiel im Kampf selbst fort.
 Auf diesem Client ist der Assistent zu Hause: Die Blizzard-Oberfläche dafür
 ist mit 12.0 gekommen. Auf Forever prüft derselbe Code, ob es die API
 überhaupt gibt, und blendet den Eintrag sonst aus.
+
+## m1.3.1
+
+Übernimmt `f1.37.1`: Ein neutrales Ziel färbt sich rot, sobald man es
+angreift — erkannt am Wechsel der Bedrohungsliste, nicht an `UNIT_FACTION`,
+auf das kein Verlass ist.
+
+Auf diesem Client greift das nur außerhalb von Instanzen. Drinnen ist
+`UnitReaction` geheim, dort entscheidet weiterhin `UnitIsFriend`, und alles
+nicht nachweislich Befreundete ist ohnehin rot.
