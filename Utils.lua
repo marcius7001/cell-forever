@@ -3224,6 +3224,27 @@ function F.IsAuraFromPlayer(auraInfo)
     return nil
 end
 
+-------------------------------------------------
+-- Forever: welcher Rahmensatz gerade bearbeitet wird
+-------------------------------------------------
+-- Drei Reiter zeigen dieselbe Wahl -- Gruppe oder Ziel. Bisher merkte sich
+-- jeder seinen eigenen Stand, und zwei vergassen ihn beim Schliessen. Jetzt
+-- steht er einmal hier; wer ihn aendert, sagt es den anderen.
+local gemerkterSatz = "main"
+
+function F.GemerkterSatz()
+    return gemerkterSatz
+end
+
+-- "quelle" nennt den Reiter, der umgestellt hat -- er braucht die Meldung
+-- nicht zurueck.
+function F.SatzMerken(satz, quelle)
+    satz = satz == "target" and "target" or "main"
+    if satz == gemerkterSatz then return end
+    gemerkterSatz = satz
+    Cell.Fire("SatzGewechselt", satz, quelle)
+end
+
 function F.IsValueNonSecret(val)
     if not Cell.isMidnight then return true end
     if not issecretvalue then return true end

@@ -22,6 +22,9 @@ local selected, currentLayout, currentLayoutTable
 -- oder die des Zielrahmens -- umgeschaltet wird ueber dem Vorschaufenster.
 -- Liste() liefert, was gerade bearbeitet wird.
 local satz = "main"
+local previewText        -- Ueberschrift der Vorschau ("Vorschau: Gruppe")
+local satzLeiste         -- die Zeile ganz oben im Reiter
+local SatzWaehlen        -- was beim Umschalten geschieht
 
 -- Meldet eine Aenderung weiter -- je nach Satz an die gemeinsame
 -- Verteilung oder nur an den Zielrahmen (festgelegt bei UpdateIndicators).
@@ -74,15 +77,16 @@ local function CreatePreviewButton()
 
     function previewButtonBG:UpdateSize()
         local scale = CellDB["indicatorPreview"]["scale"]
-        -- Forever: eine Zeile mehr Kopf fuer den Umschalter Gruppe/Ziel
-        previewButton:SetPoint("TOP", previewButtonBG, 0, -94 / scale)
+        -- Der Umschalter sitzt nicht mehr hier, der Kopf ist eine Zeile
+        -- niedriger: 72 statt 94, und der Rahmen 22 flacher.
+        previewButton:SetPoint("TOP", previewButtonBG, 0, -72 / scale)
 
         local width = max(previewButton.width * scale + 20, 190)
-        local height = previewButton.height * scale + 104
+        local height = previewButton.height * scale + 82
         P.Size(self, width, height)
     end
 
-    local previewText = previewButtonBG:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS_TITLE")
+    previewText = previewButtonBG:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS_TITLE")
     previewText:SetPoint("TOP", 0, -3)
     previewText:SetText(L["Preview"])
 
@@ -107,30 +111,11 @@ local function CreatePreviewButton()
     previewScaleSlider.lowText:Hide()
     previewScaleSlider.highText:Hide()
 
-    -- Forever: Welcher Satz bearbeitet wird -- Gruppenrahmen oder Zielrahmen.
-    -- Eigene Zeile unter der Ueberschrift, damit er nicht uebersehen wird.
-    local gruppeBtn = Cell.CreateButton(previewButtonBG, L["Group Frames"], "accent-hover", {88, 18})
-    gruppeBtn:SetPoint("TOPRIGHT", previewButtonBG, "TOP", 0, -20)
-    gruppeBtn.id = "main"
-
-    local zielBtn = Cell.CreateButton(previewButtonBG, L["Target Frame"], "accent-hover", {88, 18})
-    zielBtn:SetPoint("TOPLEFT", previewButtonBG, "TOP", P.Scale(1), -20)
-    zielBtn.id = "target"
-
-    local Hervorheben = Cell.CreateButtonGroup({gruppeBtn, zielBtn}, function(id)
-        if satz == id then return end
-        satz = id
-        CellDB["indicatorPreview"]["frame"] = id
-        -- andere Liste: Vorschau, Liste und Einstellungen neu aufbauen
-        UpdatePreviewButton()
-        UpdateIndicators(true)
-        if LoadIndicatorList then
-            LoadIndicatorList()
-            if listButtons[1] then listButtons[1]:Click() end
-        end
-    end)
+    -- Welcher Satz bearbeitet wird, steht in der Satzleiste ganz oben im
+    -- Reiter -- nicht mehr hier in der Vorschauflaeche. Die Vorschau sagt nur
+    -- noch, was sie zeigt.
     satz = CellDB["indicatorPreview"]["frame"] == "target" and "target" or "main"
-    Hervorheben(satz)
+    previewText:SetText(L["Preview"]..": "..(satz == "target" and L["Target"] or L["Group"]))
 
     -- preview show all active indicators
     previewShowAllCB = Cell.CreateCheckButton(previewButtonBG, L["Show All"], function(checked)
@@ -1174,11 +1159,53 @@ end
 -------------------------------------------------
 local layoutDropdown, LoadLayoutDropdown, LoadSyncDropdown
 
+-- Umschalten zwischen Gruppen- und Zielsatz. Gerufen von der Satzleiste und
+-- -- wenn ein anderer Reiter umgestellt hat -- vom Rueckruf weiter unten.
+SatzWaehlen = function(id, vonAussen)
+    if satz == id then return end
+    satz = id
+    CellDB["indicatorPreview"]["frame"] = id
+    if previewText then
+        previewText:SetText(L["Preview"]..": "..(id == "target" and L["Target"] or L["Group"]))
+    end
+    -- andere Liste: Vorschau, Liste und Einstellungen neu aufbauen
+    UpdatePreviewButton()
+    UpdateIndicators(true)
+    if LoadIndicatorList then
+        LoadIndicatorList()
+        if listButtons[1] then listButtons[1]:Click() end
+    end
+    if not vonAussen and F.SatzMerken then F.SatzMerken(id, "indicators") end
+end
+
+-- Die Satzleiste des Reiters: zwei Saetze, rechts die Zahl der aktiven
+-- Indikatoren -- die muss man sonst in der Liste zaehlen.
+local function CreateSatzLeiste()
+    satzLeiste = Cell.CreateSatzLeiste(indicatorsTab, {
+        {id = "main", text = L["Group"], breite = 56},
+        {id = "target", text = L["Target"], breite = 48},
+    }, function(id)
+        SatzWaehlen(id)
+    end)
+    satzLeiste:Waehlen(satz)
+end
+
+-- Hat ein anderer Reiter umgestellt, zieht dieser nach -- sobald er gebaut ist.
+Cell.RegisterCallback("SatzGewechselt", "IndicatorsTab_Satz", function(neu, quelle)
+    if quelle == "indicators" then return end
+    if not satzLeiste then
+        satz = neu
+        return
+    end
+    satzLeiste:Waehlen(neu)
+    SatzWaehlen(neu, true)
+end)
+
 local function CreateLayoutPane()
     -- Forever: Spalten 16 | 144 | 16 | 308 | 16 = 500. Die linke Spalte
     -- traegt Layout, Abgleich und die Liste, die rechte die Einstellungen.
     local layoutPane = Cell.CreateTitledPane(indicatorsTab, L["Layout"], 144, 50)
-    layoutPane:SetPoint("TOPLEFT", indicatorsTab, "TOPLEFT", 16, -5)
+    layoutPane:SetPoint("TOPLEFT", indicatorsTab, "TOPLEFT", 16, -37)
 
     layoutDropdown = Cell.CreateDropdown(layoutPane, 136)
     layoutDropdown:SetPoint("TOPLEFT", 0, -25)
@@ -1391,7 +1418,7 @@ end
 
 local function CreateSyncPane()
     local syncPane = Cell.CreateTitledPane(indicatorsTab, L["Sync With"], 144, 50)
-    syncPane:SetPoint("TOPLEFT", 16, -60)
+    syncPane:SetPoint("TOPLEFT", 16, -92)
 
     -- tip
     syncTip = Cell.CreateButton(syncPane, nil, "accent-hover", {17, 17}, nil, nil, nil, nil, nil, L["Indicator Sync"], L["syncTips"])
@@ -1503,7 +1530,7 @@ local auraTypeItems = {
 
 local function CreateListPane()
     local listPane = Cell.CreateTitledPane(indicatorsTab, L["Indicators"], 144, 487)
-    listPane:SetPoint("TOPLEFT", 16, -115)
+    listPane:SetPoint("TOPLEFT", 16, -147)
 
     listFrame = Cell.CreateFrame("IndicatorsTab_ListFrame", listPane)
     listFrame:SetPoint("TOPLEFT", 0, -25)
@@ -1619,7 +1646,7 @@ local settingsFrame
 
 local function CreateSettingsPane()
     local settingsPane = Cell.CreateTitledPane(indicatorsTab, L["Indicator Settings"], 308, 597)
-    settingsPane:SetPoint("TOPLEFT", 176, P.Scale(-5))
+    settingsPane:SetPoint("TOPLEFT", 176, P.Scale(-37))
 
     -- settings frame
     settingsFrame = Cell.CreateFrame("IndicatorsTab_SettingsFrame", settingsPane, 10, 10, true)
@@ -2392,6 +2419,16 @@ LoadIndicatorList = function()
     end
     listFrame.scrollFrame:SetContentHeight(P.Scale(20), n, -P.Scale(1))
 
+    -- Rechts in der Satzleiste steht, wie viele Indikatoren dieser Satz
+    -- anhat -- sonst muss man sie in der Liste zaehlen.
+    if satzLeiste then
+        local an = 0
+        for _, t in pairs(Liste()) do
+            if t["enabled"] then an = an + 1 end
+        end
+        satzLeiste:Angabe(an .. " / " .. n)
+    end
+
     ListHighlightFn = Cell.CreateButtonGroup(listButtons, ShowIndicatorSettings, function(id)
         local i = previewButton.indicators[Liste()[id]["indicatorName"]]
 
@@ -2481,6 +2518,7 @@ local function ShowTab(tab)
             init = true
             CreatePreviewButton()
             ZiehflaecheAnlegen()
+            CreateSatzLeiste()
             CreateLayoutPane()
             CreateSyncPane()
             CreateListPane()

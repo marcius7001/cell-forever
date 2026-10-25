@@ -90,4 +90,15 @@ Die Suche läuft jetzt über `C_UnitAuras` statt `AuraUtil.FindAura`.
 Alles hier ist auf Midnight entstanden und dort geprüft; auf Forever ist es
 ungetestet.
 
-*(noch keine Einträge)*
+### Satzleiste in drei Reitern (f1.39.0)
+
+Alle Blöcke sind um 32 nach unten gerückt, die Reiterhöhen mit ihnen.
+
+- Layouts, Indikatoren und Klick-Zuweisung öffnen: Steht die Zeile
+  „Bearbeiten:" oben, überall auf gleicher Höhe? Überdeckt nichts etwas?
+- Im Zielsatz der Klick-Zuweisung: Profile, „immer anvisieren" und kluge
+  Wiederbelebung ausgegraut (nicht verschwunden), Hinweiszeile darunter.
+- In den Layouts auf Ziel umschalten, dann zu den Indikatoren: Dort sollte
+  ebenfalls Ziel stehen.
+- Die Abstände zwischen den Blöcken sind unverändert ungleich (Layouts: 25
+  und 45). Wenn das am Bildschirm stört, hier nachmessen und angleichen.

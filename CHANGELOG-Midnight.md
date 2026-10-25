@@ -260,3 +260,13 @@ war der Fehler aus der Seelenstein-Erkennung. Geheime Zauberkennungen werden
 `F.IsSpellReady` verglich Anfang und Dauer ungeprüft. In Instanzen können
 diese Zeiten geheim sein, und dann wirft schon der erste Vergleich. Jetzt
 zuerst `C_Spell.GetSpellCooldownDuration` mit seinem lesbaren `IsZero`.
+
+## m1.5.0
+
+Übernimmt `f1.39.0`: die Satzleiste. Eine Zeile ganz oben in den Reitern
+Layouts, Indikatoren und Klick-Zuweisung, überall gleich, aus einer
+gemeinsamen Funktion. „Haupt" heißt jetzt „Gruppe", im Zielsatz der
+Klick-Zuweisung wird nichts mehr versteckt, sondern ausgegraut, und die Wahl
+gilt im ganzen Fenster.
+
+Reine Oberfläche — nichts davon berührt die Geheimwerte.

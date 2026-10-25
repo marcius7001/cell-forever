@@ -104,12 +104,13 @@ local BESCHREIBUNG = {
     about = "Version, profiles, import and export",
 }
 
+-- Die drei Reiter mit Satzleiste sind um deren Platz (37 - 5 = 32) hoeher.
 local tabHeight = {
     ["general"] = 535,
     ["appearance"] = 1010,
-    ["layouts"] = 550,
-    ["clickCastings"] = 592,
-    ["indicators"] = 607,
+    ["layouts"] = 582,
+    ["clickCastings"] = 624,
+    ["indicators"] = 639,
     ["debuffs"] = 521,
     ["utilities"] = 400,
     ["about"] = 705,
