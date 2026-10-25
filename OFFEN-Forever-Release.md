@@ -1,0 +1,80 @@
+# Offen bis zum Forever-Release (4. November 2026)
+
+Die Beta ist seit dem 25.10.2026 nicht mehr erreichbar; bis zum Release lässt
+sich auf Forever nichts prüfen. Getestet wird in der Zwischenzeit nur auf
+Midnight (`_retail_`). Gemeinsame Korrekturen gehen weiter auf `master` und von
+dort nach `midnight` — nur eben ungeprüft, was Forever angeht.
+
+Diese Liste ist zum Abarbeiten am ersten Spieltag nach dem Release gedacht.
+
+## 1. Zuerst: Was ist überhaupt noch wie vorher?
+
+Der Release bringt einen neuen Build und womöglich eine neue Interface-Version.
+Alles, was diese Woche gemessen wurde, galt für Build 1.60.1.70338 /
+Interface 16001.
+
+- `/cell ziel` auf ein Ziel draußen und eines in einer Instanz. Vergleichen,
+  welche Werte dort **GEHEIM** sind — vor allem `UnitReaction`,
+  `UnitSelectionType`, `UnitClass`, `UnitGUID`, `UnitIsUnit`.
+- Weicht das von der Beta ab, sind die Vorgaben in `F.KlarerBool`-Aufrufen neu
+  zu bewerten: Sie wurden danach gewählt, was in der Beta lesbar war.
+- Eine Instanz spielen, danach ausloggen und `!BugGrabber.lua` ansehen. Die
+  gelaufene Version steht in `Cell.lua` unter `["revise"]`.
+
+## 2. Fähigkeitenbalken (f1.36.0)
+
+Der Balken wird seither vom Client selbst gefüllt, wenn er es kann.
+
+- **Gibt es `SetTimerDuration` auf Forever?** Läuft der Balken flüssig, ja.
+  Springt er in sichtbaren Stufen, greift der alte Weg — das ist kein Fehler,
+  nur eine andere Stufe.
+- **Richtung bei Kanalzaubern.** Das Dauer-Objekt trägt seine Richtung selbst,
+  deshalb setzt der Engine-Weg kein eigenes `SetReverseFill`. Läuft ein
+  Kanalzauber (z. B. Arkane Geschosse) **vorwärts** statt rückwärts, fehlt
+  genau diese Zeile in `Indicators/Faehigkeitenbalken.lua`, Funktion `Starten`.
+- **Ereignisse.** Startet der Balken bei fremden Zielen sofort oder erst nach
+  bis zu einer Sekunde? Spät heißt: `UNIT_SPELLCAST_*` trägt dort nicht, der
+  Wächter hat ihn aufgenommen.
+
+## 3. Einzeltasten-Assistent (f1.37.0)
+
+Der Assistent dürfte auf Forever nicht existieren.
+
+- Klick-Zuweisung öffnen, Liste der allgemeinen Aktionen ansehen: Der Eintrag
+  **Einzeltasten-Assistent** soll dort **fehlen**. Steht er da, meldet
+  `C_ActionBar.FindAssistedCombatActionButtons` eine Funktion, die es nicht
+  geben sollte — dann prüfen, ob eine Bindung darauf wirklich etwas auslöst.
+
+## 4. Gesinnungsfarbe (f1.37.4)
+
+Auf Midnight bestätigt: Ein neutrales Ziel wird rot, sobald es gegen uns
+kämpft.
+
+- Ein neutrales Wildtier draußen angreifen. Wird der Rahmen rot?
+- Falls nicht: `/cell ziel` zeigt `UnitThreatSituation` sowie beide
+  `UnitAffectingCombat`-Werte. Ist die Bedrohungslage `nil` **und** einer der
+  Kampfzustände `false`, greift keine der beiden Stufen — dann brauchen wir
+  für Forever eine dritte Quelle.
+
+## 5. Kreaturenart (f1.31.7)
+
+Seit Langem offen: Die geheime Art wird durchgereicht statt gelesen.
+
+- In einer Instanz prüfen, ob der Indikator **Stufe & Art** etwas anzeigt und
+  ob es stimmt. In der Beta war `UnitCreatureType` dort geheim.
+
+## 6. Begleiter (f1.35.0 / f1.36.1)
+
+- Mit Begleitern am Gruppenrahmen spielen: Überlappen Begleiterknöpfe und
+  Mitglieder-Zielrahmen? Der feste Platz aus f1.36.1 ist für die Zielrahmen
+  eingerechnet, nicht für die Begleiter.
+- Wandert der große Zielrahmen noch, wenn Gruppenmitglieder ihr Ziel wechseln?
+  `/cell ziel` nennt den gemessenen Gruppenblock.
+
+## 7. Auren (f1.38.0)
+
+Die Suche läuft jetzt über `C_UnitAuras` statt `AuraUtil.FindAura`.
+
+- Seelenstein auf ein Gruppenmitglied legen (oder legen lassen): Erscheint das
+  Statussymbol? In der Beta erschien es nie, weil der alte Weg intern kaputt
+  war und der Fehler seit f1.34.6 abgefangen wurde.
