@@ -3349,6 +3349,32 @@ end
 -- Forever: Gesinnung einer Einheit ohne Klasse -- dieselbe Einteilung, die
 -- der Lebensbalken fuer gruen, gelb und rot verwendet. Ist der Wert geheim
 -- oder fehlt er, gilt freundlich (so faerbt auch der Balken).
+-- Kaempft die Einheit gegen uns?
+--
+-- Gemessen an einem angegriffenen Wildtier: UnitSelectionType 2 und
+-- UnitReaction 4 -- beide Quellen bleiben NEUTRAL, mitten im Kampf, bei 30%
+-- Leben. Das Spiel meint mit "neutral" nicht "kaempft nicht", sondern
+-- "greift nicht von sich aus an". Die Gesinnung aendert sich hier also
+-- wirklich nie; wer rot sehen will, muss den Kampf fragen.
+--
+-- Zwei Quellen, die genauere zuerst:
+--   1. Die Bedrohungslage. Steht etwas drin, hat die Einheit uns auf ihrer
+--      Liste -- das ist der Beleg.
+--   2. Sonst: beide im Kampf und die Einheit ist angreifbar. Das ist eine
+--      Annahme, keine Messung -- sie trifft daneben, wenn ein angreifbares
+--      Wesen in der Naehe mit jemand anderem kaempft, waehrend wir selbst
+--      im Kampf sind.
+local function KaempftGegenUns(unit)
+    if UnitThreatSituation then
+        local ok, lage = pcall(UnitThreatSituation, "player", unit)
+        if ok and F.IsValueNonSecret(lage) and lage ~= nil then return true end
+    end
+
+    if not KlarerBool(UnitCanAttack("player", unit), false) then return false end
+    return KlarerBool(UnitAffectingCombat(unit), false)
+        and KlarerBool(UnitAffectingCombat("player"), false)
+end
+
 local function Gesinnung(unit)
     -- Zuerst die Auswahlart. Das ist die Quelle, aus der auch Blizzards
     -- eigener Zielrahmen seine Farbe nimmt, und sie beruecksichtigt den
@@ -3364,7 +3390,11 @@ local function Gesinnung(unit)
         local ok, art = pcall(UnitSelectionType, unit)
         if ok and F.IsValueNonSecret(art) and type(art) == "number" then
             if art <= 1 then return "HOSTILE" end
-            if art == 2 then return "NEUTRAL" end
+            if art == 2 then
+                -- Neutral, aber im Kampf mit uns: rot.
+                if KaempftGegenUns(unit) then return "HOSTILE" end
+                return "NEUTRAL"
+            end
             if art <= 8 or art == 13 or art == 16 then return "FRIENDLY" end
         end
     end
@@ -3372,7 +3402,10 @@ local function Gesinnung(unit)
     local r = UnitReaction(unit, "player")
     if F.IsValueNonSecret(r) and type(r) == "number" then
         if r <= 3 then return "HOSTILE" end
-        if r == 4 then return "NEUTRAL" end
+        if r == 4 then
+            if KaempftGegenUns(unit) then return "HOSTILE" end
+            return "NEUTRAL"
+        end
         return "FRIENDLY"
     end
     -- Nicht lesbar (in Instanzen die Regel): dann grob ueber Freund/Feind.
