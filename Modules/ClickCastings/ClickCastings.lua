@@ -18,6 +18,7 @@ local alwaysTargeting, smartResurrection
 -- Forever: zwei Saetze Belegungen -- Gruppenrahmen und Zielrahmen. Im Fenster
 -- wird immer nur einer bearbeitet (satz), angewandt werden beide.
 local satz = "group"
+local satzLeiste
 local previousGroupCastings, previousTargetCastings
 
 local targetingPane, smartResPane -- vom Umschalter aus- und eingeblendet
@@ -850,38 +851,69 @@ Cell.RegisterCallback("UpdateQueuedClickCastings", "UpdateQueuedClickCastings", 
 -------------------------------------------------
 local profileDropdown
 
--- Forever: Umschalter zwischen den beiden Saetzen. Der Zielrahmen hat weder
--- Profile je Spezialisierung noch "immer anvisieren" oder kluge
--- Wiederbelebung -- die Bereiche verschwinden dann.
-local function SwitchSet(neu)
+-- Der Zielrahmen hat weder Profile je Spezialisierung noch "immer
+-- anvisieren" oder kluge Wiederbelebung.
+--
+-- Frueher verschwanden die drei Bereiche dann spurlos -- wer sie suchte,
+-- hielt den Reiter fuer kaputt. Jetzt bleiben sie stehen, ausgegraut, und
+-- daneben steht, warum. Das haelt ausserdem die Hoehe des Reiters gleich:
+-- nichts rueckt nach, nichts springt.
+local zielHinweis
+
+local function BereichSperren(pane, gesperrt)
+    if not pane then return end
+    pane:SetAlpha(gesperrt and 0.4 or 1)
+    if pane.EnableMouse then pane:EnableMouse(not gesperrt) end
+    for _, kind in pairs({pane:GetChildren()}) do
+        if kind.SetEnabled then pcall(kind.SetEnabled, kind, not gesperrt) end
+    end
+end
+
+local function SwitchSet(neu, vonAussen)
     if satz == neu then return end
     satz = neu
     if cancelBtn and cancelBtn:IsEnabled() then
         cancelBtn:GetScript("OnClick")(cancelBtn)
     end
     clickCastingTable = satz == "target" and TargetTable() or GroupTable()
-    profileDropdown:SetShown(satz ~= "target")
-    if targetingPane then targetingPane:SetShown(satz ~= "target") end
-    if smartResPane then smartResPane:SetShown(satz ~= "target") end
+
+    local ziel = satz == "target"
+    if profileDropdown then
+        profileDropdown:SetAlpha(ziel and 0.4 or 1)
+        if profileDropdown.SetEnabled then profileDropdown:SetEnabled(not ziel) end
+    end
+    BereichSperren(targetingPane, ziel)
+    BereichSperren(smartResPane, ziel)
+    if zielHinweis then zielHinweis:SetShown(ziel) end
+
     LoadProfile(Cell.vars.clickCastings["useCommon"])
+    if not vonAussen and F.SatzMerken then F.SatzMerken(satz, "clickCastings") end
 end
+
+-- Hat ein anderer Reiter umgestellt, zieht dieser nach.
+Cell.RegisterCallback("SatzGewechselt", "ClickCastingsTab_Satz", function(neu, quelle)
+    if quelle == "clickCastings" then return end
+    if not satzLeiste then
+        satz = neu == "target" and "target" or "group"
+        return
+    end
+    local id = neu == "target" and "target" or "group"
+    satzLeiste:Waehlen(id)
+    SwitchSet(id, true)
+end)
 
 local function CreateProfilePane()
     local profilePane = Cell.CreateTitledPane(clickCastingsTab, L["Profiles"], 468, 50)
-    profilePane:SetPoint("TOPLEFT", 16, -5)
+    profilePane:SetPoint("TOPLEFT", 16, -37)
 
-    local zielBtn = Cell.CreateButton(profilePane, L["Target Frame"], "accent-hover", {90, 17})
-    zielBtn:SetPoint("TOPRIGHT", profilePane)
-    zielBtn.id = "target"
-
-    local gruppeBtn = Cell.CreateButton(profilePane, L["Group Frames"], "accent-hover", {100, 17})
-    gruppeBtn:SetPoint("TOPRIGHT", zielBtn, "TOPLEFT", P.Scale(1), 0)
-    gruppeBtn.id = "group"
-
-    local Hervorheben = Cell.CreateButtonGroup({gruppeBtn, zielBtn}, function(tab)
-        SwitchSet(tab)
+    -- Die Wahl des Satzes steht in der Satzleiste ganz oben im Reiter.
+    satzLeiste = Cell.CreateSatzLeiste(clickCastingsTab, {
+        {id = "group", text = L["Group"], breite = 56},
+        {id = "target", text = L["Target"], breite = 48},
+    }, function(id)
+        SwitchSet(id)
     end)
-    Hervorheben(satz)
+    satzLeiste:Waehlen(satz)
 
     profileDropdown = Cell.CreateDropdown(profilePane, 412)
     profileDropdown:SetPoint("TOPLEFT", profilePane, "TOPLEFT", 5, -27)
@@ -914,7 +946,7 @@ local targetingDropdown
 
 local function CreateTargetingPane()
     targetingPane = Cell.CreateTitledPane(clickCastingsTab, L["Always Targeting"], 226, 50)
-    targetingPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 16, -70)
+    targetingPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 16, -102)
 
     targetingDropdown = Cell.CreateDropdown(targetingPane, 195)
     targetingDropdown:SetPoint("TOPLEFT", targetingPane, "TOPLEFT", 5, -27)
@@ -963,7 +995,17 @@ local smartResDropdown
 
 local function CreateSmartResPane()
     smartResPane = Cell.CreateTitledPane(clickCastingsTab, L["Smart Resurrection"], 226, 50)
-    smartResPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 258, -70)
+    smartResPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 258, -102)
+
+    -- Steht nur im Zielsatz da, auf derselben Hoehe wie die gesperrten
+    -- Bereiche -- ohne eigene Zeile, damit nichts nachrueckt.
+    zielHinweis = clickCastingsTab:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+    zielHinweis:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", P.Scale(16), P.Scale(-152))
+    zielHinweis:SetPoint("TOPRIGHT", clickCastingsTab, "TOPLEFT", P.Scale(484), P.Scale(-152))
+    zielHinweis:SetJustifyH("LEFT")
+    zielHinweis:SetTextColor(0.65, 0.55, 0.42)
+    zielHinweis:SetText(L["The target frame has no profiles, and a click on it targets anyway"])
+    zielHinweis:Hide()
 
     smartResDropdown = Cell.CreateDropdown(smartResPane, 195)
     smartResDropdown:SetPoint("TOPLEFT", smartResPane, "TOPLEFT", 5, -27)

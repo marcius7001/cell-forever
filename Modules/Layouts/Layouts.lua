@@ -14,6 +14,10 @@ layoutsTab:Hide()
 
 local selectedLayout, selectedLayoutTable
 local selectedPage = "main"
+-- Wird in CreateLayoutSetupPane gefuellt und von der Satzleiste gerufen.
+local SeiteWaehlen
+-- Die Leiste selbst, damit sie von aussen auf eine Seite gestellt werden kann.
+local satzLeiste
 -------------------------------------------------
 -- preview frame
 -------------------------------------------------
@@ -1540,7 +1544,7 @@ end
 
 local function CreateLayoutPane()
     local layoutPane = Cell.CreateTitledPane(layoutsTab, L["Layout"], 226, 80)
-    layoutPane:SetPoint("TOPLEFT", 16, -5)
+    layoutPane:SetPoint("TOPLEFT", 16, -37)
 
     -- enabledLayoutText = layoutPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET_TITLE")
     -- enabledLayoutText:SetPoint("BOTTOMRIGHT", layoutPane.line, "TOPRIGHT", 0, P.Scale(2))
@@ -2104,7 +2108,7 @@ end
 local groupButtons = {}
 local function CreateGroupFilterPane()
     local groupFilterPane = Cell.CreateTitledPane(layoutsTab, L["Group Filters"], 226, 80)
-    groupFilterPane:SetPoint("TOPLEFT", 258, -5)
+    groupFilterPane:SetPoint("TOPLEFT", 258, -37)
 
     for i = 1, 8 do
         groupButtons[i] = Cell.CreateButton(groupFilterPane, i, "accent-hover", {20, 20})
@@ -2415,31 +2419,28 @@ local function CreateRoleOrderWidget(parent)
     return f
 end
 
+-- Die Satzleiste des Reiters: eine Zeile ganz oben, fuenf Seiten.
+-- Dieselbe Funktion, dieselben Masse wie in den Indikatoren und der
+-- Klick-Zuweisung -- nur mit mehr Eintraegen.
+local function CreateSatzLeiste()
+    satzLeiste = Cell.CreateSatzLeiste(layoutsTab, {
+        {id = "main", text = L["Group"], breite = 56},
+        {id = "pet", text = L["Pet"], breite = 76},
+        {id = "npc", text = "NPC", breite = 44},
+        {id = "spotlight", text = L["Spotlight"], breite = 76},
+        {id = "target", text = L["Target"], breite = 48},
+    }, function(id)
+        if SeiteWaehlen then SeiteWaehlen(id) end
+    end)
+end
+
 local function CreateLayoutSetupPane()
     local layoutSetupPane = Cell.CreateTitledPane(layoutsTab, L["Layout Setup"], 468, 290)
-    layoutSetupPane:SetPoint("TOPLEFT", 16, -110)
+    layoutSetupPane:SetPoint("TOPLEFT", 16, -142)
 
-    -- buttons
-    -- Forever: Zielrahmen als eigene Seite, rechts neben den uebrigen
-    local target = Cell.CreateButton(layoutSetupPane, L["Target"], "accent-hover", {48, 17})
-    target:SetPoint("TOPRIGHT", layoutSetupPane)
-    target.id = "target"
-
-    local spotlight = Cell.CreateButton(layoutSetupPane, L["Spotlight"], "accent-hover", {76, 17})
-    spotlight:SetPoint("TOPRIGHT", target, "TOPLEFT", P.Scale(1), 0)
-    spotlight.id = "spotlight"
-
-    local npc = Cell.CreateButton(layoutSetupPane, "NPC", "accent-hover", {44, 17})
-    npc:SetPoint("TOPRIGHT", spotlight, "TOPLEFT", P.Scale(1), 0)
-    npc.id = "npc"
-
-    local pet = Cell.CreateButton(layoutSetupPane, L["Pet"], "accent-hover", {76, 17})
-    pet:SetPoint("TOPRIGHT", npc, "TOPLEFT", P.Scale(1), 0)
-    pet.id = "pet"
-
-    local main = Cell.CreateButton(layoutSetupPane, L["Main"], "accent-hover", {56, 17})
-    main:SetPoint("TOPRIGHT", pet, "TOPLEFT", P.Scale(1), 0)
-    main.id = "main"
+    -- Die Wahl der Seite sitzt nicht mehr hier, sondern in der Satzleiste
+    -- ganz oben im Reiter (Cell.CreateSatzLeiste). Was sie tut, steht
+    -- weiter unten in SeiteWaehlen.
 
     -- same size as main
     sameSizeAsMainCB = Cell.CreateCheckButton(layoutSetupPane, L["Use Same Size As Main"], function(checked, self)
@@ -2992,8 +2993,8 @@ local function CreateLayoutSetupPane()
         end
     end)
 
-    -- button group
-    Cell.CreateButtonGroup({main, pet, npc, spotlight, target}, function(tab)
+    -- Was beim Wechsel der Seite geschieht. Gerufen von der Satzleiste.
+    SeiteWaehlen = function(tab)
         selectedPage = tab
 
         -- load
@@ -3064,12 +3065,22 @@ local function CreateLayoutSetupPane()
                 page:Hide()
             end
         end
-    end)
+
+        -- Die Wahl gilt im ganzen Fenster: wer hier auf Ziel steht, steht in
+        -- den Indikatoren und der Klick-Zuweisung auch dort.
+        if F.SatzMerken then F.SatzMerken(tab == "target" and "target" or "main") end
+    end
 
     layoutSetupPane:SetScript("OnShow", function()
         if layoutSetupPane.shown then return end
         layoutSetupPane.shown = true
-        main:Click()
+        -- Beim ersten Oeffnen die Seite zeigen, die im Fenster zuletzt
+        -- bearbeitet wurde: der Zielsatz fuehrt auf die Zielseite, alles
+        -- andere auf die Gruppe.
+        local satz = F.GemerkterSatz and F.GemerkterSatz() or "main"
+        local seite = satz == "target" and "target" or "main"
+        if satzLeiste then satzLeiste:Waehlen(seite) end
+        SeiteWaehlen(seite)
     end)
 end
 
@@ -3081,7 +3092,7 @@ local barOrientationDropdown, rotateTexCB
 
 local function CreateBarOrientationPane()
     local barOrientationPane = Cell.CreateTitledPane(layoutsTab, L["Bar Orientation"], 226, 80)
-    barOrientationPane:SetPoint("TOPLEFT", 16, -445)
+    barOrientationPane:SetPoint("TOPLEFT", 16, -477)
 
     local function SetOrientation(orientation)
         selectedLayoutTable["barOrientation"][1] = orientation
@@ -3141,7 +3152,7 @@ end
 -------------------------------------------------
 local function CreateMiscPane()
     local miscPane = Cell.CreateTitledPane(layoutsTab, L["Misc"], 226, 80)
-    miscPane:SetPoint("TOPLEFT", 258, -445)
+    miscPane:SetPoint("TOPLEFT", 258, -477)
 
     local powerFilterBtn = Cell.CreateButton(miscPane, L["Power Bar Filters"], "accent-hover", {195, 20})
     Cell.frames.layoutsTab.powerFilterBtn = powerFilterBtn
@@ -3459,6 +3470,7 @@ local function ShowTab(tab)
         if not init then
             init = true
 
+            CreateSatzLeiste()
             CreateLayoutPane()
             CreateAutoSwitchPane()
             UpdateLayoutAutoSwitch()

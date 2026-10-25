@@ -2116,3 +2116,60 @@ spaeteren Ausgabe, nicht vorhanden, geheime Kennung, gesperrte Auren, eine
 werfende API -- dazu Dauer-Objekt mit und ohne Restzeit, geheimes `IsZero`,
 der Rueckfall auf Anfang und Dauer, die globale Abklingzeit und alle drei
 Faelle mit geheimen Zahlen.
+
+## f1.39.0
+
+### Eine Frage, eine Stelle
+
+Drei Reiter fragen dasselbe -- welchen Rahmensatz bearbeite ich gerade? --
+und jeder fragte es woanders: in den Layouts in der Kopfzeile eines Blocks
+ganz unten, in den Indikatoren mitten in der Vorschauflaeche, in der
+Klick-Zuweisung rechts in der Profilzeile. Dazu zwei Wortpaare fuer dieselbe
+Sache: "Haupt/Ziel" gegen "Gruppenrahmen/Zielrahmen".
+
+**Die Satzleiste.** Eine Zeile ganz oben im Reiter, linksbuendig, in allen
+drei gleich: `Bearbeiten:` und dahinter die Knoepfe. Gebaut von **einer**
+Funktion, `Cell.CreateSatzLeiste` in Widgets.lua -- deshalb koennen die drei
+Leisten gar nicht mehr auseinanderlaufen. Masse als Konstanten daneben:
+5 oben, 20 hoch, 12 bis zum ersten Block. Der erste Block eines Reiters
+beginnt damit ueberall bei -37.
+
+In den Layouts stehen dort die fuenf Seiten (Gruppe, Begleiter, NPC,
+Spotlight, Ziel), in den anderen beiden die zwei Saetze. **"Haupt" heisst
+jetzt "Gruppe"** -- dasselbe Wort wie in den anderen Reitern. Geaendert hat
+sich nur die Beschriftung; der gespeicherte Schluessel bleibt `main`,
+niemand muss sein Layout neu einrichten.
+
+**Nichts verschwindet mehr.** In der Klick-Zuweisung wurden im Zielsatz
+Profilwahl, "immer anvisieren" und die kluge Wiederbelebung ausgeblendet --
+wer sie suchte, hielt den Reiter fuer kaputt. Sie bleiben jetzt stehen,
+ausgegraut und ohne Mausfang, mit einer Zeile daneben, warum. Das haelt
+nebenbei die Hoehe des Reiters gleich: nichts rueckt nach, nichts springt.
+
+**Die Wahl gilt im ganzen Fenster.** Wer in den Layouts auf Ziel steht und
+zu den Indikatoren wechselt, bleibt beim Ziel. `F.SatzMerken` und
+`F.GemerkterSatz` in Utils.lua halten den Stand, `Cell.Fire("SatzGewechselt")`
+sagt es den anderen Reitern; der Reiter, der umgestellt hat, bekommt seine
+eigene Meldung nicht zurueck.
+
+Dazu zwei Kleinigkeiten, die dabei abfielen: Die Vorschau der Indikatoren
+sagt jetzt, was sie zeigt (`Vorschau: Gruppe`), und rechts in der Leiste
+steht, wie viele Indikatoren dieser Satz anhat -- die Zahl, die man sonst in
+der Liste zaehlen muss. Der Vorschaukopf wurde um die freigewordene Zeile
+flacher.
+
+**Zu den Abstaenden.** Alle Bloecke sind um genau den Platz der Leiste nach
+unten gerueckt (32), die Reiterhoehen in OptionsFrame.lua mit ihnen. Die
+Abstaende *zwischen* den Bloecken habe ich **nicht** angefasst, obwohl sie in
+den Layouts ungleich sind (25 und 45): Die Inhalte der Bloecke sind relativ
+zueinander verankert, ihre wirkliche Hoehe steht nirgends im Code. Wer die
+Luecken zusammenzieht, ohne sie zu sehen, erzeugt genau die Ueberdeckung, die
+vermieden werden soll. Das gehoert vor einen Bildschirm, nicht in eine
+Schaetzung.
+
+Neuer Trockenlauf `reiter_dry.lua`: Er liest die Bloecke aller drei Reiter
+samt Lage und Groesse aus dem Code und prueft, dass keiner in die Leiste
+ragt, keiner aus dem Reiter faellt, keiner den Rand verletzt und sich keine
+zwei ueberdecken -- dazu, dass jeder Reiter genau eine Leiste baut, die alten
+Umschalter verschwunden sind, nichts mehr versteckt statt gesperrt wird und
+alle drei den gemeinsamen Stand melden und auf ihn hoeren.

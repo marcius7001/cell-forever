@@ -890,6 +890,73 @@ end
 -----------------------------------------
 -- Button Group
 -----------------------------------------
+-------------------------------------------------
+-- Forever: die Satzleiste
+-------------------------------------------------
+-- Drei Reiter fragen dasselbe -- welchen Rahmensatz bearbeite ich gerade? --
+-- und jeder fragte es woanders: in der Kopfzeile eines Blocks ganz unten, in
+-- der Vorschauflaeche, in der Profilzeile. Hier steht die Frage einmal, als
+-- Zeile ganz oben im Reiter, und jeder Reiter benutzt dieselbe Funktion.
+-- Dadurch koennen die drei Leisten gar nicht mehr auseinanderlaufen.
+--
+-- Masse (Grundmass 4, wie im Raster der Indikator-Einstellungen):
+--   LEISTE_OBEN   5   Abstand zur Oberkante des Reiters
+--   LEISTE_HOEHE 20   Knopfhoehe
+--   LEISTE_UNTEN 12   Abstand bis zum ersten Block
+-- Der erste Block eines Reiters beginnt damit bei -37.
+Cell.LEISTE_OBEN, Cell.LEISTE_HOEHE, Cell.LEISTE_UNTEN = 5, 20, 12
+Cell.LEISTE_PLATZ = Cell.LEISTE_OBEN + Cell.LEISTE_HOEHE + Cell.LEISTE_UNTEN -- 37
+
+-- eintraege: Liste von {id = "main", text = L["Group"], breite = 56}
+-- beiWahl(id): wird beim Umschalten gerufen (nicht beim Setzen von aussen)
+-- Rueckgabe: leiste, Waehlen(id)
+function Cell.CreateSatzLeiste(parent, eintraege, beiWahl)
+    local leiste = CreateFrame("Frame", nil, parent)
+    P.Point(leiste, "TOPLEFT", parent, "TOPLEFT", 16, -Cell.LEISTE_OBEN)
+    P.Point(leiste, "TOPRIGHT", parent, "TOPLEFT", 484, -Cell.LEISTE_OBEN)
+    P.Height(leiste, Cell.LEISTE_HOEHE)
+
+    local beschriftung = leiste:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+    beschriftung:SetPoint("LEFT")
+    beschriftung:SetText(L["Editing"]..":")
+    beschriftung:SetTextColor(0.6, 0.6, 0.6)
+
+    -- Die Knoepfe sitzen in einer Reihe links an der Beschriftung, mit einem
+    -- Bildpunkt Fuge dazwischen -- wie die Reiterknoepfe auch.
+    local knoepfe = {}
+    local vorher
+    for _, e in ipairs(eintraege) do
+        local k = Cell.CreateButton(leiste, e.text, "accent-hover",
+            {e.breite or 56, Cell.LEISTE_HOEHE})
+        k.id = e.id
+        if vorher then
+            P.Point(k, "TOPLEFT", vorher, "TOPRIGHT", 1, 0)
+        else
+            P.Point(k, "TOPLEFT", beschriftung, "TOPRIGHT", 8, 3)
+        end
+        vorher = k
+        knoepfe[#knoepfe+1] = k
+    end
+
+    -- Rechts aussen bleibt Platz fuer eine Angabe (etwa "20 von 34 an").
+    local angabe = leiste:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+    angabe:SetPoint("RIGHT")
+    angabe:SetTextColor(0.5, 0.5, 0.5)
+    leiste.angabe = angabe
+    function leiste:Angabe(text) angabe:SetText(text or "") end
+
+    local Hervorheben = Cell.CreateButtonGroup(knoepfe, function(id)
+        if beiWahl then beiWahl(id) end
+    end)
+
+    -- Von aussen setzen, ohne beiWahl auszuloesen.
+    function leiste:Waehlen(id)
+        Hervorheben(id)
+    end
+
+    return leiste
+end
+
 function Cell.CreateButtonGroup(buttons, onClick, func1, func2, onEnter, onLeave)
     local function HighlightButton(id)
         for _, b in pairs(buttons) do
