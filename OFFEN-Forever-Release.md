@@ -90,20 +90,6 @@ Die Suche läuft jetzt über `C_UnitAuras` statt `AuraUtil.FindAura`.
 Alles hier ist auf Midnight entstanden und dort geprüft; auf Forever ist es
 ungetestet.
 
-<<<<<<< HEAD
-### Satzleiste in drei Reitern (f1.39.0)
-
-Alle Blöcke sind um 32 nach unten gerückt, die Reiterhöhen mit ihnen.
-
-- Layouts, Indikatoren und Klick-Zuweisung öffnen: Steht die Zeile
-  „Bearbeiten:" oben, überall auf gleicher Höhe? Überdeckt nichts etwas?
-- Im Zielsatz der Klick-Zuweisung: Profile, „immer anvisieren" und kluge
-  Wiederbelebung ausgegraut (nicht verschwunden), Hinweiszeile darunter.
-- In den Layouts auf Ziel umschalten, dann zu den Indikatoren: Dort sollte
-  ebenfalls Ziel stehen.
-- Die Abstände zwischen den Blöcken sind unverändert ungleich (Layouts: 25
-  und 45). Wenn das am Bildschirm stört, hier nachmessen und angleichen.
-=======
 *(noch keine Einträge)*
 
 ### Zielseite im Layouts-Reiter (f1.39.1)
@@ -111,9 +97,6 @@ Alle Blöcke sind um 32 nach unten gerückt, die Reiterhöhen mit ihnen.
 - Layouts, Seite Ziel: Stehen beide Kästchen („Ziele der Mitglieder",
   „Ziele der Begleiter") vollständig im Fenster? Endet die rechte
   Reglerspalte vor dem Rand?
-<<<<<<< HEAD
->>>>>>> e9fb097b925480008ae5703aeadd1b67782fac8e
-=======
 
 ### Allgemein und Aussehen (f1.39.2)
 
@@ -123,9 +106,6 @@ Alle Blöcke sind um 32 nach unten gerückt, die Reiterhöhen mit ihnen.
 - Aussehen: Steht „Freundlich" unter der Linie statt auf ihr? Hat
   „Krankheiten" Abstand zum Magie-Wähler? Steht „Blutung" vollständig im
   Block?
-<<<<<<< HEAD
->>>>>>> 9df7fda9d11d644feceeb81ffb6712b86e6817a5
-=======
 
 ### Aussehen zweispaltig (f1.40.0)
 
@@ -133,9 +113,6 @@ Alle Blöcke sind um 32 nach unten gerückt, die Reiterhöhen mit ihnen.
   springt es beim Wechsel zu einem anderen Reiter wieder auf die alte Breite?
 - Stehen die Vorschauen rechts neben dem Fenster noch richtig?
 - Steht „Überschild Textur" vollständig in seinem Block?
-<<<<<<< HEAD
->>>>>>> fa2c54d61901d1a044ffb7d4a0bb1b3864d542de
-=======
 
 ### Raster in Allgemein und Aussehen (f1.40.1, f1.40.2)
 
@@ -143,4 +120,16 @@ Alle Blöcke sind um 32 nach unten gerückt, die Reiterhöhen mit ihnen.
   ausblenden" frei, nicht auf der Kante? Liegt „Nickname Blockliste" im
   Block? Enden „Position" und „Tooltips" auf gleicher Höhe?
 - Aussehen: Sind „Cell" und „Effekte" gleich hoch?
->>>>>>> 716c54993b54bd056bab0a243c8dccb9005efbf8
+
+### Layout Setup wächst mit der Seite (f1.40.3)
+
+- Layouts öffnen und alle fünf Seiten durchklicken: Hat die Karte „Layout
+  Setup" auf jeder Seite denselben Rand unter dem letzten Regler?
+- Begleiter: Stehen „Power Größe", „Abstand X" und „Abstand Y" vollständig
+  **innerhalb** der Karte? (Vorher hingen sie 16 Punkte heraus.)
+- Ziel: Ist die Karte sichtbar kürzer als auf der Begleiterseite, ohne dass
+  etwas abgeschnitten wird?
+- Rücken „Leisten Ausrichtung" und „Verschiedenes" beim Seitenwechsel
+  **nicht** mit, sondern bleiben stehen?
+- Hat der Abstand über und unter „Layout Setup" (auf der Begleiterseite)
+  dieselbe Größe?

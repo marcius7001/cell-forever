@@ -2434,8 +2434,24 @@ local function CreateSatzLeiste()
     end)
 end
 
+-- Wie hoch die Karte "Layout Setup" auf der jeweiligen Seite sein muss:
+-- der tiefste Baustein der Seite plus 15 Luft nach unten. Die Seiten sind
+-- verschieden lang -- die Begleiterseite traegt zwei Haken mehr als die
+-- Gruppenseite --, darum waechst und schrumpft die Karte mit ihrem Inhalt,
+-- statt ueberall gleich hoch zu sein und mal leer zu stehen, mal
+-- ueberzulaufen. Angelegt wird sie mit der groessten dieser Hoehen (321),
+-- damit sie schon vor dem ersten Seitenwechsel stimmt.
+-- Geprueft von seitenhoehe_dry.lua.
+local SEITEN_HOEHE = {
+    ["main"] = 275,
+    ["pet"] = 321,
+    ["npc"] = 299,
+    ["spotlight"] = 299,
+    ["target"] = 260,
+}
+
 local function CreateLayoutSetupPane()
-    local layoutSetupPane = Cell.CreateTitledPane(layoutsTab, L["Layout Setup"], 468, 290)
+    local layoutSetupPane = Cell.CreateTitledPane(layoutsTab, L["Layout Setup"], 468, 321)
     layoutSetupPane:SetPoint("TOPLEFT", 16, -142)
 
     -- Die Wahl der Seite sitzt nicht mehr hier, sondern in der Satzleiste
@@ -3062,6 +3078,10 @@ local function CreateLayoutSetupPane()
             spacingYSlider:Show()
         end
 
+        -- Die Karte auf die Hoehe der Seite bringen; die Seiten liegen
+        -- deckungsgleich auf ihr und folgen von selbst.
+        P.Height(layoutSetupPane, SEITEN_HOEHE[tab] or SEITEN_HOEHE["pet"])
+
         -- show & hide
         for name, page in pairs(pages) do
             if name == tab then
@@ -3097,7 +3117,7 @@ local barOrientationDropdown, rotateTexCB
 
 local function CreateBarOrientationPane()
     local barOrientationPane = Cell.CreateTitledPane(layoutsTab, L["Bar Orientation"], 226, 80)
-    barOrientationPane:SetPoint("TOPLEFT", 16, -477)
+    barOrientationPane:SetPoint("TOPLEFT", 16, -488)
 
     local function SetOrientation(orientation)
         selectedLayoutTable["barOrientation"][1] = orientation
@@ -3157,7 +3177,7 @@ end
 -------------------------------------------------
 local function CreateMiscPane()
     local miscPane = Cell.CreateTitledPane(layoutsTab, L["Misc"], 226, 80)
-    miscPane:SetPoint("TOPLEFT", 258, -477)
+    miscPane:SetPoint("TOPLEFT", 258, -488)
 
     local powerFilterBtn = Cell.CreateButton(miscPane, L["Power Bar Filters"], "accent-hover", {195, 20})
     Cell.frames.layoutsTab.powerFilterBtn = powerFilterBtn

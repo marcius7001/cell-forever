@@ -304,3 +304,16 @@ wurden „Spitzname" und „Verschiedenes" angeglichen.
 Übernimmt `f1.40.2`: Der Reiter „Allgemein" hat jetzt ein Raster mit einer
 einzigen Lücke von 25 statt vier verschiedener Abstände. „Sichtbarkeit" und
 „Spitzname" waren zu niedrig für ihren Inhalt.
+
+## m1.6.3
+
+f1.40.3 übernommen: die Karte „Layout Setup" wächst mit der Seite.
+
+Auf allen fünf Seiten war sie gleich hoch (290), der Inhalt nicht -- die
+Begleiterseite hing 16 Punkte heraus, die Zielseite ließ 45 leer.
+`SEITEN_HOEHE` hält je Seite die gemessene Tiefe plus 15 Punkte Luft,
+`SeiteWaehlen` setzt sie beim Wechsel. Die untere Reihe rückt auf 488 und
+steht damit 25 unter der höchsten Karte; der Reiter ist 593 statt 582 hoch.
+
+Nebenbei: in `OFFEN-Forever-Release.md` lagen seit einem früheren Merge vier
+Konfliktmarkierungen im Text. Die Datei ist jetzt der Stand aus `master`.
