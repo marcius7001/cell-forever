@@ -928,7 +928,7 @@ end
 
 local function CreateUnitButtonStylePane()
     local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 468, 410)
-    unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -160)
+    unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -170)
 
     -- texture
     textureDropdown = Cell.CreateDropdown(unitButtonPane, 160, "texture")
@@ -1564,7 +1564,7 @@ end
 -- eingeschaltetem Effekt bedienbar.
 local function CreateFrameEffectsPane()
     local effectsPane = Cell.CreateTitledPane(appearanceTab, L["Visual Effects"], 468, 160)
-    effectsPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -595)
+    effectsPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -605)
 
     -- linke Kante der drei Spalten; "Abgerundete Ecken" braucht etwas mehr Platz
     local SPALTE_X = {5, 155, 290}
@@ -1656,8 +1656,8 @@ end
 local curseCP, diseaseCP, magicCP, poisonCP, bleedCP
 
 local function CreateDebuffTypeColorPane()
-    local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 468, 60)
-    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -780)
+    local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 468, 85)
+    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -790)
 
     -- curse
     curseCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"], false, nil, function(r, g, b)
@@ -1671,21 +1671,21 @@ local function CreateDebuffTypeColorPane()
         I.SetDebuffTypeColor("Disease", r, g, b)
         Cell.Fire("UpdateIndicators", F.GetNotifiedLayoutName(Cell.vars.currentLayout), "dispels", "debuffTypeColor")
     end)
-    diseaseCP:SetPoint("TOPLEFT", curseCP, "TOPRIGHT", 95, 0)
+    diseaseCP:SetPoint("TOPLEFT", curseCP, "TOPRIGHT", 105, 0)
 
     -- magic
     magicCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Magic:0|t"..L["Magic"], false, nil, function(r, g, b)
         I.SetDebuffTypeColor("Magic", r, g, b)
         Cell.Fire("UpdateIndicators", F.GetNotifiedLayoutName(Cell.vars.currentLayout), "dispels", "debuffTypeColor")
     end)
-    magicCP:SetPoint("TOPLEFT", diseaseCP, "TOPRIGHT", 95, 0)
+    magicCP:SetPoint("TOPLEFT", diseaseCP, "TOPRIGHT", 105, 0)
 
     -- poison
     poisonCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Poison:0|t"..L["Poison"], false, nil, function(r, g, b)
         I.SetDebuffTypeColor("Poison", r, g, b)
         Cell.Fire("UpdateIndicators", F.GetNotifiedLayoutName(Cell.vars.currentLayout), "dispels", "debuffTypeColor")
     end)
-    poisonCP:SetPoint("TOPLEFT", magicCP, "TOPRIGHT", 95, 0)
+    poisonCP:SetPoint("TOPLEFT", magicCP, "TOPRIGHT", 105, 0)
 
     -- bleed
     bleedCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Bleed:0|t"..L["Bleed"], false, nil, function(r, g, b)
@@ -1822,13 +1822,13 @@ local rangeDropdowns = {}
 
 local function CreateRangeCheckPane()
     local rangePane = Cell.CreateTitledPane(appearanceTab, L["Range Check"], 468, 140)
-    rangePane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -865)
+    rangePane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -900)
 
     local arten = {
-        {"friendly", L["Friendly"], 5, -27},
-        {"hostile", L["Hostile"], 222, -27},
-        {"dead", L["Dead"], 5, -72},
-        {"pet", L["Pet"], 222, -72},
+        {"friendly", L["Friendly"], 5, -40},
+        {"hostile", L["Hostile"], 222, -40},
+        {"dead", L["Dead"], 5, -85},
+        {"pet", L["Pet"], 222, -85},
     }
 
     for _, art in ipairs(arten) do

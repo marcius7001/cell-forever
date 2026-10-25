@@ -97,3 +97,12 @@ ungetestet.
 - Layouts, Seite Ziel: Stehen beide Kästchen („Ziele der Mitglieder",
   „Ziele der Begleiter") vollständig im Fenster? Endet die rechte
   Reglerspalte vor dem Rand?
+
+### Allgemein und Aussehen (f1.39.2)
+
+- Allgemein: Stehen alle sechs Blöcke in einer Flucht? Bleiben die Knöpfe
+  „Eigene Spitznamen", „Nickname Blockliste" und „Haupt" innerhalb ihres
+  Blocks?
+- Aussehen: Steht „Freundlich" unter der Linie statt auf ihr? Hat
+  „Krankheiten" Abstand zum Magie-Wähler? Steht „Blutung" vollständig im
+  Block?
