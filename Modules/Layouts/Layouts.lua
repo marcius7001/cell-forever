@@ -2897,7 +2897,11 @@ local function CreateLayoutSetupPane()
         MitgliedGeaendert()
     end, L["Member Targets"], L["Shows beside every group member what that member is targeting"],
     L["Size and indicators are the ones of the target frame above"])
-    memberTargetsCB:SetPoint("TOPLEFT", 355, -27)
+    -- Die beiden Kaestchen tragen lange Beschriftungen und passen nicht in
+    -- die dritte Reglerspalte (dort bleiben 113 Bildpunkte). Sie stehen
+    -- deshalb in der oberen Haelfte in einer zweiten, breiten Spalte --
+    -- rechts davon sind bis zum Rand 213 Bildpunkte frei.
+    memberTargetsCB:SetPoint("TOPLEFT", 250, -27)
 
     -- Begleiter sind keine Mitglieder: ihre Knoepfe tragen "pet",
     -- "partypetN" oder "raidpetN". Seite und Versatz teilen sie sich mit den
@@ -2910,7 +2914,8 @@ local function CreateLayoutSetupPane()
     petTargetsCB:SetPoint("TOPLEFT", memberTargetsCB, 0, -22)
 
     memberSideDropdown = Cell.CreateDropdown(pages.target, 117)
-    memberSideDropdown:SetPoint("TOPLEFT", 355, -110)
+    -- Dritte Reglerspalte: 345 + 117 = 462, also innerhalb der 468.
+    memberSideDropdown:SetPoint("TOPLEFT", 345, -110)
     local function MitgliedSeite(wert)
         return {
             ["text"] = L[wert],

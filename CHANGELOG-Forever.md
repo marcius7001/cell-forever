@@ -2173,3 +2173,30 @@ ragt, keiner aus dem Reiter faellt, keiner den Rand verletzt und sich keine
 zwei ueberdecken -- dazu, dass jeder Reiter genau eine Leiste baut, die alten
 Umschalter verschwunden sind, nichts mehr versteckt statt gesperrt wird und
 alle drei den gemeinsamen Stand melden und auf ihn hoeren.
+
+## f1.39.1
+
+### Die Zielseite ragte aus dem Fenster
+
+Gemeldet mit Bild: "Ziele der Mitglieder" und "Ziele der Begleiter" liefen
+samt Beschriftung ueber den rechten Rand.
+
+Mein Fehler, und zwar schon aus f1.35.0: Die Seite ist 468 breit, drei
+Reglerspalten zu 117 passen nur mit 5 / 180 / **345** hinein. Die dritte
+stand auf 355 -- die Dropdowns ragten damit um vier Bildpunkte hinaus, die
+beiden Kaestchen darueber um ein Vielfaches, weil eine Beschriftung wie
+"Ziele der Mitglieder" mehr als die restlichen 113 Bildpunkte braucht.
+
+- Die dritte Reglerspalte steht jetzt auf 345 (345 + 117 = 462).
+- Die beiden Kaestchen sitzen in der oberen Haelfte in einer zweiten, breiten
+  Spalte bei 250; rechts davon sind bis zum Rand 213 Bildpunkte frei.
+
+`reiter_dry.lua` prueft das jetzt mit: Aus jedem `CreateDropdown(flaeche,
+breite)` und `CreateSlider(text, flaeche, min, max, breite, ...)` wird die
+Breite gelesen und gegen die Flaeche gerechnet -- wer rechts hinausragt,
+faellt auf. Fuer Kaestchen geht das nicht, ihre Beschriftung steht nirgends
+im Code; dort gilt die Faustregel aus dem gemessenen Fall: ab 300 bleibt fuer
+einen deutschen Text zu wenig uebrig.
+
+Gegenprobe gemacht: Mit den alten Werten meldet der Trockenlauf beide
+Stellen, mit den neuen keine.

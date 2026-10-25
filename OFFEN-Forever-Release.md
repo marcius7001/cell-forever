@@ -91,3 +91,9 @@ Alles hier ist auf Midnight entstanden und dort geprüft; auf Forever ist es
 ungetestet.
 
 *(noch keine Einträge)*
+
+### Zielseite im Layouts-Reiter (f1.39.1)
+
+- Layouts, Seite Ziel: Stehen beide Kästchen („Ziele der Mitglieder",
+  „Ziele der Begleiter") vollständig im Fenster? Endet die rechte
+  Reglerspalte vor dem Rand?

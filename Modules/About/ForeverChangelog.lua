@@ -7,6 +7,15 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.39.1</h1>
+        <p>### Die Zielseite ragte aus dem Fenster</p>
+        <p>Gemeldet mit Bild: "Ziele der Mitglieder" und "Ziele der Begleiter" liefen samt Beschriftung ueber den rechten Rand.</p>
+        <p>Mein Fehler, und zwar schon aus f1.35.0: Die Seite ist 468 breit, drei Reglerspalten zu 117 passen nur mit 5 / 180 / 345 hinein. Die dritte stand auf 355 -- die Dropdowns ragten damit um vier Bildpunkte hinaus, die beiden Kaestchen darueber um ein Vielfaches, weil eine Beschriftung wie "Ziele der Mitglieder" mehr als die restlichen 113 Bildpunkte braucht.</p>
+        <p>• Die dritte Reglerspalte steht jetzt auf 345 (345 + 117 = 462).</p>
+        <p>• Die beiden Kaestchen sitzen in der oberen Haelfte in einer zweiten, breiten Spalte bei 250; rechts davon sind bis zum Rand 213 Bildpunkte frei.</p>
+        <p>reiter_dry.lua prueft das jetzt mit: Aus jedem CreateDropdown(flaeche, breite) und CreateSlider(text, flaeche, min, max, breite, ...) wird die Breite gelesen und gegen die Flaeche gerechnet -- wer rechts hinausragt, faellt auf. Fuer Kaestchen geht das nicht, ihre Beschriftung steht nirgends im Code; dort gilt die Faustregel aus dem gemessenen Fall: ab 300 bleibt fuer einen deutschen Text zu wenig uebrig.</p>
+        <p>Gegenprobe gemacht: Mit den alten Werten meldet der Trockenlauf beide Stellen, mit den neuen keine.</p>
+        <br/>
         <h1>f1.39.0</h1>
         <p>### Eine Frage, eine Stelle</p>
         <p>Drei Reiter fragen dasselbe -- welchen Rahmensatz bearbeite ich gerade? -- und jeder fragte es woanders: in den Layouts in der Kopfzeile eines Blocks ganz unten, in den Indikatoren mitten in der Vorschauflaeche, in der Klick-Zuweisung rechts in der Profilzeile. Dazu zwei Wortpaare fuer dieselbe Sache: "Haupt/Ziel" gegen "Gruppenrahmen/Zielrahmen".</p>
