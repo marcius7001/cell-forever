@@ -7,6 +7,14 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.37.1</h1>
+        <p>### Ein neutrales Ziel wird rot, sobald man es angreift</p>
+        <p>Die Gesinnungsfarbe gab es schon -- gruen, gelb, rot aus UnitReaction --, aber sie wurde nach dem Zielwechsel kaum noch nachgerechnet. Greift man ein neutrales Ziel an, wird es feindlich; der Rahmen blieb gelb.</p>
+        <p>Das zustaendige Ereignis waere UNIT_FACTION, und es ist auch registriert (Cell braucht es fuer Gedankenkontrolle). Verlassen kann man sich darauf nicht. Was sich beim Angriff dagegen zwangslaeufig aendert, ist die Bedrohungsliste der Einheit -- UNIT_THREAT_LIST_UPDATE wird ohnehin schon empfangen, bisher nur fuer die Bedrohungsanzeige.</p>
+        <p>Dort wird jetzt die Gesinnung verglichen: Der Knopf merkt sie sich beim Faerben (self._gesinnung), und nur wenn sie beim Bedrohungswechsel eine andere ist, werden Balken und Name neu gefaerbt. Ohne diesen Vergleich liefe im Kampf bei jedem Knopf staendig eine Neuberechnung mit.</p>
+        <p>Was das nicht aendert: In Instanzen ist UnitReaction auf Midnight geheim. Dort entscheidet weiterhin UnitIsFriend, und was nicht nachweislich befreundet ist, gilt als feindlich -- neutral und feindlich sehen dort also beide rot aus. Das ist die Entscheidung aus f1.31.x und bleibt richtig: Gruen war die schlechtere Annahme, genau so erschienen Elitegegner in Instanzen. Die Umfaerbung betrifft damit die Welt draussen, wo die Reaktion lesbar ist.</p>
+        <p>Neuer Trockenlauf gesinnung_dry.lua, 18 Faelle: alle acht Reaktionsstufen, der Wechsel neutral -&gt; feindlich, geheime Reaktion mit und ohne nachweisbare Freundschaft, gar keine Auskunft, und die Bedingungen im Bedrohungszweig.</p>
+        <br/>
         <h1>f1.37.0</h1>
         <p>### Einzeltasten-Assistent als Klickzauber</p>
         <p>Neue Wahl in der Liste der allgemeinen Aktionen, neben "Ziel", "Fokus" und "Unterstuetzen": Einzeltasten-Assistent.</p>
