@@ -133,4 +133,14 @@ Alle Blöcke sind um 32 nach unten gerückt, die Reiterhöhen mit ihnen.
   springt es beim Wechsel zu einem anderen Reiter wieder auf die alte Breite?
 - Stehen die Vorschauen rechts neben dem Fenster noch richtig?
 - Steht „Überschild Textur" vollständig in seinem Block?
+<<<<<<< HEAD
 >>>>>>> fa2c54d61901d1a044ffb7d4a0bb1b3864d542de
+=======
+
+### Raster in Allgemein und Aussehen (f1.40.1, f1.40.2)
+
+- Allgemein: Gleiche Lücke zwischen allen Blöcken? Steht „Raid Manager
+  ausblenden" frei, nicht auf der Kante? Liegt „Nickname Blockliste" im
+  Block? Enden „Position" und „Tooltips" auf gleicher Höhe?
+- Aussehen: Sind „Cell" und „Effekte" gleich hoch?
+>>>>>>> 716c54993b54bd056bab0a243c8dccb9005efbf8

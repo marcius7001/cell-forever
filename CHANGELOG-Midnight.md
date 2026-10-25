@@ -298,3 +298,9 @@ bleiben bei 500.
 Übernimmt `f1.40.1`: „Cell" und „Effekte" sind jetzt gleich hoch, die zweite
 Reihe beginnt in beiden Spalten auf gleicher Höhe. Im Reiter „Allgemein"
 wurden „Spitzname" und „Verschiedenes" angeglichen.
+
+## m1.6.2
+
+Übernimmt `f1.40.2`: Der Reiter „Allgemein" hat jetzt ein Raster mit einer
+einzigen Lücke von 25 statt vier verschiedener Abstände. „Sichtbarkeit" und
+„Spitzname" waren zu niedrig für ihren Inhalt.

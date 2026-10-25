@@ -115,7 +115,7 @@ local tabWidth = {
 
 -- Die drei Reiter mit Satzleiste sind um deren Platz (37 - 5 = 32) hoeher.
 local tabHeight = {
-    ["general"] = 535,
+    ["general"] = 585,
     ["appearance"] = 655,   -- zweispaltig: 190 + 440 + Rand
     ["layouts"] = 582,
     ["clickCastings"] = 624,

@@ -15,7 +15,7 @@ generalTab:Hide()
 local hideBlizzardPartyCB, hideBlizzardRaidCB, hideRaidManagerCB
 
 local function CreateVisibilityPane()
-    local visibilityPane = Cell.CreateTitledPane(generalTab, L["Visibility"], 226, 80)
+    local visibilityPane = Cell.CreateTitledPane(generalTab, L["Visibility"], 226, 105)
     visibilityPane:SetPoint("TOPLEFT", generalTab, "TOPLEFT", 16, -5)
 
     -- showSoloCB = Cell.CreateCheckButton(visibilityPane, L["Show Solo"], function(checked, self)
@@ -185,8 +185,8 @@ end
 local lockCB, fadeOutCB, menuPositionDD
 
 local function CreatePositionPane()
-    local positionPane = Cell.CreateTitledPane(generalTab, L["Position"], 226, 120)
-    positionPane:SetPoint("TOPLEFT", generalTab, 16, -120)
+    local positionPane = Cell.CreateTitledPane(generalTab, L["Position"], 226, 140)
+    positionPane:SetPoint("TOPLEFT", generalTab, 16, -135)
 
     lockCB = Cell.CreateCheckButton(positionPane, L["Lock Cell Frames"], function(checked, self)
         CellDB["general"]["locked"] = checked
@@ -231,7 +231,7 @@ end
 -------------------------------------------------
 local nicknameEB, syncCB
 local function CreateNicknamePane()
-    local nicknamePane = Cell.CreateTitledPane(generalTab, L["Nickname"], 226, 140)
+    local nicknamePane = Cell.CreateTitledPane(generalTab, L["Nickname"], 226, 155)
     nicknamePane:SetPoint("TOPLEFT", generalTab, 16, -300)
 
     -- my nickname
@@ -306,7 +306,7 @@ end
 local alwaysUpdateAurasCB, translitCB, spracheDD
 
 local function CreateMiscPane()
-    local miscPane = Cell.CreateTitledPane(generalTab, L["Misc"], 226, 140)
+    local miscPane = Cell.CreateTitledPane(generalTab, L["Misc"], 226, 155)
     miscPane:SetPoint("TOPLEFT", generalTab, 258, -300)
 
     alwaysUpdateAurasCB = Cell.CreateCheckButton(miscPane, L["Always Update Auras"], function(checked, self)
@@ -453,7 +453,7 @@ end
 -- verwechselt worden; ein eigener Name macht das unmoeglich.
 local function CreateLibGetFramePane()
     local libGetFramePane = Cell.CreateTitledPane(generalTab, "LibGetFrame", 468, 80)
-    libGetFramePane:SetPoint("TOPLEFT", generalTab, 16, -450)
+    libGetFramePane:SetPoint("TOPLEFT", generalTab, 16, -480)
 
     framePriorityWidget = CreateFramePriorityWidget(libGetFramePane)
     framePriorityWidget:SetPoint("TOPLEFT", 5, -45)
