@@ -7,6 +7,15 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.40.1</h1>
+        <p>### Gleiche Hoehe in einer Reihe</p>
+        <p>"Cell" und "Effekte" stehen nebeneinander, waren aber verschieden hoch (140 und 160) -- dadurch begann die zweite Reihe links und rechts auf verschiedener Hoehe. Beide sind jetzt 160 hoch, und die zweite Reihe beginnt beidseitig bei 190. "Cell" braucht die zusaetzlichen zwanzig Punkte nicht, sein Inhalt steht jetzt etwas luftiger -- das faellt weniger auf als ein Versatz zwischen den Spalten.</p>
+        <p>Im Reiter "Allgemein" waren "Spitzname" (130) und "Verschiedenes" (140) ebenfalls knapp ungleich; beide stehen jetzt auf 140.</p>
+        <p>reiter_dry.lua sieht sich Reihen jetzt an: Bloecke, die auf derselben Hoehe beginnen, sollten gleich hoch sein. Das ist allerdings kein Fehler, sondern ein Hinweis -- manchmal ist es gewollt, etwa im Aussehen-Reiter, wo links ein hoher Block steht und rechts zwei kurze untereinander. Der Trockenlauf zaehlt diese Faelle und nennt sie, bricht aber nicht ab; entscheiden muss das ein Blick auf den Bildschirm.</p>
+        <p>Zwei Hinweise bleiben bewusst stehen:</p>
+        <p>• Aussehen: "Einheit Taste Stil" (440) neben "Schwaechungsfarben" (85). Darunter steht rechts noch die Reichweitenpruefung; der Rest ist Luft.</p>
+        <p>• Allgemein: "Sichtbarkeit" (80) neben "Tooltips" (270). Links folgen zwei weitere Bloecke, rechts einer -- die Spalten sind unterschiedlich gestaffelt.</p>
+        <br/>
         <h1>f1.40.0</h1>
         <p>### Aussehen geht in die Breite</p>
         <p>Gemeldet: "Ueberschild Textur" stand auf der Unterkante seines Blocks, und der Reiter sei ohnehin sehr lang.</p>

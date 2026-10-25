@@ -18,7 +18,7 @@ appearanceTab:Hide()
 local scaleSlider, strataDropdown, accentColorDropdown, accentColorPicker, optionsFontSizeOffset, useGameFontCB
 
 local function CreateCellPane()
-    local cellPane = Cell.CreateTitledPane(appearanceTab, "Cell", 468, 140)
+    local cellPane = Cell.CreateTitledPane(appearanceTab, "Cell", 468, 160)
     cellPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -5)
 
     -- global scale
@@ -928,7 +928,7 @@ end
 
 local function CreateUnitButtonStylePane()
     local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 468, 440)
-    unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -170)  -- linke Spalte
+    unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 16, -190)  -- linke Spalte, zweite Reihe
 
     -- texture
     textureDropdown = Cell.CreateDropdown(unitButtonPane, 160, "texture")
@@ -1657,7 +1657,7 @@ local curseCP, diseaseCP, magicCP, poisonCP, bleedCP
 
 local function CreateDebuffTypeColorPane()
     local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 468, 85)
-    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 500, -190)
+    dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 500, -190)  -- rechte Spalte, zweite Reihe
 
     -- curse
     curseCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"], false, nil, function(r, g, b)
