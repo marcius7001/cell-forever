@@ -221,7 +221,11 @@ function I.UpdateStatusIcon_Resurrection(button, start, duration)
             resurrectionIcon:Hide()
             return
         end
-        local dur, expir = select(5, F.FindAuraById(unit, "DEBUFF", 160029)) -- battle res
+        -- F.FindAuraById gibt seit f1.38.0 die Aura-Tabelle zurueck, nicht
+        -- mehr die alte UnitAura-Reihe.
+        local aura = F.FindAuraById(unit, "DEBUFF", 160029) -- battle res
+        local dur = aura and aura.duration
+        local expir = aura and aura.expirationTime
         if dur then --! check Resurrecting debuff
             start = expir - dur
             duration = dur

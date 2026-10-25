@@ -247,3 +247,16 @@ Kampfzustand.
 Für Instanzen auf diesem Client bleibt alles beim Alten: Dort sind die
 Gesinnungsquellen geheim, und was nicht nachweislich befreundet ist, gilt
 ohnehin als feindlich.
+
+## m1.4.0
+
+Übernimmt `f1.38.0`. Beides ist hier mehr wert als auf Forever:
+
+`F.FindAuraById` sucht jetzt direkt über `C_UnitAuras` statt über
+`AuraUtil.FindAura`, dessen Innenleben auf diesem Client fehlt — gemeldet
+war der Fehler aus der Seelenstein-Erkennung. Geheime Zauberkennungen werden
+übersprungen statt verglichen.
+
+`F.IsSpellReady` verglich Anfang und Dauer ungeprüft. In Instanzen können
+diese Zeiten geheim sein, und dann wirft schon der erste Vergleich. Jetzt
+zuerst `C_Spell.GetSpellCooldownDuration` mit seinem lesbaren `IsZero`.
