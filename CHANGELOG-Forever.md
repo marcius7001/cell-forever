@@ -2411,3 +2411,72 @@ darüber stehen jetzt ebenfalls im 25er-Raster. Der Reiter ist 670 hoch.
 
 Offen bleibt der Indikatoren-Reiter: dort steht die linke Spalte bewusst in
 einem 5er-Raster. Wenn das stören soll, gehört es in einen eigenen Schritt.
+
+## f1.41.0
+
+### Ersetzte Zauber werden sichtbar, und die Forever-ID-Tabelle bleibt auf Forever
+
+Gemeldet: im Midnight-Zweig schienen die Zauber-Kennungen nicht zu stimmen --
+„Machtwort: Schild" und „Gebet der Besserung" lösten beide das Gebet aus und
+zeigten beide dessen Symbol.
+
+**Nachgemessen auf dem Client** (`/run ... C_Spell.GetOverrideSpell`):
+
+      17    F.GetSpellInfo "Machtwort: Schild"    Override 33076
+      33076 F.GetSpellInfo "Gebet der Besserung"  Override 33076
+      2061  F.GetSpellInfo "Blitzheilung"         Override 2061
+
+Die Kennungen in der Datenbank waren also richtig (17, 33076, 2061 standen
+genau so in den gespeicherten Belegungen). Das Spiel selbst **ersetzt** auf
+diesem Priester Machtwort: Schild durch Gebet der Besserung. Zwei Sätze aus
+Blizzards eigener Dokumentation zu `C_Spell.GetSpellInfo` erklären beide
+Hälften des Bildes:
+
+- „Using name will always check for an override on that spell" -- Cell baut
+  seine Klickzauber als Makro (`/cast [@mouseover,nodead] <Name>`), und ein
+  **Name** löst die Ersetzung immer mit auf. Beide Tasten wirken deshalb das
+  Gebet. Daran lässt sich nichts ändern: eine Ersetzung ist genau das.
+- „iconID … may be the icon for the overriding spell; see originalIconID" --
+  Cell nahm `iconID` und zeigte damit das Symbol des **ersetzenden** Zaubers
+  neben dem Namen des eigenen. Genau das sah nach einer falschen Kennung aus.
+
+Zwei Änderungen daraus:
+
+`F.GetSpellInfo` gibt jetzt `originalIconID` zurück. Bild und Beschriftung
+gehören zusammen -- wo „Machtwort: Schild" steht, steht künftig auch dessen
+Symbol.
+
+Und das Wichtigere: die Ersetzung wird **benannt**. In der Belegungsliste und
+schon in der Auswahlliste steht hinter dem Zauber in Grau, was statt seiner
+gewirkt wird:
+
+      Machtwort: Schild → Gebet der Besserung
+
+Dafür gibt es `F.ErsetzenderZauber(id)` in `Utils.lua` (`C_Spell.GetOverrideSpell`,
+in `pcall`, ohne die API schweigt es). Damit sieht man beim Belegen, dass die
+Taste etwas anderes tun wird, statt es im Kampf zu merken.
+
+### Nebenbefund: die Forever-ID-Tabelle wirkte auch auf Midnight
+
+Bei der Suche aufgefallen: `Defaults/Indicator_ForeverSpellIds.lua` wird über
+`LoadDefaults.xml` auf **beiden** Retail-Clients geladen. Die Tabelle ist aber
+auf dem Forever-Client gemessen -- klassische Rang-Kennungen (Vanilla bis
+Wrath) und 29 Forever-eigene ab 1200000. Und genau dieser hohe Bereich ist auf
+Midnight in Benutzung: die Schlachtzug-Zauber in `RaidDebuffs_Midnight.lua`
+liegen zwischen 1201553 und 1287702, der nächste Nachbar zu einer Forever-ID
+ist 25 Kennungen entfernt. Dort bedeuten dieselben Zahlen also andere Zauber,
+und der Aurencontainer sammelte Fremdes unter „Baumrinde" oder „Verwandlung"
+ein.
+
+`I.GetForeverSpellIds` gibt außerhalb von Forever jetzt nur noch die Kennung
+selbst zurück -- dieselbe Wache wie überall sonst, `Cell.hasSpellRanks`. Der
+Zähler in der Diagnose meldet dort entsprechend 0, weil er zeigen soll, was
+wirkt, nicht was in der Datei steht.
+
+### Neue Trockenläufe
+
+`ersetzung_dry.lua` (der Helfer gegen eine nachgebaute API, einschließlich
+einer, die wirft, plus die beiden Oberflächenstellen) und `zauberids_dry.lua`
+(die Tabelle wirkt auf Forever, nicht auf Midnight; die hohen Kennungen stehen
+in keiner Retail-Liste; geladen wird die Datei nur von `LoadDefaults.xml`).
+Beide gegengeprüft.

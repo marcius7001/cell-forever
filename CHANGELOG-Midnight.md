@@ -334,3 +334,25 @@ In der Klick-Zuweisung saß „Aktuelles Profil" bei x = 5 statt 16 und hatte
 5 statt 25 Punkte Rand nach unten -- gefunden vom erweiterten Blockparser
 in `reiter_dry.lua`, der jetzt auch relativ und von unten verankerte Blöcke
 auflöst.
+
+## m1.7.0
+
+f1.41.0 übernommen -- und das ist die Fassung, auf der der Fehler gemeldet
+wurde.
+
+Gemeldet war, die Zauber-Kennungen stimmten nicht: „Machtwort: Schild" und
+„Gebet der Besserung" lösten beide das Gebet aus und zeigten beide dessen
+Symbol. Gemessen war `C_Spell.GetOverrideSpell(17) = 33076` -- das Spiel
+**ersetzt** auf diesem Priester den einen Zauber durch den anderen. Die
+gespeicherten Kennungen waren richtig; ein Makro wirkt über den Namen, und
+ein Name löst die Ersetzung laut Blizzards Dokumentation immer mit auf.
+
+Daran ändert Cell nichts (eine Ersetzung ist genau das), aber es sagt es
+jetzt: `F.GetSpellInfo` liefert `originalIconID`, damit Symbol und Name
+zusammenpassen, und hinter dem Zauber steht in Grau „→ Gebet der Besserung"
+-- in der Belegungsliste und schon in der Auswahl.
+
+Dazu: `I.GetForeverSpellIds` wirkt nur noch auf Forever. Die Tabelle trägt
+Kennungen ab 1200000, und dieser Bereich ist auf Midnight echter Inhalt
+(die Schlachtzug-Zauber liegen zwischen 1201553 und 1287702) -- der
+Aurencontainer sammelte dort Fremdes unter den Namen der Defensiven ein.

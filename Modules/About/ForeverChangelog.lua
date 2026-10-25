@@ -7,6 +7,25 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.41.0</h1>
+        <p>### Ersetzte Zauber werden sichtbar, und die Forever-ID-Tabelle bleibt auf Forever</p>
+        <p>Gemeldet: im Midnight-Zweig schienen die Zauber-Kennungen nicht zu stimmen -- „Machtwort: Schild" und „Gebet der Besserung" lösten beide das Gebet aus und zeigten beide dessen Symbol.</p>
+        <p>Nachgemessen auf dem Client (/run ... C_Spell.GetOverrideSpell):</p>
+        <p>17    F.GetSpellInfo "Machtwort: Schild"    Override 33076 33076 F.GetSpellInfo "Gebet der Besserung"  Override 33076 2061  F.GetSpellInfo "Blitzheilung"         Override 2061</p>
+        <p>Die Kennungen in der Datenbank waren also richtig (17, 33076, 2061 standen genau so in den gespeicherten Belegungen). Das Spiel selbst ersetzt auf diesem Priester Machtwort: Schild durch Gebet der Besserung. Zwei Sätze aus Blizzards eigener Dokumentation zu C_Spell.GetSpellInfo erklären beide Hälften des Bildes:</p>
+        <p>• „Using name will always check for an override on that spell" -- Cell baut seine Klickzauber als Makro (/cast [@mouseover,nodead] &lt;Name&gt;), und ein Name löst die Ersetzung immer mit auf. Beide Tasten wirken deshalb das Gebet. Daran lässt sich nichts ändern: eine Ersetzung ist genau das.</p>
+        <p>• „iconID … may be the icon for the overriding spell; see originalIconID" -- Cell nahm iconID und zeigte damit das Symbol des ersetzenden Zaubers neben dem Namen des eigenen. Genau das sah nach einer falschen Kennung aus.</p>
+        <p>Zwei Änderungen daraus:</p>
+        <p>F.GetSpellInfo gibt jetzt originalIconID zurück. Bild und Beschriftung gehören zusammen -- wo „Machtwort: Schild" steht, steht künftig auch dessen Symbol.</p>
+        <p>Und das Wichtigere: die Ersetzung wird benannt. In der Belegungsliste und schon in der Auswahlliste steht hinter dem Zauber in Grau, was statt seiner gewirkt wird:</p>
+        <p>Machtwort: Schild &gt; Gebet der Besserung</p>
+        <p>Dafür gibt es F.ErsetzenderZauber(id) in Utils.lua (C_Spell.GetOverrideSpell, in pcall, ohne die API schweigt es). Damit sieht man beim Belegen, dass die Taste etwas anderes tun wird, statt es im Kampf zu merken.</p>
+        <p>### Nebenbefund: die Forever-ID-Tabelle wirkte auch auf Midnight</p>
+        <p>Bei der Suche aufgefallen: Defaults/Indicator_ForeverSpellIds.lua wird über LoadDefaults.xml auf beiden Retail-Clients geladen. Die Tabelle ist aber auf dem Forever-Client gemessen -- klassische Rang-Kennungen (Vanilla bis Wrath) und 29 Forever-eigene ab 1200000. Und genau dieser hohe Bereich ist auf Midnight in Benutzung: die Schlachtzug-Zauber in RaidDebuffs_Midnight.lua liegen zwischen 1201553 und 1287702, der nächste Nachbar zu einer Forever-ID ist 25 Kennungen entfernt. Dort bedeuten dieselben Zahlen also andere Zauber, und der Aurencontainer sammelte Fremdes unter „Baumrinde" oder „Verwandlung" ein.</p>
+        <p>I.GetForeverSpellIds gibt außerhalb von Forever jetzt nur noch die Kennung selbst zurück -- dieselbe Wache wie überall sonst, Cell.hasSpellRanks. Der Zähler in der Diagnose meldet dort entsprechend 0, weil er zeigen soll, was wirkt, nicht was in der Datei steht.</p>
+        <p>### Neue Trockenläufe</p>
+        <p>ersetzung_dry.lua (der Helfer gegen eine nachgebaute API, einschließlich einer, die wirft, plus die beiden Oberflächenstellen) und zauberids_dry.lua (die Tabelle wirkt auf Forever, nicht auf Midnight; die hohen Kennungen stehen in keiner Retail-Liste; geladen wird die Datei nur von LoadDefaults.xml). Beide gegengeprüft.</p>
+        <br/>
         <h1>f1.40.4</h1>
         <p>### Gleiche Abstände im ganzen Reiter, und der Tipp ist weg</p>
         <p>Drei Punkte gemeldet: „Layout" und „Gruppenfilter" säßen zu eng an der Zeile „Bearbeiten:", „Layout Setup" habe oben weniger Abstand als unten, und die Tipp-Zeile könne ganz verschwinden.</p>

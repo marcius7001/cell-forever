@@ -1860,15 +1860,24 @@ CreateBindingListButton = function(modifier, bindKey, bindType, bindAction, i)
         b:HideIcon()
     elseif bindType == "spell" then
         if bindAction ~= "" then
+            -- Ein Makro wirkt ueber den Namen, und ein Name loest die
+            -- Ersetzung mit auf: wer Machtwort: Schild belegt, wirkt in
+            -- Wahrheit Gebet der Besserung, sobald das Talent sie ersetzt.
+            -- Das steht jetzt dran, statt dass die Zeile nach einer
+            -- falschen Kennung aussieht.
+            local ersatz = ""
+            local _, ersatzName = F.ErsetzenderZauber(bindAction)
+            if ersatzName then ersatz = " |cff777777\226\134\146 "..ersatzName.."|r" end
+
             if strfind(bindAction, ":") then
                 local spellId, rank = strsplit(":", bindAction)
-                b.bindActionDisplay = F.GetSpellInfo(spellId).."|cff777777("..rank..")|r"
+                b.bindActionDisplay = F.GetSpellInfo(spellId).."|cff777777("..rank..")|r"..ersatz
                 b:ShowSpellIcon(spellId)
             elseif type(bindAction) ~= "number" then
                 b.bindActionDisplay = "|cFFFF3030"..L["Invalid"]
                 b:ShowSpellIcon()
             else
-                b.bindActionDisplay = F.GetSpellInfo(bindAction) or "|cFFFF3030"..L["Invalid"]
+                b.bindActionDisplay = (F.GetSpellInfo(bindAction) or "|cFFFF3030"..L["Invalid"])..ersatz
                 b:ShowSpellIcon(bindAction)
             end
         else
