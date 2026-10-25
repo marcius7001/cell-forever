@@ -4268,6 +4268,23 @@ local function UnitButton_OnTick(self)
         UnitButton_UpdateInRange(self)
     -- end
 
+    -- Gesinnung nachsehen. Ein neutrales Ziel wird feindlich, sobald man es
+    -- angreift -- und darauf gibt es kein verlaessliches Ereignis:
+    -- UNIT_FACTION meldet den Wechsel nicht, UNIT_THREAT_LIST_UPDATE nur
+    -- dort, wo ein Bedrohungssystem laeuft (gemessen: ein Wildtier draussen
+    -- blieb gelb, waehrend Blizzards eigener Zielrahmen laengst rot war).
+    -- Der Vergleich kostet je halbe Sekunde einen UnitReaction-Aufruf und
+    -- faerbt nur, wenn sich wirklich etwas geaendert hat. Knoepfe mit
+    -- Klassenfarbe haben keine gemerkte Gesinnung und fallen gleich heraus.
+    local gesinnungsEinheit = self.states.displayedUnit or self.states.unit
+    if self._gesinnung and gesinnungsEinheit then
+        local jetzt = Gesinnung(gesinnungsEinheit)
+        if jetzt ~= self._gesinnung then
+            UnitButton_UpdateNameTextColor(self)
+            UnitButton_UpdateHealthColor(self)
+        end
+    end
+
     if self._updateRequired and self._indicatorsReady then
         self._updateRequired = nil
         -- Abgesichert wie beim Registrieren der Ereignisse: wirft der

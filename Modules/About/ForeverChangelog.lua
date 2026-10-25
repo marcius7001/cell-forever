@@ -7,6 +7,14 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.37.2</h1>
+        <p>### Die Umfaerbung kam nicht an</p>
+        <p>Gemessen statt vermutet: Ein Wildtier draussen, angegriffen, Blizzards eigener Zielrahmen laengst rot -- der Cell-Rahmen blieb gelb. Der Weg aus f1.37.1 ueber UNIT_THREAT_LIST_UPDATE trug also nicht. Das Ereignis bezieht sich auf das Bedrohungssystem, und das laeuft draussen bei einem einzelnen Wildtier nicht; UNIT_FACTION meldet den Wechsel ohnehin nicht.</p>
+        <p>Statt ein drittes Ereignis zu suchen, sieht jetzt der Takt nach. Der laeuft pro Knopf ohnehin alle halbe Sekunde: Er vergleicht die Gesinnung mit der gemerkten und faerbt nur, wenn sie eine andere ist. Kosten sind ein UnitReaction-Aufruf je Knopf und halber Sekunde -- und auch das nur fuer Knoepfe, die ueberhaupt eine Gesinnungsfarbe tragen. Alles mit Klassenfarbe hat keine gemerkte Gesinnung und faellt in der ersten Zeile heraus.</p>
+        <p>Der Weg ueber die Bedrohungsliste bleibt daneben stehen: Wo er greift, faerbt er sofort statt nach bis zu einer halben Sekunde.</p>
+        <p>/cell ziel nennt jetzt die gemerkte Gesinnung und ob UNIT_FACTION oder UNIT_THREAT_LIST_UPDATE auf diesem Client fehlen.</p>
+        <p>gesinnung_dry.lua um vier Faelle erweitert: der Takt prueft, vergleicht, braucht eine Einheit und laesst Knoepfe ohne gemerkte Gesinnung aus.</p>
+        <br/>
         <h1>f1.37.1</h1>
         <p>### Ein neutrales Ziel wird rot, sobald man es angreift</p>
         <p>Die Gesinnungsfarbe gab es schon -- gruen, gelb, rot aus UnitReaction --, aber sie wurde nach dem Zielwechsel kaum noch nachgerechnet. Greift man ein neutrales Ziel an, wird es feindlich; der Rahmen blieb gelb.</p>
