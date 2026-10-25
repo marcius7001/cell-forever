@@ -904,7 +904,7 @@ end)
 
 local function CreateProfilePane()
     local profilePane = Cell.CreateTitledPane(clickCastingsTab, L["Profiles"], 468, 50)
-    profilePane:SetPoint("TOPLEFT", 16, -37)
+    profilePane:SetPoint("TOPLEFT", 16, -44)
 
     -- Die Wahl des Satzes steht in der Satzleiste ganz oben im Reiter.
     satzLeiste = Cell.CreateSatzLeiste(clickCastingsTab, {
@@ -946,7 +946,7 @@ local targetingDropdown
 
 local function CreateTargetingPane()
     targetingPane = Cell.CreateTitledPane(clickCastingsTab, L["Always Targeting"], 226, 50)
-    targetingPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 16, -102)
+    targetingPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 16, -119)
 
     targetingDropdown = Cell.CreateDropdown(targetingPane, 195)
     targetingDropdown:SetPoint("TOPLEFT", targetingPane, "TOPLEFT", 5, -27)
@@ -995,7 +995,7 @@ local smartResDropdown
 
 local function CreateSmartResPane()
     smartResPane = Cell.CreateTitledPane(clickCastingsTab, L["Smart Resurrection"], 226, 50)
-    smartResPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 258, -102)
+    smartResPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 258, -119)
 
     -- Steht nur im Zielsatz da, auf derselben Hoehe wie die gesperrten
     -- Bereiche -- ohne eigene Zeile, damit nichts nachrueckt.
@@ -1708,7 +1708,7 @@ end
 
 local function CreateListPane()
     listPane = Cell.CreateTitledPane(clickCastingsTab, L["Current Profile"], 468, 451)
-    listPane:SetPoint("BOTTOMLEFT", clickCastingsTab, 5, 5)
+    listPane:SetPoint("BOTTOMLEFT", clickCastingsTab, 16, 25)
 
     local hint = Cell.CreateButton(listPane, nil, "accent-hover", {17, 17}, nil, nil, nil, nil, nil,
         L["Click-Castings"],

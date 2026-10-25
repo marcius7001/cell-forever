@@ -902,10 +902,16 @@ end
 -- Masse (Grundmass 4, wie im Raster der Indikator-Einstellungen):
 --   LEISTE_OBEN   5   Abstand zur Oberkante des Reiters
 --   LEISTE_HOEHE 20   Knopfhoehe
---   LEISTE_UNTEN 12   Abstand bis zum ersten Block
--- Der erste Block eines Reiters beginnt damit bei -37.
-Cell.LEISTE_OBEN, Cell.LEISTE_HOEHE, Cell.LEISTE_UNTEN = 5, 20, 12
-Cell.LEISTE_PLATZ = Cell.LEISTE_OBEN + Cell.LEISTE_HOEHE + Cell.LEISTE_UNTEN -- 37
+--   LEISTE_UNTEN 19   Abstand bis zum ersten Block
+-- Der erste Block eines Reiters beginnt damit bei -44.
+--
+-- Warum 19 und nicht 25 wie zwischen zwei Bloecken: die Karte hinter
+-- einem Block ragt 8 ueber dessen Oberkante hinaus (CreateTitledPane).
+-- Zwischen zwei Karten bleiben von 25 also 11 sichtbar -- und 19 unter
+-- der Leiste ergeben dieselben 11. Mit den alten 12 waren es 4, und die
+-- Leiste klebte am ersten Block.
+Cell.LEISTE_OBEN, Cell.LEISTE_HOEHE, Cell.LEISTE_UNTEN = 5, 20, 19
+Cell.LEISTE_PLATZ = Cell.LEISTE_OBEN + Cell.LEISTE_HOEHE + Cell.LEISTE_UNTEN -- 44
 
 -- eintraege: Liste von {id = "main", text = L["Group"], breite = 56}
 -- beiWahl(id): wird beim Umschalten gerufen (nicht beim Setzen von aussen)

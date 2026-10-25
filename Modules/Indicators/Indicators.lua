@@ -1205,7 +1205,7 @@ local function CreateLayoutPane()
     -- Forever: Spalten 16 | 144 | 16 | 308 | 16 = 500. Die linke Spalte
     -- traegt Layout, Abgleich und die Liste, die rechte die Einstellungen.
     local layoutPane = Cell.CreateTitledPane(indicatorsTab, L["Layout"], 144, 50)
-    layoutPane:SetPoint("TOPLEFT", indicatorsTab, "TOPLEFT", 16, -37)
+    layoutPane:SetPoint("TOPLEFT", indicatorsTab, "TOPLEFT", 16, -44)
 
     layoutDropdown = Cell.CreateDropdown(layoutPane, 136)
     layoutDropdown:SetPoint("TOPLEFT", 0, -25)
@@ -1418,7 +1418,7 @@ end
 
 local function CreateSyncPane()
     local syncPane = Cell.CreateTitledPane(indicatorsTab, L["Sync With"], 144, 50)
-    syncPane:SetPoint("TOPLEFT", 16, -92)
+    syncPane:SetPoint("TOPLEFT", 16, -99)
 
     -- tip
     syncTip = Cell.CreateButton(syncPane, nil, "accent-hover", {17, 17}, nil, nil, nil, nil, nil, L["Indicator Sync"], L["syncTips"])
@@ -1530,7 +1530,7 @@ local auraTypeItems = {
 
 local function CreateListPane()
     local listPane = Cell.CreateTitledPane(indicatorsTab, L["Indicators"], 144, 487)
-    listPane:SetPoint("TOPLEFT", 16, -147)
+    listPane:SetPoint("TOPLEFT", 16, -154)
 
     listFrame = Cell.CreateFrame("IndicatorsTab_ListFrame", listPane)
     listFrame:SetPoint("TOPLEFT", 0, -25)
@@ -1646,7 +1646,7 @@ local settingsFrame
 
 local function CreateSettingsPane()
     local settingsPane = Cell.CreateTitledPane(indicatorsTab, L["Indicator Settings"], 308, 597)
-    settingsPane:SetPoint("TOPLEFT", 176, P.Scale(-37))
+    settingsPane:SetPoint("TOPLEFT", 176, P.Scale(-44))
 
     -- settings frame
     settingsFrame = Cell.CreateFrame("IndicatorsTab_SettingsFrame", settingsPane, 10, 10, true)

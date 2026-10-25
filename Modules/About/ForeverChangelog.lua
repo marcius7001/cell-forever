@@ -7,6 +7,17 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.40.4</h1>
+        <p>### Gleiche Abstände im ganzen Reiter, und der Tipp ist weg</p>
+        <p>Drei Punkte gemeldet: „Layout" und „Gruppenfilter" säßen zu eng an der Zeile „Bearbeiten:", „Layout Setup" habe oben weniger Abstand als unten, und die Tipp-Zeile könne ganz verschwinden.</p>
+        <p>Die Satzleiste. Unter ihr lagen 12 Punkte bis zum ersten Block. Die Karte hinter einem Block ragt aber 8 Punkte über dessen Oberkante hinaus -- sichtbar blieben also 4, während zwischen zwei Karten 11 bleiben (25 minus 8 oben, 6 unten). Cell.LEISTE_UNTEN steht jetzt auf 19, womit auch unter der Leiste 11 sichtbar sind. Alle Blöcke der drei Reiter mit Satzleiste rücken um 7 nach unten, die Reiterhöhen mit ihnen.</p>
+        <p>Der Abstand unter „Layout Setup". Seit f1.40.3 wächst die Karte mit der Seite -- die untere Reihe stand aber weiter auf ihrem festen Platz. Auf der Gruppenseite klafften dort 71 Punkte, über der Karte 25. „Leisten Ausrichtung" und „Verschiedenes" hängen jetzt an der Unterkante der Karte (25 darunter) und rücken mit, und der Reiter meldet seine Höhe je Seite:</p>
+        <p>Gruppe 554 · Begleiter 600 · NPC 578 · Spotlight 578 · Ziel 539</p>
+        <p>Dafür gibt es Cell.ReiterHoeheSetzen(reiter, hoehe) in OptionsFrame.lua -- dasselbe, was „Werkzeuge" schon für seine Unterseiten tat, jetzt als benannte Funktion. Damit bleibt unten kein leerer Streifen stehen, und keine Lücke ist größer als die anderen.</p>
+        <p>Die Tipp-Zeile („Jedes Layout hat seine eigene Positionseinstellung") ist entfernt.</p>
+        <p>Nebenbefund in der Klick-Zuweisung. Der neue Blockparser des Trockenlaufs löst jetzt auch Blöcke auf, die an einem anderen Block oder an der Unterkante des Reiters hängen -- und fand dabei „Aktuelles Profil": der Block saß bei x = 5 statt 16, also 11 Punkte weiter links als jeder andere, mit 5 statt 25 Punkten Abstand nach unten. Behoben; die beiden Blöcke darüber stehen jetzt ebenfalls im 25er-Raster. Der Reiter ist 670 hoch.</p>
+        <p>Offen bleibt der Indikatoren-Reiter: dort steht die linke Spalte bewusst in einem 5er-Raster. Wenn das stören soll, gehört es in einen eigenen Schritt.</p>
+        <br/>
         <h1>f1.40.3</h1>
         <p>### Die Karte "Layout Setup" passt sich der Seite an</p>
         <p>Gemeldet: der Layouts-Reiter solle ebenfalls aufgeräumt werden. Auf dem Bild war unter der letzten Reglerreihe ein leerer Streifen zu sehen, und der Abstand unter "Layout Setup" war sichtbar größer als der darüber.</p>
