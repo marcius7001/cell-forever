@@ -104,10 +104,19 @@ local BESCHREIBUNG = {
     about = "Version, profiles, import and export",
 }
 
+-- Breite je Reiter. Der Regelfall sind 500 -- eine Spalte von 468 plus
+-- Raender. "Aussehen" hat so viele Bloecke, dass der Reiter ueber 1000
+-- Bildpunkte lang wurde und auf jedem Bildschirm scrollte; er steht deshalb
+-- in zwei Spalten und ist dafuer doppelt so breit.
+local BREITE_NORMAL = 500
+local tabWidth = {
+    ["appearance"] = 984,  -- 16 + 468 + 16 + 468 + 16
+}
+
 -- Die drei Reiter mit Satzleiste sind um deren Platz (37 - 5 = 32) hoeher.
 local tabHeight = {
     ["general"] = 535,
-    ["appearance"] = 1045,
+    ["appearance"] = 640,   -- zweispaltig: 170 + 440 + Rand
     ["layouts"] = 582,
     ["clickCastings"] = 624,
     ["indicators"] = 639,
@@ -383,6 +392,8 @@ local function Anordnen()
     if not f then return end
     local soll = tabHeight[lastShownTab]
     local maxH = MaxHoehe()
+    -- Breite zuerst: Huelle, Kopfzeile und Seitenleiste haengen daran.
+    P.Width(optionsFrame, tabWidth[lastShownTab] or BREITE_NORMAL)
     f:ClearAllPoints()
     if soll <= maxH then
         scrollPos, scrollMax = 0, 0

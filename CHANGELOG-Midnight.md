@@ -283,3 +283,12 @@ eine eigene breite Spalte bei 250.
 links) und Aussehen (Beschriftung auf der Titellinie, „Krankheiten" am
 Nachbarwähler, zu niedrige Farbfläche). Der Prüfer misst jetzt alle fünf
 Reiter.
+
+## m1.6.0
+
+Übernimmt `f1.40.0`: Der Reiter „Aussehen" steht jetzt in zwei Spalten und
+ist dafür breiter — aus 1045 Punkten Länge werden 640, das Scrollen entfällt.
+Dazu war der Block „Einheit Taste Stil" zu niedrig für seine letzte Zeile.
+
+Das Fenster hat damit eine Breite je Reiter (`tabWidth`); alle anderen
+bleiben bei 500.

@@ -123,4 +123,14 @@ Alle Blöcke sind um 32 nach unten gerückt, die Reiterhöhen mit ihnen.
 - Aussehen: Steht „Freundlich" unter der Linie statt auf ihr? Hat
   „Krankheiten" Abstand zum Magie-Wähler? Steht „Blutung" vollständig im
   Block?
+<<<<<<< HEAD
 >>>>>>> 9df7fda9d11d644feceeb81ffb6712b86e6817a5
+=======
+
+### Aussehen zweispaltig (f1.40.0)
+
+- Aussehen öffnen: Ist das Fenster breiter als bei den anderen Reitern, und
+  springt es beim Wechsel zu einem anderen Reiter wieder auf die alte Breite?
+- Stehen die Vorschauen rechts neben dem Fenster noch richtig?
+- Steht „Überschild Textur" vollständig in seinem Block?
+>>>>>>> fa2c54d61901d1a044ffb7d4a0bb1b3864d542de
