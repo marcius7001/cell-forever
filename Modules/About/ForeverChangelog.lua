@@ -7,6 +7,17 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.40.3</h1>
+        <p>### Die Karte "Layout Setup" passt sich der Seite an</p>
+        <p>Gemeldet: der Layouts-Reiter solle ebenfalls aufgeräumt werden. Auf dem Bild war unter der letzten Reglerreihe ein leerer Streifen zu sehen, und der Abstand unter "Layout Setup" war sichtbar größer als der darüber.</p>
+        <p>Nachgemessen (seitenhoehe_dry.lua, das die Ankerketten aus der echten Datei aufrollt) war es schlimmer als es aussah. Die Karte war auf allen fünf Seiten gleich hoch -- 290 Punkte --, der Inhalt aber nicht:</p>
+        <p>Seite        Inhalt bis   Luft Gruppe          260        30 Begleiter       306       -16     &lt;- hing aus der Karte heraus NPC             284         6 Spotlight       284         6 Ziel            245        45</p>
+        <p>Die Begleiterseite trägt zwei Haken mehr als die Gruppenseite ("Gleiche Größe wie Hauptrahmen" und "Gleiche Anordnung ..."), und die schieben die drei Regler um 46 Punkte nach unten. Dadurch standen die unteren Regler der Begleiterseite 16 Punkte außerhalb der Kartenfläche, während die Zielseite 45 Punkte leer stehen ließ. Eine einzige Höhe kann beides nicht.</p>
+        <p>Die Karte wächst jetzt mit ihrem Inhalt: SEITEN_HOEHE hält je Seite die gemessene Tiefe plus 15 Punkte Luft, SeiteWaehlen setzt sie beim Wechsel. Alle fünf Seiten haben damit denselben Rand nach unten.</p>
+        <p>Gruppe 275 · Begleiter 321 · NPC 299 · Spotlight 299 · Ziel 260</p>
+        <p>Die untere Reihe ("Leisten Ausrichtung" und "Verschiedenes") rückt auf 488 und steht damit 25 Punkte unter der höchsten Karte -- derselbe Abstand wie zwischen allen anderen Blöcken des Reiters. Der Reiter ist 593 statt 582 hoch.</p>
+        <p>Neu dazu: seitenhoehe_dry.lua. Bisher prüfte reiter_dry.lua nur die Blöcke gegeneinander, nicht den Inhalt innerhalb eines Blocks -- deshalb ist der Überhang der Begleiterseite nie aufgefallen. Der neue Trockenlauf löst die Ankerketten jedes Bausteins auf, nimmt die Bausteinhöhen aus Widgets.lua statt sie abzuschreiben, und meldet sowohl zu wenig als auch zu viel Luft. Gegengeprüft mit drei absichtlichen Fehlern.</p>
+        <br/>
         <h1>f1.40.2</h1>
         <p>### Allgemein bekommt ein Raster</p>
         <p>Gemeldet: LibGetFrame klebe an den Bloecken darueber, die Anordnung sei unruhig, und in "Sichtbarkeit" sitze das unterste Kaestchen zu dicht am Rand.</p>

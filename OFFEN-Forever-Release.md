@@ -120,3 +120,16 @@ ungetestet.
   ausblenden" frei, nicht auf der Kante? Liegt „Nickname Blockliste" im
   Block? Enden „Position" und „Tooltips" auf gleicher Höhe?
 - Aussehen: Sind „Cell" und „Effekte" gleich hoch?
+
+### Layout Setup wächst mit der Seite (f1.40.3)
+
+- Layouts öffnen und alle fünf Seiten durchklicken: Hat die Karte „Layout
+  Setup" auf jeder Seite denselben Rand unter dem letzten Regler?
+- Begleiter: Stehen „Power Größe", „Abstand X" und „Abstand Y" vollständig
+  **innerhalb** der Karte? (Vorher hingen sie 16 Punkte heraus.)
+- Ziel: Ist die Karte sichtbar kürzer als auf der Begleiterseite, ohne dass
+  etwas abgeschnitten wird?
+- Rücken „Leisten Ausrichtung" und „Verschiedenes" beim Seitenwechsel
+  **nicht** mit, sondern bleiben stehen?
+- Hat der Abstand über und unter „Layout Setup" (auf der Begleiterseite)
+  dieselbe Größe?

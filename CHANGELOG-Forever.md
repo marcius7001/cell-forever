@@ -2327,3 +2327,46 @@ Das Raster jetzt, mit einer einzigen Luecke von 25:
 Damit enden "Position" und "Tooltips" auf derselben Hoehe, "Spitzname" und
 "Verschiedenes" beginnen und enden gemeinsam, und LibGetFrame hat denselben
 Abstand nach oben wie alle anderen. Der Reiter ist 585 statt 535 hoch.
+
+## f1.40.3
+
+### Die Karte "Layout Setup" passt sich der Seite an
+
+Gemeldet: der Layouts-Reiter solle ebenfalls aufgeräumt werden. Auf dem Bild
+war unter der letzten Reglerreihe ein leerer Streifen zu sehen, und der
+Abstand unter "Layout Setup" war sichtbar größer als der darüber.
+
+Nachgemessen (`seitenhoehe_dry.lua`, das die Ankerketten aus der echten
+Datei aufrollt) war es schlimmer als es aussah. Die Karte war auf allen fünf
+Seiten gleich hoch -- 290 Punkte --, der Inhalt aber nicht:
+
+      Seite        Inhalt bis   Luft
+      Gruppe          260        30
+      Begleiter       306       -16     <- hing aus der Karte heraus
+      NPC             284         6
+      Spotlight       284         6
+      Ziel            245        45
+
+Die Begleiterseite trägt zwei Haken mehr als die Gruppenseite ("Gleiche
+Größe wie Hauptrahmen" und "Gleiche Anordnung ..."), und die schieben die
+drei Regler um 46 Punkte nach unten. Dadurch standen die unteren Regler der
+Begleiterseite 16 Punkte **außerhalb** der Kartenfläche, während die
+Zielseite 45 Punkte leer stehen ließ. Eine einzige Höhe kann beides nicht.
+
+Die Karte wächst jetzt mit ihrem Inhalt: `SEITEN_HOEHE` hält je Seite die
+gemessene Tiefe plus 15 Punkte Luft, `SeiteWaehlen` setzt sie beim Wechsel.
+Alle fünf Seiten haben damit denselben Rand nach unten.
+
+      Gruppe 275 · Begleiter 321 · NPC 299 · Spotlight 299 · Ziel 260
+
+Die untere Reihe ("Leisten Ausrichtung" und "Verschiedenes") rückt auf 488
+und steht damit 25 Punkte unter der höchsten Karte -- derselbe Abstand wie
+zwischen allen anderen Blöcken des Reiters. Der Reiter ist 593 statt 582
+hoch.
+
+Neu dazu: `seitenhoehe_dry.lua`. Bisher prüfte `reiter_dry.lua` nur die
+Blöcke gegeneinander, nicht den Inhalt **innerhalb** eines Blocks -- deshalb
+ist der Überhang der Begleiterseite nie aufgefallen. Der neue Trockenlauf
+löst die Ankerketten jedes Bausteins auf, nimmt die Bausteinhöhen aus
+`Widgets.lua` statt sie abzuschreiben, und meldet sowohl zu wenig als auch
+zu viel Luft. Gegengeprüft mit drei absichtlichen Fehlern.
