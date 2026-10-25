@@ -133,3 +133,16 @@ ungetestet.
   **nicht** mit, sondern bleiben stehen?
 - Hat der Abstand über und unter „Layout Setup" (auf der Begleiterseite)
   dieselbe Größe?
+
+### Gleiche Abstände im Reiter (f1.40.4)
+
+- Layouts, Indikatoren, Klick-Zuweisung öffnen: Hat die Zeile „Bearbeiten:"
+  sichtbar Luft zum ersten Block, etwa so viel wie zwischen zwei Blöcken?
+- Layouts, alle fünf Seiten durchklicken: Ist der Abstand über „Layout
+  Setup" genauso groß wie der darunter? Rücken „Leisten Ausrichtung" und
+  „Verschiedenes" mit, und wird das Fenster auf kurzen Seiten kürzer?
+- Springt das Fenster beim Seitenwechsel sauber, ohne Flackern oder
+  verrutschte Bildlaufleiste?
+- Ist die Tipp-Zeile unten im Layouts-Reiter verschwunden?
+- Klick-Zuweisung: Steht „Aktuelles Profil" jetzt in einer Flucht mit
+  „Profile" darüber, mit gleichem Rand links und rechts?

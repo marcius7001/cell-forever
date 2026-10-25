@@ -317,3 +317,20 @@ steht damit 25 unter der höchsten Karte; der Reiter ist 593 statt 582 hoch.
 
 Nebenbei: in `OFFEN-Forever-Release.md` lagen seit einem früheren Merge vier
 Konfliktmarkierungen im Text. Die Datei ist jetzt der Stand aus `master`.
+
+## m1.6.4
+
+f1.40.4 übernommen: gleiche Abstände im ganzen Reiter.
+
+`Cell.LEISTE_UNTEN` steht auf 19 statt 12 -- unter der Zeile „Bearbeiten:"
+bleiben damit dieselben 11 Punkte sichtbar wie zwischen zwei Karten. Alle
+Blöcke der drei Reiter mit Satzleiste rücken um 7 nach unten.
+
+Die untere Reihe des Layouts-Reiters hängt jetzt an der Unterkante der
+Karte „Layout Setup" und rückt mit ihr; der Reiter meldet seine Höhe je
+Seite über das neue `Cell.ReiterHoeheSetzen`. Die Tipp-Zeile unten ist weg.
+
+In der Klick-Zuweisung saß „Aktuelles Profil" bei x = 5 statt 16 und hatte
+5 statt 25 Punkte Rand nach unten -- gefunden vom erweiterten Blockparser
+in `reiter_dry.lua`, der jetzt auch relativ und von unten verankerte Blöcke
+auflöst.

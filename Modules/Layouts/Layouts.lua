@@ -1544,7 +1544,7 @@ end
 
 local function CreateLayoutPane()
     local layoutPane = Cell.CreateTitledPane(layoutsTab, L["Layout"], 226, 80)
-    layoutPane:SetPoint("TOPLEFT", 16, -37)
+    layoutPane:SetPoint("TOPLEFT", 16, -44)
 
     -- enabledLayoutText = layoutPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET_TITLE")
     -- enabledLayoutText:SetPoint("BOTTOMRIGHT", layoutPane.line, "TOPRIGHT", 0, P.Scale(2))
@@ -2108,7 +2108,7 @@ end
 local groupButtons = {}
 local function CreateGroupFilterPane()
     local groupFilterPane = Cell.CreateTitledPane(layoutsTab, L["Group Filters"], 226, 80)
-    groupFilterPane:SetPoint("TOPLEFT", 258, -37)
+    groupFilterPane:SetPoint("TOPLEFT", 258, -44)
 
     for i = 1, 8 do
         groupButtons[i] = Cell.CreateButton(groupFilterPane, i, "accent-hover", {20, 20})
@@ -2452,7 +2452,11 @@ local SEITEN_HOEHE = {
 
 local function CreateLayoutSetupPane()
     local layoutSetupPane = Cell.CreateTitledPane(layoutsTab, L["Layout Setup"], 468, 321)
-    layoutSetupPane:SetPoint("TOPLEFT", 16, -142)
+    layoutSetupPane:SetPoint("TOPLEFT", 16, -149)
+    -- Die untere Reihe haengt an der Unterkante dieser Karte und braucht
+    -- sie darum von aussen. Als Feld statt als Datei-Local: Lua 5.1
+    -- erlaubt einer Funktion nur 60 Upvalues, und diese ist am Limit.
+    Cell.frames.layoutsTab.layoutSetupPane = layoutSetupPane
 
     -- Die Wahl der Seite sitzt nicht mehr hier, sondern in der Satzleiste
     -- ganz oben im Reiter (Cell.CreateSatzLeiste). Was sie tut, steht
@@ -3079,8 +3083,17 @@ local function CreateLayoutSetupPane()
         end
 
         -- Die Karte auf die Hoehe der Seite bringen; die Seiten liegen
-        -- deckungsgleich auf ihr und folgen von selbst.
-        P.Height(layoutSetupPane, SEITEN_HOEHE[tab] or SEITEN_HOEHE["pet"])
+        -- deckungsgleich auf ihr und folgen von selbst. Die untere Reihe
+        -- haengt an ihrer Unterkante und rueckt mit, der Reiter ebenso --
+        -- sonst waere die Luecke unter der Karte auf der kuerzesten Seite
+        -- dreimal so gross wie die darueber.
+        local kartenHoehe = SEITEN_HOEHE[tab] or SEITEN_HOEHE["pet"]
+        P.Height(layoutSetupPane, kartenHoehe)
+        if Cell.ReiterHoeheSetzen then
+            -- 149 Oberkante der Karte, darunter 25 Luecke, die untere
+            -- Reihe (80) und 25 Rand.
+            Cell.ReiterHoeheSetzen("layouts", 149 + kartenHoehe + 130)
+        end
 
         -- show & hide
         for name, page in pairs(pages) do
@@ -3117,7 +3130,7 @@ local barOrientationDropdown, rotateTexCB
 
 local function CreateBarOrientationPane()
     local barOrientationPane = Cell.CreateTitledPane(layoutsTab, L["Bar Orientation"], 226, 80)
-    barOrientationPane:SetPoint("TOPLEFT", 16, -488)
+    barOrientationPane:SetPoint("TOPLEFT", Cell.frames.layoutsTab.layoutSetupPane, "BOTTOMLEFT", 0, -25)
 
     local function SetOrientation(orientation)
         selectedLayoutTable["barOrientation"][1] = orientation
@@ -3177,7 +3190,7 @@ end
 -------------------------------------------------
 local function CreateMiscPane()
     local miscPane = Cell.CreateTitledPane(layoutsTab, L["Misc"], 226, 80)
-    miscPane:SetPoint("TOPLEFT", 258, -488)
+    miscPane:SetPoint("TOPLEFT", barOrientationPane, "TOPRIGHT", 16, 0)
 
     local powerFilterBtn = Cell.CreateButton(miscPane, L["Power Bar Filters"], "accent-hover", {195, 20})
     Cell.frames.layoutsTab.powerFilterBtn = powerFilterBtn
@@ -3188,14 +3201,6 @@ local function CreateMiscPane()
 
     Cell.frames.powerFilters:SetPoint("BOTTOMRIGHT", powerFilterBtn, "TOPRIGHT", 0, P.Scale(5))
 end
-
--------------------------------------------------
--- tips
--------------------------------------------------
-local tips = layoutsTab:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
-tips:SetPoint("BOTTOMLEFT", 5, 5)
-tips:SetJustifyH("LEFT")
-tips:SetText("|cffababab"..L["Tip: Every layout has its own position setting"])
 
 -------------------------------------------------
 -- functions

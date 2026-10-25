@@ -113,13 +113,13 @@ local tabWidth = {
     ["appearance"] = 984,  -- 16 + 468 + 16 + 468 + 16
 }
 
--- Die drei Reiter mit Satzleiste sind um deren Platz (37 - 5 = 32) hoeher.
+-- Die drei Reiter mit Satzleiste sind um deren Platz (44 - 5 = 39) hoeher.
 local tabHeight = {
     ["general"] = 585,
     ["appearance"] = 655,   -- zweispaltig: 190 + 440 + Rand
-    ["layouts"] = 593,
-    ["clickCastings"] = 624,
-    ["indicators"] = 639,
+    ["layouts"] = 600,   -- wird je Seite nachgezogen (Layouts.lua)
+    ["clickCastings"] = 670,
+    ["indicators"] = 646,
     ["debuffs"] = 521,
     ["utilities"] = 400,
     ["about"] = 705,
@@ -411,6 +411,15 @@ local function Anordnen()
         ansicht:SetClipsChildren(true)
         BalkenSetzen(maxH, soll)
     end
+end
+
+-- Ein Reiter, dessen Inhalt je Unterseite verschieden lang ist, meldet
+-- seine Hoehe selbst (Layouts, Utilities). So bleibt unten kein leerer
+-- Streifen stehen und keine Luecke wird groesser als die anderen.
+function Cell.ReiterHoeheSetzen(tab, hoehe)
+    if not tab or not hoehe or tabHeight[tab] == hoehe then return end
+    tabHeight[tab] = hoehe
+    if lastShownTab == tab then Anordnen() end
 end
 
 local function Mausrad(_, delta)
