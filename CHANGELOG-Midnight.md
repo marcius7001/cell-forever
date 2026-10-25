@@ -270,3 +270,9 @@ Klick-Zuweisung wird nichts mehr versteckt, sondern ausgegraut, und die Wahl
 gilt im ganzen Fenster.
 
 Reine Oberfläche — nichts davon berührt die Geheimwerte.
+
+## m1.5.1
+
+Übernimmt `f1.39.1`: Auf der Zielseite ragten die beiden Kästchen und die
+rechte Reglerspalte über den Fensterrand. Dritte Spalte auf 345, Kästchen in
+eine eigene breite Spalte bei 250.

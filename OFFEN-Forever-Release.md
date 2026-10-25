@@ -90,6 +90,7 @@ Die Suche läuft jetzt über `C_UnitAuras` statt `AuraUtil.FindAura`.
 Alles hier ist auf Midnight entstanden und dort geprüft; auf Forever ist es
 ungetestet.
 
+<<<<<<< HEAD
 ### Satzleiste in drei Reitern (f1.39.0)
 
 Alle Blöcke sind um 32 nach unten gerückt, die Reiterhöhen mit ihnen.
@@ -102,3 +103,12 @@ Alle Blöcke sind um 32 nach unten gerückt, die Reiterhöhen mit ihnen.
   ebenfalls Ziel stehen.
 - Die Abstände zwischen den Blöcken sind unverändert ungleich (Layouts: 25
   und 45). Wenn das am Bildschirm stört, hier nachmessen und angleichen.
+=======
+*(noch keine Einträge)*
+
+### Zielseite im Layouts-Reiter (f1.39.1)
+
+- Layouts, Seite Ziel: Stehen beide Kästchen („Ziele der Mitglieder",
+  „Ziele der Begleiter") vollständig im Fenster? Endet die rechte
+  Reglerspalte vor dem Rand?
+>>>>>>> e9fb097b925480008ae5703aeadd1b67782fac8e
