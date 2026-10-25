@@ -7,6 +7,11 @@ dort nach `midnight` — nur eben ungeprüft, was Forever angeht.
 
 Diese Liste ist zum Abarbeiten am ersten Spieltag nach dem Release gedacht.
 
+**Sie wächst weiter.** Jede Änderung, die bis zum 4.11. entsteht und nur auf
+Midnight geprüft werden konnte, wird hier als Punkt eingetragen — mit dem, was
+man sieht, wenn es klappt, und dem, was es bedeutet, wenn nicht. Neue Einträge
+kommen unter „Nach dem 25.10. dazugekommen" ans Ende.
+
 ## 1. Zuerst: Was ist überhaupt noch wie vorher?
 
 Der Release bringt einen neuen Build und womöglich eine neue Interface-Version.
@@ -78,3 +83,11 @@ Die Suche läuft jetzt über `C_UnitAuras` statt `AuraUtil.FindAura`.
 - Seelenstein auf ein Gruppenmitglied legen (oder legen lassen): Erscheint das
   Statussymbol? In der Beta erschien es nie, weil der alte Weg intern kaputt
   war und der Fehler seit f1.34.6 abgefangen wurde.
+
+
+## Nach dem 25.10. dazugekommen
+
+Alles hier ist auf Midnight entstanden und dort geprüft; auf Forever ist es
+ungetestet.
+
+*(noch keine Einträge)*
