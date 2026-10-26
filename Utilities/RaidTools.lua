@@ -151,7 +151,11 @@ local function CreateRTPane()
         end
     end)
 
-    if Cell.isVanilla or Cell.isTBC or Cell.isWrath or Cell.isCata or Cell.hasSpellRanks then
+    -- Die Auswahl, WELCHE Buffs verfolgt werden, gab es bisher nur auf den
+    -- Classic-Clients und auf Forever. Auf Midnight blieb die Zeile leer,
+    -- obwohl BuffTracker.lua dort sechs Buffs mit Symbol und Bezeichnung
+    -- fuehrt -- man konnte also nichts abwaehlen. Jetzt ueberall.
+    if Cell.isVanilla or Cell.isTBC or Cell.isWrath or Cell.isCata or Cell.isRetail then
         buffButtons = {}
 
         local buffOrder, buffs = U.GetBuffTrackerInfo()

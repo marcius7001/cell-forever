@@ -376,3 +376,27 @@ Doppelte fallen raus. Damit taucht ein ersetzter Zauber gar nicht mehr auf
 Bereits gespeicherte Belegungen bleiben, wie sie sind, und tragen weiter
 den grauen Pfeil „→ <Ersatz>" aus m1.7.0. Eine Belegung auf einen Zauber,
 den dein Aufbau ersetzt, lohnt sich nicht mehr -- die kannst du neu vergeben.
+
+## m1.9.0
+
+f1.43.0 übernommen — zwei Fehler im Buff-Tracker, beide nur hier sichtbar.
+
+**Keine Symbole zum Abwählen.** Vier Stellen standen hinter einer
+Forever-Wache: die Symbolzeile in `RaidTools.lua`, `GetBuffTrackerDefaults`,
+`EnsureBuffToggles` und das Beachten der gesetzten Haken. Auf Midnight blieb
+die Zeile deshalb leer, obwohl der Tracker dort sechs Buffs führt
+(Ausdauer, Vielseitigkeit, Meisterschaft, Intelligenz, Angriffskraft,
+Bewegungstempo). Jetzt erscheinen die Symbole, und was du abwählst, bleibt
+abgewählt.
+
+**Die neuen Spezialisierungen.** 12.0 hat je Klasse eine „Standard"-Spez
+eingeführt — in deinen SavedVariables stehen sie längst drin (Druide 1447,
+Magier 1449, Mönch 1450, Priester 1452, Schamane 1444, Hexenmeister 1454).
+`Libs/LibSpecData.lua` kennt alle dreizehn, die Tabelle `requiredBuffs` im
+Buff-Tracker keine einzige: für diese Spieler wurde der Klassenbuff nie
+eingefordert. Nebenbei fehlte auch Augmentation (Rufer, 1473) seit 10.1.5.
+
+Augmentation ist nachgetragen, und für alles Unbekannte gibt es jetzt einen
+Rückfall über die Klasse — für die neun Klassen, deren Stat eindeutig ist.
+Druide, Schamane, Mönch und Paladin bleiben bewusst draußen: dort entscheidet
+die Spezialisierung, und eine falsche Forderung wäre schlechter als keine.

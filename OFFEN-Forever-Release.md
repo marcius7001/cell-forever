@@ -169,3 +169,13 @@ ungetestet.
   Forever-Priester ohne Spezialisierungen greift der Zusammenführungs-Zweig
   in `GetClickCastingSpellList` -- taucht Machtwort: Schild dort weiterhin
   auf?
+
+### Buff-Tracker (f1.43.0)
+
+- Werkzeuge öffnen: Steht neben dem Größenfeld eine Reihe Buff-Symbole? Lässt
+  sich ein Buff anklicken, wird er blass, und verschwindet er daraufhin aus
+  der Tracker-Leiste?
+- Nach einem Neustart: sind die Haken noch so, wie du sie gesetzt hast?
+- Forever: Die Buff-Tabelle und die Zuordnung nach Klasse sind dort
+  unverändert (`Cell.hasSpellRanks`). Verhält sich der Tracker wie vor
+  f1.43.0 -- dieselben Buffs, dieselben Symbole?

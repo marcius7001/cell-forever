@@ -7,6 +7,20 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.43.0</h1>
+        <p>### Buff-Tracker: Symbole auch auf Midnight, und die neuen Spezialisierungen</p>
+        <p>Gemeldet: der Buff-Tracker arbeite im Midnight-Zweig nicht richtig, und es seien keine Symbole da, um die zu verfolgenden Buffs einzustellen. Beides stimmte, aus zwei verschiedenen Gründen.</p>
+        <p>Die fehlenden Symbole. In RaidTools.lua stand die Zeile mit den Buff-Symbolen hinter if Cell.isVanilla or Cell.isTBC or Cell.isWrath or Cell.isCata or Cell.hasSpellRanks. Auf Midnight trifft nichts davon zu -- also keine Symbole, obwohl BuffTracker.lua dort sechs Buffs mit Symbol und Bezeichnung führt. Dazu passend gab U.GetBuffTrackerDefaults() außerhalb von Forever eine leere Tabelle zurück, EnsureBuffToggles() stieg sofort aus, und abgewählte Buffs wurden nur auf Forever beachtet. Vier Stellen, dieselbe Wache -- alle vier gelten jetzt für jeden Client, der überhaupt eine Buff-Tabelle geladen hat.</p>
+        <p>Die kaputte Zuordnung. 12.0 hat je Klasse eine „Standard"-Spezialisierung eingeführt. Gemessen in den SavedVariables dieses Kontos -- Cell selbst hat sie dort hineingeschrieben:</p>
+        <p>DRUID 1447 · MAGE 1449 · MONK 1450 · PRIEST 1452 · SHAMAN 1444 · WARLOCK 1454</p>
+        <p>Libs/LibSpecData.lua, das mit dem Addon ausgeliefert wird, kennt alle dreizehn (1444–1456 und 1465 für den Rufer) -- requiredBuffs im Buff-Tracker keine einzige. Wer in so einer Spezialisierung steckt, bekam deshalb nur requiredByEveryone; der Klassenbuff (Intelligenz oder Angriffskraft) wurde für ihn nie eingefordert. Dabei fiel noch auf, dass auch Augmentation (Rufer, 1473) seit 10.1.5 fehlt -- eine ganz normale Raid-Spezialisierung.</p>
+        <p>Augmentation steht jetzt in der Tabelle. Für alles Unbekannte gibt es einen Rückfall über die Klasse:</p>
+        <p>MAGE · WARLOCK · PRIEST · EVOKER                    -&gt; intellect WARRIOR · ROGUE · DEATHKNIGHT · DEMONHUNTER · HUNTER -&gt; attackPower</p>
+        <p>Druide, Schamane, Mönch und Paladin stehen bewusst nicht darin: dort entscheidet die Spezialisierung, und eine falsche Forderung ist schlechter als keine. Dass die neun anderen eindeutig sind, ist nicht geraten, sondern geprüft: für jede von ihnen steht jede bekannte Spezialisierung in requiredBuffs auf demselben Wert.</p>
+        <p>### Neuer Trockenlauf</p>
+        <p>bufftracker_dry.lua liest Libs/LibSpecData.lua und requiredBuffs gegeneinander: Steht jede Spezialisierung entweder in der Tabelle oder unter dem Rückfall? Ist der Rückfall je Klasse mit der Tabelle einig? Sind die vier zwiespältigen Klassen wirklich zwiespältig und bleiben draußen? Dazu die vier Wachen und Augmentation. Fünfmal gegengeprüft.</p>
+        <p>Eine Spezialisierung bleibt offen: 1478 („Abenteurer") trägt classId 14 -- eine Klasse, die Cell sonst nirgends führt. Zur Laufzeit entscheidet UnitClassBase, und eine unbekannte Klasse bekommt bewusst keine Forderung.</p>
+        <br/>
         <h1>f1.42.0</h1>
         <p>### Die Klickzauber-Liste kennt jetzt Ersetzungen</p>
         <p>f1.41.0 hat nur gesagt, dass etwas ersetzt wird. Richtig ist, es gar nicht erst anzubieten -- und ein Eintrag in der Liste war schlicht falsch.</p>

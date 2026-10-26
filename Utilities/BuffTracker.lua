@@ -212,6 +212,7 @@ elseif Cell.isRetail then
 
         [1467] = "intellect", -- Devastation
         [1468] = "intellect", -- Preservation
+        [1473] = "intellect", -- Augmentation (fehlte seit 10.1.5)
 
         [253] = "attackPower", -- Beast Mastery
         [254] = "attackPower", -- Marksmanship
@@ -459,7 +460,9 @@ do
 end
 
 function U.GetBuffTrackerDefaults()
-    if not Cell.hasSpellRanks then return {} end
+    -- Gilt fuer jede Buff-Tabelle, die dieser Client geladen hat. Vorher
+    -- stand hier eine Forever-Wache, und Midnight bekam eine leere
+    -- Tabelle -- also keine Haken und keine Auswahl.
     local t = {}
     for k in pairs(buffs) do t[k] = true end
     return t
@@ -469,7 +472,6 @@ end
 -- angelegt (Revise r264 schrieb dort eine leere Tabelle), die Forever-Buffs
 -- stehen also noch nicht drin und waeren sonst weder an noch aus.
 local function EnsureBuffToggles()
-    if not Cell.hasSpellRanks then return end
     local t = CellDB and CellDB["tools"] and CellDB["tools"]["buffTracker"]
     if type(t) ~= "table" then return end
     if type(t[5]) ~= "table" then t[5] = {} end
@@ -488,6 +490,29 @@ end
 local enabled
 local myUnit = ""
 local hasBuffProvider
+
+-- Rueckfall, wenn die Spezialisierung in requiredBuffs nicht vorkommt.
+-- 12.0 hat je Klasse eine "Standard"-Spezialisierung eingefuehrt (1444-1456
+-- und 1465 fuer Rufer, siehe Libs/LibSpecData.lua) -- requiredBuffs kennt
+-- keine davon, und LibGroupInfo meldet sie trotzdem. Ohne Rueckfall gilt
+-- fuer diese Spieler nur requiredByEveryone, der Klassenbuff faellt aus.
+--
+-- Aufgenommen sind nur die Klassen, deren Stat eindeutig ist: fuer jede
+-- dieser Klassen stehen ALLE Spezialisierungen in requiredBuffs auf
+-- demselben Wert (geprueft von bufftracker_dry.lua). Druide, Schamane,
+-- Moench und Paladin haengen an der Spezialisierung und bekommen keinen
+-- Rueckfall -- lieber keine Forderung als die falsche.
+local klassenBuff = {
+    MAGE = "intellect",
+    WARLOCK = "intellect",
+    PRIEST = "intellect",
+    EVOKER = "intellect",
+    WARRIOR = "attackPower",
+    ROGUE = "attackPower",
+    DEATHKNIGHT = "attackPower",
+    DEMONHUNTER = "attackPower",
+    HUNTER = "attackPower",
+}
 
 local function Reset(which)
     if not which or which == "available" then
@@ -1102,6 +1127,9 @@ local function CheckUnit(unit, updateBtn)
             local info = LGI:GetCachedInfo(guid)
             local spec = info and info.specId
             required = spec and requiredBuffs[spec]
+            if not required then
+                required = klassenBuff[UnitClassBase(unit)]
+            end
         end
 
         for buff, hasProvider in next, available do
@@ -1162,7 +1190,7 @@ local function IterateAllUnits()
 
     -- Im Optionsfenster abgeschaltete Buffs ausblenden
     local toggles = CellDB["tools"]["buffTracker"][5]
-    if Cell.hasSpellRanks and type(toggles) == "table" then
+    if type(toggles) == "table" then
         hasBuffProvider = false
         for buff in pairs(available) do
             if toggles[buff] == false then available[buff] = false end
