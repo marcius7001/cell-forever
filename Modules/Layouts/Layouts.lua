@@ -2853,8 +2853,7 @@ local function CreateLayoutSetupPane()
             Cell.Fire("UpdateLayout", selectedLayout, "target")
         end
         UpdateTargetPreview()
-    end, L["Target Frame"], L["Shows your current target in a frame of its own"],
-    "|cffffb5c5"..L["Left-Drag"]..": "..L["move"].." ("..L["not in combat"]..")")
+    end, L["Target Frame"], L["Shows your current target in a frame of its own"])
     targetCB:SetPoint("TOPLEFT", 5, -27)
 
     -- Verankerung: der Rahmen haengt immer an der Ecke, aus der die

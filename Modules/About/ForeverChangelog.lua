@@ -7,6 +7,14 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.45.2</h1>
+        <p>### Die Ziehpille über dem Zielrahmen ist weg</p>
+        <p>Das kleine Kästchen über dem Zielrahmen (CellTargetFrameAnchor mit dem Zielkreuz-Symbol) hatte seit der neuen Verankerung keinen Zweck mehr: Beim Loslassen rechnete VersatzSichern die Lage gegen den Gruppenblock zurück, was bei attachTo = "PLAYER" -- jetzt die Voreinstellung -- gar nicht mehr stimmt. Ziehen hätte den Rahmen also verstellt statt verschoben.</p>
+        <p>Entfernt sind damit: der Ankerrahmen, der Hover-Rahmen samt Verblassen, der Verschiebeknopf mit Tooltip, VersatzSichern und die beiden Ziehskripte, dazu UpdateMenu (es tat nur noch das Sperren und Verblassen der Pille) und die Zeile Cell.MenuePille = MenueKnopf in MainFrame.lua, die niemand mehr braucht. Der Tooltip am Haken „Zielrahmen anzeigen“ nennt kein Links-Ziehen mehr.</p>
+        <p>Position einstellen geht weiterhin in Layouts &gt; Ziel: Seite und die beiden Versatzregler. Eine freie Position gab es ohnehin nie.</p>
+        <p>### Trockenläufe</p>
+        <p>zielanker_dry.lua prüft jetzt, dass UpdatePosition nur noch einen Rahmen stellt und dass weder anchorFrame noch mover in der Datei vorkommen; kampf_dry.lua zählt entsprechend eine statt zwei Stellungen. Gegengeprüft: ein wieder eingefügter Ankerrahmen fällt durch.</p>
+        <br/>
         <h1>f1.45.1</h1>
         <p>### „Am eigenen Rahmen“ ist jetzt die Voreinstellung</p>
         <p>Begründung des Nutzers: es gibt keinen Grund, das eigene Ziel irgendwo anders in der Gruppe zu platzieren als neben der eigenen Zeile. Also steht attachTo in Layout_Defaults nicht mehr auf "BOTTOM", sondern auf "PLAYER".</p>
