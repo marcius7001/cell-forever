@@ -107,10 +107,12 @@ Cell.defaults.layout = {
         ["sameSizeAsMain"] = false,
         ["sameArrangementAsMain"] = true,
         ["size"] = {160, 46},
-        -- Der Rahmen haengt am Ankerpunkt der Gruppenrahmen -- an der Ecke, aus
-        -- der die Knoepfe wachsen -- und wandert deshalb immer mit ihnen.
-        -- Seite und Versatz sind einstellbar, eine freie Position gibt es nicht.
-        ["attachTo"] = "BOTTOM",
+        -- Standard ist "PLAYER": der Rahmen haengt am eigenen Gruppenknopf,
+        -- auf der Seite aus ["memberSide"] -- das eigene Ziel steht also in
+        -- derselben Flucht wie die Ziele der Mitglieder. Die uebrigen Werte
+        -- (TOP/BOTTOM/LEFT/RIGHT) haengen ihn an den Gruppenblock; Seite und
+        -- Versatz sind einstellbar, eine freie Position gibt es nicht.
+        ["attachTo"] = "PLAYER",
         ["offset"] = {0, 0},
         -- Zweite Betriebsart: derselbe Rahmen noch einmal neben jedem
         -- Gruppenmitglied, auf dessen Ziel. Groesse und Indikatoren teilt er
