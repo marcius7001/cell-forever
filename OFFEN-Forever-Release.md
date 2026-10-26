@@ -209,3 +209,14 @@ ungetestet.
   Bildlaufleiste?
 - Fenster schließen, während Ziel gewählt ist, und neu öffnen: steht der
   Reiter gleich in der kurzen Fassung da?
+
+### Zielrahmen der Mitglieder nach Umsortieren (f1.44.1)
+
+- Gruppe sortieren lassen (Rolle/Name umstellen) oder die eigene Position
+  ändern: Hängt danach jeder kleine Zielrahmen am richtigen Mitglied?
+- Prüfen lässt es sich ohne Hinsehen:
+  `/run for i=1,5 do local b=_G["CellPartyFrameHeaderUnitButton"..i] local z=b and _G[b:GetName().."Target"] print(i, b and b.states and b.states.unit, z and z:GetAttribute("unit") or "-") end`
+  Jede Zeile muss ein Paar ergeben (`party2`/`party2target`), beim eigenen
+  Knopf `player`/`target`.
+- Dauert die Berichtigung spürbar lange? Sie läuft im Takt, also höchstens
+  eine Viertelsekunde — springt dabei etwas sichtbar?
