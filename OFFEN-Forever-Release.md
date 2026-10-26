@@ -179,3 +179,13 @@ ungetestet.
 - Forever: Die Buff-Tabelle und die Zuordnung nach Klasse sind dort
   unverändert (`Cell.hasSpellRanks`). Verhält sich der Tracker wie vor
   f1.43.0 -- dieselben Buffs, dieselben Symbole?
+
+### Satzwechsel zwischen den Reitern (f1.43.1)
+
+- Fenster öffnen, **ohne** den Indikatoren-Reiter anzusehen: in der
+  Klick-Zuweisung (oder in den Layouts) auf Ziel umstellen. Kommt ein
+  Lua-Fehler? (Vorher kam einer.)
+- Danach den Indikatoren-Reiter öffnen: Steht er auf Ziel, zeigt die
+  Vorschau den Zielrahmen, und ist der erste Listeneintrag gewählt?
+- Beim Umschalten im offenen Indikatoren-Reiter muss alles bleiben wie
+  bisher -- sofortiger Wechsel, kein Verzug.

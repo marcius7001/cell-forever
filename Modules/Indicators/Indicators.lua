@@ -1168,12 +1168,32 @@ SatzWaehlen = function(id, vonAussen)
     if previewText then
         previewText:SetText(L["Preview"]..": "..(id == "target" and L["Target"] or L["Group"]))
     end
-    -- andere Liste: Vorschau, Liste und Einstellungen neu aufbauen
-    UpdatePreviewButton()
-    UpdateIndicators(true)
-    if LoadIndicatorList then
-        LoadIndicatorList()
-        if listButtons[1] then listButtons[1]:Click() end
+    -- Andere Liste: Vorschau, Liste und Einstellungen neu aufbauen -- aber
+    -- nur, wenn der Reiter offen ist. UpdateIndicators steigt bei
+    -- verborgenem Reiter in der ersten Zeile aus ("if not
+    -- indicatorsTab:IsShown() then return end"); die Vorschau behielte dann
+    -- die Indikatoren des alten Satzes, waehrend Liste() schon den neuen
+    -- meldet. Der Klick auf den ersten Listeneintrag sucht danach einen
+    -- Indikator, den es auf dieser Vorschau nicht gibt -- und genau dort
+    -- stand "attempt to index local 'i' (a nil value)".
+    -- Nachgeholt wird beim naechsten Oeffnen, wie es F.ReloadIndicatorList
+    -- fuer denselben Fall schon tut.
+    local function Nachziehen()
+        UpdatePreviewButton()
+        UpdateIndicators(true)
+        if LoadIndicatorList then
+            LoadIndicatorList()
+            if listButtons[1] then listButtons[1]:Click() end
+        end
+    end
+
+    if indicatorsTab:IsShown() then
+        Nachziehen()
+    else
+        indicatorsTab:SetScript("OnShow", function()
+            indicatorsTab:SetScript("OnShow", nil)
+            Nachziehen()
+        end)
     end
     if not vonAussen and F.SatzMerken then F.SatzMerken(id, "indicators") end
 end
@@ -2430,7 +2450,13 @@ LoadIndicatorList = function()
     end
 
     ListHighlightFn = Cell.CreateButtonGroup(listButtons, ShowIndicatorSettings, function(id)
+        -- Die Knopfgruppe ruft diese beiden Rueckrufe fuer JEDEN Knopf der
+        -- Liste. Steht dort ein Eintrag, den die Vorschau (noch) nicht
+        -- kennt, gibt es nichts zu zeigen oder zu verbergen -- dann still
+        -- zurueck, statt auf einem nil zu landen.
+        if not Liste()[id] then return end
         local i = previewButton.indicators[Liste()[id]["indicatorName"]]
+        if not i then return end
 
         -- always show selected indicator
         i:Show()
@@ -2476,6 +2502,7 @@ LoadIndicatorList = function()
         if not Liste()[id] then return end
 
         local i = previewButton.indicators[Liste()[id]["indicatorName"]]
+        if not i then return end
 
         if CellDB["indicatorPreview"]["showAll"] and i.enabled then
             -- show all enabled if showAll
