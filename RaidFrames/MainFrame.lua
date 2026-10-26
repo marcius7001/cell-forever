@@ -187,9 +187,6 @@ local function MenueKnopf(b, symbol, r, g, bl)
 end
 MenueKnopf(options, "Zahnrad.tga", 0.85, 0.32, 0.32)
 MenueKnopf(raid, "Gruppe.tga", 0.32, 0.56, 0.95)
--- Der Zielrahmen nutzt dieselbe Pille fuer seinen Verschiebeknopf.
-Cell.MenuePille = MenueKnopf
-
 -- local tools = Cell.CreateButton(menuFrame, "", "chartreuse", {20, 10}, false, true, nil, nil, "SecureHandlerAttributeTemplate,SecureHandlerClickTemplate")
 -- tools:SetSize(20, 10)
 -- tools:EnableMouse(true)

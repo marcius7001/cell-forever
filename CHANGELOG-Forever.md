@@ -2807,3 +2807,30 @@ derselben Ecke wie der eigene, also dieselbe Rechnung.
 `Layout_Defaults` und drei Fälle der Vorschaurechnung (PLAYER rechts, PLAYER
 links, BOTTOM unverändert). Beide Gegenproben schlagen fehl, wenn man die
 Änderung zurücknimmt.
+
+## f1.45.2
+
+### Die Ziehpille über dem Zielrahmen ist weg
+
+Das kleine Kästchen über dem Zielrahmen (`CellTargetFrameAnchor` mit dem
+Zielkreuz-Symbol) hatte seit der neuen Verankerung keinen Zweck mehr: Beim
+Loslassen rechnete `VersatzSichern` die Lage gegen den Gruppenblock zurück,
+was bei `attachTo = "PLAYER"` -- jetzt die Voreinstellung -- gar nicht mehr
+stimmt. Ziehen hätte den Rahmen also verstellt statt verschoben.
+
+Entfernt sind damit: der Ankerrahmen, der Hover-Rahmen samt Verblassen, der
+Verschiebeknopf mit Tooltip, `VersatzSichern` und die beiden Ziehskripte,
+dazu `UpdateMenu` (es tat nur noch das Sperren und Verblassen der Pille) und
+die Zeile `Cell.MenuePille = MenueKnopf` in `MainFrame.lua`, die niemand
+mehr braucht. Der Tooltip am Haken „Zielrahmen anzeigen“ nennt kein
+Links-Ziehen mehr.
+
+**Position einstellen** geht weiterhin in Layouts > Ziel: Seite und die
+beiden Versatzregler. Eine freie Position gab es ohnehin nie.
+
+### Trockenläufe
+
+`zielanker_dry.lua` prüft jetzt, dass `UpdatePosition` nur noch einen Rahmen
+stellt und dass weder `anchorFrame` noch `mover` in der Datei vorkommen;
+`kampf_dry.lua` zählt entsprechend eine statt zwei Stellungen. Gegengeprüft:
+ein wieder eingefügter Ankerrahmen fällt durch.
