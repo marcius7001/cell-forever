@@ -858,14 +858,22 @@ local profileDropdown
 -- hielt den Reiter fuer kaputt. Jetzt bleiben sie stehen, ausgegraut, und
 -- daneben steht, warum. Das haelt ausserdem die Hoehe des Reiters gleich:
 -- nichts rueckt nach, nichts springt.
-local zielHinweis
+-- Bis f1.43.2 standen die drei Bloecke im Zielsatz ausgegraut da, mit einer
+-- Hinweiszeile daneben. Auf Wunsch sind sie jetzt ganz weg.
+--
+-- Ein Loch bleibt dadurch nicht stehen: die Liste haengt an der Unterkante
+-- des Reiters, und der meldet seine Hoehe je Satz selbst. Im Zielsatz
+-- beginnt sie damit direkt unter der Satzleiste.
+--   Gruppe: 44 Profile, 119 die beiden Bloecke, 209 Liste, 685 hoch
+--   Ziel:   44 Liste, 520 hoch   (44 + 451 Liste + 25 Rand)
+local HOEHE_GRUPPE, HOEHE_ZIEL = 685, 520
 
-local function BereichSperren(pane, gesperrt)
-    if not pane then return end
-    pane:SetAlpha(gesperrt and 0.4 or 1)
-    if pane.EnableMouse then pane:EnableMouse(not gesperrt) end
-    for _, kind in pairs({pane:GetChildren()}) do
-        if kind.SetEnabled then pcall(kind.SetEnabled, kind, not gesperrt) end
+local function SatzAnwenden(ziel)
+    if clickCastingsTab.profilePane then clickCastingsTab.profilePane:SetShown(not ziel) end
+    if targetingPane then targetingPane:SetShown(not ziel) end
+    if smartResPane then smartResPane:SetShown(not ziel) end
+    if Cell.ReiterHoeheSetzen then
+        Cell.ReiterHoeheSetzen("clickCastings", ziel and HOEHE_ZIEL or HOEHE_GRUPPE)
     end
 end
 
@@ -877,14 +885,7 @@ local function SwitchSet(neu, vonAussen)
     end
     clickCastingTable = satz == "target" and TargetTable() or GroupTable()
 
-    local ziel = satz == "target"
-    if profileDropdown then
-        profileDropdown:SetAlpha(ziel and 0.4 or 1)
-        if profileDropdown.SetEnabled then profileDropdown:SetEnabled(not ziel) end
-    end
-    BereichSperren(targetingPane, ziel)
-    BereichSperren(smartResPane, ziel)
-    if zielHinweis then zielHinweis:SetShown(ziel) end
+    SatzAnwenden(satz == "target")
 
     LoadProfile(Cell.vars.clickCastings["useCommon"])
     if not vonAussen and F.SatzMerken then F.SatzMerken(satz, "clickCastings") end
@@ -905,6 +906,9 @@ end)
 local function CreateProfilePane()
     local profilePane = Cell.CreateTitledPane(clickCastingsTab, L["Profiles"], 468, 50)
     profilePane:SetPoint("TOPLEFT", 16, -44)
+    -- SatzAnwenden blendet ihn aus; als Feld statt als Datei-Local, weil
+    -- Lua 5.1 einer Funktion nur 60 Upvalues erlaubt.
+    clickCastingsTab.profilePane = profilePane
 
     -- Die Wahl des Satzes steht in der Satzleiste ganz oben im Reiter.
     satzLeiste = Cell.CreateSatzLeiste(clickCastingsTab, {
@@ -996,20 +1000,6 @@ local smartResDropdown
 local function CreateSmartResPane()
     smartResPane = Cell.CreateTitledPane(clickCastingsTab, L["Smart Resurrection"], 226, 50)
     smartResPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 258, -119)
-
-    -- Steht nur im Zielsatz da, in der Luecke UNTER den beiden gesperrten
-    -- Bereichen (die enden bei 169, ihre Karte ragt 6 weiter). Bis f1.43.1
-    -- stand die Zeile bei 152 -- mitten in diesen Bereichen, also quer ueber
-    -- deren Auswahlfelder. Die Luecke zur Liste darunter ist dafuer breiter
-    -- als die uebrigen; im Gruppensatz bleibt sie leer, damit beim Umschalten
-    -- nichts nachrueckt.
-    zielHinweis = clickCastingsTab:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
-    zielHinweis:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", P.Scale(16), P.Scale(-180))
-    zielHinweis:SetPoint("TOPRIGHT", clickCastingsTab, "TOPLEFT", P.Scale(484), P.Scale(-180))
-    zielHinweis:SetJustifyH("LEFT")
-    zielHinweis:SetTextColor(0.65, 0.55, 0.42)
-    zielHinweis:SetText(L["The target frame has no profiles, and a click on it targets anyway"])
-    zielHinweis:Hide()
 
     smartResDropdown = Cell.CreateDropdown(smartResPane, 195)
     smartResDropdown:SetPoint("TOPLEFT", smartResPane, "TOPLEFT", 5, -27)
@@ -2052,6 +2042,9 @@ local function ShowTab(tab)
             CreateSmartResPane()
             CreateListPane()
             F.ApplyCombatProtectionToFrame(clickCastingsTab)
+            -- Die Satzleiste ruft SwitchSet nur beim Wechsel; der gemerkte
+            -- Satz muss nach dem Aufbau einmal von Hand angewandt werden.
+            SatzAnwenden(satz == "target")
         end
         clickCastingsTab:Show()
     else

@@ -198,3 +198,14 @@ ungetestet.
 - Mehrfach zwischen Gruppe und Ziel hin und her: bleibt die Zeile sauber,
   und rückt sonst nichts?
 - Gruppensatz: ist die Zeile weg und die Lücke einfach leer?
+
+### Zielsatz ohne Profile-Blöcke (f1.44.0)
+
+- Klick-Zuweisung, auf Ziel umschalten: Sind „Profile", „Immer anvisieren"
+  und „Smarte Wiederbelebung" verschwunden, beginnt die Belegungsliste
+  direkt unter „Bearbeiten:", und wird das Fenster kürzer?
+- Zurück auf Gruppe: sind alle drei wieder da und das Fenster wieder hoch?
+- Mehrfach hin und her: bleibt es sauber, ohne Flackern oder verrutschte
+  Bildlaufleiste?
+- Fenster schließen, während Ziel gewählt ist, und neu öffnen: steht der
+  Reiter gleich in der kurzen Fassung da?

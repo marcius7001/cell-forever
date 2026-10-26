@@ -7,6 +7,15 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.44.0</h1>
+        <p>### Zielsatz der Klick-Zuweisung: drei Blöcke weniger</p>
+        <p>Auf Wunsch umgedreht. In f1.39.0 hatte ich entschieden, Profile, „Immer anvisieren" und „Smarte Wiederbelebung" im Zielsatz auszugrauen statt auszublenden -- mit der Begründung, sonst halte man den Reiter für kaputt und die Höhe springe. Der Hinweissatz daneben sollte das erklären.</p>
+        <p>Jetzt sind die drei Blöcke im Zielsatz ganz weg, und der Hinweis mit ihnen.</p>
+        <p>Dass kein Loch stehen bleibt, kostet keine Akrobatik: die Liste hängt ohnehin an der Unterkante des Reiters, und der meldet seine Höhe seit f1.40.4 selbst (Cell.ReiterHoeheSetzen). Also rückt die Liste nach oben und das Fenster wird kürzer:</p>
+        <p>Gruppe: 44 Profile · 119 die beiden Blöcke · 209 Liste · 685 hoch Ziel:   44 Liste · 520 hoch</p>
+        <p>Mitgegangen sind BereichSperren (das Ausgrauen, jetzt ungenutzt), die Hinweiszeile und ihre deutsche Übersetzung.</p>
+        <p>Zwei Prüfungen im Trockenlauf standen auf der alten Entscheidung („Bereiche bleiben stehen", „Bereiche werden gesperrt") -- die sagen jetzt das Gegenteil. Dazu zwei neue, die die beiden Reiterhöhen nicht abschreiben, sondern nachrechnen: die Gruppenhöhe muss zu tabHeight in OptionsFrame passen, und im Zielsatz muss die Liste genau auf dem Platz beginnen, den die Satzleiste freilässt. Dreimal gegengeprüft.</p>
+        <br/>
         <h1>f1.43.2</h1>
         <p>### Der Hinweis in der Klick-Zuweisung lag quer über zwei Blöcken</p>
         <p>Gemeldet mit Bild: beim Umschalten zwischen Gruppe und Ziel erscheint Text im Hintergrund, mitten in „Immer anvisieren" und „Smarte Wiederbelebung", quer über deren Auswahlfeldern.</p>

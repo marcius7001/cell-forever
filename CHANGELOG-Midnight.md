@@ -428,3 +428,13 @@ aussah, war der Hinweis über den beiden „Deaktiviert".
 Jetzt steht er bei 180, in der Lücke darunter. Die ist dafür 40 statt 25
 breit und der Reiter 685 statt 670 hoch; im Gruppensatz bleibt sie leer,
 damit beim Umschalten nichts nachrückt.
+
+## m1.10.0
+
+f1.44.0 übernommen: im Zielsatz der Klick-Zuweisung sind „Profile", „Immer
+anvisieren" und „Smarte Wiederbelebung" jetzt ganz weg statt ausgegraut —
+und damit auch die Hinweiszeile, die sich darüberlegte.
+
+Ein Loch bleibt nicht stehen: die Belegungsliste hängt an der Unterkante des
+Reiters, und der meldet seine Höhe je Satz. Im Zielsatz beginnt die Liste
+direkt unter „Bearbeiten:", das Fenster ist 520 statt 685 hoch.

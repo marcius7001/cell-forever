@@ -2662,3 +2662,32 @@ Er sammelt sie jetzt mit: Name, Anker und Schrifthöhe, letztere aus den
 TOPRIGHT-Anker daneben, ist auch die Breite bekannt. Das Rechteck wird gegen
 jeden Block geprüft. Gegengeprüft: mit der Zeile zurück auf 152 meldet er
 beide Blöcke, mit ihr auf 215 den Block darunter.
+
+## f1.44.0
+
+### Zielsatz der Klick-Zuweisung: drei Blöcke weniger
+
+Auf Wunsch umgedreht. In f1.39.0 hatte ich entschieden, Profile, „Immer
+anvisieren" und „Smarte Wiederbelebung" im Zielsatz **auszugrauen** statt
+auszublenden -- mit der Begründung, sonst halte man den Reiter für kaputt
+und die Höhe springe. Der Hinweissatz daneben sollte das erklären.
+
+Jetzt sind die drei Blöcke im Zielsatz ganz weg, und der Hinweis mit ihnen.
+
+Dass kein Loch stehen bleibt, kostet keine Akrobatik: die Liste hängt
+ohnehin an der Unterkante des Reiters, und der meldet seine Höhe seit
+f1.40.4 selbst (`Cell.ReiterHoeheSetzen`). Also rückt die Liste nach oben
+und das Fenster wird kürzer:
+
+      Gruppe: 44 Profile · 119 die beiden Blöcke · 209 Liste · 685 hoch
+      Ziel:   44 Liste · 520 hoch
+
+Mitgegangen sind `BereichSperren` (das Ausgrauen, jetzt ungenutzt), die
+Hinweiszeile und ihre deutsche Übersetzung.
+
+Zwei Prüfungen im Trockenlauf standen auf der alten Entscheidung („Bereiche
+bleiben stehen", „Bereiche werden gesperrt") -- die sagen jetzt das
+Gegenteil. Dazu zwei neue, die die beiden Reiterhöhen nicht abschreiben,
+sondern nachrechnen: die Gruppenhöhe muss zu `tabHeight` in `OptionsFrame`
+passen, und im Zielsatz muss die Liste genau auf dem Platz beginnen, den die
+Satzleiste freilässt. Dreimal gegengeprüft.
