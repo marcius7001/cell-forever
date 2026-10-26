@@ -2872,7 +2872,10 @@ local function CreateLayoutSetupPane()
             end,
         }
     end
-    targetAnchorDropdown:SetItems({ZielSeite("BOTTOM"), ZielSeite("TOP"), ZielSeite("LEFT"), ZielSeite("RIGHT")})
+    -- "PLAYER" haengt den Rahmen nicht an den Gruppenblock, sondern an den
+    -- eigenen Gruppenknopf (TargetFrame.lua, EigenerKnopf).
+    targetAnchorDropdown:SetItems({ZielSeite("BOTTOM"), ZielSeite("TOP"), ZielSeite("LEFT"),
+        ZielSeite("RIGHT"), ZielSeite("PLAYER")})
 
     local targetAnchorText = targetAnchorDropdown:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     targetAnchorText:SetPoint("BOTTOMLEFT", targetAnchorDropdown, "TOPLEFT", 0, 1)

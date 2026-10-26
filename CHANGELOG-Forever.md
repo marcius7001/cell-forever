@@ -2734,3 +2734,47 @@ Rahmen, abgeschaltet, versteckt, großer Zielrahmen an, Begleiter mit und
 ohne Wunsch, verborgener Knopf. Zweimal gegengeprüft — mit entfernter
 Einheitsprüfung fallen genau die beiden neuen Fälle durch, mit entfernter
 Fehlt-Prüfung die beiden alten.
+
+## f1.45.0
+
+### Der Zielrahmen kann am eigenen Gruppenrahmen hängen
+
+Gemeldet: beim Anvisieren der eigenen Person erscheine der Zielrahmen nicht
+am eigenen Gruppenrahmen, sondern oben bei der ersten Zeile.
+
+Nachgelesen in den gespeicherten Daten -- diesmal mit Lua statt mit
+Textsuche, nachdem ich die Datei zweimal falsch gelesen hatte:
+
+      layouts.default.target:
+        enabled = true, attachTo = "RIGHT", offset = -85/-5, size = 160x60
+        memberTargets = true, petTargets = true, memberSide = "RIGHT"
+
+Der Rahmen oben ist also der **große** Zielrahmen. Er hing bisher immer am
+Gruppenblock: `UpdatePosition` setzt ihn an die obere linke Ecke von
+`mainFrame`, um die Gruppenbreite nach rechts versetzt -- also oben rechts an
+der Gruppe, und damit neben der ersten Zeile. Daran ändert sich nichts durch
+Umsortieren; der Block bleibt der Block.
+
+Die Ankerwahl in Layouts → Ziel kennt jetzt einen fünften Eintrag: **„Am
+eigenen Rahmen"** (`attachTo = "PLAYER"`). Damit hängt der große Zielrahmen
+nicht mehr am Block, sondern am eigenen Gruppenknopf -- auf derselben Seite
+wie die Zielrahmen der Mitglieder, damit alle in einer Flucht liegen. Er
+wandert mit, wenn die Sortierung die eigene Zeile verschiebt: der Takt
+vergleicht, an welchem Knopf er zuletzt hing, und stellt ihn bei einem
+Wechsel neu.
+
+Findet sich kein eigener sichtbarer Gruppenknopf -- etwa im Fahrzeug oder
+während die Rahmen versteckt sind -- fällt er auf die bisherige Verankerung
+am Block zurück, statt irgendwo zu landen.
+
+Die vier alten Einträge (Oben, Unten, Links, Rechts) verhalten sich
+unverändert.
+
+### Neuer Trockenlauf
+
+`zielanker_dry.lua` schneidet `EigenerKnopf` und `UpdatePosition` aus der
+echten Datei und prüft zehn Fälle: alle vier Seiten mit ihren Ankerpunkten
+und Vorzeichen, die Ziehpille, der Rückfall ohne eigenen Knopf, ein
+verborgener eigener Knopf, die alten Seiten am Block, Kampfsperre, und dass
+weder der große Rahmen selbst noch ein Zielrahmen eines Mitglieds als
+„eigener Knopf" durchgeht. Dreimal gegengeprüft.

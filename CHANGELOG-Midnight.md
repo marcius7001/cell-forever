@@ -454,3 +454,18 @@ Einheit ihres vorigen Besitzers. Der Takt suchte bis dahin nur nach
 Er vergleicht jetzt auch die Einheit jedes vorhandenen Rahmens mit der, die
 er haben müsste, und zieht nach — spätestens eine Viertelsekunde später
 stimmt es wieder.
+
+## m1.11.0
+
+f1.45.0 übernommen: der große Zielrahmen kann jetzt am **eigenen**
+Gruppenrahmen hängen.
+
+Der Rahmen, der beim Anvisieren oben neben der ersten Zeile auftauchte, war
+nicht der eines Mitglieds, sondern der große Zielrahmen — der hing bisher
+immer am Gruppenblock, also oben rechts an der Gruppe. In Layouts → Ziel
+gibt es bei „Seite an der Gruppe" nun den Eintrag **Am eigenen Rahmen**:
+damit sitzt er neben der eigenen Zeile und wandert mit, wenn die Sortierung
+sie verschiebt.
+
+Die vier alten Seiten bleiben unverändert; ohne sichtbaren eigenen
+Gruppenknopf fällt er auf die Verankerung am Block zurück.
