@@ -215,6 +215,25 @@ Grundversatz = function(t)
     return 0, -(mh + LUECKE + platz) -- BOTTOM
 end
 
+-- Der Gruppenknopf des Spielers. Er wechselt mit der Sortierung, also wird
+-- er bei jedem Stellen frisch gesucht statt gemerkt.
+local function EigenerKnopf()
+    local gefunden
+    F.IterateAllUnitButtons(function(gk)
+        if gefunden then return end
+        if gk ~= Cell.unitButtons.target and not gk.istMitgliedZiel
+           and gk:IsShown() and gk.states and gk.states.unit == "player" then
+            gefunden = gk
+        end
+    end, true)
+    return gefunden
+end
+
+-- Merkt sich, an welchem Knopf der grosse Rahmen zuletzt hing -- wechselt
+-- der (Umsortieren), muss er neu gestellt werden.
+local eigenerZuletzt
+F.ZielAnkerKnopf = function() return eigenerZuletzt end
+
 UpdatePosition = function()
     local t = Cell.vars.currentLayoutTable and Cell.vars.currentLayoutTable["target"]
     if not t then return end
@@ -231,10 +250,36 @@ UpdatePosition = function()
     end
     positionOffen = nil
 
+    local ox = t["offset"] and t["offset"][1] or 0
+    local oy = t["offset"] and t["offset"][2] or 0
+
+    -- "PLAYER": nicht an den Gruppenblock, sondern an den eigenen
+    -- Gruppenknopf -- dann steht das eigene Ziel neben der eigenen Zeile und
+    -- wandert mit, wenn die Sortierung sie verschiebt. Die Seite ist
+    -- dieselbe wie bei den Zielrahmen der Mitglieder, damit alle in einer
+    -- Flucht liegen.
+    local eigener = t["attachTo"] == "PLAYER" and EigenerKnopf() or nil
+    eigenerZuletzt = eigener
+    if eigener then
+        local seite = t["memberSide"] or "RIGHT"
+        P.ClearPoints(targetFrame)
+        if seite == "LEFT" then
+            P.Point(targetFrame, "TOPRIGHT", eigener, "TOPLEFT", -LUECKE + ox, oy)
+        elseif seite == "TOP" then
+            P.Point(targetFrame, "BOTTOMLEFT", eigener, "TOPLEFT", ox, LUECKE + oy)
+        elseif seite == "BOTTOM" then
+            P.Point(targetFrame, "TOPLEFT", eigener, "BOTTOMLEFT", ox, -LUECKE + oy)
+        else
+            P.Point(targetFrame, "TOPLEFT", eigener, "TOPRIGHT", LUECKE + ox, oy)
+        end
+        P.ClearPoints(anchorFrame)
+        P.Point(anchorFrame, "BOTTOMLEFT", targetFrame, "TOPLEFT", 0, 1)
+        return
+    end
+
     local gx, gy = Grundversatz(t)
     P.ClearPoints(targetFrame)
-    P.Point(targetFrame, "TOPLEFT", Cell.frames.mainFrame, "TOPLEFT",
-        gx + (t["offset"][1] or 0), gy + (t["offset"][2] or 0))
+    P.Point(targetFrame, "TOPLEFT", Cell.frames.mainFrame, "TOPLEFT", gx + ox, gy + oy)
 
     -- Die Pille sitzt ueber dem Rahmen und wird nur zum Ziehen gebraucht.
     P.ClearPoints(anchorFrame)
@@ -559,6 +604,15 @@ takt:SetScript("OnUpdate", function(_, elapsed)
     if not InCombatLockdown() then
         -- Im Kampf verschobene Stellung nachholen
         if positionOffen then UpdatePosition() end
+
+        -- Haengt der grosse Rahmen am eigenen Knopf, wechselt dieser Knopf
+        -- mit der Sortierung. Dann neu stellen.
+        local t = Cell.vars.currentLayoutTable
+        t = t and t["target"]
+        if t and t["attachTo"] == "PLAYER" and t["enabled"]
+           and EigenerKnopf() ~= eigenerZuletzt then
+            UpdatePosition()
+        end
 
         nachzugSperre = nachzugSperre - TAKT
         if nachzugSperre <= 0 and EtwasStimmtNicht() then

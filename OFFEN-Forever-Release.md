@@ -220,3 +220,15 @@ ungetestet.
   Knopf `player`/`target`.
 - Dauert die Berichtigung spürbar lange? Sie läuft im Takt, also höchstens
   eine Viertelsekunde — springt dabei etwas sichtbar?
+
+### Zielrahmen am eigenen Rahmen (f1.45.0)
+
+- Layouts → Ziel → „Seite an der Gruppe" auf **Am eigenen Rahmen** stellen:
+  Steht der Zielrahmen danach neben der eigenen Zeile?
+- Sortierung ändern, sodass die eigene Zeile an eine andere Stelle rutscht:
+  Wandert er mit? (Höchstens eine Viertelsekunde Verzug.)
+- Seite der Mitglieder-Zielrahmen umstellen (links/oben/unten): Folgt der
+  große Rahmen auf dieselbe Seite?
+- Im Kampf die Gruppe verändern: Bleibt die Meldung „geschützte Funktion"
+  aus, und sitzt er nach dem Kampf richtig?
+- Die vier alten Seiten müssen sich verhalten wie vorher.

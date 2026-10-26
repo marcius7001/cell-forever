@@ -84,6 +84,7 @@ L["Drag to move the selected indicator"] = "Ziehen verschiebt den gewählten Ind
 L["Drag to resize the unit buttons"] = "Ziehen ändert die Größe der Einheitenknöpfe"
 L["Effect"] = "Effekt"
 L["Attach To Group"] = "Seite an der Gruppe"
+L["PLAYER"] = "Am eigenen Rahmen"
 L["Group Frames"] = "Gruppenrahmen"
 L["Range Check"] = "Reichweitenprüfung"
 L["Hostile"] = "Feindlich"
