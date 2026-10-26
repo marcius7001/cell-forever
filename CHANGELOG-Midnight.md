@@ -400,3 +400,18 @@ Augmentation ist nachgetragen, und für alles Unbekannte gibt es jetzt einen
 Rückfall über die Klasse — für die neun Klassen, deren Stat eindeutig ist.
 Druide, Schamane, Mönch und Paladin bleiben bewusst draußen: dort entscheidet
 die Spezialisierung, und eine falsche Forderung wäre schlechter als keine.
+
+## m1.9.1
+
+f1.43.1 übernommen — der Lua-Fehler beim Satzwechsel.
+
+`Indicators.lua:2486: attempt to index local 'i' (a nil value)`, ausgelöst
+vom Umschalten auf „Ziel" in der Klick-Zuweisung. Der Indikatoren-Reiter zog
+nach (die Wahl gilt seit f1.39.0 im ganzen Fenster) und baute Vorschau und
+Liste neu auf, obwohl er gar nicht offen war. `UpdateIndicators` steigt bei
+verborgenem Reiter aber sofort aus: die Vorschau behielt die Indikatoren des
+alten Satzes, während die Liste schon den neuen zeigte — und der Klick auf
+den ersten Eintrag suchte einen Indikator, den es dort nicht gab.
+
+Jetzt wird nur gemerkt und beim nächsten Öffnen nachgeholt. Dazu prüfen
+beide Rückrufe der Knopfgruppe, ob der Indikator überhaupt vorhanden ist.

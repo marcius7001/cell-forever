@@ -2580,3 +2580,48 @@ Wachen und Augmentation. Fünfmal gegengeprüft.
 Eine Spezialisierung bleibt offen: 1478 („Abenteurer") trägt `classId` 14 --
 eine Klasse, die Cell sonst nirgends führt. Zur Laufzeit entscheidet
 `UnitClassBase`, und eine unbekannte Klasse bekommt bewusst keine Forderung.
+
+## f1.43.1
+
+### Satzwechsel aus einem anderen Reiter warf einen Fehler
+
+Gemeldet mit vollständigem Fehlerbericht:
+
+      Indicators.lua:2486: attempt to index local 'i' (a nil value)
+      ... Widgets.lua:992 ... Indicators.lua:1176 ... Utils.lua:3273 SatzMerken
+      ... ClickCastings.lua:890
+
+Die Kette liest sich rückwärts: In der Klick-Zuweisung wurde der Satz
+umgestellt, das meldete `F.SatzMerken`, und der Indikatoren-Reiter zog nach
+(seit f1.39.0 gilt die Wahl im ganzen Fenster). `SatzWaehlen` baute dort
+Vorschau, Liste und Einstellungen neu auf -- **obwohl der Reiter gar nicht
+offen war.**
+
+Und genau das geht nicht: `UpdateIndicators` steigt in seiner ersten Zeile
+aus, wenn der Reiter verborgen ist. Die Vorschau behielt also die Indikatoren
+des alten Satzes, während `Liste()` schon den neuen meldete. Der anschließende
+Klick auf den ersten Listeneintrag ruft über die Knopfgruppe für **jeden**
+anderen Eintrag einen Rückruf -- und der sucht `previewButton.indicators[Name]`.
+Für einen Indikator, den die Vorschau nicht kennt, kam `nil` zurück. Im
+Fehlerbericht steht es wörtlich: `id=34`, `i=nil`.
+
+`SatzWaehlen` merkt sich den neuen Satz jetzt nur und holt den Aufbau beim
+nächsten Öffnen des Reiters nach -- dasselbe Muster, das
+`F.ReloadIndicatorList` für genau diesen Fall schon benutzt. Dazu prüfen
+beide Rückrufe der Knopfgruppe jetzt, ob es den Indikator überhaupt gibt:
+für einen, den die Vorschau nicht führt, gibt es nichts zu zeigen und nichts
+zu verbergen.
+
+Die Klick-Zuweisung hat dieselbe Bauform, ist aber nicht betroffen -- ihr
+`SwitchSet` fasst nur Bedienelemente an, die es nach dem ersten Öffnen
+dauerhaft gibt, und lädt seine Liste selbst neu.
+
+### Neuer Trockenlauf
+
+`satzwechsel_dry.lua` schneidet `SatzWaehlen` aus der echten Datei und fährt
+es zweimal: bei offenem Reiter muss sofort neu aufgebaut werden, bei
+verborgenem darf **nichts** angefasst werden -- nur der Satz gemerkt und ein
+`OnShow` gesetzt, das beim Öffnen genau einmal nachzieht. Dazu, dass ein von
+außen angestoßener Wechsel nicht zurückmeldet (sonst drehen sich die Reiter
+im Kreis). Gegengeprüft; die erste Gegenprobe stellt den alten Zustand her
+und meldet prompt fünf Fehler.

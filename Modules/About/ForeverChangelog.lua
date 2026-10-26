@@ -7,6 +7,17 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.43.1</h1>
+        <p>### Satzwechsel aus einem anderen Reiter warf einen Fehler</p>
+        <p>Gemeldet mit vollständigem Fehlerbericht:</p>
+        <p>Indicators.lua:2486: attempt to index local 'i' (a nil value) ... Widgets.lua:992 ... Indicators.lua:1176 ... Utils.lua:3273 SatzMerken ... ClickCastings.lua:890</p>
+        <p>Die Kette liest sich rückwärts: In der Klick-Zuweisung wurde der Satz umgestellt, das meldete F.SatzMerken, und der Indikatoren-Reiter zog nach (seit f1.39.0 gilt die Wahl im ganzen Fenster). SatzWaehlen baute dort Vorschau, Liste und Einstellungen neu auf -- obwohl der Reiter gar nicht offen war.</p>
+        <p>Und genau das geht nicht: UpdateIndicators steigt in seiner ersten Zeile aus, wenn der Reiter verborgen ist. Die Vorschau behielt also die Indikatoren des alten Satzes, während Liste() schon den neuen meldete. Der anschließende Klick auf den ersten Listeneintrag ruft über die Knopfgruppe für jeden anderen Eintrag einen Rückruf -- und der sucht previewButton.indicators[Name]. Für einen Indikator, den die Vorschau nicht kennt, kam nil zurück. Im Fehlerbericht steht es wörtlich: id=34, i=nil.</p>
+        <p>SatzWaehlen merkt sich den neuen Satz jetzt nur und holt den Aufbau beim nächsten Öffnen des Reiters nach -- dasselbe Muster, das F.ReloadIndicatorList für genau diesen Fall schon benutzt. Dazu prüfen beide Rückrufe der Knopfgruppe jetzt, ob es den Indikator überhaupt gibt: für einen, den die Vorschau nicht führt, gibt es nichts zu zeigen und nichts zu verbergen.</p>
+        <p>Die Klick-Zuweisung hat dieselbe Bauform, ist aber nicht betroffen -- ihr SwitchSet fasst nur Bedienelemente an, die es nach dem ersten Öffnen dauerhaft gibt, und lädt seine Liste selbst neu.</p>
+        <p>### Neuer Trockenlauf</p>
+        <p>satzwechsel_dry.lua schneidet SatzWaehlen aus der echten Datei und fährt es zweimal: bei offenem Reiter muss sofort neu aufgebaut werden, bei verborgenem darf nichts angefasst werden -- nur der Satz gemerkt und ein OnShow gesetzt, das beim Öffnen genau einmal nachzieht. Dazu, dass ein von außen angestoßener Wechsel nicht zurückmeldet (sonst drehen sich die Reiter im Kreis). Gegengeprüft; die erste Gegenprobe stellt den alten Zustand her und meldet prompt fünf Fehler.</p>
+        <br/>
         <h1>f1.43.0</h1>
         <p>### Buff-Tracker: Symbole auch auf Midnight, und die neuen Spezialisierungen</p>
         <p>Gemeldet: der Buff-Tracker arbeite im Midnight-Zweig nicht richtig, und es seien keine Symbole da, um die zu verfolgenden Buffs einzustellen. Beides stimmte, aus zwei verschiedenen Gründen.</p>
