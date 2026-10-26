@@ -997,11 +997,15 @@ local function CreateSmartResPane()
     smartResPane = Cell.CreateTitledPane(clickCastingsTab, L["Smart Resurrection"], 226, 50)
     smartResPane:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 258, -119)
 
-    -- Steht nur im Zielsatz da, auf derselben Hoehe wie die gesperrten
-    -- Bereiche -- ohne eigene Zeile, damit nichts nachrueckt.
+    -- Steht nur im Zielsatz da, in der Luecke UNTER den beiden gesperrten
+    -- Bereichen (die enden bei 169, ihre Karte ragt 6 weiter). Bis f1.43.1
+    -- stand die Zeile bei 152 -- mitten in diesen Bereichen, also quer ueber
+    -- deren Auswahlfelder. Die Luecke zur Liste darunter ist dafuer breiter
+    -- als die uebrigen; im Gruppensatz bleibt sie leer, damit beim Umschalten
+    -- nichts nachrueckt.
     zielHinweis = clickCastingsTab:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
-    zielHinweis:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", P.Scale(16), P.Scale(-152))
-    zielHinweis:SetPoint("TOPRIGHT", clickCastingsTab, "TOPLEFT", P.Scale(484), P.Scale(-152))
+    zielHinweis:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", P.Scale(16), P.Scale(-180))
+    zielHinweis:SetPoint("TOPRIGHT", clickCastingsTab, "TOPLEFT", P.Scale(484), P.Scale(-180))
     zielHinweis:SetJustifyH("LEFT")
     zielHinweis:SetTextColor(0.65, 0.55, 0.42)
     zielHinweis:SetText(L["The target frame has no profiles, and a click on it targets anyway"])

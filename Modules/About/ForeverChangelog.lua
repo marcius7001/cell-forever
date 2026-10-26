@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.43.2</h1>
+        <p>### Der Hinweis in der Klick-Zuweisung lag quer über zwei Blöcken</p>
+        <p>Gemeldet mit Bild: beim Umschalten zwischen Gruppe und Ziel erscheint Text im Hintergrund, mitten in „Immer anvisieren" und „Smarte Wiederbelebung", quer über deren Auswahlfeldern.</p>
+        <p>Es war genau ein Satz, nicht mehrere -- die Zeile wird einmal angelegt und nur ein- und ausgeblendet. Sie saß nur an der falschen Stelle: bei 152, während die beiden Blöcke von 119 bis 169 reichen. Also mittendrin. Was wie drei Texte aussah, waren der Hinweis und die beiden „Deaktiviert" der gesperrten Auswahlfelder übereinander.</p>
+        <p>Entstanden ist das in zwei Schritten: angelegt wurde die Zeile bei 152, als die Blöcke noch bei 109 bis 159 lagen -- da überlappte sie schon um sieben Punkte, was im Gruppensatz niemandem auffällt, weil sie dort ausgeblendet ist. Mit f1.40.4 rückten die Blöcke auf 119 bis 169, und damit lag sie vollständig darin.</p>
+        <p>Die Zeile steht jetzt bei 180, in der Lücke unter den beiden Blöcken. Dafür ist diese Lücke breiter als die übrigen (40 statt 25) und der Reiter 685 statt 670 hoch. Im Gruppensatz bleibt die Lücke leer -- beim Umschalten rückt weiterhin nichts nach, das war der Sinn der Sache.</p>
+        <p>### Der Trockenlauf prüft jetzt auch lose Beschriftungen</p>
+        <p>Dass das durchgerutscht ist, lag an einer Lücke im Prüfer: reiter_dry.lua kannte nur Blöcke. Ein FontString, der direkt am Reiter hängt, war für ihn unsichtbar -- auch einer, der quer über zwei Blöcken liegt.</p>
+        <p>Er sammelt sie jetzt mit: Name, Anker und Schrifthöhe, letztere aus den CreateFont-Aufrufen in Widgets.lua statt abgeschrieben. Steht ein TOPRIGHT-Anker daneben, ist auch die Breite bekannt. Das Rechteck wird gegen jeden Block geprüft. Gegengeprüft: mit der Zeile zurück auf 152 meldet er beide Blöcke, mit ihr auf 215 den Block darunter.</p>
+        <br/>
         <h1>f1.43.1</h1>
         <p>### Satzwechsel aus einem anderen Reiter warf einen Fehler</p>
         <p>Gemeldet mit vollständigem Fehlerbericht:</p>

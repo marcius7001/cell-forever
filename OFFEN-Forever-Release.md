@@ -189,3 +189,12 @@ ungetestet.
   Vorschau den Zielrahmen, und ist der erste Listeneintrag gewählt?
 - Beim Umschalten im offenen Indikatoren-Reiter muss alles bleiben wie
   bisher -- sofortiger Wechsel, kein Verzug.
+
+### Hinweiszeile in der Klick-Zuweisung (f1.43.2)
+
+- Klick-Zuweisung, auf Ziel umschalten: Steht der graue Satz („Der
+  Zielrahmen kennt keine Profile …") **unter** den beiden ausgegrauten
+  Blöcken, in einer Zeile für sich, und überdeckt er nichts?
+- Mehrfach zwischen Gruppe und Ziel hin und her: bleibt die Zeile sauber,
+  und rückt sonst nichts?
+- Gruppensatz: ist die Zeile weg und die Lücke einfach leer?
