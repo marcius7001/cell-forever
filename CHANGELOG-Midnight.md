@@ -415,3 +415,16 @@ den ersten Eintrag suchte einen Indikator, den es dort nicht gab.
 
 Jetzt wird nur gemerkt und beim nächsten Öffnen nachgeholt. Dazu prüfen
 beide Rückrufe der Knopfgruppe, ob der Indikator überhaupt vorhanden ist.
+
+## m1.9.2
+
+f1.43.2 übernommen — die Hinweiszeile in der Klick-Zuweisung.
+
+Sie stand bei 152, die beiden ausgegrauten Blöcke („Immer anvisieren",
+„Smarte Wiederbelebung") reichen von 119 bis 169 — der Satz lag also
+mittendrin, quer über deren Auswahlfeldern. Was im Bild nach mehreren Texten
+aussah, war der Hinweis über den beiden „Deaktiviert".
+
+Jetzt steht er bei 180, in der Lücke darunter. Die ist dafür 40 statt 25
+breit und der Reiter 685 statt 670 hoch; im Gruppensatz bleibt sie leer,
+damit beim Umschalten nichts nachrückt.
