@@ -438,3 +438,19 @@ und damit auch die Hinweiszeile, die sich darüberlegte.
 Ein Loch bleibt nicht stehen: die Belegungsliste hängt an der Unterkante des
 Reiters, und der meldet seine Höhe je Satz. Im Zielsatz beginnt die Liste
 direkt unter „Bearbeiten:", das Fenster ist 520 statt 685 hoch.
+
+## m1.10.1
+
+f1.44.1 übernommen: die kleinen Zielrahmen der Mitglieder klebten nach einem
+Umsortieren am falschen Knopf.
+
+Gemessen in einer Begleiter-Instanz: der eigene Gruppenknopf trug einen
+Zielrahmen mit der Einheit `party4target` — zeigte also das Ziel eines
+anderen. Der sichere Gruppen-Header verteilt die Einheiten beim Umsortieren
+neu, feuert dabei aber kein `GROUP_ROSTER_UPDATE`; die Rahmen behielten die
+Einheit ihres vorigen Besitzers. Der Takt suchte bis dahin nur nach
+**fehlenden** Rahmen und sah das nicht.
+
+Er vergleicht jetzt auch die Einheit jedes vorhandenen Rahmens mit der, die
+er haben müsste, und zieht nach — spätestens eine Viertelsekunde später
+stimmt es wieder.

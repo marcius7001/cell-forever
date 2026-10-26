@@ -516,23 +516,37 @@ local seit = 0
 -- ob etwas fehlt; das heilt beide Faelle und kostet einen Vergleich.
 local nachzugSperre = 0
 
-local function EtwasFehlt()
+local function EtwasStimmtNicht()
     local t = Cell.vars.currentLayoutTable
     t = t and t["target"]
     if not (t and t["memberTargets"]) or Cell.vars.isHidden then return false end
 
-    local fehlt = false
+    local offen = false
     F.IterateAllUnitButtons(function(gk)
-        if fehlt then return end
+        if offen then return end
+        if gk == Cell.unitButtons.target or not gk:IsShown() then return end
         -- Dieselbe Frage wie in MitgliederNachziehen, mit derselben Quelle
         -- fuer die Einheit -- sonst koennte hier etwas fehlen, was dort nicht
         -- erzeugt wird, und der Takt liefe endlos nach.
-        if gk ~= Cell.unitButtons.target and gk:IsShown()
-           and IstMitglied(gk.states and gk.states.unit, t) and not mitglieder[gk] then
-            fehlt = true
+        local soll = IstMitglied(gk.states and gk.states.unit, t)
+        local zk = mitglieder[gk]
+        if soll and not zk then
+            offen = true
+        elseif soll and zk then
+            -- Veraltete Einheit. Der sichere Gruppen-Header verteilt die
+            -- Einheiten auf die Knoepfe NACH GROUP_ROSTER_UPDATE -- genau
+            -- dann liest MitgliederNachziehen aber noch den alten Stand, und
+            -- der Rahmen behielt die Einheit des vorigen Mitglieds. Gemessen
+            -- in einer Begleiter-Instanz: der eigene Knopf trug
+            -- "party4target" statt "target", zeigte also das Ziel eines
+            -- anderen. Bisher fiel das nicht auf, weil hier nur nach
+            -- FEHLENDEN Rahmen gesucht wurde.
+            if zk:GetAttribute("unit") ~= ZielEinheit(gk.states.unit) then
+                offen = true
+            end
         end
     end, true)
-    return fehlt
+    return offen
 end
 
 takt:SetScript("OnUpdate", function(_, elapsed)
@@ -547,7 +561,7 @@ takt:SetScript("OnUpdate", function(_, elapsed)
         if positionOffen then UpdatePosition() end
 
         nachzugSperre = nachzugSperre - TAKT
-        if nachzugSperre <= 0 and EtwasFehlt() then
+        if nachzugSperre <= 0 and EtwasStimmtNicht() then
             nachzugSperre = 2
             MitgliederNachziehen()
             UpdatePosition()

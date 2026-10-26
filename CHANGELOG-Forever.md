@@ -2691,3 +2691,46 @@ Gegenteil. Dazu zwei neue, die die beiden Reiterhöhen nicht abschreiben,
 sondern nachrechnen: die Gruppenhöhe muss zu `tabHeight` in `OptionsFrame`
 passen, und im Zielsatz muss die Liste genau auf dem Platz beginnen, den die
 Satzleiste freilässt. Dreimal gegengeprüft.
+
+## f1.44.1
+
+### Zielrahmen der Mitglieder klebten nach einem Umsortieren am falschen Knopf
+
+Gemeldet mit Video: in einer Begleiter-Instanz zeigte der kleine Zielrahmen
+neben dem **ersten** Mitglied das eigene Ziel — beim Umschalten auf ein
+anderes Ziel wechselte er mit. Gemessen auf dem Client:
+
+      1 party1 party1target     richtig
+      2 party3 party3target     richtig
+      3 party4 party4target     richtig
+      4 party2 party2target     richtig
+      5 player party4target     <- eigener Knopf, fremde Einheit
+
+Der Nutzer hatte die **Reihenfolge der Gruppe geändert** und zuvor ganz oben
+gestanden. Genau da liegt es: der sichere Gruppen-Header verteilt die
+Einheiten neu auf die Knöpfe, dabei feuert aber kein
+`GROUP_ROSTER_UPDATE`. `MitgliederNachziehen` lief also nicht — und selbst
+wenn es läuft, liest es direkt nach dem Ereignis noch den alten Stand, weil
+der Header die Zuordnung erst danach setzt.
+
+Der Zielrahmen behielt dadurch die Einheit des Mitglieds, das vorher auf
+diesem Knopf stand. Aufgefallen ist es nicht, weil der Takt bisher nur nach
+**fehlenden** Rahmen suchte (`not mitglieder[gk]`) — ein vorhandener mit
+veralteter Einheit war für ihn in Ordnung.
+
+Er vergleicht jetzt zusätzlich die Einheit jedes vorhandenen Rahmens mit
+der, die er haben müsste, und zieht nach. Das heilt jede Ursache, auch die,
+für die es gar kein Ereignis gibt: Umsortieren, Rollenwechsel, ein Mitglied,
+das den Platz wechselt. Spätestens eine Vierteltakt-Sekunde später stimmt es
+wieder; die bestehende Zwei-Sekunden-Sperre verhindert weiterhin, dass der
+Takt sich an etwas dauerhaft Unerzeugbarem festläuft.
+
+### Neuer Trockenlauf
+
+`mitgliedsziel_dry.lua` schneidet `IstMitglied`, `ZielEinheit` und die
+Taktprüfung aus der echten Datei und fährt neun Fälle: sauber, der gemessene
+Fall (eigener Knopf mit `party4target`), der umgekehrte, ein fehlender
+Rahmen, abgeschaltet, versteckt, großer Zielrahmen an, Begleiter mit und
+ohne Wunsch, verborgener Knopf. Zweimal gegengeprüft — mit entfernter
+Einheitsprüfung fallen genau die beiden neuen Fälle durch, mit entfernter
+Fehlt-Prüfung die beiden alten.
