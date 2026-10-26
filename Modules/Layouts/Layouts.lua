@@ -1412,6 +1412,12 @@ local function UpdateTargetPreview()
         -- ohne Messung geht -- der Gruppenblock ist hier die Knopfgroesse.
         local mw, mh = unpack(selectedLayoutTable["main"]["size"])
         local seite = selectedLayoutTable["target"]["attachTo"]
+        -- "PLAYER" haengt am eigenen Gruppenknopf. Den gibt es in der
+        -- Vorschau eines fremden Layouts nicht; der erste Knopf sitzt aber
+        -- an derselben Ecke, also dieselbe Rechnung mit der Mitgliedsseite.
+        if seite == "PLAYER" then
+            seite = selectedLayoutTable["target"]["memberSide"] or "RIGHT"
+        end
         local gx, gy
         if seite == "TOP" then
             gx, gy = 0, height + ZIEL_LUECKE

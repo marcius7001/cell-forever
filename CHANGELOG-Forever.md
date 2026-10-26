@@ -2778,3 +2778,32 @@ und Vorzeichen, die Ziehpille, der Rückfall ohne eigenen Knopf, ein
 verborgener eigener Knopf, die alten Seiten am Block, Kampfsperre, und dass
 weder der große Rahmen selbst noch ein Zielrahmen eines Mitglieds als
 „eigener Knopf" durchgeht. Dreimal gegengeprüft.
+
+## f1.45.1
+
+### „Am eigenen Rahmen“ ist jetzt die Voreinstellung
+
+Begründung des Nutzers: es gibt keinen Grund, das eigene Ziel irgendwo
+anders in der Gruppe zu platzieren als neben der eigenen Zeile. Also steht
+`attachTo` in `Layout_Defaults` nicht mehr auf `"BOTTOM"`, sondern auf
+`"PLAYER"`.
+
+Das gilt für **neu angelegte Layouts**. Bereits gespeicherte Layouts behalten
+ihre Einstellung -- gespeicherte Werte werden nicht überschrieben; dort ist
+der Eintrag in Layouts > Ziel > „Seite an der Gruppe“ umzustellen.
+
+### Vorschau eines fremden Layouts
+
+Beim Bearbeiten eines Layouts, das gerade nicht benutzt wird, zeichnet die
+Vorschau den Zielrahmen selbst, weil es keinen echten Rahmen zum Nachzeichnen
+gibt. Diese Rechnung kannte `"PLAYER"` nicht und fiel auf „unten“ zurück --
+mit der neuen Voreinstellung wäre das der Regelfall gewesen. Sie benutzt bei
+`"PLAYER"` jetzt die Mitgliedsseite: der erste Knopf der Vorschau sitzt an
+derselben Ecke wie der eigene, also dieselbe Rechnung.
+
+### Trockenlauf
+
+`zielanker_dry.lua` prüft jetzt zwölf Fälle: dazu den Vorgabewert in
+`Layout_Defaults` und drei Fälle der Vorschaurechnung (PLAYER rechts, PLAYER
+links, BOTTOM unverändert). Beide Gegenproben schlagen fehl, wenn man die
+Änderung zurücknimmt.

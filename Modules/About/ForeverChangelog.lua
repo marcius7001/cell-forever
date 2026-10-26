@@ -7,6 +7,15 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.45.1</h1>
+        <p>### „Am eigenen Rahmen“ ist jetzt die Voreinstellung</p>
+        <p>Begründung des Nutzers: es gibt keinen Grund, das eigene Ziel irgendwo anders in der Gruppe zu platzieren als neben der eigenen Zeile. Also steht attachTo in Layout_Defaults nicht mehr auf "BOTTOM", sondern auf "PLAYER".</p>
+        <p>Das gilt für neu angelegte Layouts. Bereits gespeicherte Layouts behalten ihre Einstellung -- gespeicherte Werte werden nicht überschrieben; dort ist der Eintrag in Layouts &gt; Ziel &gt; „Seite an der Gruppe“ umzustellen.</p>
+        <p>### Vorschau eines fremden Layouts</p>
+        <p>Beim Bearbeiten eines Layouts, das gerade nicht benutzt wird, zeichnet die Vorschau den Zielrahmen selbst, weil es keinen echten Rahmen zum Nachzeichnen gibt. Diese Rechnung kannte "PLAYER" nicht und fiel auf „unten“ zurück -- mit der neuen Voreinstellung wäre das der Regelfall gewesen. Sie benutzt bei "PLAYER" jetzt die Mitgliedsseite: der erste Knopf der Vorschau sitzt an derselben Ecke wie der eigene, also dieselbe Rechnung.</p>
+        <p>### Trockenlauf</p>
+        <p>zielanker_dry.lua prüft jetzt zwölf Fälle: dazu den Vorgabewert in Layout_Defaults und drei Fälle der Vorschaurechnung (PLAYER rechts, PLAYER links, BOTTOM unverändert). Beide Gegenproben schlagen fehl, wenn man die Änderung zurücknimmt.</p>
+        <br/>
         <h1>f1.45.0</h1>
         <p>### Der Zielrahmen kann am eigenen Gruppenrahmen hängen</p>
         <p>Gemeldet: beim Anvisieren der eigenen Person erscheine der Zielrahmen nicht am eigenen Gruppenrahmen, sondern oben bei der ersten Zeile.</p>
