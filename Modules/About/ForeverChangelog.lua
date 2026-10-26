@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.46.0</h1>
+        <p>### Indikatoren finden ersetzte Zauber</p>
+        <p>Gemeldet: man sieht im Kampf nicht, wie Gebet der Besserung von einem zum anderen springt.</p>
+        <p>Nachgesehen in den gespeicherten Daten (CellDB.layouts.default.indicators): Der eigene Indikator führt 70 Auren mit castBy = "me", darunter 17 (Machtwort: Schild) -- 33076 (Gebet der Besserung) steht nicht darin. Auf diesem Heilig-Priester ersetzt das Spiel 17 durch 33076 (GetOverrideSpell, belegt in f1.41.0). Gewirkt wird also der Ersatz, und auf der Einheit liegt dessen Aura -- unter dessen Kennung und dessen Namen. Die Liste suchte nach 17 und fand nie etwas; auch „nach Namen verfolgen“ half nicht, weil die Aura wie der gewirkte Zauber heißt.</p>
+        <p>Dieselbe Lösung wie bei den Klickzaubern (f1.42.0), nur eine Ebene tiefer: F.ConvertSpellTable und F.ConvertSpellTable_WithColor -- die beiden Funktionen, aus denen jede Aurenliste eines Indikators ihre Nachschlagetabelle baut -- tragen zu jeder Kennung auch deren Ersatz ein, mit demselben Rang und derselben Farbe. Steht der Ersatz schon selbst in der Liste, behält er seinen eigenen Rang. Das gilt für alle eigenen Indikatoren, auch die des Zielrahmens, und in beiden Betriebsarten (nach Kennung und nach Namen).</p>
+        <p>Beim Spezwechsel kann sich ändern, welcher Zauber welchen ersetzt. Darum baut Indicators/Custom.lua die Aurentabellen bei SpecChanged neu.</p>
+        <p>Wer 33076 lieber selbst einträgt, kann das weiterhin tun -- der eigene Eintrag gewinnt.</p>
+        <p>### Neuer Trockenlauf</p>
+        <p>aurenersatz_dry.lua schneidet beide Umwandlungsfunktionen aus Utils.lua und prüft sieben Fälle: Ersatz kommt dazu, eigener Eintrag hat Vorrang, ohne Ersetzung bleibt alles wie es war, Namensliste, Farbliste nach Kennung und nach Namen, und der Neuaufbau beim Spezwechsel. Beide Gegenproben schlagen fehl.</p>
+        <br/>
         <h1>f1.45.2</h1>
         <p>### Die Ziehpille über dem Zielrahmen ist weg</p>
         <p>Das kleine Kästchen über dem Zielrahmen (CellTargetFrameAnchor mit dem Zielkreuz-Symbol) hatte seit der neuen Verankerung keinen Zweck mehr: Beim Loslassen rechnete VersatzSichern die Lage gegen den Gruppenblock zurück, was bei attachTo = "PLAYER" -- jetzt die Voreinstellung -- gar nicht mehr stimmt. Ziehen hätte den Rahmen also verstellt statt verschoben.</p>

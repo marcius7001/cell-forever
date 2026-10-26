@@ -2834,3 +2834,41 @@ beiden Versatzregler. Eine freie Position gab es ohnehin nie.
 stellt und dass weder `anchorFrame` noch `mover` in der Datei vorkommen;
 `kampf_dry.lua` zählt entsprechend eine statt zwei Stellungen. Gegengeprüft:
 ein wieder eingefügter Ankerrahmen fällt durch.
+
+## f1.46.0
+
+### Indikatoren finden ersetzte Zauber
+
+Gemeldet: man sieht im Kampf nicht, wie Gebet der Besserung von einem zum
+anderen springt.
+
+Nachgesehen in den gespeicherten Daten (`CellDB.layouts.default.indicators`):
+Der eigene Indikator führt 70 Auren mit `castBy = "me"`, darunter **17**
+(Machtwort: Schild) -- **33076** (Gebet der Besserung) steht nicht darin. Auf
+diesem Heilig-Priester ersetzt das Spiel 17 durch 33076 (`GetOverrideSpell`,
+belegt in f1.41.0). Gewirkt wird also der Ersatz, und auf der Einheit liegt
+dessen Aura -- unter dessen Kennung **und** dessen Namen. Die Liste suchte
+nach 17 und fand nie etwas; auch „nach Namen verfolgen“ half nicht, weil die
+Aura wie der gewirkte Zauber heißt.
+
+Dieselbe Lösung wie bei den Klickzaubern (f1.42.0), nur eine Ebene tiefer:
+`F.ConvertSpellTable` und `F.ConvertSpellTable_WithColor` -- die beiden
+Funktionen, aus denen jede Aurenliste eines Indikators ihre Nachschlagetabelle
+baut -- tragen zu jeder Kennung auch deren Ersatz ein, mit demselben Rang und
+derselben Farbe. Steht der Ersatz schon selbst in der Liste, behält er seinen
+eigenen Rang. Das gilt für alle eigenen Indikatoren, auch die des
+Zielrahmens, und in beiden Betriebsarten (nach Kennung und nach Namen).
+
+Beim Spezwechsel kann sich ändern, welcher Zauber welchen ersetzt. Darum
+baut `Indicators/Custom.lua` die Aurentabellen bei `SpecChanged` neu.
+
+Wer 33076 lieber selbst einträgt, kann das weiterhin tun -- der eigene
+Eintrag gewinnt.
+
+### Neuer Trockenlauf
+
+`aurenersatz_dry.lua` schneidet beide Umwandlungsfunktionen aus `Utils.lua`
+und prüft sieben Fälle: Ersatz kommt dazu, eigener Eintrag hat Vorrang, ohne
+Ersetzung bleibt alles wie es war, Namensliste, Farbliste nach Kennung und
+nach Namen, und der Neuaufbau beim Spezwechsel. Beide Gegenproben schlagen
+fehl.

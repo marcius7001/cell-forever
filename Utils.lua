@@ -811,17 +811,33 @@ function F.ConvertTable(t, value)
     return temp
 end
 
-function F.ConvertSpellTable(t, convertIdToName)
-    if not convertIdToName then
-        return F.ConvertTable(t)
+-- Das Spiel kann einen Zauber durch einen anderen ersetzen (Heilig-Priester:
+-- Machtwort: Schild -> Gebet der Besserung). Gewirkt wird dann der Ersatz,
+-- und auf der Einheit liegt dessen Aura -- unter dessen Kennung und dessen
+-- Namen. Eine Aurenliste, die nur die urspruengliche Kennung nennt, faende
+-- also nie etwas. Darum steht der Ersatz mit demselben Rang in der Tabelle;
+-- eine eigene Angabe desselben Zaubers hat Vorrang.
+local function Ersatzeintrag(temp, id, rang, alsName, wert)
+    local ersatz, name = F.ErsetzenderZauber(id)
+    if not ersatz then return end
+    local schluessel = alsName and name or ersatz
+    if schluessel and temp[schluessel] == nil then
+        temp[schluessel] = wert or rang
     end
+end
 
+function F.ConvertSpellTable(t, convertIdToName)
     local temp = {}
     for k, v in ipairs(t) do
-        local name = F.GetSpellInfo(v)
-        if name then
-            temp[name] = k
+        if convertIdToName then
+            local name = F.GetSpellInfo(v)
+            if name then
+                temp[name] = k
+            end
+        else
+            temp[v] = k
         end
+        Ersatzeintrag(temp, v, k, convertIdToName)
     end
     return temp
 end
@@ -840,6 +856,7 @@ function F.ConvertSpellTable_WithColor(t, convertIdToName)
         if index then
             temp[index] = {k, st[2]}
         end
+        Ersatzeintrag(temp, st[1], k, convertIdToName, {k, st[2]})
     end
     return temp
 end

@@ -161,6 +161,15 @@ function I.ResetCustomIndicatorTables()
     end
 end
 
+-- Beim Spezwechsel kann sich aendern, welcher Zauber welchen ersetzt
+-- (Heilig-Priester: Machtwort: Schild -> Gebet der Besserung). Die
+-- Aurentabellen halten die Ersetzung fest, also neu bauen.
+Cell.RegisterCallback("SpecChanged", "CustomIndicators_SpecChanged", function()
+    if Cell.vars.currentLayoutTable then
+        I.ResetCustomIndicatorTables()
+    end
+end)
+
 local function UpdateCustomIndicators(layout, indicatorName, setting, value, value2)
     if layout and layout ~= Cell.vars.currentLayout then return end
 
