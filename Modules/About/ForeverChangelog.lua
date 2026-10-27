@@ -7,6 +7,13 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.46.2</h1>
+        <p>### /cell klick lief gar nicht -- meine Datei war halb</p>
+        <p>Zieldiagnose.lua:48: attempt to call a nil value in function 'Klickdiagnose'</p>
+        <p>Mein Fehler beim Ausliefern von f1.46.1, nicht im Spiel: Ein Skript, das die neue Diagnose anhängen sollte, lief auf einen Typfehler -- aber erst, nachdem es die Datei zum Schreiben geöffnet und damit geleert hatte. Der zweite Anlauf las dann die leere Datei und schrieb nur den neuen Teil. Damit fehlten Sagen, Zeile und die ganze Zieldiagnose; /cell klick brach in seiner ersten Zeile ab, und /cell ziel hätte es auch getan.</p>
+        <p>Die Datei ist aus dem Stand vor f1.46.1 wiederhergestellt und trägt beide Diagnosen; 217 Zeilen waren weg und sind wieder da.</p>
+        <p>klickdiagnose_dry.lua prüft jetzt zusätzlich, dass die Datei beide Diagnosen und ihre gemeinsamen Helfer enthält und dass die Helfer davor stehen. Die kaputte Fassung von f1.46.1 fällt damit durch -- gegengeprüft mit genau dieser Fassung.</p>
+        <br/>
         <h1>f1.46.1</h1>
         <p>### /cell klick -- Diagnose statt Messbefehl</p>
         <p>Gemeldet: der Einzeltasten-Assistent tut auf dem Zielrahmen nichts, und beim Linksklick darauf kam</p>

@@ -2911,3 +2911,25 @@ Assistent ohne Platz, der Fehlerfall mit dem Rohtyp im Attribut, ein
 gewoehnlicher Zauber, eine Modifikatortaste (`type-shiftR` ->
 `spell-shiftR`), eine Klasse ohne Zielsatz und der Befehl in `Core.lua`.
 Gegengeprueft.
+
+## f1.46.2
+
+### `/cell klick` lief gar nicht -- meine Datei war halb
+
+      Zieldiagnose.lua:48: attempt to call a nil value
+      in function 'Klickdiagnose'
+
+Mein Fehler beim Ausliefern von f1.46.1, nicht im Spiel: Ein Skript, das die
+neue Diagnose anhängen sollte, lief auf einen Typfehler -- aber erst,
+**nachdem** es die Datei zum Schreiben geöffnet und damit geleert hatte. Der
+zweite Anlauf las dann die leere Datei und schrieb nur den neuen Teil. Damit
+fehlten `Sagen`, `Zeile` und die ganze Zieldiagnose; `/cell klick` brach in
+seiner ersten Zeile ab, und `/cell ziel` hätte es auch getan.
+
+Die Datei ist aus dem Stand vor f1.46.1 wiederhergestellt und trägt beide
+Diagnosen; 217 Zeilen waren weg und sind wieder da.
+
+`klickdiagnose_dry.lua` prüft jetzt zusätzlich, dass die Datei beide
+Diagnosen und ihre gemeinsamen Helfer enthält und dass die Helfer davor
+stehen. Die kaputte Fassung von f1.46.1 fällt damit durch -- gegengeprüft
+mit genau dieser Fassung.

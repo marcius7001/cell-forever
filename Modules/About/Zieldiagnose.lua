@@ -1,3 +1,220 @@
+local _, Cell = ...
+local F = Cell.funcs
+
+--[[
+Zieldiagnose (Forever) -- /cell ziel
+
+Druckt in einem Rutsch, was der Zielrahmen gerade sieht: welche Einheit er
+haelt, was die Einheiten-API dazu herausgibt und was davon geheim ist, welche
+Indikatoren in der Zielliste ueberhaupt eingeschaltet sind, und welche Farbe
+am Balken steht.
+
+Gedacht zum Messen statt Mutmassen: jede Abfrage ist einzeln abgesichert,
+die Ausgabe nennt immer die Quelle.
+]]
+
+local function Geheim(wert)
+    return not F.IsValueNonSecret(wert)
+end
+
+-- "wert" | "GEHEIM" | "-" (nicht vorhanden) | "FEHLER"
+local function Wert(fn, ...)
+    if type(fn) ~= "function" then return "- (API fehlt)" end
+    local ok, v = pcall(fn, ...)
+    if not ok then return "FEHLER" end
+    if v == nil then return "nil" end
+    if Geheim(v) then return "|cffff8800GEHEIM|r" end
+    return tostring(v)
+end
+
+local function Sagen(text)
+    print("|cff7fff7fCell|r " .. text)
+end
+
+local function Zeile(name, wert)
+    Sagen(("  %-22s %s"):format(name, wert))
+end
+
+-- Gemerkter Zustand: nil, GEHEIM oder der Wert selbst.
+local function Stand(wert)
+    if wert == nil then return "nil" end
+    if Geheim(wert) then return "|cffff8800GEHEIM|r" end
+    return tostring(wert)
+end
+
+local function ListeZaehlen(liste)
+    if type(liste) ~= "table" then return nil end
+    local an, gesamt, namen = 0, 0, {}
+    for _, t in pairs(liste) do
+        if type(t) == "table" and t["indicatorName"] then
+            gesamt = gesamt + 1
+            if t["enabled"] then
+                an = an + 1
+                namen[#namen + 1] = t["indicatorName"]
+            end
+        end
+    end
+    table.sort(namen)
+    return an, gesamt, namen
+end
+
+function Cell.Zieldiagnose()
+    Sagen("|cffffd700Zieldiagnose|r  " .. (Cell.version or "?"))
+
+    local knopf = Cell.unitButtons and Cell.unitButtons.target
+    if not knopf then
+        Sagen("Kein Zielrahmen-Knopf vorhanden.")
+        return
+    end
+
+    local unit = knopf.states and knopf.states.displayedUnit
+    -- Wo steht der grosse Rahmen, und woraus ergibt sich das? Die Lage
+    -- haengt an der gemessenen Ausdehnung der Gruppe; stimmt sie nicht,
+    -- steht der Rahmen zu weit aussen oder zu weit innen.
+    local haupt = Cell.frames and Cell.frames.mainFrame
+    local ziel = Cell.frames and Cell.frames.targetFrame
+    if haupt and ziel and F.ZielBlockMasse then
+        local okM, bw, bh = pcall(F.ZielBlockMasse)
+        Zeile("Gruppenblock gemessen",
+            okM and bw and (math.floor(bw + 0.5) .. " x " .. math.floor((bh or 0) + 0.5))
+            or "-")
+        local hl, ht = haupt:GetLeft(), haupt:GetTop()
+        local zl, zt = ziel:GetLeft(), ziel:GetTop()
+        if hl and ht and zl and zt then
+            Zeile("Zielrahmen steht bei",
+                math.floor(zl - hl + 0.5) .. " / " .. math.floor(zt - ht + 0.5)
+                .. " (zur Ecke des Hauptrahmens)")
+        end
+        local lt = Cell.vars.currentLayoutTable and Cell.vars.currentLayoutTable["target"]
+        if lt then
+            Zeile("Seite / Mitglieder-Seite",
+                tostring(lt["attachTo"]) .. " / "
+                .. (lt["memberTargets"] and tostring(lt["memberSide"] or "RIGHT") or "aus"))
+        end
+    end
+
+    Zeile("Einheit des Knopfes", tostring(unit))
+    Zeile("Knopf gezeigt", tostring(knopf:IsShown()))
+    Zeile("Knopf sichtbar", tostring(knopf:IsVisible()))
+    Zeile("Attribut unit", tostring(knopf:GetAttribute("unit")))
+    local st = knopf.states or {}
+    Zeile("states.class", Stand(st.class))
+    Zeile("states.name", Stand(st.name))
+    Zeile("states.fullName", Stand(st.fullName))
+    Zeile("states.isPlayer", Stand(st.isPlayer))
+    Zeile("states.guid", Stand(st.guid))
+    Zeile("Indikatoren bereit", tostring(knopf._indicatorsReady))
+
+    -- Laeuft der Vollaufbau ueberhaupt, und wie weit kommt er?
+    Sagen("|cffffd700Vollaufbau|r (UnitButton_UpdateAll)")
+    Zeile("Durchlaeufe", tostring(knopf._laufNr or 0))
+    Zeile("Stand", tostring(knopf._laufStand))
+    if knopf._laufZeit then
+        Zeile("letzter vollstaendig", ("vor %.1f s"):format(GetTime() - knopf._laufZeit))
+    else
+        Zeile("letzter vollstaendig", "nie")
+    end
+    Zeile("Abbruch unsichtbar", tostring(knopf._abbruchUnsichtbar or 0))
+    Zeile("Aufbaufehler", knopf._lastUpdateError and ("|cffff3333" .. knopf._lastUpdateError .. "|r") or "keiner")
+    Zeile("Ereignisfehler", knopf._lastEventError and ("|cffff3333" .. knopf._lastEventError .. "|r") or "keiner")
+    Zeile("_updateRequired", tostring(knopf._updateRequired))
+
+    if not unit or not UnitExists(unit) then
+        Sagen("Kein Ziel -- bitte etwas anvisieren und erneut aufrufen.")
+        return
+    end
+
+    Sagen("|cffffd700Einheiten-API|r (GEHEIM = vom Client verborgen)")
+    Zeile("UnitName", Wert(UnitName, unit))
+    Zeile("UnitLevel", Wert(UnitLevel, unit))
+    Zeile("UnitCreatureType", Wert(UnitCreatureType, unit))
+    Zeile("UnitCreatureFamily", Wert(UnitCreatureFamily, unit))
+    Zeile("UnitClassification", Wert(UnitClassification, unit))
+    Zeile("UnitIsBossMob", Wert(UnitIsBossMob, unit))
+    Zeile("UnitSelectionType", Wert(UnitSelectionType, unit))
+    Zeile("UnitThreatSituation", Wert(UnitThreatSituation, "player", unit))
+    Zeile("UnitAffectingCombat (Ziel)", Wert(UnitAffectingCombat, unit))
+    Zeile("UnitAffectingCombat (ich)", Wert(UnitAffectingCombat, "player"))
+    Zeile("UnitReaction", Wert(UnitReaction, unit, "player"))
+    -- Woraus sich die Balkenfarbe ergibt, und ob die Ereignisse da sind, die
+    -- einen Wechsel melden koennten.
+    Zeile("gemerkte Gesinnung", tostring(knopf._gesinnung))
+    local fehlend = {}
+    for _, e in ipairs({"UNIT_FACTION", "UNIT_THREAT_LIST_UPDATE"}) do
+        if Cell.unavailableEvents and Cell.unavailableEvents[e] then
+            fehlend[#fehlend+1] = e
+        end
+    end
+    Zeile("fehlende Ereignisse", #fehlend > 0 and table.concat(fehlend, ", ") or "keine")
+    Zeile("UnitIsFriend", Wert(UnitIsFriend, "player", unit))
+    Zeile("UnitCanAttack", Wert(UnitCanAttack, "player", unit))
+    Zeile("UnitIsPlayer", Wert(UnitIsPlayer, unit))
+    Zeile("UnitIsUnit(.., player)", Wert(UnitIsUnit, unit, "player"))
+    Zeile("UnitInParty", Wert(UnitInParty, unit))
+    Zeile("UnitInRaid", Wert(UnitInRaid, unit))
+    Zeile("UnitClassBase", Wert(UnitClassBase, unit))
+    Zeile("UnitIsConnected", Wert(UnitIsConnected, unit))
+    Zeile("UnitIsTapDenied", Wert(UnitIsTapDenied, unit))
+
+    -- UnitClass liefert zwei Werte; die Marke ist die zweite.
+    local ok, _, marke = pcall(UnitClass, unit)
+    Zeile("UnitClass (Marke)", ok and (marke == nil and "nil"
+        or (Geheim(marke) and "|cffff8800GEHEIM|r" or tostring(marke))) or "FEHLER")
+    if C_ClassColor and C_ClassColor.GetClassColor and marke ~= nil then
+        local ok2, farbe = pcall(C_ClassColor.GetClassColor, marke)
+        if ok2 and farbe then
+            Zeile("C_ClassColor -> r", Geheim(farbe.r) and "|cffff8800GEHEIM|r" or tostring(farbe.r))
+        else
+            Zeile("C_ClassColor", "FEHLER")
+        end
+    else
+        Zeile("C_ClassColor", "- (API fehlt oder keine Marke)")
+    end
+
+    Sagen("|cffffd700Was am Balken steht|r")
+    Zeile("gewaehlter Zweig", tostring(knopf._farbQuelle))
+    Zeile("eigene Klasse", tostring(Cell.vars and Cell.vars.playerClass))
+    local balken = knopf.widgets and knopf.widgets.healthBar
+    if balken then
+        local ok3, r, g, b, a = pcall(balken.GetStatusBarColor, balken)
+        if ok3 then
+            Zeile("Balkenfarbe", ("%.2f / %.2f / %.2f  (Alpha %.2f)"):format(r or 0, g or 0, b or 0, a or 0))
+        else
+            Zeile("Balkenfarbe", "FEHLER")
+        end
+    end
+
+    Sagen("|cffffd700Indikatoren|r")
+    local layout = Cell.vars and Cell.vars.currentLayoutTable
+    local zAn, zGesamt, zNamen = ListeZaehlen(layout and layout["targetIndicators"])
+    local gAn, gGesamt = ListeZaehlen(layout and layout["indicators"])
+    if zAn then
+        Zeile("Zielliste", ("%d von %d an"):format(zAn, zGesamt))
+        Sagen("  " .. (#zNamen > 0 and table.concat(zNamen, ", ") or "(keiner)"))
+    else
+        Zeile("Zielliste", "fehlt -- Zielrahmen folgt der Gruppenliste")
+    end
+    if gAn then Zeile("Gruppenliste", ("%d von %d an"):format(gAn, gGesamt)) end
+
+    for _, name in ipairs({"nameText", "unitInfo", "classification", "castBar"}) do
+        local i = knopf.indicators and knopf.indicators[name]
+        if i then
+            local pruefe = Cell.iFuncs and Cell.iFuncs.IndikatorAktiv
+            local aktiv = pruefe and pruefe(knopf, name)
+            local txt = ("sichtbar=%s"):format(tostring(i:IsShown()))
+            if i.text and i.text.GetText then
+                local ok4, t = pcall(i.text.GetText, i.text)
+                if ok4 then txt = txt .. ("  Text=%q"):format(tostring(t)) end
+            end
+            if aktiv ~= nil then txt = txt .. "  aktiv=" .. tostring(aktiv) end
+            Zeile(name, txt)
+        else
+            Zeile(name, "nicht vorhanden")
+        end
+    end
+
+    Sagen("Ende der Diagnose.")
+end
 
 -------------------------------------------------
 -- Klickzauber-Diagnose  /cell klick
