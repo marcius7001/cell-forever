@@ -817,10 +817,24 @@ function F.UpdateClickCastings(noReload, onlyqueued)
     --     end
     -- end
 
+    -- Beim Loeschen zaehlen beide Saetze: ein Knopf kann frueher den
+    -- anderen Satz getragen haben (der Zielrahmen etwa, bevor es den
+    -- Zielsatz gab). Tasten, die nur dort vorkommen, blieben sonst als
+    -- Altlast stehen und loesten weiter aus.
+    local zuLoeschen = {}
+    for _, quelle in ipairs({previousGroupCastings or {}, previousTargetCastings or {},
+                             gruppe or {}, ziel or {}}) do
+        for _, t in pairs(quelle) do
+            if type(t) == "table" and type(t[1]) == "string" then
+                zuLoeschen[t[1]] = {t[1]}
+            end
+        end
+    end
+
     -- Gruppenrahmen und alles Uebrige
     F.IterateAllUnitButtons(function(b)
         if not b.istZielSatz then
-            F.UpdateClickCastOnFrame(b, snippet, gruppe, previousGroupCastings)
+            F.UpdateClickCastOnFrame(b, snippet, gruppe, zuLoeschen)
         end
     end, false, true)
 
@@ -831,7 +845,7 @@ function F.UpdateClickCastings(noReload, onlyqueued)
     local zielSchnipsel = F.GetBindingSnippet(ziel)
     F.IterateAllUnitButtons(function(b)
         if b.istZielSatz then
-            F.UpdateClickCastOnFrame(b, zielSchnipsel, ziel, previousTargetCastings, true)
+            F.UpdateClickCastOnFrame(b, zielSchnipsel, ziel, zuLoeschen, true)
         end
     end, false, true)
 

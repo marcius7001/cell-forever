@@ -240,23 +240,50 @@ local function Abgeleitet(taste, art)
     return (taste:gsub("type", art, 1))
 end
 
+-- Alle Maustasten, die Cell belegen kann: <modifier>type1..5.
+local MODIFIKATOREN = {"", "shift-", "ctrl-", "alt-", "ctrl-shift-",
+                       "alt-shift-", "alt-ctrl-", "alt-ctrl-shift-"}
+
+local function Zusatz(knopf, taste)
+    local text = ""
+    for _, art in ipairs({"spell", "action", "macrotext", "item"}) do
+        local w = knopf:GetAttribute(Abgeleitet(taste, art))
+        if w ~= nil then text = text .. ("  %s=%s"):format(art, tostring(w)) end
+    end
+    return text
+end
+
 local function KnopfZeigen(ueberschrift, knopf, tabelle)
     Sagen("|cffffd700" .. ueberschrift .. "|r")
     if not knopf then Zeile("Knopf", "nicht vorhanden") return end
     Zeile("Knopf", knopf:GetName() or "ohne Namen")
     Zeile("istZielSatz", tostring(knopf.istZielSatz))
-    if type(tabelle) ~= "table" then Zeile("Belegung", "keine") return end
-    for _, t in pairs(tabelle) do
-        if type(t) == "table" and type(t[1]) == "string" then
-            local taste = t[1]
-            local gesetzt = knopf:GetAttribute(taste)
-            local text = ("gespeichert=%s/%s  Attribut %s=%s")
-                :format(tostring(t[2]), tostring(t[3]), taste, tostring(gesetzt))
-            for _, art in ipairs({"spell", "action", "macrotext", "item"}) do
-                local w = knopf:GetAttribute(Abgeleitet(taste, art))
-                if w ~= nil then text = text .. ("  %s=%s"):format(art, tostring(w)) end
+
+    local imSatz = {}
+    if type(tabelle) == "table" then
+        for _, t in pairs(tabelle) do
+            if type(t) == "table" and type(t[1]) == "string" then
+                local taste = t[1]
+                imSatz[taste] = true
+                Zeile(taste, ("gespeichert=%s/%s  Attribut %s=%s%s")
+                    :format(tostring(t[2]), tostring(t[3]), taste,
+                            tostring(knopf:GetAttribute(taste)), Zusatz(knopf, taste)))
             end
-            Zeile(taste, text)
+        end
+    else
+        Zeile("Belegung", "keine im Satz")
+    end
+
+    -- Was sonst noch am Knopf haengt. Steht hier etwas, ist es Altlast:
+    -- eine Taste, die der Knopf aus einem anderen Satz behalten hat.
+    for _, mod in ipairs(MODIFIKATOREN) do
+        for i = 1, 5 do
+            local taste = mod .. "type" .. i
+            local gesetzt = knopf:GetAttribute(taste)
+            if gesetzt ~= nil and not imSatz[taste] then
+                Zeile(taste, ("|cffff7727ALTLAST|r %s=%s%s")
+                    :format(taste, tostring(gesetzt), Zusatz(knopf, taste)))
+            end
         end
     end
 end
