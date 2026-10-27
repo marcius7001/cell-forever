@@ -1061,6 +1061,15 @@ function SlashCmdList.CELL(msg, editbox)
             print("Cell: Zieldiagnose nicht geladen.")
         end
 
+    -- Forever: was haengt wirklich am Knopf? Die Chat-Eingabe schneidet
+    -- /run bei 255 Zeichen ab, lange Messbefehle gehen dort nicht.
+    elseif command == "klick" or command == "click" then
+        if Cell.Klickdiagnose then
+            Cell.Klickdiagnose()
+        else
+            print("Cell: Klickdiagnose nicht geladen.")
+        end
+
     elseif command == "healers" then
         F.FirstRun()
 
