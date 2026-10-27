@@ -2933,3 +2933,44 @@ Diagnosen; 217 Zeilen waren weg und sind wieder da.
 Diagnosen und ihre gemeinsamen Helfer enthält und dass die Helfer davor
 stehen. Die kaputte Fassung von f1.46.1 fällt damit durch -- gegengeprüft
 mit genau dieser Fassung.
+
+## f1.47.0
+
+### Alte Belegungen blieben am Knopf stehen
+
+Die Messung mit `/cell klick` zeigte: am Zielrahmen ist der Assistent
+**richtig** gesetzt --
+
+      Zielrahmen  type1  gespeichert=assistedcombat  Attribut type1=action  action=61
+      Assistenten-Platz 61   GetActionInfo(61) = spell / 585 / assistedcombat
+
+Der Fehler kam dann beim **Mittelklick**: `button = "MiddleButton"`, also
+`type3` -- eine Taste, die im Zielsatz gar nicht vorkommt. Sie hing trotzdem
+am Knopf.
+
+Grund: `ClearClickCastings` bekam je Knopf nur den **eigenen** vorherigen
+Satz. Der grosse Zielrahmen und die Zielrahmen der Mitglieder trugen aber
+frueher den Gruppensatz (bevor es den Zielsatz gab, f1.44.0). Jede Taste,
+die nur dort vorkam, wurde nie geloescht und loeste weiter aus -- mit einem
+Typ, den Blizzards sicherer Knopf nicht mehr erwartet, und genau dann mit
+`attempt to call a nil value` in `handler`.
+
+Jetzt sammelt `UpdateClickCastings` die Tasten **beider** Saetze -- die
+vorherigen und die neuen -- und loescht diese eine Liste auf jedem Knopf,
+bevor er seinen Satz bekommt. Altlasten koennen damit nicht entstehen und
+werden beim naechsten Anwenden entfernt.
+
+### `/cell klick` zeigt Altlasten
+
+Die Diagnose nannte bisher nur Tasten, die im Satz stehen -- die eine, die
+den Fehler ausloeste, war darum unsichtbar. Sie geht jetzt zusaetzlich alle
+Maustasten durch (`type1`..`type5` mit allen Modifikator-Kombinationen) und
+meldet jede gesetzte Taste, die in keinem Satz steht, als **ALTLAST**.
+
+### Trockenlaeufe
+
+Neu `klickaltlast_dry.lua`: schneidet das Sammeln aus `ClickCastings.lua`
+und prueft, dass beide vorherigen und beide neuen Saetze eingehen, dass die
+Eintraege die Form haben, die `ClearClickCastings` liest, dass leere Saetze
+keine Fehler geben, und dass beide Durchlaeufe dieselbe Liste benutzen.
+`klickdiagnose_dry.lua` prueft die Altlast-Meldung mit. Beide gegengeprueft.
