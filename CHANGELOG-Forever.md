@@ -2872,3 +2872,42 @@ und prüft sieben Fälle: Ersatz kommt dazu, eigener Eintrag hat Vorrang, ohne
 Ersetzung bleibt alles wie es war, Namensliste, Farbliste nach Kennung und
 nach Namen, und der Neuaufbau beim Spezwechsel. Beide Gegenproben schlagen
 fehl.
+
+## f1.46.1
+
+### `/cell klick` -- Diagnose statt Messbefehl
+
+Gemeldet: der Einzeltasten-Assistent tut auf dem Zielrahmen nichts, und beim
+Linksklick darauf kam
+
+      SecureTemplates.lua:342: attempt to call a nil value
+      self = CellTargetFrameUnitButton, unit = "target", button = "LeftButton"
+
+Blizzards sicherer Knopf sucht zum gesetzten `type` einen Behandler; findet
+er keinen, ist dieser `nil` und der Aufruf bricht genau so ab. Es steht also
+ein Typ im Attribut, den das Spiel nicht kennt -- `assistedcombat` ist
+Cells eigener Name und darf dort nie landen, der Knopf braucht `action` und
+den Platz auf der Aktionsleiste.
+
+Nachsehen ging bisher nur mit `/run`, und die Chat-Eingabe schneidet dort
+bei 255 Zeichen ab -- schon der zweite abgebrochene Messbefehl in diesem
+Projekt. Darum gibt es jetzt `/cell klick`. Die Ausgabe nennt
+
+- ob der Assistent auf dieser Version ueberhaupt moeglich ist,
+- auf welchem Platz der Aktionsleiste er liegt und was `GetActionInfo` dort
+  meldet,
+- welcher Gruppensatz gilt (`common` oder die Spezialisierung),
+- und je Taste beider Saetze die **gespeicherte** Belegung neben dem
+  **tatsaechlich gesetzten** Attribut samt `spell`/`action`/`macrotext`/`item`.
+
+Damit ist in einer Zeile zu sehen, ob die Belegung am Knopf ankommt oder ob
+der Rohtyp dort steht.
+
+### Neuer Trockenlauf
+
+`klickdiagnose_dry.lua` schneidet die vier Funktionen aus `Zieldiagnose.lua`
+und prueft sieben Faelle mit gestellten Knoepfen: Assistent mit Platz,
+Assistent ohne Platz, der Fehlerfall mit dem Rohtyp im Attribut, ein
+gewoehnlicher Zauber, eine Modifikatortaste (`type-shiftR` ->
+`spell-shiftR`), eine Klasse ohne Zielsatz und der Befehl in `Core.lua`.
+Gegengeprueft.

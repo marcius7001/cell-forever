@@ -7,6 +7,20 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.46.1</h1>
+        <p>### /cell klick -- Diagnose statt Messbefehl</p>
+        <p>Gemeldet: der Einzeltasten-Assistent tut auf dem Zielrahmen nichts, und beim Linksklick darauf kam</p>
+        <p>SecureTemplates.lua:342: attempt to call a nil value self = CellTargetFrameUnitButton, unit = "target", button = "LeftButton"</p>
+        <p>Blizzards sicherer Knopf sucht zum gesetzten type einen Behandler; findet er keinen, ist dieser nil und der Aufruf bricht genau so ab. Es steht also ein Typ im Attribut, den das Spiel nicht kennt -- assistedcombat ist Cells eigener Name und darf dort nie landen, der Knopf braucht action und den Platz auf der Aktionsleiste.</p>
+        <p>Nachsehen ging bisher nur mit /run, und die Chat-Eingabe schneidet dort bei 255 Zeichen ab -- schon der zweite abgebrochene Messbefehl in diesem Projekt. Darum gibt es jetzt /cell klick. Die Ausgabe nennt</p>
+        <p>• ob der Assistent auf dieser Version ueberhaupt moeglich ist,</p>
+        <p>• auf welchem Platz der Aktionsleiste er liegt und was GetActionInfo dort meldet,</p>
+        <p>• welcher Gruppensatz gilt (common oder die Spezialisierung),</p>
+        <p>• und je Taste beider Saetze die gespeicherte Belegung neben dem tatsaechlich gesetzten Attribut samt spell/action/macrotext/item.</p>
+        <p>Damit ist in einer Zeile zu sehen, ob die Belegung am Knopf ankommt oder ob der Rohtyp dort steht.</p>
+        <p>### Neuer Trockenlauf</p>
+        <p>klickdiagnose_dry.lua schneidet die vier Funktionen aus Zieldiagnose.lua und prueft sieben Faelle mit gestellten Knoepfen: Assistent mit Platz, Assistent ohne Platz, der Fehlerfall mit dem Rohtyp im Attribut, ein gewoehnlicher Zauber, eine Modifikatortaste (type-shiftR -&gt; spell-shiftR), eine Klasse ohne Zielsatz und der Befehl in Core.lua. Gegengeprueft.</p>
+        <br/>
         <h1>f1.46.0</h1>
         <p>### Indikatoren finden ersetzte Zauber</p>
         <p>Gemeldet: man sieht im Kampf nicht, wie Gebet der Besserung von einem zum anderen springt.</p>
