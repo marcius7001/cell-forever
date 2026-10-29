@@ -3044,3 +3044,38 @@ Statt das weiter zu vermuten, misst `/cell klick` es jetzt:
 
 Steht dort „vorhanden / ja / ja“, ist die Sperre auf diesem Client falsch
 und kann fallen. `klickdiagnose_dry.lua` prueft beide Lagen, gegengeprueft.
+
+## f1.48.2
+
+### Der Snippet-Test misst jetzt die Wirkung, nicht nur den Aufruf
+
+Die erste Messung auf dem Midnight-Client:
+
+      loadstring_untainted       fehlt
+      Snippet uebersetzt         ja
+      Mausrad/Tastatur belegbar  nein -- Cell sperrt sie
+
+Der Merker, an dem die Sperre haengt, behauptet also das Gegenteil von
+dem, was der Client tut. Bevor die Sperre faellt, muss der Test aber
+strenger werden: Dass `SecureHandlerExecute` ohne Fehler zurueckkommt,
+heisst noch nicht, dass das Snippet gewirkt hat -- genau das ist die
+Forever-Falle. Dort nimmt der Client das Snippet an, und alles, was es
+spaeter ausloest, scheitert in `RestrictedExecution.lua`.
+
+`/cell klick` prueft darum in drei Stufen:
+
+- **uebersetzt** -- der Aufruf kommt ohne Fehler zurueck
+- **gewirkt** -- ein im Snippet gesetztes Attribut steht danach wirklich
+  am Rahmen (`self:SetAttribute("cellProbe", 42)`, dann nachgelesen)
+- **Tastenbindung** -- `SetBindingClick` im Snippet laeuft durch; genau
+  das braucht das Mausrad. Im Kampf lassen sich Bindungen grundsaetzlich
+  nicht setzen, dort meldet die Zeile „nicht pruefbar“ statt eines
+  falschen Nein.
+
+Stehen auf einem Client alle drei auf ja, kann die Sperre dort fallen.
+Entschieden wird das erst mit den Messwerten beider Clients -- der
+Forever-Test steht noch aus.
+
+`klickdiagnose_dry.lua` prueft vier Lagen, darunter ausdruecklich den
+Forever-Fall „angenommen, aber ohne Wirkung“. Gegengeprueft: nimmt man
+die Attributpruefung heraus, faellt genau dieser Fall durch.

@@ -289,24 +289,52 @@ local function KnopfZeigen(ueberschrift, knopf, tabelle)
 end
 
 -- Mausrad- und Tastaturbelegungen laufen ueber sichere Snippets. Ob der
--- Client die uebersetzen kann, wird nicht geraten, sondern versucht:
--- ein leeres Snippet auf einem eigenen Rahmen.
+-- Client die uebersetzen kann, wird nicht geraten, sondern versucht --
+-- und zwar in drei Stufen, denn "kein Fehler" heisst noch nicht
+-- "gewirkt": auf Forever nimmt der Client das Snippet an, und alles,
+-- was es spaeter ausloest, scheitert in RestrictedExecution.lua.
+--   1. uebersetzt  -- der Aufruf kommt ohne Fehler zurueck
+--   2. gewirkt     -- ein im Snippet gesetztes Attribut steht danach da
+--   3. Bindung     -- SetBindingClick im Snippet laeuft durch; genau das
+--                     braucht das Mausrad
 local function SnippetsPruefen()
     local merker = _G.loadstring_untainted ~= nil
-    local lief = false
-    if _G.SecureHandlerExecute then
-        local rahmen = CreateFrame("Frame", nil, nil, "SecureHandlerBaseTemplate")
-        lief = select(1, pcall(_G.SecureHandlerExecute, rahmen, "local a = 1")) and true or false
+    if not _G.SecureHandlerExecute then return merker, false, false, false end
+
+    local rahmen = CreateFrame("Frame", nil, nil, "SecureHandlerBaseTemplate")
+    local uebersetzt = pcall(_G.SecureHandlerExecute, rahmen, "local a = 1") and true or false
+
+    local gewirkt = false
+    if pcall(_G.SecureHandlerExecute, rahmen,
+             [[self:SetAttribute("cellProbe", 42)]]) then
+        gewirkt = rahmen:GetAttribute("cellProbe") == 42
     end
-    return merker, lief
+
+    -- Tastenbindungen lassen sich im Kampf grundsaetzlich nicht setzen;
+    -- dann sagt der Versuch nichts aus.
+    local bindung
+    if InCombatLockdown() then
+        bindung = nil
+    else
+        local knopf = CreateFrame("Button", nil, nil,
+            "SecureHandlerBaseTemplate,SecureActionButtonTemplate")
+        bindung = pcall(_G.SecureHandlerExecute, knopf,
+            [[self:SetBindingClick(true, "MOUSEWHEELUP", self, "SCROLLUP") self:ClearBindings()]])
+            and true or false
+    end
+    return merker, uebersetzt, gewirkt, bindung
 end
 
 function Cell.Klickdiagnose()
     Sagen("|cffffd700Klickzauber-Diagnose|r  " .. (Cell.version or "?"))
 
-    local merker, lief = SnippetsPruefen()
+    local merker, uebersetzt, gewirkt, bindung = SnippetsPruefen()
     Zeile("loadstring_untainted", merker and "vorhanden" or "fehlt")
-    Zeile("Snippet uebersetzt", lief and "ja" or "nein")
+    Zeile("Snippet uebersetzt", uebersetzt and "ja" or "nein")
+    Zeile("Snippet gewirkt", gewirkt and "|cff77ff77ja|r" or "|cffff7727nein|r")
+    Zeile("Tastenbindung im Snippet",
+        bindung == nil and "nicht pruefbar (Kampf)"
+        or (bindung and "|cff77ff77ja|r" or "|cffff7727nein|r"))
     Zeile("Mausrad/Tastatur belegbar",
         merker and "ja" or "|cffff7727nein -- Cell sperrt sie|r")
 
