@@ -165,9 +165,11 @@ end
 -- (Heilig-Priester: Machtwort: Schild -> Gebet der Besserung). Die
 -- Aurentabellen halten die Ersetzung fest, also neu bauen.
 Cell.RegisterCallback("SpecChanged", "CustomIndicators_SpecChanged", function()
-    if Cell.vars.currentLayoutTable then
-        I.ResetCustomIndicatorTables()
-    end
+    if not Cell.vars.currentLayoutTable then return end
+    I.ResetCustomIndicatorTables()
+    -- Auch die nativen Aurencontainer tragen die Zauberliste als Filter;
+    -- sie muessen die neue Ersetzung ebenfalls bekommen.
+    Cell.Fire("UpdateIndicators")
 end)
 
 local function UpdateCustomIndicators(layout, indicatorName, setting, value, value2)

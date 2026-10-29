@@ -851,6 +851,31 @@ local function Ersatzeintrag(temp, id, rang, alsName, wert)
     end
 end
 
+-- Eine Menge von Zauberkennungen (Schluessel = Kennung) um die Ersaetze
+-- erweitern. Der native Aurencontainer bekommt genau so eine Menge als
+-- includeSpellIDs; er sieht nur, was wirklich auf der Einheit liegt --
+-- und das ist bei einer Ersetzung der Ersatz.
+-- Erst sammeln, dann eintragen: waehrend pairs() in dieselbe Tabelle zu
+-- schreiben ist in Lua nicht zulaessig.
+function F.ErsetzungenErgaenzen(menge)
+    if type(menge) ~= "table" then return menge, 0 end
+    local dazu
+    for id in pairs(menge) do
+        if type(id) == "number" then
+            local ersatz = F.ErsetzenderZauber(id)
+            if ersatz and not menge[ersatz] then
+                dazu = dazu or {}
+                dazu[ersatz] = true
+            end
+        end
+    end
+    local n = 0
+    if dazu then
+        for id in pairs(dazu) do menge[id] = true n = n + 1 end
+    end
+    return menge, n
+end
+
 function F.ConvertSpellTable(t, convertIdToName)
     local temp = {}
     for k, v in ipairs(t) do
