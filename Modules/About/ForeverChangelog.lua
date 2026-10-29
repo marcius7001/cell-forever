@@ -7,6 +7,17 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.50.1</h1>
+        <p>### /cell auren -- was der Container wirklich bekommen hat</p>
+        <p>f1.50.0 hat die Ersetzung in die Einschlussliste eingetragen, und Gebet der Besserung fehlt im Kampf weiterhin. Bevor ich die naechste Vermutung einbaue, muss sichtbar sein, was der Container tatsaechlich bekommen hat -- /fdiag container gehoert einem anderen Addon, Cell hatte dafuer nichts.</p>
+        <p>Jeder Container merkt sich jetzt die Kennungsmenge und den Filterstring, mit denen er angemeldet wurde (c._cellIds, c._cellFilter), an beiden Stellen: beim Anlegen und beim spaeteren Setzen der Filter. /cell auren druckt sie:</p>
+        <p>&lt;art&gt;  &lt;einheit&gt;  Filter=&lt;string&gt;  Kennungen=&lt;n&gt;  &lt;ids&gt;</p>
+        <p>/cell auren 17 markiert zusaetzlich, in welchen Containern diese Kennung steht, und nennt oben, was C_Spell.GetOverrideSpell gerade dazu sagt. Das trennt die drei moeglichen Ursachen:</p>
+        <p>• steht 33076 nicht in der Liste, kam die Ersetzung beim Bauen der Liste noch nicht aus der API (Zeitpunkt),</p>
+        <p>• steht sie drin und es wird trotzdem nichts gezeigt, filtert der Container anders als gedacht (Filterstring, castBy),</p>
+        <p>• gibt es gar keinen Container, zeichnet Cells eigener Weg -- der im Kampf nichts sehen kann.</p>
+        <p>aurendiagnose_dry.lua prueft acht Faelle: Kennungen und Filter in der Ausgabe, Treffer markiert, kein falscher Treffer, gemeldete Ersetzung mit und ohne API-Antwort, kein Container, kein nativer Container, und das Kuerzen langer Listen mit sichtbarer Gesamtzahl. Gegengeprueft.</p>
+        <br/>
         <h1>f1.50.0</h1>
         <p>### Ersetzte Zauber fehlten dem nativen Aurencontainer</p>
         <p>Gemeldet: Gebet der Besserung wandert im Kampf von einem zum anderen, der Gruppenrahmen zeigt es aber nicht.</p>
