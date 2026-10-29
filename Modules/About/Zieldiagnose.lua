@@ -291,16 +291,6 @@ end
 function Cell.Klickdiagnose()
     Sagen("|cffffd700Klickzauber-Diagnose|r  " .. (Cell.version or "?"))
 
-    local platz = F.AssistentenPlatz and F.AssistentenPlatz()
-    Zeile("Assistent moeglich", tostring(F.AssistentMoeglich and F.AssistentMoeglich()))
-    Zeile("Assistenten-Platz", tostring(platz))
-    if platz then
-        local art, kennung, unterart = "-", "-", "-"
-        local ok, a, b2, c = pcall(GetActionInfo, platz)
-        if ok then art, kennung, unterart = tostring(a), tostring(b2), tostring(c) end
-        Zeile("GetActionInfo(Platz)", art .. " / " .. kennung .. " / " .. unterart)
-    end
-
     local gruppe, schluessel = SatzTabelle(false)
     Zeile("Gruppensatz", tostring(schluessel))
     local einKnopf

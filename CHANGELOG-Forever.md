@@ -2974,3 +2974,41 @@ und prueft, dass beide vorherigen und beide neuen Saetze eingehen, dass die
 Eintraege die Form haben, die `ClearClickCastings` liest, dass leere Saetze
 keine Fehler geben, und dass beide Durchlaeufe dieselbe Liste benutzen.
 `klickdiagnose_dry.lua` prueft die Altlast-Meldung mit. Beide gegengeprueft.
+
+## f1.48.0
+
+### Einzeltasten-Assistent wieder entfernt
+
+Auf Wunsch raus. Der Grund, warum er nicht taugt, ist nicht die Technik --
+die Belegung kam nachweislich richtig am Knopf an (`type1 = action`,
+`action = 61`) -- sondern was der Assistent tut: Er wirkt immer auf das
+**aktuelle Ziel**, nie auf die Einheit unter dem Mauszeiger. Auf den
+Gruppenrahmen, wo Cell mit `/cast [@mouseover]` arbeitet, ist er damit
+wertlos; dafuer muesste der jeweils empfohlene Zauber laufend in einen
+Makrotext geschrieben werden, was im Kampf verboten ist. Bleibt der
+Zielrahmen -- zu wenig fuer den Aufwand.
+
+Entfernt sind: `AssistentMoeglich`, `AssistentenPlatz` samt
+`F.AssistentenPlatz`/`F.AssistentMoeglich`, der `assistedcombat`-Zweig in
+`ApplyClickCastings`, die Ereigniswache, die den Leistenplatz nachzog
+(`ACTIONBAR_SLOT_CHANGED` und drei weitere Ereignisse), der Eintrag im
+Auswahlmenue samt seinem Filter, die drei Zeilen in `/cell klick` und die
+beiden Uebersetzungen. 110 Zeilen weniger in `ClickCastings.lua`.
+
+**Gespeicherte Belegungen werden beim Laden ausgeraeumt.** Das ist kein
+Beiwerk: `assistedcombat` ist Cells eigener Name, kein Typ, den Blizzards
+sicherer Knopf kennt. Bliebe er in der Datenbank stehen, stuende er nach
+dem Entfernen roh im Attribut und jeder Klick auf diese Taste braeche mit
+`attempt to call a nil value`. `Core.lua` geht darum beim Laden alle
+Gruppensaetze und den Zielsatz durch und entfernt solche Eintraege.
+
+### Trockenlaeufe
+
+`assistent_dry.lua` ist weg, neu ist `assistent_weg_dry.lua`: Es prueft,
+dass weder `ClickCastings.lua`, `Zieldiagnose.lua`, `Utils.lua` noch
+`deDE.lua` das Wort noch kennen, dass `Core.lua` es nur im Ausraeumen
+nennt, und fuehrt das Ausraeumen selbst aus: Eintraege verschwinden, die
+uebrigen ruecken nach, Listen ohne Assistenten bleiben unveraendert, und
+fremde Tabellen (`alwaysTargeting` haelt Zeichenketten) bleiben unberuehrt.
+`klickdiagnose_dry.lua` prueft dieselben Faelle jetzt mit einer gewoehn-
+lichen Aktion. Gegengeprueft.
