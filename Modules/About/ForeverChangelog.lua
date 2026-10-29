@@ -7,6 +7,20 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.49.0</h1>
+        <p>### Mausrad, Tastatur und Mouseover-Wirken kehren zurueck -- wo der Client sie kann</p>
+        <p>Die strenge Messung auf dem Midnight-Client:</p>
+        <p>loadstring_untainted       fehlt Snippet uebersetzt         ja Snippet gewirkt            ja Tastenbindung im Snippet   ja</p>
+        <p>Das Snippet wird also nicht nur angenommen, es wirkt -- das gesetzte Attribut steht danach da -- und SetBindingClick laeuft darin durch. Der Merker loadstring_untainted, an dem Cell die Sperre aufgehaengt hatte, beschreibt diesen Client schlicht falsch.</p>
+        <p>Darum fragt Cell nicht mehr nach dem Merker, sondern misst: F.SnippetsMoeglich() fuehrt einmal ein Snippet aus, das ein Attribut setzt, und liest es wieder. Nur wenn es dasteht, gilt der Client als faehig. Das trifft genau die Forever-Falle, in der ein Snippet angenommen wird und trotzdem nichts bewirkt. Gemessen wird einmal, das Ergebnis gemerkt.</p>
+        <p>Alle vier Weichen haengen jetzt daran: ClickCastings (Mausrad, Tastatur, Klick-Wirken per Mouseover, die beiden Zustandstreiber), NPCFrame, PartyFrame und SpotlightFrame. Auf dem Midnight-Client sind sie damit offen; auf Forever bleiben sie zu, solange die Messung dort „nein“ sagt -- ohne dass irgendwo eine Client-Abfrage steht. ImportExport.lua benutzt den Merker weiter, dort geht es um das Reload-Verhalten, nicht um Snippets.</p>
+        <p>### Der Testknopf brauchte einen Namen</p>
+        <p>Die Bindungsprobe aus f1.48.2 warf beim Messen</p>
+        <p>RestrictedFrames.lua:554: Invalid click target name</p>
+        <p>SetBindingClick nimmt den Namen des Klickziels, und der Probeknopf hatte keinen. Ein Fehler des Tests, nicht des Clients; der Knopf heisst jetzt CellSnippetProbeButton und wird einmal angelegt statt bei jedem Aufruf neu.</p>
+        <p>### Neuer Trockenlauf</p>
+        <p>snippets_dry.lua schneidet F.SnippetsMoeglich aus Utils.lua und prueft vier Lagen: laeuft und wirkt, angenommen ohne Wirkung (Forever), scheitert sofort, keine API -- dazu, dass nur einmal gemessen wird, dass alle vier Weichen die Messung benutzen und den Merker nicht mehr nennen, und dass der Probeknopf einen Namen hat. Zwei Gegenproben: ohne die Attributpruefung geht der Forever-Fall faelschlich als faehig durch, und eine auf den Merker zurueckgestellte Weiche faellt auf.</p>
+        <br/>
         <h1>f1.48.2</h1>
         <p>### Der Snippet-Test misst jetzt die Wirkung, nicht nur den Aufruf</p>
         <p>Die erste Messung auf dem Midnight-Client:</p>

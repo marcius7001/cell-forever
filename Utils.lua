@@ -803,6 +803,31 @@ function F.TableToString(t, sep)
     return table.concat(t, sep)
 end
 
+-- Kann dieser Client sichere Snippets? Davon haengen Mausrad- und
+-- Tastaturbelegungen ab, das Klick-Wirken per Mouseover und die
+-- Zustandstreiber der Gruppenrahmen.
+--
+-- Frueher stand hier "loadstring_untainted ~= nil". Auf Forever stimmt
+-- das; auf dem Midnight-Client fehlt die Funktion, obwohl Snippets dort
+-- einwandfrei laufen (gemessen mit /cell klick, f1.48.2). Darum wird
+-- nicht mehr nach einem Merker gefragt, sondern ein Snippet ausgefuehrt:
+-- es setzt ein Attribut, und nur wenn das danach wirklich dasteht, gilt
+-- der Client als faehig. Das trifft genau die Forever-Falle, in der ein
+-- Snippet angenommen wird, aber nichts bewirkt.
+local snippetsGemessen
+function F.SnippetsMoeglich()
+    if snippetsGemessen ~= nil then return snippetsGemessen end
+    snippetsGemessen = false
+    if _G.SecureHandlerExecute and _G.CreateFrame then
+        local rahmen = _G.CreateFrame("Frame", nil, nil, "SecureHandlerBaseTemplate")
+        if pcall(_G.SecureHandlerExecute, rahmen,
+                 [[self:SetAttribute("cellSnippetProbe", 42)]]) then
+            snippetsGemessen = rahmen:GetAttribute("cellSnippetProbe") == 42
+        end
+    end
+    return snippetsGemessen
+end
+
 function F.ConvertTable(t, value)
     local temp = {}
     for k, v in ipairs(t) do

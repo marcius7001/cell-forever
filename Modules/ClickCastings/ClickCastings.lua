@@ -121,7 +121,7 @@ local mouseKeyIDs = {
 -- auf den Frame laeuft, denn das geht ueber type1/macrotext auf dem
 -- SecureActionButton. Die Erklaerung dazu steht weiter unten bei wrapFrame.
 -- Hier oben, weil GetBindingDisplay den Merker schon braucht.
-local canUseSnippets = _G.loadstring_untainted ~= nil
+local canUseSnippets = F.SnippetsMoeglich()
 
 -- Kann diese Taste auf diesem Client ueberhaupt etwas ausloesen?
 local function BelegungMoeglich(bindKey)

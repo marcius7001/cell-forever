@@ -3079,3 +3079,53 @@ Forever-Test steht noch aus.
 `klickdiagnose_dry.lua` prueft vier Lagen, darunter ausdruecklich den
 Forever-Fall „angenommen, aber ohne Wirkung“. Gegengeprueft: nimmt man
 die Attributpruefung heraus, faellt genau dieser Fall durch.
+
+## f1.49.0
+
+### Mausrad, Tastatur und Mouseover-Wirken kehren zurueck -- wo der Client sie kann
+
+Die strenge Messung auf dem Midnight-Client:
+
+      loadstring_untainted       fehlt
+      Snippet uebersetzt         ja
+      Snippet gewirkt            ja
+      Tastenbindung im Snippet   ja
+
+Das Snippet wird also nicht nur angenommen, es **wirkt** -- das gesetzte
+Attribut steht danach da -- und `SetBindingClick` laeuft darin durch. Der
+Merker `loadstring_untainted`, an dem Cell die Sperre aufgehaengt hatte,
+beschreibt diesen Client schlicht falsch.
+
+Darum fragt Cell nicht mehr nach dem Merker, sondern misst: `F.SnippetsMoeglich()` fuehrt einmal ein Snippet aus, das ein Attribut setzt, und
+liest es wieder. Nur wenn es dasteht, gilt der Client als faehig. Das
+trifft genau die Forever-Falle, in der ein Snippet angenommen wird und
+trotzdem nichts bewirkt. Gemessen wird einmal, das Ergebnis gemerkt.
+
+Alle vier Weichen haengen jetzt daran: `ClickCastings` (Mausrad, Tastatur,
+Klick-Wirken per Mouseover, die beiden Zustandstreiber), `NPCFrame`,
+`PartyFrame` und `SpotlightFrame`. Auf dem Midnight-Client sind sie damit
+offen; auf Forever bleiben sie zu, solange die Messung dort „nein“ sagt --
+ohne dass irgendwo eine Client-Abfrage steht. `ImportExport.lua` benutzt
+den Merker weiter, dort geht es um das Reload-Verhalten, nicht um
+Snippets.
+
+### Der Testknopf brauchte einen Namen
+
+Die Bindungsprobe aus f1.48.2 warf beim Messen
+
+      RestrictedFrames.lua:554: Invalid click target name
+
+`SetBindingClick` nimmt den **Namen** des Klickziels, und der Probeknopf
+hatte keinen. Ein Fehler des Tests, nicht des Clients; der Knopf heisst
+jetzt `CellSnippetProbeButton` und wird einmal angelegt statt bei jedem
+Aufruf neu.
+
+### Neuer Trockenlauf
+
+`snippets_dry.lua` schneidet `F.SnippetsMoeglich` aus `Utils.lua` und
+prueft vier Lagen: laeuft und wirkt, angenommen ohne Wirkung (Forever),
+scheitert sofort, keine API -- dazu, dass nur einmal gemessen wird, dass
+alle vier Weichen die Messung benutzen und den Merker nicht mehr nennen,
+und dass der Probeknopf einen Namen hat. Zwei Gegenproben: ohne die
+Attributpruefung geht der Forever-Fall faelschlich als faehig durch, und
+eine auf den Merker zurueckgestellte Weiche faellt auf.

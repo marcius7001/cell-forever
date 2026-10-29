@@ -8,7 +8,7 @@ local P = Cell.pixelPerfectFuncs
 -- Forever: keine kompilierbaren Snippets (loadstring_untainted fehlt).
 -- Die _onstate-Handler unten haengen an State-Drivern, die bei jedem
 -- Gruppenwechsel feuern -- ungeschuetzt gibt das bei jedem Laden Fehler.
-local canUseSnippets = _G.loadstring_untainted ~= nil
+local canUseSnippets = F.SnippetsMoeglich()
 
 local npcFrame = CreateFrame("Frame", "CellNPCFrame", Cell.frames.mainFrame, "SecureHandlerStateTemplate")
 Cell.frames.npcFrame = npcFrame
