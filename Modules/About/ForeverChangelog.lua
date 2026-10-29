@@ -7,6 +7,18 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.48.2</h1>
+        <p>### Der Snippet-Test misst jetzt die Wirkung, nicht nur den Aufruf</p>
+        <p>Die erste Messung auf dem Midnight-Client:</p>
+        <p>loadstring_untainted       fehlt Snippet uebersetzt         ja Mausrad/Tastatur belegbar  nein -- Cell sperrt sie</p>
+        <p>Der Merker, an dem die Sperre haengt, behauptet also das Gegenteil von dem, was der Client tut. Bevor die Sperre faellt, muss der Test aber strenger werden: Dass SecureHandlerExecute ohne Fehler zurueckkommt, heisst noch nicht, dass das Snippet gewirkt hat -- genau das ist die Forever-Falle. Dort nimmt der Client das Snippet an, und alles, was es spaeter ausloest, scheitert in RestrictedExecution.lua.</p>
+        <p>/cell klick prueft darum in drei Stufen:</p>
+        <p>• uebersetzt -- der Aufruf kommt ohne Fehler zurueck</p>
+        <p>• gewirkt -- ein im Snippet gesetztes Attribut steht danach wirklich am Rahmen (self:SetAttribute("cellProbe", 42), dann nachgelesen)</p>
+        <p>• Tastenbindung -- SetBindingClick im Snippet laeuft durch; genau das braucht das Mausrad. Im Kampf lassen sich Bindungen grundsaetzlich nicht setzen, dort meldet die Zeile „nicht pruefbar“ statt eines falschen Nein.</p>
+        <p>Stehen auf einem Client alle drei auf ja, kann die Sperre dort fallen. Entschieden wird das erst mit den Messwerten beider Clients -- der Forever-Test steht noch aus.</p>
+        <p>klickdiagnose_dry.lua prueft vier Lagen, darunter ausdruecklich den Forever-Fall „angenommen, aber ohne Wirkung“. Gegengeprueft: nimmt man die Attributpruefung heraus, faellt genau dieser Fall durch.</p>
+        <br/>
         <h1>f1.48.1</h1>
         <p>### /cell klick sagt, ob Mausrad und Tastatur belegbar sind</p>
         <p>Nachgefragt, ob Mausradbelegungen wirklich nicht mehr gehen. Die Sperre in Cell haengt gar nicht am Mausrad, sondern an einer Zeile:</p>
