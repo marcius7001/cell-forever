@@ -3012,3 +3012,35 @@ uebrigen ruecken nach, Listen ohne Assistenten bleiben unveraendert, und
 fremde Tabellen (`alwaysTargeting` haelt Zeichenketten) bleiben unberuehrt.
 `klickdiagnose_dry.lua` prueft dieselben Faelle jetzt mit einer gewoehn-
 lichen Aktion. Gegengeprueft.
+
+## f1.48.1
+
+### `/cell klick` sagt, ob Mausrad und Tastatur belegbar sind
+
+Nachgefragt, ob Mausradbelegungen wirklich nicht mehr gehen. Die Sperre in
+Cell haengt gar nicht am Mausrad, sondern an einer Zeile:
+
+      local canUseSnippets = _G.loadstring_untainted ~= nil
+
+Fehlt die Funktion, kann der Client sichere Snippets nicht uebersetzen --
+und ohne Snippets gibt es weder Mausrad- noch Tastaturbelegungen noch
+Klick-Wirken per Mouseover (Bartender4 #303). Das war fuer Forever belegt;
+ob es auf dem Midnight-Client genauso ist, stand nie fest, denn derselbe
+Merker entscheidet dort ueber dieselben vier Weichen (`ClickCastings`,
+`NPCFrame`, `PartyFrame`, `SpotlightFrame`).
+
+Die 12.0-Notizen sprechen eher dagegen, dass Retail ohne Snippets
+auskommen muss: die Restricted Environment wird dort aktiv gepflegt
+(`strsplit`/`strjoin`/`strconcat` wieder aufgenommen, `ipairs`-Fehler
+behoben, `unpack` um Bereichsparameter erweitert), und mit
+`SimulateMouseWheel` kommt sogar eine neue Mausrad-API dazu.
+
+Statt das weiter zu vermuten, misst `/cell klick` es jetzt:
+
+- ob `loadstring_untainted` vorhanden ist,
+- ob ein leeres Snippet auf einem eigenen `SecureHandlerBaseTemplate`
+  tatsaechlich uebersetzt wird (`SecureHandlerExecute` in `pcall`),
+- und was daraus fuer Mausrad und Tastatur folgt.
+
+Steht dort „vorhanden / ja / ja“, ist die Sperre auf diesem Client falsch
+und kann fallen. `klickdiagnose_dry.lua` prueft beide Lagen, gegengeprueft.

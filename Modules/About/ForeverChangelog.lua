@@ -7,6 +7,18 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.48.1</h1>
+        <p>### /cell klick sagt, ob Mausrad und Tastatur belegbar sind</p>
+        <p>Nachgefragt, ob Mausradbelegungen wirklich nicht mehr gehen. Die Sperre in Cell haengt gar nicht am Mausrad, sondern an einer Zeile:</p>
+        <p>local canUseSnippets = _G.loadstring_untainted ~= nil</p>
+        <p>Fehlt die Funktion, kann der Client sichere Snippets nicht uebersetzen -- und ohne Snippets gibt es weder Mausrad- noch Tastaturbelegungen noch Klick-Wirken per Mouseover (Bartender4 #303). Das war fuer Forever belegt; ob es auf dem Midnight-Client genauso ist, stand nie fest, denn derselbe Merker entscheidet dort ueber dieselben vier Weichen (ClickCastings, NPCFrame, PartyFrame, SpotlightFrame).</p>
+        <p>Die 12.0-Notizen sprechen eher dagegen, dass Retail ohne Snippets auskommen muss: die Restricted Environment wird dort aktiv gepflegt (strsplit/strjoin/strconcat wieder aufgenommen, ipairs-Fehler behoben, unpack um Bereichsparameter erweitert), und mit SimulateMouseWheel kommt sogar eine neue Mausrad-API dazu.</p>
+        <p>Statt das weiter zu vermuten, misst /cell klick es jetzt:</p>
+        <p>• ob loadstring_untainted vorhanden ist,</p>
+        <p>• ob ein leeres Snippet auf einem eigenen SecureHandlerBaseTemplate tatsaechlich uebersetzt wird (SecureHandlerExecute in pcall),</p>
+        <p>• und was daraus fuer Mausrad und Tastatur folgt.</p>
+        <p>Steht dort „vorhanden / ja / ja“, ist die Sperre auf diesem Client falsch und kann fallen. klickdiagnose_dry.lua prueft beide Lagen, gegengeprueft.</p>
+        <br/>
         <h1>f1.48.0</h1>
         <p>### Einzeltasten-Assistent wieder entfernt</p>
         <p>Auf Wunsch raus. Der Grund, warum er nicht taugt, ist nicht die Technik -- die Belegung kam nachweislich richtig am Knopf an (type1 = action, action = 61) -- sondern was der Assistent tut: Er wirkt immer auf das aktuelle Ziel, nie auf die Einheit unter dem Mauszeiger. Auf den Gruppenrahmen, wo Cell mit /cast [@mouseover] arbeitet, ist er damit wertlos; dafuer muesste der jeweils empfohlene Zauber laufend in einen Makrotext geschrieben werden, was im Kampf verboten ist. Bleibt der Zielrahmen -- zu wenig fuer den Aufwand.</p>
