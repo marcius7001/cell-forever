@@ -471,6 +471,26 @@ function eventFrame:ADDON_LOADED(arg1)
         end
         Cell.vars.clickCastingsTarget = CellDB["clickCastingsTarget"][Cell.vars.playerClass]
 
+        -- Der Einzeltasten-Assistent ist wieder entfallen: er wirkt immer
+        -- auf das aktuelle Ziel, nie auf die Einheit unter der Maus, und
+        -- war damit auf den Gruppenrahmen ohnehin nicht zu gebrauchen.
+        -- Gespeicherte Belegungen muessen raus: "assistedcombat" ist kein
+        -- Typ, den der sichere Knopf kennt, und wuerde beim Klick einen
+        -- Fehler werfen.
+        local function AssistentAusraeumen(liste)
+            if type(liste) ~= "table" then return end
+            for i = #liste, 1, -1 do
+                local t = liste[i]
+                if type(t) == "table" and t[2] == "assistedcombat" then
+                    tremove(liste, i)
+                end
+            end
+        end
+        for _, satz in pairs(CellDB["clickCastings"][Cell.vars.playerClass]) do
+            AssistentAusraeumen(satz)
+        end
+        AssistentAusraeumen(Cell.vars.clickCastingsTarget)
+
         -- Forever: selbst gewaehlte Zauber fuer die Reichweitenpruefung
         if type(CellDB["rangeCheck"]) ~= "table" then CellDB["rangeCheck"] = {} end
         if type(CellDB["rangeCheck"][Cell.vars.playerClass]) ~= "table" then
