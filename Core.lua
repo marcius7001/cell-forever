@@ -1090,6 +1090,15 @@ function SlashCmdList.CELL(msg, editbox)
             print("Cell: Klickdiagnose nicht geladen.")
         end
 
+    -- Forever: Welche Kennungen hat der native Aurencontainer bekommen?
+    -- "/cell auren 17" markiert ausserdem, wo diese Kennung steht.
+    elseif command == "auren" or command == "auras" then
+        if Cell.Aurendiagnose then
+            Cell.Aurendiagnose(rest)
+        else
+            print("Cell: Aurendiagnose nicht geladen.")
+        end
+
     elseif command == "healers" then
         F.FirstRun()
 

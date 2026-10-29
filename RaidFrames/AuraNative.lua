@@ -1094,6 +1094,11 @@ local function Anmelden(c, filter, map, cf, symB, symH, abstand, anzahl, bauer)
     elseif cf then
         opts.candidateFilters = cf
     end
+    -- Fuer die Diagnose merken, WAS der Container bekommen hat. Ohne das
+    -- laesst sich nicht unterscheiden, ob eine Kennung fehlt oder ob der
+    -- Container sie nur nicht findet.
+    c._cellIds = map
+    c._cellFilter = filter
     return pcall(c.AddAuraGroup, c, GRUPPE, filter, opts)
 end
 
@@ -1170,6 +1175,8 @@ function A.Entstummen(widget)
     StummAus(widget)
     StummAus(widget.highlight)
 end
+
+A._behaelter = behaelter
 
 local function Merken(button, ankerWidget, c, art)
     c._cellArt = art
@@ -1647,6 +1654,7 @@ function A.Aktualisieren()
                 -- aendern.
                 pcall(c.SetAuraGroupFilterString, c, GRUPPE, "HELPFUL")
                 local ids = ReihenIds(art, idZwischen)
+                c._cellIds = ids
                 -- `{ includeSpellIDs = {} }`, NICHT `{}`. Der Unterschied ist
                 -- gemessen und steht im Entzauber-Zweig oben: eine leere
                 -- EINSCHLUSSLISTE heisst "nichts zulassen", eine leere
@@ -1668,6 +1676,7 @@ function A.Aktualisieren()
                 -- Und zwar als `{ includeSpellIDs = {} }`, nicht als `{}` --
                 -- siehe die Begruendung im Entzauber-Zweig oben.
                 local map = ZauberMenge(auras)
+                c._cellIds = map
                 pcall(c.SetAuraGroupCandidateFilters, c, GRUPPE,
                     { includeSpellIDs = map or {} })
                 if not map then stilllegen = true end

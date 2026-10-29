@@ -350,3 +350,65 @@ function Cell.Klickdiagnose()
 
     Sagen("Ende der Diagnose.")
 end
+
+-------------------------------------------------
+-- Auren-Diagnose  /cell auren
+-------------------------------------------------
+-- Im Kampf zeichnet nicht Cell, sondern Blizzards Aurencontainer. Der
+-- filtert nach Kennung. Hier steht, WELCHE Kennungen er bekommen hat --
+-- und was die API gerade ueber Ersetzungen sagt.
+local function Kennungen(menge)
+    if type(menge) ~= "table" then return "-", 0 end
+    local liste, n = {}, 0
+    for id in pairs(menge) do
+        n = n + 1
+        if n <= 12 then liste[#liste + 1] = tostring(id) end
+    end
+    table.sort(liste)
+    local text = table.concat(liste, " ")
+    if n > 12 then text = text .. " ... (" .. n .. ")" end
+    return text, n
+end
+
+function Cell.Aurendiagnose(suchId)
+    Sagen("|cffffd700Auren-Diagnose|r  " .. (Cell.version or "?"))
+    suchId = tonumber(suchId)
+
+    -- Was sagt die API gerade? Beim Laden kann sie noch nichts wissen.
+    if suchId then
+        local ersatz, name = "-", ""
+        if F.ErsetzenderZauber then
+            local e, n = F.ErsetzenderZauber(suchId)
+            if e then ersatz, name = tostring(e), " (" .. tostring(n) .. ")" end
+        end
+        Zeile("Ersatz fuer " .. suchId, ersatz .. name)
+    end
+
+    local A = Cell.auraNative
+    if not (A and A._behaelter) then
+        Sagen("Kein nativer Aurencontainer auf diesem Client.")
+        return
+    end
+
+    local anzahl = 0
+    for _, c in pairs(A._behaelter) do
+        anzahl = anzahl + 1
+        local knopf = c._cellButton
+        local einheit = knopf and knopf.states and knopf.states.displayedUnit
+        local text, n = Kennungen(c._cellIds)
+        local treffer = ""
+        if suchId and type(c._cellIds) == "table" then
+            treffer = c._cellIds[suchId] and "  |cff77ff77<- " .. suchId .. " drin|r" or ""
+        end
+        Zeile(tostring(c._cellArt),
+            ("%s  Filter=%s  Kennungen=%d  %s%s")
+            :format(tostring(einheit), tostring(c._cellFilter), n, text, treffer))
+        if anzahl >= 12 then
+            Sagen("  ... weitere Container ausgelassen")
+            break
+        end
+    end
+    if anzahl == 0 then Sagen("Kein Container angelegt.") end
+
+    Sagen("Ende der Diagnose.")
+end

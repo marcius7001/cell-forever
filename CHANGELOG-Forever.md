@@ -3167,3 +3167,35 @@ Kennungen als Zeichenkette ("17S"), leere Liste bleibt `nil` (heisst: der
 Container zeigt nichts), kein Fehler beim Erweitern mehrerer Eintraege, und
 dass beide Stellen in `AuraNative.lua` die Erweiterung benutzen. Beide
 Gegenproben schlagen fehl.
+
+## f1.50.1
+
+### `/cell auren` -- was der Container wirklich bekommen hat
+
+f1.50.0 hat die Ersetzung in die Einschlussliste eingetragen, und Gebet der
+Besserung fehlt im Kampf weiterhin. Bevor ich die naechste Vermutung
+einbaue, muss sichtbar sein, **was der Container tatsaechlich bekommen
+hat** -- `/fdiag container` gehoert einem anderen Addon, Cell hatte dafuer
+nichts.
+
+Jeder Container merkt sich jetzt die Kennungsmenge und den Filterstring, mit
+denen er angemeldet wurde (`c._cellIds`, `c._cellFilter`), an beiden Stellen:
+beim Anlegen und beim spaeteren Setzen der Filter. `/cell auren` druckt sie:
+
+      <art>  <einheit>  Filter=<string>  Kennungen=<n>  <ids>
+
+`/cell auren 17` markiert zusaetzlich, in welchen Containern diese Kennung
+steht, und nennt oben, was `C_Spell.GetOverrideSpell` **gerade** dazu sagt.
+Das trennt die drei moeglichen Ursachen:
+
+- steht 33076 nicht in der Liste, kam die Ersetzung beim Bauen der Liste
+  noch nicht aus der API (Zeitpunkt),
+- steht sie drin und es wird trotzdem nichts gezeigt, filtert der Container
+  anders als gedacht (Filterstring, `castBy`),
+- gibt es gar keinen Container, zeichnet Cells eigener Weg -- der im Kampf
+  nichts sehen kann.
+
+`aurendiagnose_dry.lua` prueft acht Faelle: Kennungen und Filter in der
+Ausgabe, Treffer markiert, kein falscher Treffer, gemeldete Ersetzung mit
+und ohne API-Antwort, kein Container, kein nativer Container, und das
+Kuerzen langer Listen mit sichtbarer Gesamtzahl. Gegengeprueft.
