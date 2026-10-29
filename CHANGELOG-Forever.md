@@ -3129,3 +3129,41 @@ alle vier Weichen die Messung benutzen und den Merker nicht mehr nennen,
 und dass der Probeknopf einen Namen hat. Zwei Gegenproben: ohne die
 Attributpruefung geht der Forever-Fall faelschlich als faehig durch, und
 eine auf den Merker zurueckgestellte Weiche faellt auf.
+
+## f1.50.0
+
+### Ersetzte Zauber fehlten dem nativen Aurencontainer
+
+Gemeldet: Gebet der Besserung wandert im Kampf von einem zum anderen, der
+Gruppenrahmen zeigt es aber nicht.
+
+f1.46.0 hatte die Ersetzung nur an **einer** Stelle aufgeloest: in
+`F.ConvertSpellTable`, aus der Cells **eigener** Aurenabgleich seine
+Nachschlagetabelle baut. Im Kampf laeuft dieser Weg aber gar nicht -- dort
+wirft jeder Auren-Lesezugriff fuer getainteten Code, und Cell laesst
+stattdessen Blizzards `CustomAuraContainerTemplate` zeichnen
+(`RaidFrames/AuraNative.lua`). Der Container filtert nach Kennung
+(`candidateFilters.includeSpellIDs`), und diese Liste wurde aus den **rohen**
+gespeicherten Kennungen gebaut. Dort stand 17 (Machtwort: Schild) -- auf der
+Einheit liegt aber 33076 (Gebet der Besserung). Also: ausserhalb des Kampfes
+sichtbar, im Kampf leer. Genau das Bild, das gemeldet wurde.
+
+Neu in `Utils.lua`: `F.ErsetzungenErgaenzen(menge)` erweitert eine
+Kennungsmenge um die Ersaetze -- erst sammeln, dann eintragen, weil Lua das
+Schreiben in eine Tabelle waehrend `pairs()` nicht zulaesst. Angewandt wird
+sie an den beiden Stellen, die Einschlusslisten bauen: `ZauberMenge` (eigene
+Indikatoren) und `ReihenIds` (die eingebauten Reihen aus Cells ID-Mengen).
+
+Beim Spezwechsel kann sich aendern, welcher Zauber welchen ersetzt. Der
+Hoerer aus f1.46.0 baute nur Cells eigene Tabellen neu; jetzt feuert er
+`UpdateIndicators`, damit auch die Container ihren Filter neu bekommen.
+
+### Neuer Trockenlauf
+
+`nativeersatz_dry.lua` schneidet `F.ErsetzungenErgaenzen` und `ZauberMenge`
+aus den echten Dateien und prueft acht Faelle: Ersatz kommt dazu, keine
+Dopplung wenn er schon drinsteht, ohne Ersetzung bleibt alles gleich,
+Kennungen als Zeichenkette ("17S"), leere Liste bleibt `nil` (heisst: der
+Container zeigt nichts), kein Fehler beim Erweitern mehrerer Eintraege, und
+dass beide Stellen in `AuraNative.lua` die Erweiterung benutzen. Beide
+Gegenproben schlagen fehl.

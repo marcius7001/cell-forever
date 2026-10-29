@@ -97,6 +97,13 @@ local function ZauberMenge(auras)
         if id then map[id] = true; n = n + 1 end
     end
     if n == 0 then return nil end
+    -- Ersetzte Zauber: auf der Einheit liegt die Aura des Ersatzes, und
+    -- der Container filtert nach Kennung. Ohne den Ersatz in der Liste
+    -- bliebe die Anzeige im Kampf leer.
+    if F.ErsetzungenErgaenzen then
+        local _, dazu = F.ErsetzungenErgaenzen(map)
+        n = n + (dazu or 0)
+    end
     return map, n
 end
 A.ZauberMenge = ZauberMenge
@@ -392,6 +399,7 @@ local function ReihenIds(art, zwischen)
         end
     end
     if n == 0 then menge = nil end
+    if menge and F.ErsetzungenErgaenzen then F.ErsetzungenErgaenzen(menge) end
     if zwischen then zwischen[art] = menge or false end
     return menge
 end
