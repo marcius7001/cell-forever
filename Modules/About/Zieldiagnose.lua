@@ -288,8 +288,27 @@ local function KnopfZeigen(ueberschrift, knopf, tabelle)
     end
 end
 
+-- Mausrad- und Tastaturbelegungen laufen ueber sichere Snippets. Ob der
+-- Client die uebersetzen kann, wird nicht geraten, sondern versucht:
+-- ein leeres Snippet auf einem eigenen Rahmen.
+local function SnippetsPruefen()
+    local merker = _G.loadstring_untainted ~= nil
+    local lief = false
+    if _G.SecureHandlerExecute then
+        local rahmen = CreateFrame("Frame", nil, nil, "SecureHandlerBaseTemplate")
+        lief = select(1, pcall(_G.SecureHandlerExecute, rahmen, "local a = 1")) and true or false
+    end
+    return merker, lief
+end
+
 function Cell.Klickdiagnose()
     Sagen("|cffffd700Klickzauber-Diagnose|r  " .. (Cell.version or "?"))
+
+    local merker, lief = SnippetsPruefen()
+    Zeile("loadstring_untainted", merker and "vorhanden" or "fehlt")
+    Zeile("Snippet uebersetzt", lief and "ja" or "nein")
+    Zeile("Mausrad/Tastatur belegbar",
+        merker and "ja" or "|cffff7727nein -- Cell sperrt sie|r")
 
     local gruppe, schluessel = SatzTabelle(false)
     Zeile("Gruppensatz", tostring(schluessel))
