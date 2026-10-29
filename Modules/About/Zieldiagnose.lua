@@ -297,6 +297,10 @@ end
 --   2. gewirkt     -- ein im Snippet gesetztes Attribut steht danach da
 --   3. Bindung     -- SetBindingClick im Snippet laeuft durch; genau das
 --                     braucht das Mausrad
+-- Der Probeknopf braucht einen Namen: SetBindingClick nimmt den Namen des
+-- Klickziels, und ohne ihn meldet RestrictedFrames.lua "Invalid click
+-- target name" -- ein Fehler des Tests, nicht des Clients.
+local probeKnopf
 local function SnippetsPruefen()
     local merker = _G.loadstring_untainted ~= nil
     if not _G.SecureHandlerExecute then return merker, false, false, false end
@@ -304,11 +308,8 @@ local function SnippetsPruefen()
     local rahmen = CreateFrame("Frame", nil, nil, "SecureHandlerBaseTemplate")
     local uebersetzt = pcall(_G.SecureHandlerExecute, rahmen, "local a = 1") and true or false
 
-    local gewirkt = false
-    if pcall(_G.SecureHandlerExecute, rahmen,
-             [[self:SetAttribute("cellProbe", 42)]]) then
-        gewirkt = rahmen:GetAttribute("cellProbe") == 42
-    end
+    -- Dieselbe Messung, an der auch die Weiche haengt (F.SnippetsMoeglich).
+    local gewirkt = F.SnippetsMoeglich and F.SnippetsMoeglich() or false
 
     -- Tastenbindungen lassen sich im Kampf grundsaetzlich nicht setzen;
     -- dann sagt der Versuch nichts aus.
@@ -316,9 +317,9 @@ local function SnippetsPruefen()
     if InCombatLockdown() then
         bindung = nil
     else
-        local knopf = CreateFrame("Button", nil, nil,
-            "SecureHandlerBaseTemplate,SecureActionButtonTemplate")
-        bindung = pcall(_G.SecureHandlerExecute, knopf,
+        probeKnopf = probeKnopf or CreateFrame("Button", "CellSnippetProbeButton",
+            nil, "SecureHandlerBaseTemplate,SecureActionButtonTemplate")
+        bindung = pcall(_G.SecureHandlerExecute, probeKnopf,
             [[self:SetBindingClick(true, "MOUSEWHEELUP", self, "SCROLLUP") self:ClearBindings()]])
             and true or false
     end
@@ -336,7 +337,7 @@ function Cell.Klickdiagnose()
         bindung == nil and "nicht pruefbar (Kampf)"
         or (bindung and "|cff77ff77ja|r" or "|cffff7727nein|r"))
     Zeile("Mausrad/Tastatur belegbar",
-        merker and "ja" or "|cffff7727nein -- Cell sperrt sie|r")
+        gewirkt and "|cff77ff77ja|r" or "|cffff7727nein -- Cell sperrt sie|r")
 
     local gruppe, schluessel = SatzTabelle(false)
     Zeile("Gruppensatz", tostring(schluessel))

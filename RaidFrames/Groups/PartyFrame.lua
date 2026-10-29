@@ -42,7 +42,7 @@ end
 -- komplett leer). Ohne das Snippet-Attribut laeuft configureChildren durch; die
 -- beiden Aufgaben des Snippets uebernimmt weiter unten ein OnAttributeChanged-
 -- Hook in gewoehnlichem Lua.
-local foreverNoSnippets = not _G.loadstring_untainted
+local foreverNoSnippets = not F.SnippetsMoeglich()
 
 if not foreverNoSnippets then
     header:SetAttribute("_initialAttributeNames", "refreshUnitChange")

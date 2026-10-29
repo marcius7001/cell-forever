@@ -268,7 +268,7 @@ for i = 1, 15 do
     -- sechs Fehler, die die Fehlerdrossel ausloesen -- und die verschluckt danach
     -- alles andere. Ohne die Snippets bleibt es still; die Platzhalter-Logik
     -- uebernimmt der gewoehnliche Lua-Hook darunter.
-    local canUseSnippets = _G.loadstring_untainted ~= nil
+    local canUseSnippets = F.SnippetsMoeglich()
 
     if canUseSnippets then
         wrapFrame:WrapScript(b, "OnShow", [[
