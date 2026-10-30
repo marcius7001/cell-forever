@@ -41,9 +41,17 @@ Der Balken wird seither vom Client selbst gefüllt, wenn er es kann.
   bis zu einer Sekunde? Spät heißt: `UNIT_SPELLCAST_*` trägt dort nicht, der
   Wächter hat ihn aufgenommen.
 
-## 3. Einzeltasten-Assistent (f1.37.0)
+## 3. Einzeltasten-Assistent (f1.37.0, entfernt in f1.48.0)
 
-Der Assistent dürfte auf Forever nicht existieren.
+**Erledigt.** Der Assistent ist seit f1.48.0 ganz entfernt, und
+`C_ActionBar.FindAssistedCombatActionButtons` steht entgegen der
+Annahme sehr wohl im Forever-Quellcode
+(`ActionBarFrameDocumentation.lua`). Zu prüfen bleibt nur, dass der
+Eintrag nirgends mehr auftaucht und gespeicherte Belegungen beim Laden
+ausgeräumt werden.
+
+Ursprüngliche Annahme (hinfällig): Der Assistent dürfte auf Forever
+nicht existieren.
 
 - Klick-Zuweisung öffnen, Liste der allgemeinen Aktionen ansehen: Der Eintrag
   **Einzeltasten-Assistent** soll dort **fehlen**. Steht er da, meldet
@@ -237,15 +245,34 @@ ungetestet.
 
 Bis f1.48.2 hängte alles an `loadstring_untainted ~= nil`. Jetzt führt
 `F.SnippetsMoeglich()` ein Snippet aus und liest ein gesetztes Attribut
-zurück. **Auf Forever muss dabei `false` herauskommen** -- der Client nimmt
-Snippets an, bewirkt aber nichts (Bartender4 #303).
+zurück.
 
-- `/cell klick` ganz oben: `Snippet uebersetzt` darf `ja` sein,
-  **`Snippet gewirkt` muss `nein` sein**, und `Mausrad/Tastatur belegbar`
-  entsprechend `nein`.
-- Steht dort `gewirkt: ja`, kann Forever mehr als gedacht: Dann sind
-  Mausrad, Tastatur und Klick-Wirken per Mouseover dort nutzbar, und die
-  Begründung in `ClickCastings.lua` ist veraltet.
+**Nachgelesen im Forever-Quellcode (31.10.2026)** -- Blizzards eigener
+Interface-Code liegt je Client auf GitHub gespiegelt
+(`Ketho/wow-ui-source-forever`, Build 1.60.1). Dort steht:
+
+      RestrictedExecution.lua:22   local loadstring_untainted = loadstring_untainted;
+      RestrictedExecution.lua:79   local def, err = loadstring_untainted(...)
+      EnvironmentCleanup.lua:279   loadstring_untainted = nil;
+
+Blizzard bindet die Funktion also **lokal** und entfernt sie danach aus
+der Addon-Umgebung. Dass sie als globale fehlt, ist Absicht und gilt für
+**jeden** Client -- es sagt nichts darüber, ob Snippets laufen. Der alte
+Merker war nie ein Beleg, auch nicht auf Forever.
+
+Damit ist die Erwartung umgekehrt: **Wahrscheinlich kommt auch auf
+Forever `gewirkt: ja` heraus.** Die Spur zu Bartender4 #303 betraf dann
+einen anderen Fehler oder einen früheren Build.
+
+- `/cell klick` ganz oben lesen: `Snippet uebersetzt`, `Snippet gewirkt`,
+  `Tastenbindung im Snippet`.
+- Steht dort dreimal `ja`, sind Mausrad, Tastatur und Klick-Wirken per
+  Mouseover auch auf Forever nutzbar -- dann sind die Begründungen in
+  `ClickCastings.lua`, `NPCFrame.lua`, `PartyFrame.lua` und
+  `SpotlightFrame.lua` zu berichtigen (der Code selbst nicht: die Weiche
+  misst bereits).
+- Steht `gewirkt: nein`, bleibt alles wie es ist -- dann ist der Grund
+  ein anderer als die fehlende Globale, und er gehört gesucht.
 - Klick-Zuweisung öffnen: Sind Mausrad- und Tastatureinträge ausgegraut und
   mit `*` markiert? Das ist der sichtbare Teil derselben Entscheidung.
 
@@ -301,3 +328,28 @@ leuchten.
   Rückfall auf `SetAlpha` -- der Rahmen muss sich trotzdem gleich verhalten.
 - Zauberränge beachten: Dort hat jeder Rang eine eigene Kennung. Ein
   Indikator auf Rang 1 sagt nichts über Rang 5.
+
+## Was der Forever-Quellcode schon beantwortet
+
+Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für
+Forever unter `Ketho/wow-ui-source-forever` (Build 1.60.1). Damit lassen
+sich API-Fragen **vor** dem Release klären -- nicht, ob etwas *wirkt*,
+aber ob es überhaupt existiert.
+
+Nachgesehen am 31.10.2026, alles **vorhanden**:
+
+| Gesucht | Gefunden in |
+|---|---|
+| `C_Spell.GetSpellCooldownDuration` | `SpellDocumentation.lua` |
+| `C_Spell.GetOverrideSpell` | `SpellDocumentation.lua` |
+| `C_UnitAuras.GetUnitAuraBySpellID` | `UnitAuraDocumentation.lua` |
+| `C_UnitAuras.GetAuraApplicationDisplayCount` | `UnitAuraDocumentation.lua` |
+| `C_Secrets.ShouldAurasBeSecret` | `SecretPredicateAPIDocumentation.lua` |
+| `issecretvalue` | `FrameScriptDocumentation.lua` |
+| `SetAlphaFromBoolean` / `SetVertexColorFromBoolean` | `SimpleRegionAPIDocumentation.lua` |
+| `CustomAuraContainerTemplate`, `AddAuraGroup` | `Blizzard_AuraContainer/` |
+
+Forever läuft also auf derselben Engine mit denselben Geheimwerten und
+demselben Aurencontainer. Was auf Midnight gemessen wurde, ist dort
+**plausibel**, aber weiterhin ungeprüft -- vorhanden heißt nicht
+funktionsfähig. Die Punkte oben bleiben abzuarbeiten.
