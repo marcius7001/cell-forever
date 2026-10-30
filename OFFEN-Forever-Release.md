@@ -232,3 +232,72 @@ ungetestet.
 - Im Kampf die Gruppe verändern: Bleibt die Meldung „geschützte Funktion"
   aus, und sitzt er nach dem Kampf richtig?
 - Die vier alten Seiten müssen sich verhalten wie vorher.
+
+### Snippet-Weiche misst statt zu fragen (f1.49.0)
+
+Bis f1.48.2 hängte alles an `loadstring_untainted ~= nil`. Jetzt führt
+`F.SnippetsMoeglich()` ein Snippet aus und liest ein gesetztes Attribut
+zurück. **Auf Forever muss dabei `false` herauskommen** -- der Client nimmt
+Snippets an, bewirkt aber nichts (Bartender4 #303).
+
+- `/cell klick` ganz oben: `Snippet uebersetzt` darf `ja` sein,
+  **`Snippet gewirkt` muss `nein` sein**, und `Mausrad/Tastatur belegbar`
+  entsprechend `nein`.
+- Steht dort `gewirkt: ja`, kann Forever mehr als gedacht: Dann sind
+  Mausrad, Tastatur und Klick-Wirken per Mouseover dort nutzbar, und die
+  Begründung in `ClickCastings.lua` ist veraltet.
+- Klick-Zuweisung öffnen: Sind Mausrad- und Tastatureinträge ausgegraut und
+  mit `*` markiert? Das ist der sichtbare Teil derselben Entscheidung.
+
+### Native Aurenanzeige in beiden Ladedateien (f1.51.0)
+
+`RaidFrames\AuraNative.lua` stand bis dahin nur in `Cell_Camelot.toc`. Jetzt
+laden sie beide, und `A.Moeglich()` fragt nicht mehr nach dem Client,
+sondern probiert `CustomAuraContainerTemplate`. Auf Forever war das bisher
+der einzige Weg, im Kampf überhaupt Auren zu zeigen -- hier darf sich also
+**nichts** verschlechtern.
+
+- `/cell auren` in der Gruppe: Container für `debuffs`, `dispels`, die
+  Cooldown-Reihen und die eigenen Indikatoren müssen dastehen, mit Einheit
+  und Kennungszahl.
+- Im Kampf: Wandern Auren mit? Notfalls `/cell nativ aus` -- dann zeichnet
+  Cells eigene Anzeige wieder.
+- Zeigt `/cell auren` ALTLAST-Zeilen, hängen dort Belegungen aus einem
+  anderen Satz.
+
+### Ersetzte Zauber in den Einschlusslisten (f1.46.0 / f1.50.0)
+
+Auf Forever hat jeder Rang eine eigene Kennung, und Ersetzungen gibt es
+dort womöglich gar nicht.
+
+- `F.ErsetzenderZauber(17)` sollte auf Forever `nil` liefern
+  (`C_Spell.GetOverrideSpell` fehlt oder meldet nichts). Dann ändert sich
+  an den Listen nichts -- das ist der Sollzustand.
+- `/cell auren 17`: Die Kennungszahl eines eigenen Indikators muss gleich
+  der Zahl der eingetragenen Zauber sein, nicht größer.
+
+### Knopf „Klassenbuffs“ an der Zauberliste (f1.52.0)
+
+`F.KlassenbuffIds()` liest die Tabelle des Buff-Trackers, die je Client
+gesetzt wird. Auf Forever stehen dort die Classic-Buffs.
+
+- Indikator anlegen, Knopf drücken: Kommen die Kennungen **dieses** Clients
+  hinein (nicht 21562/1459/6673 aus Retail)?
+- Zweimal drücken darf nichts doppeln.
+
+### Indikator „Zauber bereit“ (f1.53.0)
+
+Der Typ hängt an zwei Dingen, die auf Forever beide fehlen können:
+`C_Spell.GetSpellCooldownDuration` und `SetAlphaFromBoolean`. Beides wird
+zur Laufzeit geprüft -- fehlt eines, bleibt der Rahmen aus, statt falsch zu
+leuchten.
+
+- Indikator vom Typ **Zauber bereit** anlegen, Kennung eines Zaubers mit
+  spürbarer Abklingzeit eintragen. Leuchtet der Rahmen, wenn der Zauber
+  bereit ist, und geht er beim Wirken aus?
+- Bleibt er dauerhaft aus, fehlt eine der beiden APIs. Prüfen mit:
+  `/run local d=C_Spell.GetSpellCooldownDuration and C_Spell.GetSpellCooldownDuration(585) print(d, d and d.IsZero ~= nil, CellParent.SetAlphaFromBoolean ~= nil)`
+- Auf Forever dürfte die Abklingzeit **nicht** geheim sein. Dann greift der
+  Rückfall auf `SetAlpha` -- der Rahmen muss sich trotzdem gleich verhalten.
+- Zauberränge beachten: Dort hat jeder Rang eine eigene Kennung. Ein
+  Indikator auf Rang 1 sagt nichts über Rang 5.
