@@ -1532,6 +1532,10 @@ local typeItems = {
         ["value"] = "border",
     },
     {
+        ["text"] = L["Spell Ready"],
+        ["value"] = "spellReady",
+    },
+    {
         ["text"] = L["Texture"],
         ["value"] = "texture",
     },
@@ -1957,6 +1961,8 @@ local function ShowIndicatorSettings(id)
             settingsTable = {"enabled", "auras", "blockColors", "checkbutton3:showStack", "durationVisibility", "glowOptions", "size", "position", "frameLevel", "font1:stackFont", "font2:durationFont"}
         elseif indicatorType == "blocks" then
             settingsTable = {"enabled", "auras", "checkbutton3:showStack", "durationVisibility", "glowOptions", "size", "num:10", "numPerLine:10", "spacing", "orientation", "position", "frameLevel", "font1:stackFont", "font2:durationFont"}
+        elseif indicatorType == "spellReady" then
+            settingsTable = {"enabled", "spell", "color", "thickness", "frameLevel"}
         elseif indicatorType == "border" then
             settingsTable = {"enabled", "checkbutton3:fadeOut", "auras", "thickness", "frameLevel:50"}
         end
@@ -2048,6 +2054,14 @@ local function ShowIndicatorSettings(id)
             w:SetFunc(function()
                 -- NOTE: values already changed in widget
                 Melden(notifiedLayout, indicatorName, "font", indicatorTable["font"])
+            end)
+
+        -- Forever: eine einzelne Zauberkennung (Typ spellReady)
+        elseif currentSetting == "spell" then
+            w:SetDBValue(indicatorTable["spell"])
+            w:SetFunc(function(value)
+                indicatorTable["spell"] = value
+                Melden(notifiedLayout, indicatorName, "spell", value)
             end)
 
         -- auras
