@@ -1,6 +1,6 @@
 ## Interface: 120005
 ## Title: Cell
-## Version: r277-beta-m1.16.1
+## Version: r277-beta-m1.17.0
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup, CellProfiles
@@ -44,6 +44,7 @@ Modules\LoadModules.xml
 Utilities\LoadUtilities.xml
 RaidDebuffs\LoadRaidDebuffs.xml
 
+RaidFrames\AuraNative.lua
 RaidFrames\AuraLedger.lua
 RaidFrames\UnitButton.lua
 RaidFrames\UnitButton.xml
