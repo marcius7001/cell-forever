@@ -3371,3 +3371,38 @@ Vorlage, Auswahl, Einstellungsseite, Ladereihenfolge und Beschriftungen.
 Der Lauf hat beim ersten Durchgang einen echten Fehler gefunden: Ein
 ausgeschalteter Indikator ließ die Schleife vorzeitig aussteigen, sein
 Rahmen wäre stehen geblieben.
+
+## f1.53.1
+
+### Der neue Indikator brach beim Anlegen
+
+      Indicators.lua:1091: attempt to call a nil value
+      UnitButton.lua:1329: attempt to call a nil value
+      Custom.lua:130: attempt to perform indexed assignment on field '?'
+
+Mein Fehler: Der Trockenlauf zu f1.53.0 prüfte die **Logik** des neuen
+Typs, nicht seine **Einbindung**. Drei Stellen im Addon fassen jeden
+Indikator an und kannten ihn nicht:
+
+- Die allgemeine Schleife (in `UnitButton.lua` und noch einmal für die
+  Vorschau in `Indicators.lua`) ruft zu jedem bekannten Feld eine Methode.
+  Zur Einstellung `color` gehört `indicator:SetColor(...)` -- die der
+  Rahmen nicht hat, weil ein Auren-Rahmen seine Farbe aus der Aura bekommt.
+  Der Rahmen bekommt sie jetzt nachgerüstet, statt die Schleife
+  aufzubohren.
+- `I.RemoveIndicator` schrieb `customIndicators[auraType][name] = nil`. Der
+  neue Typ hat keinen `auraType` -- beim Löschen und beim Layoutwechsel war
+  das ein Zugriff auf `nil`. Jetzt mit Wache.
+
+### Der Trockenlauf prüft jetzt die Einbindung
+
+Zwei Prüfungen mehr, die genau diese Klasse Fehler finden:
+
+- **Jedes Feld der Vorlage, das die allgemeine Schleife behandelt, muss der
+  Rahmen können.** Der Lauf liest die Vorlage, sucht jedes Feld in
+  `UnitButton.lua` und meldet, wenn eines blind gerufen würde. Damit fällt
+  künftig jedes neue Feld auf, bevor es im Spiel bricht.
+- **Entfernen ohne `auraType` darf nicht werfen** -- geprüft, indem
+  `I.RemoveIndicator` wirklich ausgeführt wird.
+
+Beide Gegenproben schlagen fehl.

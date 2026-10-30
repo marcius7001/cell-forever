@@ -114,6 +114,15 @@ function I.CreateIndicator(parent, indicatorTable)
         indicator = I.CreateAura_Blocks(nil, parent.widgets.indicatorFrame, 10)
     elseif indicatorTable["type"] == "border" or indicatorTable["type"] == "spellReady" then
         indicator = I.CreateAura_Border(nil, parent.widgets.highLevelFrame)
+        if indicatorTable["type"] == "spellReady" then
+            -- Der Auren-Rahmen bekommt seine Farbe sonst aus der Aura.
+            -- Hier steht sie in den Einstellungen, und die allgemeine
+            -- Schleife ruft dafuer SetColor -- die es am Rahmen nicht
+            -- gibt. Also nachruesten statt die Schleife aufzubohren.
+            indicator.SetColor = function(self, r, g, b, a)
+                if self.tex then self.tex:SetVertexColor(r, g, b, a or 1) end
+            end
+        end
     end
     parent.indicators[indicatorName] = indicator
 
@@ -127,7 +136,11 @@ function I.RemoveIndicator(parent, indicatorName, auraType)
     indicator:SetParent(nil)
     parent.indicators[indicatorName] = nil
     enabledIndicators[indicatorName] = nil
-    customIndicators[auraType][indicatorName] = nil
+    -- Nicht jeder Indikator steht in den Aurentabellen: der Typ
+    -- spellReady haengt an einer Abklingzeit und hat keinen auraType.
+    if auraType and customIndicators[auraType] then
+        customIndicators[auraType][indicatorName] = nil
+    end
 end
 
 -- used for switching to a new layout
