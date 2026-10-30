@@ -370,9 +370,21 @@ local function Kennungen(menge)
     return text, n
 end
 
-function Cell.Aurendiagnose(suchId)
+-- Der Chat liest "|R" als Ende einer Farbe. Ein Filterstring wie
+-- "HARMFUL|RAID" kaeme sonst als "HARMFULAID" an.
+local function Sichtbar(text)
+    return (tostring(text):gsub("|", "||"))
+end
+
+-- "/cell auren 17 indicator1": die Kennung, nach der gesucht wird, und
+-- optional eine Art, auf die die Ausgabe eingegrenzt wird.
+function Cell.Aurendiagnose(rest)
     Sagen("|cffffd700Auren-Diagnose|r  " .. (Cell.version or "?"))
-    suchId = tonumber(suchId)
+    local suchId, nurArt
+    for wort in tostring(rest or ""):gmatch("%S+") do
+        local zahl = tonumber(wort)
+        if zahl then suchId = zahl else nurArt = wort:lower() end
+    end
 
     -- Was sagt die API gerade? Beim Laden kann sie noch nichts wissen.
     if suchId then
@@ -390,25 +402,53 @@ function Cell.Aurendiagnose(suchId)
         return
     end
 
-    local anzahl = 0
+    -- Erst sammeln: Container mit Einheit zuerst, denn nur die zeichnen
+    -- gerade etwas. Die ohne Einheit sind Rahmen auf Vorrat und werden
+    -- nur gezaehlt.
+    local mitEinheit, ohne, gesamt = {}, 0, 0
+    local jeArt = {}
     for _, c in pairs(A._behaelter) do
-        anzahl = anzahl + 1
+        gesamt = gesamt + 1
+        local art = tostring(c._cellArt)
+        jeArt[art] = (jeArt[art] or 0) + 1
         local knopf = c._cellButton
         local einheit = knopf and knopf.states and knopf.states.displayedUnit
+        if not nurArt or art:lower():find(nurArt, 1, true) then
+            if einheit then
+                mitEinheit[#mitEinheit + 1] = {art = art, einheit = tostring(einheit), c = c}
+            else
+                ohne = ohne + 1
+            end
+        end
+    end
+    table.sort(mitEinheit, function(a, b)
+        if a.einheit == b.einheit then return a.art < b.art end
+        return a.einheit < b.einheit
+    end)
+
+    local gezeigt = 0
+    for _, e in ipairs(mitEinheit) do
+        local c = e.c
         local text, n = Kennungen(c._cellIds)
         local treffer = ""
         if suchId and type(c._cellIds) == "table" then
-            treffer = c._cellIds[suchId] and "  |cff77ff77<- " .. suchId .. " drin|r" or ""
+            treffer = c._cellIds[suchId] and "  |cff77ff77<- " .. suchId .. " drin|r"
+                or "  |cffff7727<- " .. suchId .. " FEHLT|r"
         end
-        Zeile(tostring(c._cellArt),
-            ("%s  Filter=%s  Kennungen=%d  %s%s")
-            :format(tostring(einheit), tostring(c._cellFilter), n, text, treffer))
-        if anzahl >= 12 then
-            Sagen("  ... weitere Container ausgelassen")
+        Zeile(e.art, ("%s  Filter=%s  Kennungen=%d  %s%s")
+            :format(e.einheit, Sichtbar(c._cellFilter), n, text, treffer))
+        gezeigt = gezeigt + 1
+        if gezeigt >= 20 then
+            Sagen("  ... weitere mit Einheit ausgelassen")
             break
         end
     end
-    if anzahl == 0 then Sagen("Kein Container angelegt.") end
+    if gezeigt == 0 then Sagen("Kein Container mit Einheit.") end
+    Zeile("Container gesamt", gesamt .. " (ohne Einheit: " .. ohne .. ")")
+    local arten = {}
+    for art, n in pairs(jeArt) do arten[#arten + 1] = art .. "=" .. n end
+    table.sort(arten)
+    Zeile("je Art", table.concat(arten, "  "))
 
     Sagen("Ende der Diagnose.")
 end
