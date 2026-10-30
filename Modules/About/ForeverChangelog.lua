@@ -7,6 +7,17 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.52.0</h1>
+        <p>### Knopf „Klassenbuffs“ an der Zauberliste</p>
+        <p>Gemeldet: Ausdauer und Intelligenz erscheinen nicht auf den Gruppenrahmen, obwohl „alle“ eingestellt sei. Nachgesehen in den gespeicherten Daten:</p>
+        <p>indicator1 "Healers"  typ=icons  auraType=buff  castBy=anyone  auren=70</p>
+        <p>Die Umstellung war angekommen -- nur bewirkt castBy etwas anderes als erwartet: Es sagt, von wem ein Buff stammen muss, nicht welche Buffs gezeigt werden. Welche Zauber erscheinen, entscheidet allein die Zauberliste, und in den 70 Kennungen stehen Heil- und Schutzzauber, keine Klassenbuffs. Kein Fehler also -- aber eine Luecke in der Bedienung: Die sechs Kennungen von Hand abzutippen ist Arbeit, und sie stehen ohnehin schon im Addon.</p>
+        <p>Jede Zauberliste eines Indikators hat jetzt neben Importieren, Exportieren und Leeren einen vierten Knopf, der die Klassenbuffs dieses Clients einträgt -- auf Midnight sind das Machtwort: Seelenstärke (21562), Mal der Wildnis (1126), Himmelszorn (462854), Arkane Brillanz (1459), Schlachtruf (6673) und Segen der Bronze (364342), in der Reihenfolge der Buff-Tracker-Leiste.</p>
+        <p>Die Kennungen werden nicht abgeschrieben: F.KlassenbuffIds() liest die Tabelle des Buff-Trackers, die je Client gesetzt wird. Ein zweiter Ort mit denselben Zahlen wäre ein Ort, der veraltet. Was schon in der Liste steht, kommt nicht doppelt hinein -- auch nicht, wenn es dort als Zeichenkette ("21562S") steht; Listen mit Farbe bekommen {id, farbe}, die übrigen nur die Kennung.</p>
+        <p>Hinweis zur Benutzung: Die sechs sind Dauerbuffs und würden in einer gemeinsamen Reihe die Heil-Auren verdrängen (ein Indikator zeigt höchstens num Symbole). Ein eigener kleiner Indikator an einer anderen Ecke des Knopfes zeigt dafür auf einen Blick, wem einer fehlt.</p>
+        <p>### Neuer Trockenlauf</p>
+        <p>klassenbuffs_dry.lua schneidet F.KlassenbuffIds und den Knopf aus den echten Dateien und prüft elf Fälle: alle sechs in der Reihenfolge der Leiste, mehrere Quellen je Buff (Classic), dieselbe Kennung aus zwei Buffs nur einmal, leere Tabelle, Einträge ohne Quelle -- und am Knopf: Anhängen, keine Dopplung, nichts tun wenn alles drinsteht, Form mit Farbe, Kennung als Zeichenkette, Beschriftungen. Beide Gegenproben schlagen fehl.</p>
+        <br/>
         <h1>f1.51.1</h1>
         <p>### /cell auren verdeckte genau das Interessante</p>
         <p>Die erste Messung auf Midnight zeigte Container für boss2, boss3, boss7, boss8, player und mehrere ohne Einheit -- dann brach die Ausgabe bei zwölf ab. Ob die Gruppenmitglieder einen Container haben, war damit nicht zu sehen; und HARMFUL|RAID kam als HARMFULAID an, weil der Chat |R als Ende einer Farbe liest.</p>
