@@ -235,6 +235,20 @@ function I.GetDefaultCustomIndicatorTable(name, indicatorName, type, auraType)
             ["auras"] = {},
             ["glowOptions"] = {"None", {0.95, 0.95, 0.32, 1}}
         }
+    -- Forever: Rahmen, der zeigt, ob EIN Zauber bereit ist. Keine Auren:
+    -- die Bedingung kommt aus dem Abklingzeit-Objekt des Spielers, das
+    -- im Kampf geheim sein darf (siehe Zauberbereit.lua).
+    elseif type == "spellReady" then
+        t = {
+            ["name"] = name,
+            ["indicatorName"] = indicatorName,
+            ["type"] = type,
+            ["enabled"] = true,
+            ["thickness"] = 2,
+            ["frameLevel"] = 10,
+            ["spell"] = 0,
+            ["color"] = {0.2, 1, 0.2, 1},
+        }
     elseif type == "border" then
         t = {
             ["name"] = name,

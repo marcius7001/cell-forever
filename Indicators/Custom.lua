@@ -35,6 +35,14 @@ function I.UpdateIndicatorTable(indicatorTable)
     local indicatorName = indicatorTable["indicatorName"]
     local auraType = indicatorTable["auraType"]
 
+    -- Forever: Der Typ spellReady haengt an einer Abklingzeit, nicht an
+    -- Auren. Er gehoert in keine der beiden Aurentabellen -- stuende er
+    -- dort, wuerde ihn jeder Aurendurchlauf wieder verstecken.
+    if indicatorTable["type"] == "spellReady" then
+        if indicatorTable["enabled"] then enabledIndicators[indicatorName] = true end
+        return
+    end
+
     -- keep custom indicators in table
     if indicatorTable["enabled"] then enabledIndicators[indicatorName] = true end
 
@@ -104,7 +112,7 @@ function I.CreateIndicator(parent, indicatorTable)
         indicator = I.CreateAura_Block(nil, parent.widgets.indicatorFrame)
     elseif indicatorTable["type"] == "blocks" then
         indicator = I.CreateAura_Blocks(nil, parent.widgets.indicatorFrame, 10)
-    elseif indicatorTable["type"] == "border" then
+    elseif indicatorTable["type"] == "border" or indicatorTable["type"] == "spellReady" then
         indicator = I.CreateAura_Border(nil, parent.widgets.highLevelFrame)
     end
     parent.indicators[indicatorName] = indicator

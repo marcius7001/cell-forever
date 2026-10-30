@@ -1,6 +1,6 @@
 ## Interface: 120005
 ## Title: Cell
-## Version: r277-beta-m1.18.0
+## Version: r277-beta-m1.19.0
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup, CellProfiles
@@ -36,6 +36,7 @@ Indicators\TargetCounter.lua
 Indicators\TargetedSpells.lua
 Indicators\Actions.lua
 Indicators\Custom.lua
+Indicators\Zauberbereit.lua
 Indicators\Supporter.lua
 
 RaidFrames\MainFrame.lua

@@ -3319,3 +3319,55 @@ Leiste, mehrere Quellen je Buff (Classic), dieselbe Kennung aus zwei Buffs
 nur einmal, leere Tabelle, Einträge ohne Quelle -- und am Knopf: Anhängen,
 keine Dopplung, nichts tun wenn alles drinsteht, Form mit Farbe, Kennung
 als Zeichenkette, Beschriftungen. Beide Gegenproben schlagen fehl.
+
+## f1.53.0
+
+### Neuer Indikator: „Zauber bereit“
+
+Gewünscht war ein Rahmen auf den Gruppenrahmen, der zeigt, wann Gebet der
+Besserung wieder bereit ist. Zwei Messungen haben den Bau bestimmt.
+
+**Erstens**, was nicht geht: „Rahmen nur dort, wo die Aura fehlt“ lässt sich
+im Kampf nicht bauen. Dort liest das Addon keine Auren -- gezeichnet werden
+sie vom nativen Container, dessen Inhalt Cell nicht kennt --, und eine
+Prädikat-API „hat diese Einheit Zauber X?“ gibt es in 12.0 nicht;
+`GetAuraApplicationDisplayCount` liefert eine Zeichenkette für Textfelder,
+keinen Wahrheitswert. Der Rahmen würde im Kampf einfrieren, also genau
+dort, wo er gebraucht wird.
+
+**Zweitens**, wie die Bedingung aussehen muss. Gemessen im Kampf:
+
+      issecretvalue(C_Spell.GetSpellCooldownDuration(33076):IsZero())  ->  true
+
+Die Abklingzeit ist dort **geheim**, und `F.IsSpellReady` gibt in dem Fall
+bewusst „bereit“ zurück -- ein Rahmen, der sie liest, stünde im Kampf
+dauerhaft an. Blizzards Weg dafür ist `SetAlphaFromBoolean(bool, wahr,
+falsch)`: Den geheimen Wahrheitswert gibt man der Engine, statt ihn zu
+lesen. Daraus folgt auch die Begrenzung auf **einen** Zauber je Indikator --
+über geheime Wahrheitswerte lässt sich kein ODER bilden. Wer zwei Zauber
+beobachten will, legt zwei Indikatoren an.
+
+Der Typ steht in der Auswahl beim Anlegen („Zauber bereit“) und hat vier
+Einstellungen: Zauber-Kennung (mit dem Namen daneben, damit ein Vertipper
+sofort auffällt), Farbe, Stärke, Ebene. Gezeichnet wird mit demselben
+Rahmen-Widget wie der Auren-Rahmen.
+
+`Indicators/Zauberbereit.lua` holt die Abklingzeit **einmal je Durchlauf**
+und verteilt sie auf alle Knöpfe -- sie gehört dem Spieler, nicht der
+Einheit. Nachgezogen wird auf `SPELL_UPDATE_COOLDOWN` und in einem Takt von
+0,25 s, der abfängt, was dabei durchrutscht. Der Typ bleibt aus den
+Aurentabellen heraus (`Custom.lua` steigt für ihn früh aus), sonst würde
+ihn jeder Aurendurchlauf wieder verstecken.
+
+### Neuer Trockenlauf
+
+`zauberbereit_dry.lua` prüft zwölf Fälle mit einem Geheimwert, der bei
+jedem Lesezugriff wirft: Wert wird durchgereicht statt gelesen, Rahmen
+über den Wahrheitswert gestellt, keine Auskunft -> versteckt, Rückfall nur
+bei **lesbarem** Wert, jeder Knopf gestellt, ausgeschalteter Indikator
+versteckt, ohne Zauber passiert nichts, Abklingzeit nur einmal geholt, dazu
+Vorlage, Auswahl, Einstellungsseite, Ladereihenfolge und Beschriftungen.
+
+Der Lauf hat beim ersten Durchgang einen echten Fehler gefunden: Ein
+ausgeschalteter Indikator ließ die Schleife vorzeitig aussteigen, sein
+Rahmen wäre stehen geblieben.

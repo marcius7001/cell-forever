@@ -7052,8 +7052,64 @@ end
 -----------------------------------------
 -- create
 -----------------------------------------
+-- Name zu einer Kennung, fuer die Anzeige neben dem Eingabefeld.
+local function Zaubername(id)
+    if not id or id == 0 then return "" end
+    local name = F.GetSpellInfo(id)
+    if not name then return "|cffff7727" .. L["Invalid"] .. "|r" end
+    return "|cff777777" .. name .. "|r"
+end
+
+-- Forever: eine einzelne Zauberkennung. Der Typ spellReady fragt die
+-- Abklingzeit genau eines Zaubers ab -- eine Liste waere hier eine
+-- Falle, denn ueber geheime Wahrheitswerte laesst sich kein ODER bilden.
+local function CreateSetting_Spell(parent)
+    local widget
+
+    if not settingWidgets["spell"] then
+        widget = Cell.CreateFrame("CellIndicatorSettings_Spell", parent, FELD, 50)
+        settingWidgets["spell"] = widget
+
+        widget.eb = Cell.CreateEditBox(widget, HALB, 20, false, false, true)
+        widget.eb:SetPoint("TOPLEFT", RAND, -20)
+        widget.eb:SetScript("OnEnterPressed", function()
+            widget.eb:ClearFocus()
+        end)
+        widget.eb:SetScript("OnEditFocusLost", function()
+            local id = tonumber(widget.eb:GetText()) or 0
+            widget.eb:SetText(id == 0 and "" or id)
+            widget.name:SetText(Zaubername(id))
+            if widget.func then widget.func(id) end
+        end)
+
+        widget.titel = widget:CreateFontString(nil, "OVERLAY", font_name)
+        widget.titel:SetPoint("BOTTOMLEFT", widget.eb, "TOPLEFT", 0, 1)
+        widget.titel:SetText(L["Spell ID"])
+
+        -- Der Name daneben zeigt sofort, ob die Kennung stimmt.
+        widget.name = widget:CreateFontString(nil, "OVERLAY", font_name)
+        widget.name:SetPoint("LEFT", widget.eb, "RIGHT", 5, 0)
+
+        function widget:SetFunc(func)
+            widget.func = func
+        end
+
+        function widget:SetDBValue(id)
+            id = tonumber(id) or 0
+            widget.eb:SetText(id == 0 and "" or id)
+            widget.name:SetText(Zaubername(id))
+        end
+    else
+        widget = settingWidgets["spell"]
+    end
+
+    widget:Show()
+    return widget
+end
+
 local builders = {
     ["enabled"] = CreateSetting_Enabled,
+    ["spell"] = CreateSetting_Spell,
     ["vehicleNamePosition"] = CreateSetting_VehicleNamePosition,
     ["statusPosition"] = CreateSetting_StatusPosition,
     ["shieldBarPosition"] = CreateSetting_ShieldBarPosition,
