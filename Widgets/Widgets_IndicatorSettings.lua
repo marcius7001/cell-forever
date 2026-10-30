@@ -4856,6 +4856,41 @@ local function CreateSetting_Auras(parent, index)
             end
         end)
 
+        -- Die Klassenbuffs des Clients auf einmal eintragen. Sie stehen
+        -- in der Tabelle des Buff-Trackers; hier wird nichts abgeschrieben.
+        -- Was schon in der Liste steht, kommt nicht doppelt hinein.
+        widget.klassenbuffs = Cell.CreateButton(widget, nil, "accent-hover", {21, 17}, nil, nil, nil, nil, nil,
+            L["Class Buffs"], L["Adds the class buffs of this client"])
+        widget.klassenbuffs:SetPoint("BOTTOMRIGHT", widget.clear, "BOTTOMLEFT", -1, 0)
+        widget.klassenbuffs:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\premade", {15, 15}, {"CENTER", 0, 0})
+        widget.klassenbuffs:SetScript("OnClick", function()
+            if not F.KlassenbuffIds then return end
+            local vorhanden = {}
+            for _, e in pairs(widget.t) do
+                local id = type(e) == "table" and e[1] or e
+                if type(id) == "string" then id = tonumber(id:match("^(%d+)")) end
+                if id then vorhanden[id] = true end
+            end
+            local neue = 0
+            for _, id in ipairs(F.KlassenbuffIds()) do
+                if not vorhanden[id] then
+                    vorhanden[id] = true
+                    neue = neue + 1
+                    -- Listen mit Farbe tragen {id, farbe}, die uebrigen nur die Kennung.
+                    if widget.hasColorPicker then
+                        tinsert(widget.t, {id, {0.5, 0.5, 0.5, 1}})
+                    else
+                        tinsert(widget.t, id)
+                    end
+                end
+            end
+            if neue == 0 then return end
+            widget:SetDBValue(widget.title, widget.t, widget.noUpDownButtons, widget.isZeroValid, widget.hasColorPicker)
+            Cell.UpdateIndicatorSettingsHeight()
+            widget.frame.func(widget.t)
+            if widget.frame.popupEditBox then widget.frame.popupEditBox:Hide() end
+        end)
+
         -- callback
         function widget:SetFunc(func)
             widget.frame.func = func

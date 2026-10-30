@@ -400,6 +400,35 @@ elseif Cell.isMists then
 end
 
 ---------------------------------------------------------------------
+-- Klassenbuffs fuer die Oberflaeche
+---------------------------------------------------------------------
+-- Die Kennungen der Klassenbuffs DIESES Clients, in der Reihenfolge der
+-- Leiste. Die Tabelle oben wird je Client gesetzt; abschreiben waere ein
+-- zweiter Ort, der veraltet. Benutzt vom Knopf "Klassenbuffs" an der
+-- Aurenliste eines Indikators.
+function F.KlassenbuffIds()
+    local sortiert = {}
+    for _, b in pairs(buffs) do
+        if type(b) == "table" and type(b.provider) == "table" then
+            sortiert[#sortiert + 1] = b
+        end
+    end
+    table.sort(sortiert, function(x, y) return (x.order or 99) < (y.order or 99) end)
+
+    local liste, gesehen = {}, {}
+    for _, b in ipairs(sortiert) do
+        for _, p in pairs(b.provider) do
+            local id = type(p) == "table" and p.id or p
+            if type(id) == "number" and not gesehen[id] then
+                gesehen[id] = true
+                liste[#liste + 1] = id
+            end
+        end
+    end
+    return liste
+end
+
+---------------------------------------------------------------------
 -- prepare
 ---------------------------------------------------------------------
 local classBuffs = {

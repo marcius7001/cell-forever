@@ -3274,3 +3274,48 @@ Die Ausgabe ist jetzt nach Nutzen sortiert:
 `aurendiagnose_dry.lua` prueft das mit: Container ohne Einheit werden nur
 gezählt, FEHLT wird gemeldet, die Eingrenzung blendet andere Arten aus, und
 der Filterstring kommt maskiert durch. Beide Gegenproben schlagen fehl.
+
+## f1.52.0
+
+### Knopf „Klassenbuffs“ an der Zauberliste
+
+Gemeldet: Ausdauer und Intelligenz erscheinen nicht auf den Gruppenrahmen,
+obwohl „alle“ eingestellt sei. Nachgesehen in den gespeicherten Daten:
+
+      indicator1 "Healers"  typ=icons  auraType=buff  castBy=anyone  auren=70
+
+Die Umstellung war angekommen -- nur bewirkt `castBy` etwas anderes als
+erwartet: Es sagt, **von wem** ein Buff stammen muss, nicht **welche**
+Buffs gezeigt werden. Welche Zauber erscheinen, entscheidet allein die
+Zauberliste, und in den 70 Kennungen stehen Heil- und Schutzzauber, keine
+Klassenbuffs. Kein Fehler also -- aber eine Luecke in der Bedienung: Die
+sechs Kennungen von Hand abzutippen ist Arbeit, und sie stehen ohnehin
+schon im Addon.
+
+Jede Zauberliste eines Indikators hat jetzt neben Importieren, Exportieren
+und Leeren einen vierten Knopf, der die Klassenbuffs **dieses Clients**
+einträgt -- auf Midnight sind das Machtwort: Seelenstärke (21562), Mal der
+Wildnis (1126), Himmelszorn (462854), Arkane Brillanz (1459), Schlachtruf
+(6673) und Segen der Bronze (364342), in der Reihenfolge der
+Buff-Tracker-Leiste.
+
+Die Kennungen werden **nicht abgeschrieben**: `F.KlassenbuffIds()` liest
+die Tabelle des Buff-Trackers, die je Client gesetzt wird. Ein zweiter Ort
+mit denselben Zahlen wäre ein Ort, der veraltet. Was schon in der Liste
+steht, kommt nicht doppelt hinein -- auch nicht, wenn es dort als
+Zeichenkette ("21562S") steht; Listen mit Farbe bekommen `{id, farbe}`,
+die übrigen nur die Kennung.
+
+**Hinweis zur Benutzung:** Die sechs sind Dauerbuffs und würden in einer
+gemeinsamen Reihe die Heil-Auren verdrängen (ein Indikator zeigt höchstens
+`num` Symbole). Ein eigener kleiner Indikator an einer anderen Ecke des
+Knopfes zeigt dafür auf einen Blick, wem einer fehlt.
+
+### Neuer Trockenlauf
+
+`klassenbuffs_dry.lua` schneidet `F.KlassenbuffIds` und den Knopf aus den
+echten Dateien und prüft elf Fälle: alle sechs in der Reihenfolge der
+Leiste, mehrere Quellen je Buff (Classic), dieselbe Kennung aus zwei Buffs
+nur einmal, leere Tabelle, Einträge ohne Quelle -- und am Knopf: Anhängen,
+keine Dopplung, nichts tun wenn alles drinsteht, Form mit Farbe, Kennung
+als Zeichenkette, Beschriftungen. Beide Gegenproben schlagen fehl.
