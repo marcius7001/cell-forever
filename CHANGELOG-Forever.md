@@ -3247,3 +3247,30 @@ schon, aufgerufen hat sie nur niemand.
 fuehrt die Messung selbst aus: beide Methoden vorhanden, je eine fehlt,
 Template wirft, im Kampf kein Urteil, Ergebnis wird gemerkt. Dazu der
 Notschalter. Beide Gegenproben schlagen fehl.
+
+## f1.51.1
+
+### `/cell auren` verdeckte genau das Interessante
+
+Die erste Messung auf Midnight zeigte Container für `boss2`, `boss3`,
+`boss7`, `boss8`, `player` und mehrere ohne Einheit -- dann brach die
+Ausgabe bei zwölf ab. Ob die Gruppenmitglieder einen Container haben, war
+damit nicht zu sehen; und `HARMFUL|RAID` kam als `HARMFULAID` an, weil der
+Chat `|R` als Ende einer Farbe liest.
+
+Die Ausgabe ist jetzt nach Nutzen sortiert:
+
+- **Container mit Einheit zuerst**, nach Einheit sortiert -- nur die
+  zeichnen gerade etwas. Rahmen auf Vorrat (ohne Einheit) werden nur
+  gezählt, nicht gedruckt.
+- Am Ende zwei Zeilen Zusammenfassung: Container gesamt (davon ohne
+  Einheit) und wie viele je Art.
+- Eine gesuchte Kennung wird nicht nur als „drin“ gemeldet, sondern auch
+  ausdrücklich als **FEHLT** -- das Fehlen war vorher nur am Ausbleiben der
+  Meldung zu erkennen.
+- Ein zweites Wort grenzt auf eine Art ein: `/cell auren 33076 indicator1`.
+- Jeder Filterstring wird maskiert (`|` zu `||`), damit er lesbar ankommt.
+
+`aurendiagnose_dry.lua` prueft das mit: Container ohne Einheit werden nur
+gezählt, FEHLT wird gemeldet, die Eingrenzung blendet andere Arten aus, und
+der Filterstring kommt maskiert durch. Beide Gegenproben schlagen fehl.

@@ -7,6 +7,17 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.51.1</h1>
+        <p>### /cell auren verdeckte genau das Interessante</p>
+        <p>Die erste Messung auf Midnight zeigte Container für boss2, boss3, boss7, boss8, player und mehrere ohne Einheit -- dann brach die Ausgabe bei zwölf ab. Ob die Gruppenmitglieder einen Container haben, war damit nicht zu sehen; und HARMFUL|RAID kam als HARMFULAID an, weil der Chat |R als Ende einer Farbe liest.</p>
+        <p>Die Ausgabe ist jetzt nach Nutzen sortiert:</p>
+        <p>• Container mit Einheit zuerst, nach Einheit sortiert -- nur die zeichnen gerade etwas. Rahmen auf Vorrat (ohne Einheit) werden nur gezählt, nicht gedruckt.</p>
+        <p>• Am Ende zwei Zeilen Zusammenfassung: Container gesamt (davon ohne Einheit) und wie viele je Art.</p>
+        <p>• Eine gesuchte Kennung wird nicht nur als „drin“ gemeldet, sondern auch ausdrücklich als FEHLT -- das Fehlen war vorher nur am Ausbleiben der Meldung zu erkennen.</p>
+        <p>• Ein zweites Wort grenzt auf eine Art ein: /cell auren 33076 indicator1.</p>
+        <p>• Jeder Filterstring wird maskiert (| zu ||), damit er lesbar ankommt.</p>
+        <p>aurendiagnose_dry.lua prueft das mit: Container ohne Einheit werden nur gezählt, FEHLT wird gemeldet, die Eingrenzung blendet andere Arten aus, und der Filterstring kommt maskiert durch. Beide Gegenproben schlagen fehl.</p>
+        <br/>
         <h1>f1.51.0</h1>
         <p>### Die native Aurenanzeige gilt jetzt auch auf Midnight</p>
         <p>/cell auren meldete auf dem Midnight-Client</p>
