@@ -66,9 +66,14 @@ end
 -- Verfuegbarkeit
 -------------------------------------------------
 
+-- Keine Client-Abfrage: Bis f1.51.0 stand hier "nur auf Forever". Der
+-- Midnight-Client kennt CustomAuraContainerTemplate aber genauso
+-- (gemessen: AddAuraGroup und SetUnit sind Funktionen), und er hat
+-- dasselbe Problem -- im Kampf meldet C_Secrets.ShouldAurasBeSecret
+-- auch dort "geheim", und Cells eigener Abgleich steht still. Also
+-- wird nicht nach dem Client gefragt, sondern das Template probiert.
 function A.Moeglich()
     if unterstuetzt ~= nil then return unterstuetzt end
-    if not Cell.hasSpellRanks then unterstuetzt = false return false end
     if InCombatLockdown() then return false end
 
     local ok, c = pcall(CreateFrame, "AuraContainer", nil, UIParent, "CustomAuraContainerTemplate")

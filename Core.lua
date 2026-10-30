@@ -1099,6 +1099,24 @@ function SlashCmdList.CELL(msg, editbox)
             print("Cell: Aurendiagnose nicht geladen.")
         end
 
+    -- Forever: Notschalter fuer die native Aurenanzeige. Zeichnet sie
+    -- etwas falsch, uebernimmt Cells eigene Anzeige wieder.
+    elseif command == "nativ" then
+        if Cell.auraNative and Cell.auraNative.Aktiv then
+            if rest == "aus" or rest == "off" then
+                Cell.auraNative.Aktiv(false)
+            elseif rest == "an" or rest == "on" then
+                Cell.auraNative.Aktiv(true)
+                if Cell.auraNative.Aktualisieren then
+                    pcall(Cell.auraNative.Aktualisieren)
+                end
+            end
+            print("Cell: native Aurenanzeige ist "
+                .. (Cell.auraNative.Aktiv() and "an" or "aus"))
+        else
+            print("Cell: native Aurenanzeige nicht geladen.")
+        end
+
     elseif command == "healers" then
         F.FirstRun()
 

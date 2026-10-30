@@ -7,6 +7,20 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.51.0</h1>
+        <p>### Die native Aurenanzeige gilt jetzt auch auf Midnight</p>
+        <p>/cell auren meldete auf dem Midnight-Client</p>
+        <p>Kein nativer Aurencontainer auf diesem Client.</p>
+        <p>Und das stimmte: RaidFrames\AuraNative.lua stand nur in Cell_Camelot.toc. In Cell.toc wurde die Datei gar nicht geladen, und selbst dann haette sie sich gesperrt -- A.Moeglich() begann mit if not Cell.hasSpellRanks, also „nur auf Forever“.</p>
+        <p>Damit zeichnete auf Midnight im Kampf niemand: Cells eigener Abgleich fragt vorher C_Secrets.ShouldAurasBeSecret(), bekommt im Kampf „geheim“ und liest nichts mehr -- die Anzeige blieb auf dem letzten Stand stehen. Gebet der Besserung fehlte also nicht, es wanderte nur nicht mit; und das galt für jede Aure, nicht nur für diese. Dass Entzauberungen weiter aktualisierten, heißt nur, dass deren Weg ohne Aurenlesen auskommt.</p>
+        <p>Gemessen auf dem Midnight-Client:</p>
+        <p>CreateFrame("AuraContainer", nil, UIParent, "CustomAuraContainerTemplate") -&gt; true   AddAuraGroup: function   SetUnit: function</p>
+        <p>Der Client kennt das Template also. Darum wird AuraNative.lua jetzt in beiden Ladedateien geladen, und A.Moeglich() fragt nicht mehr nach dem Client, sondern probiert das Template -- dieselbe Regel wie bei der Snippet-Weiche in f1.49.0: Fähigkeiten ausprobieren, nicht an Merkmalen ablesen. Kennt ein Client das Template nicht, schaltet sich die Anzeige von selbst ab.</p>
+        <p>### Notschalter /cell nativ an|aus</p>
+        <p>Die native Anzeige greift tief ein: Sie legt sich über Cells eigene Indikatoren und schaltet diese stumm. Falls auf Midnight etwas falsch gezeichnet wird, holt /cell nativ aus Cells eigene Anzeige zurück, ohne Neuladen und ohne dass ich eine Version schieben muss. A.Aktiv() gab es schon, aufgerufen hat sie nur niemand.</p>
+        <p>### Neuer Trockenlauf</p>
+        <p>nativaktiv_dry.lua prueft, dass beide .toc die Datei laden und zwar vor UnitButton.lua, dass in A.Moeglich keine Client-Wache mehr steht, und fuehrt die Messung selbst aus: beide Methoden vorhanden, je eine fehlt, Template wirft, im Kampf kein Urteil, Ergebnis wird gemerkt. Dazu der Notschalter. Beide Gegenproben schlagen fehl.</p>
+        <br/>
         <h1>f1.50.1</h1>
         <p>### /cell auren -- was der Container wirklich bekommen hat</p>
         <p>f1.50.0 hat die Ersetzung in die Einschlussliste eingetragen, und Gebet der Besserung fehlt im Kampf weiterhin. Bevor ich die naechste Vermutung einbaue, muss sichtbar sein, was der Container tatsaechlich bekommen hat -- /fdiag container gehoert einem anderen Addon, Cell hatte dafuer nichts.</p>

@@ -3199,3 +3199,51 @@ Das trennt die drei moeglichen Ursachen:
 Ausgabe, Treffer markiert, kein falscher Treffer, gemeldete Ersetzung mit
 und ohne API-Antwort, kein Container, kein nativer Container, und das
 Kuerzen langer Listen mit sichtbarer Gesamtzahl. Gegengeprueft.
+
+## f1.51.0
+
+### Die native Aurenanzeige gilt jetzt auch auf Midnight
+
+`/cell auren` meldete auf dem Midnight-Client
+
+      Kein nativer Aurencontainer auf diesem Client.
+
+Und das stimmte: `RaidFrames\AuraNative.lua` stand nur in
+`Cell_Camelot.toc`. In `Cell.toc` wurde die Datei gar nicht geladen, und
+selbst dann haette sie sich gesperrt -- `A.Moeglich()` begann mit
+`if not Cell.hasSpellRanks`, also „nur auf Forever“.
+
+Damit zeichnete auf Midnight im Kampf **niemand**: Cells eigener Abgleich
+fragt vorher `C_Secrets.ShouldAurasBeSecret()`, bekommt im Kampf „geheim“
+und liest nichts mehr -- die Anzeige blieb auf dem letzten Stand stehen.
+Gebet der Besserung fehlte also nicht, es wanderte nur nicht mit; und das
+galt für jede Aure, nicht nur für diese. Dass Entzauberungen weiter
+aktualisierten, heißt nur, dass deren Weg ohne Aurenlesen auskommt.
+
+Gemessen auf dem Midnight-Client:
+
+      CreateFrame("AuraContainer", nil, UIParent, "CustomAuraContainerTemplate")
+      -> true   AddAuraGroup: function   SetUnit: function
+
+Der Client kennt das Template also. Darum wird `AuraNative.lua` jetzt in
+**beiden** Ladedateien geladen, und `A.Moeglich()` fragt nicht mehr nach dem
+Client, sondern probiert das Template -- dieselbe Regel wie bei der
+Snippet-Weiche in f1.49.0: **Fähigkeiten ausprobieren, nicht an Merkmalen
+ablesen.** Kennt ein Client das Template nicht, schaltet sich die Anzeige
+von selbst ab.
+
+### Notschalter `/cell nativ an|aus`
+
+Die native Anzeige greift tief ein: Sie legt sich über Cells eigene
+Indikatoren und schaltet diese stumm. Falls auf Midnight etwas falsch
+gezeichnet wird, holt `/cell nativ aus` Cells eigene Anzeige zurück, ohne
+Neuladen und ohne dass ich eine Version schieben muss. `A.Aktiv()` gab es
+schon, aufgerufen hat sie nur niemand.
+
+### Neuer Trockenlauf
+
+`nativaktiv_dry.lua` prueft, dass beide `.toc` die Datei laden und zwar vor
+`UnitButton.lua`, dass in `A.Moeglich` keine Client-Wache mehr steht, und
+fuehrt die Messung selbst aus: beide Methoden vorhanden, je eine fehlt,
+Template wirft, im Kampf kein Urteil, Ergebnis wird gemerkt. Dazu der
+Notschalter. Beide Gegenproben schlagen fehl.
