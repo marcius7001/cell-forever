@@ -7,6 +7,18 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.53.1</h1>
+        <p>### Der neue Indikator brach beim Anlegen</p>
+        <p>Indicators.lua:1091: attempt to call a nil value UnitButton.lua:1329: attempt to call a nil value Custom.lua:130: attempt to perform indexed assignment on field '?'</p>
+        <p>Mein Fehler: Der Trockenlauf zu f1.53.0 prüfte die Logik des neuen Typs, nicht seine Einbindung. Drei Stellen im Addon fassen jeden Indikator an und kannten ihn nicht:</p>
+        <p>• Die allgemeine Schleife (in UnitButton.lua und noch einmal für die Vorschau in Indicators.lua) ruft zu jedem bekannten Feld eine Methode. Zur Einstellung color gehört indicator:SetColor(...) -- die der Rahmen nicht hat, weil ein Auren-Rahmen seine Farbe aus der Aura bekommt. Der Rahmen bekommt sie jetzt nachgerüstet, statt die Schleife aufzubohren.</p>
+        <p>• I.RemoveIndicator schrieb customIndicators[auraType][name] = nil. Der neue Typ hat keinen auraType -- beim Löschen und beim Layoutwechsel war das ein Zugriff auf nil. Jetzt mit Wache.</p>
+        <p>### Der Trockenlauf prüft jetzt die Einbindung</p>
+        <p>Zwei Prüfungen mehr, die genau diese Klasse Fehler finden:</p>
+        <p>• Jedes Feld der Vorlage, das die allgemeine Schleife behandelt, muss der Rahmen können. Der Lauf liest die Vorlage, sucht jedes Feld in UnitButton.lua und meldet, wenn eines blind gerufen würde. Damit fällt künftig jedes neue Feld auf, bevor es im Spiel bricht.</p>
+        <p>• **Entfernen ohne auraType darf nicht werfen** -- geprüft, indem I.RemoveIndicator wirklich ausgeführt wird.</p>
+        <p>Beide Gegenproben schlagen fehl.</p>
+        <br/>
         <h1>f1.53.0</h1>
         <p>### Neuer Indikator: „Zauber bereit“</p>
         <p>Gewünscht war ein Rahmen auf den Gruppenrahmen, der zeigt, wann Gebet der Besserung wieder bereit ist. Zwei Messungen haben den Bau bestimmt.</p>
