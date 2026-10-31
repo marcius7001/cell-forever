@@ -3406,3 +3406,44 @@ Zwei Prüfungen mehr, die genau diese Klasse Fehler finden:
   `I.RemoveIndicator` wirklich ausgeführt wird.
 
 Beide Gegenproben schlagen fehl.
+
+## f1.54.0
+
+### Rahmen-Indikatoren folgen den abgerundeten Ecken
+
+Bisher blieb jeder Rahmen-Indikator eckig, auch wenn **Aussehen > Effekte >
+Abgerundete Ecken** an war -- der grüne Rahmen des neuen Indikators „Zauber
+bereit“ saß also mit spitzen Ecken auf einem runden Knopf.
+
+Neu zu bauen war dafür wenig. Cells Auren-Rahmen (`I.CreateAura_Border`) ist
+längst ein Ring aus zwei Flächen -- der farbigen und einer schwarzen
+darunter, die um die Rahmenstärke breiter ist --, deren Mitte je eine Maske
+ausschneidet. Eckig ist daran nur die Maske (`empty.tga` mit
+`CLAMPTOWHITE`). Für runde Ecken bekommt jede Fläche stattdessen zwei eigene
+Masken aus `Media/Rund`: `Rund` schneidet die Außenecken ab, `Loch` das
+Innere. Farbe, schwarze Innenkante und das Ein- und Ausblenden über
+`SetAlphaFromBoolean` bleiben unberührt, weil nur die Masken getauscht
+werden.
+
+- Der Außenradius ist der Eckradius des Knopfes minus der Rahmenstärke, denn
+  der Indikator-Rahmen sitzt um diesen Betrag innerhalb des Knopfes.
+- Die eigenen Lochmasken hängen an Cells Masken und folgen damit der
+  eingestellten Dicke von selbst; nur der Radius braucht sie, darum merkt
+  sich der Rahmen die zuletzt gesetzte Dicke (Haken auf `SetThickness`).
+- Das gilt für **jeden** Rahmen-Indikator, nicht nur für „Zauber bereit“ --
+  also auch für Auren-Rahmen und für die Vorschau im Einstellungsfenster.
+- Solange **Abgerundete Ecken** aus ist, legt das Modul nichts an und der
+  Rahmen bleibt genau wie bisher. Beim Umschalten im laufenden Spiel zieht
+  der `UpdateAppearance`-Callback alle bekannten Rahmen nach.
+
+### Trockenlauf
+
+`rahmenrund_dry.lua` prüft die Einbindung -- umwickeltes
+`I.CreateAura_Border`, Haken auf `SetThickness`, Eintrag im
+`UpdateAppearance`-Callback, Ladereihenfolge in beiden `.toc` -- und das
+Verhalten an Attrappen: welche Maske nach dem Umschalten an welcher Fläche
+hängt, welche Datei sie bekommt, dass eine Dicke größer als der Radius
+diesen auf 0 klemmt statt negativ zu werden, und dass jede verlangte
+Maskendatei wirklich in `Media/Rund` liegt. Drei Gegenproben schlagen fehl:
+Cells Maske nicht zurückgehängt, Dicke beim Innenradius vergessen,
+Umwicklung entfernt.

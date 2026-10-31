@@ -329,6 +329,24 @@ leuchten.
 - Zauberränge beachten: Dort hat jeder Rang eine eigene Kennung. Ein
   Indikator auf Rang 1 sagt nichts über Rang 5.
 
+### Runde Ecken an Rahmen-Indikatoren (f1.54.0)
+
+Die Rundung hängt an `SetTextureSliceMargins`/`SetTextureSliceMode` auf
+**Maskentexturen** und an mehreren Masken gleichzeitig auf einer Fläche.
+Beides nutzt `RaidFrames/Rundung.lua` für die Knöpfe schon seit Langem, aber
+nachgemessen ist es auf Midnight.
+
+- **Aussehen > Effekte > Abgerundete Ecken** an, einen Rahmen-Indikator
+  anlegen (Auren-Rahmen genügt). Folgt die Rundung des Rahmens der des
+  Knopfes, und bleibt die schwarze Innenkante erhalten?
+- Eckradius-Regler verschieben und Rahmenstärke ändern: zieht der Rahmen
+  mit, ohne Neuladen?
+- Schalter aus: wird der Rahmen wieder genau eckig wie zuvor -- keine
+  halbdurchsichtigen Ecken, keine verschwundene Innenkante?
+- Bleiben die Ecken eckig, obwohl die Knöpfe rund sind, hat die Fläche die
+  zweite Maske nicht angenommen. Prüfen mit:
+  `/run local t=UIParent:CreateTexture() local a,b=UIParent:CreateMaskTexture(),UIParent:CreateMaskTexture() t:AddMaskTexture(a) t:AddMaskTexture(b) print(pcall(a.SetTextureSliceMargins,a,4,4,4,4))`
+
 ## Was der Forever-Quellcode schon beantwortet
 
 Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für
