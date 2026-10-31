@@ -73,14 +73,15 @@ local function Durchgehen()
 
     -- Je Zauber nur einmal fragen.
     local zwischen = {}
-    -- "offen" zaehlt JEDEN Indikator dieses Typs, nicht nur die
-    -- eingeschalteten: Wer gerade ausgeschaltet wurde, muss im
-    -- Durchlauf versteckt werden -- sonst bliebe sein Rahmen stehen.
+    -- "offen" zaehlt JEDEN Indikator dieses Typs, nicht nur die geltenden:
+    -- Wer gerade ausgeschaltet wurde oder wegen "Allein ausblenden" nicht
+    -- mehr gilt, muss im Durchlauf versteckt werden -- sonst bliebe sein
+    -- Rahmen stehen, weil ihn niemand mehr anfasst.
     local offen = false
     for _, t in ipairs(lay.indicators) do
         if t["type"] == "spellReady" then
             offen = true
-            if t["enabled"] then
+            if F.IndikatorAktiv(t) then
                 local id = tonumber(t["spell"]) or 0
                 if id ~= 0 and zwischen[id] == nil then
                     zwischen[id] = Bereit(id)
@@ -96,7 +97,7 @@ local function Durchgehen()
             if t["type"] == "spellReady" then
                 local rahmen = b.indicators[t["indicatorName"]]
                 if rahmen then
-                    if t["enabled"] then
+                    if F.IndikatorAktiv(t) then
                         RahmenSetzen(rahmen, t, zwischen[tonumber(t["spell"]) or 0])
                     else
                         rahmen:Hide()
