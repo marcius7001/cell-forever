@@ -52,6 +52,7 @@ select(2, ...).L = setmetatable({
     ["circledStackNums"] = "Circled stack numbers",
     ["hideDamager"] = "Hide Damager",
     ["hideInCombat"] = "Hide in combat",
+    ["hideSolo"] = "Hide when solo",
     ["stackFont"] = "Stack Font",
     ["durationFont"] = "Duration Font",
     ["fadeOut"] = "Fade out over time",

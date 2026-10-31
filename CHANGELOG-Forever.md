@@ -3447,3 +3447,54 @@ diesen auf 0 klemmt statt negativ zu werden, und dass jede verlangte
 Maskendatei wirklich in `Media/Rund` liegt. Drei Gegenproben schlagen fehl:
 Cells Maske nicht zurückgehängt, Dicke beim Innenradius vergessen,
 Umwicklung entfernt.
+
+## f1.55.0
+
+### Haken „Allein ausblenden“ für eigene Indikatoren
+
+Jeder selbst angelegte Indikator hat jetzt unter **Indikatoren** einen Haken
+**Allein ausblenden**. Ist er gesetzt, gilt der Indikator nur in Gruppe und
+Schlachtzug; solange man allein unterwegs ist, bleibt er aus. Vorbild sind
+Cells eigene Haken „Im Kampf ausblenden“ und „Nur wenn ich nicht im Kampf
+bin“ -- gleicher Weg, gleiche Mechanik.
+
+- Der Haken nimmt die Einstellung **Aktiv** nicht zurück. Er entscheidet
+  allein darüber, ob der Indikator *gerade* gelten soll; wer ihn abwählt, hat
+  seinen Indikator unverändert zurück.
+- `F.IndikatorAktiv(t)` in `Utils.lua` ist die einzige Stelle, die die Regel
+  kennt: aktiv heißt `enabled` und nicht (`hideSolo` und
+  `Cell.vars.groupType == "solo"`). Die drei Schranken, die
+  `enabledIndicators` füllen, fragen sie -- zwei in `UnitButton.lua`, eine in
+  `Custom.lua`. Eingebaute Indikatoren haben das Feld nicht und verhalten
+  sich unverändert.
+- Angelegt werden die Indikatoren wie bisher unabhängig davon;
+  `enabledIndicators` ist die Schranke, die bestimmt, was die Durchläufe
+  überhaupt anfassen. Darum ändert der Haken auch keine Aurentabelle.
+- Beim Wechsel der Gruppenart bewertet `I.SoloNeuBewerten` die betroffenen
+  Indikatoren neu und **versteckt**, was nicht mehr gelten soll -- sonst
+  bliebe ein Rahmen stehen, weil ihn niemand mehr aktualisiert. Das ist die
+  Lehre aus f1.53.0. Cell lädt beim Gruppenwechsel nur dann ein anderes
+  Layout, wenn eines zugeordnet ist; auf ein Neuauslegen ist kein Verlass.
+- Der Zielsatz (`tindicatorN`) ist mit dabei.
+- In der Vorschau des Einstellungsfensters bleibt der Indikator sichtbar,
+  auch wenn der Haken gesetzt ist -- sonst ließe er sich nicht mehr
+  einstellen.
+
+### Trockenläufe
+
+`solo_dry.lua` prüft die Einbindung -- `F.IndikatorAktiv` als einzige
+Schranke (kein nacktes `enabled` mehr davor), der eigene Dispatch-Zweig
+**vor** dem allgemeinen `checkbutton`-Zweig, der `GroupTypeChanged`-Callback,
+der Eintrag in der Einstellungsliste, die Beschriftung in beiden
+Sprachdateien -- und das Verhalten an Attrappen: alle drei Gruppenarten, ein
+Indikator ohne Haken bleibt unberührt, der Zielsatz wird mitgenommen, ein
+zweiter Lauf fasst nichts mehr an, ein ausgeschalteter Indikator bleibt aus,
+ohne Layout kein Absturz, und was unterhalb von `builtIns` liegt, wird
+übersprungen. Vier Gegenproben schlagen fehl: Gruppenart verwechselt,
+Verstecken ausgelassen, Dispatch-Zweig entfernt, Schranke wieder direkt an
+`enabled`.
+
+`aktiv_dry.lua` war nachzuziehen: die Zielsatz-Auswertung fragt jetzt
+`F.IndikatorAktiv`. Der Lauf schneidet die echte Funktion aus `Utils.lua`,
+statt sie nachzubilden -- eine Attrappe, die dasselbe erraten müsste, wäre
+die zweite Stelle mit derselben Regel.

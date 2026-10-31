@@ -239,7 +239,7 @@ local function ZielWerteLesen()
     for _, t in next, liste do
         local name = t["indicatorName"]
 
-        if t["enabled"] then
+        if F.IndikatorAktiv(t) then
             zielEnabled[name] = true
             if not enabledIndicators[name] then
                 enabledIndicators[name] = true
@@ -287,7 +287,7 @@ local function ResetIndicators()
 
     for _, t in next, Cell.vars.currentLayoutTable["indicators"] do
         -- update enabled
-        if t["enabled"] then
+        if F.IndikatorAktiv(t) then
             enabledIndicators[t["indicatorName"]] = true
             gruppeEnabled[t["indicatorName"]] = true
         end

@@ -1967,6 +1967,9 @@ local function ShowIndicatorSettings(id)
             settingsTable = {"enabled", "checkbutton3:fadeOut", "auras", "thickness", "frameLevel:50"}
         end
 
+        -- Forever: ein Haken je eigener Indikator -- aus, solange man allein
+        -- ist. Steht hinter castBy, weil castBy gleich an Stelle 2 kommt.
+        tinsert(settingsTable, 2, "checkbutton:hideSolo")
         tinsert(settingsTable, 2, "castBy")
 
         if indicatorTable["auraType"] == "buff" then

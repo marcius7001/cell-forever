@@ -814,6 +814,16 @@ end
 -- es setzt ein Attribut, und nur wenn das danach wirklich dasteht, gilt
 -- der Client als faehig. Das trifft genau die Forever-Falle, in der ein
 -- Snippet angenommen wird, aber nichts bewirkt.
+-- Gilt der Indikator gerade? "enabled" ist die gespeicherte Einstellung,
+-- der Haken "hideSolo" nimmt sie zurueck, solange man allein ist
+-- (Cell.vars.groupType ist "solo", "party" oder "raid"). Eingebaute
+-- Indikatoren haben das Feld nicht und verhalten sich unveraendert.
+function F.IndikatorAktiv(t)
+    if not t or not t["enabled"] then return false end
+    if t["hideSolo"] and Cell.vars.groupType == "solo" then return false end
+    return true
+end
+
 local snippetsGemessen
 function F.SnippetsMoeglich()
     if snippetsGemessen ~= nil then return snippetsGemessen end
