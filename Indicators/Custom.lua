@@ -39,12 +39,12 @@ function I.UpdateIndicatorTable(indicatorTable)
     -- Auren. Er gehoert in keine der beiden Aurentabellen -- stuende er
     -- dort, wuerde ihn jeder Aurendurchlauf wieder verstecken.
     if indicatorTable["type"] == "spellReady" then
-        if indicatorTable["enabled"] then enabledIndicators[indicatorName] = true end
+        if F.IndikatorAktiv(indicatorTable) then enabledIndicators[indicatorName] = true end
         return
     end
 
     -- keep custom indicators in table
-    if indicatorTable["enabled"] then enabledIndicators[indicatorName] = true end
+    if F.IndikatorAktiv(indicatorTable) then enabledIndicators[indicatorName] = true end
 
     -- NOTE: icons is different from other custom indicators, more like the Debuffs indicator
     if indicatorTable["type"] == "icons" then
@@ -193,6 +193,51 @@ Cell.RegisterCallback("SpecChanged", "CustomIndicators_SpecChanged", function()
     Cell.Fire("UpdateIndicators")
 end)
 
+-- Forever: Haken "Allein ausblenden" (hideSolo). Die Aurentabellen bleiben
+-- stehen; enabledIndicators entscheidet, was die Durchlaeufe ueberhaupt
+-- anfassen, und genau das wird hier neu bewertet. Ein Indikator, der gerade
+-- sichtbar ist und nun nicht mehr gelten soll, wird versteckt -- sonst
+-- bliebe er stehen, weil ihn niemand mehr aktualisiert.
+function I.SoloNeuBewerten()
+    local layout = Cell.vars.currentLayoutTable
+    if not layout then return false end
+
+    local verstecken, geaendert = {}, false
+    for _, liste in ipairs({layout.indicators, layout.targetIndicators}) do
+        if type(liste) == "table" then
+            for i = Cell.defaults.builtIns + 1, #liste do
+                local t = liste[i]
+                if t and t["hideSolo"] then
+                    local name = t["indicatorName"]
+                    local aktiv = F.IndikatorAktiv(t) or nil
+                    if enabledIndicators[name] ~= aktiv then
+                        enabledIndicators[name] = aktiv
+                        geaendert = true
+                        if not aktiv then verstecken[name] = true end
+                    end
+                end
+            end
+        end
+    end
+
+    if next(verstecken) then
+        F.IterateAllUnitButtons(function(b)
+            for name in pairs(verstecken) do
+                local ind = b.indicators and b.indicators[name]
+                if ind then ind:Hide() end
+            end
+        end, true)
+    end
+    return geaendert
+end
+
+-- Allein, in der Gruppe, im Schlachtzug: beim Wechsel neu bewerten. Cell
+-- laedt dabei nur dann ein anderes Layout, wenn eines zugeordnet ist -- auf
+-- die Bewertung ist also kein Verlass, sie muss selbst laufen.
+Cell.RegisterCallback("GroupTypeChanged", "CustomIndicators_GroupTypeChanged", function()
+    I.SoloNeuBewerten()
+end)
+
 local function UpdateCustomIndicators(layout, indicatorName, setting, value, value2)
     if layout and layout ~= Cell.vars.currentLayout then return end
 
@@ -211,6 +256,10 @@ local function UpdateCustomIndicators(layout, indicatorName, setting, value, val
         else
             customIndicators[value][indicatorName]["auras"] = F.ConvertSpellTable(value2, customIndicators[value][indicatorName]["trackByName"])
         end
+    elseif setting == "checkbutton" and value == "hideSolo" then
+        -- Forever: Der Haken aendert nicht die Einstellung "enabled", nur ob
+        -- der Indikator gerade gelten soll.
+        I.SoloNeuBewerten()
     elseif setting == "checkbutton" then
         if customIndicators["buff"][indicatorName] then
             customIndicators["buff"][indicatorName][value] = value2

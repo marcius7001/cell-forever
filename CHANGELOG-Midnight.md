@@ -484,3 +484,17 @@ Rahmen-Indikator, also auch für den grünen Rahmen von „Zauber bereit“.
 
 Einzelheiten und die Prüfungen des Trockenlaufs stehen im
 Forever-Changelog unter f1.54.0.
+
+## m1.21.0
+
+Übernahme von **f1.55.0**: Haken **Allein ausblenden** für eigene
+Indikatoren.
+
+Ist er gesetzt, gilt der Indikator nur in Gruppe und Schlachtzug. Er nimmt
+die Einstellung **Aktiv** nicht zurück, sondern entscheidet nur, ob der
+Indikator gerade gelten soll; beim Wechsel der Gruppenart wird neu bewertet
+und versteckt, was nicht mehr gelten soll. Der Zielsatz ist dabei, die
+Vorschau im Einstellungsfenster bleibt sichtbar.
+
+Einzelheiten und die Prüfungen der Trockenläufe stehen im Forever-Changelog
+unter f1.55.0.

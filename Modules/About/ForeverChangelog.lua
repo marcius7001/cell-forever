@@ -7,6 +7,19 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.55.0</h1>
+        <p>### Haken „Allein ausblenden“ für eigene Indikatoren</p>
+        <p>Jeder selbst angelegte Indikator hat jetzt unter Indikatoren einen Haken Allein ausblenden. Ist er gesetzt, gilt der Indikator nur in Gruppe und Schlachtzug; solange man allein unterwegs ist, bleibt er aus. Vorbild sind Cells eigene Haken „Im Kampf ausblenden“ und „Nur wenn ich nicht im Kampf bin“ -- gleicher Weg, gleiche Mechanik.</p>
+        <p>• Der Haken nimmt die Einstellung Aktiv nicht zurück. Er entscheidet allein darüber, ob der Indikator gerade gelten soll; wer ihn abwählt, hat seinen Indikator unverändert zurück.</p>
+        <p>• F.IndikatorAktiv(t) in Utils.lua ist die einzige Stelle, die die Regel kennt: aktiv heißt enabled und nicht (hideSolo und Cell.vars.groupType == "solo"). Die drei Schranken, die enabledIndicators füllen, fragen sie -- zwei in UnitButton.lua, eine in Custom.lua. Eingebaute Indikatoren haben das Feld nicht und verhalten sich unverändert.</p>
+        <p>• Angelegt werden die Indikatoren wie bisher unabhängig davon; enabledIndicators ist die Schranke, die bestimmt, was die Durchläufe überhaupt anfassen. Darum ändert der Haken auch keine Aurentabelle.</p>
+        <p>• Beim Wechsel der Gruppenart bewertet I.SoloNeuBewerten die betroffenen Indikatoren neu und versteckt, was nicht mehr gelten soll -- sonst bliebe ein Rahmen stehen, weil ihn niemand mehr aktualisiert. Das ist die Lehre aus f1.53.0. Cell lädt beim Gruppenwechsel nur dann ein anderes Layout, wenn eines zugeordnet ist; auf ein Neuauslegen ist kein Verlass.</p>
+        <p>• Der Zielsatz (tindicatorN) ist mit dabei.</p>
+        <p>• In der Vorschau des Einstellungsfensters bleibt der Indikator sichtbar, auch wenn der Haken gesetzt ist -- sonst ließe er sich nicht mehr einstellen.</p>
+        <p>### Trockenläufe</p>
+        <p>solo_dry.lua prüft die Einbindung -- F.IndikatorAktiv als einzige Schranke (kein nacktes enabled mehr davor), der eigene Dispatch-Zweig vor dem allgemeinen checkbutton-Zweig, der GroupTypeChanged-Callback, der Eintrag in der Einstellungsliste, die Beschriftung in beiden Sprachdateien -- und das Verhalten an Attrappen: alle drei Gruppenarten, ein Indikator ohne Haken bleibt unberührt, der Zielsatz wird mitgenommen, ein zweiter Lauf fasst nichts mehr an, ein ausgeschalteter Indikator bleibt aus, ohne Layout kein Absturz, und was unterhalb von builtIns liegt, wird übersprungen. Vier Gegenproben schlagen fehl: Gruppenart verwechselt, Verstecken ausgelassen, Dispatch-Zweig entfernt, Schranke wieder direkt an enabled.</p>
+        <p>aktiv_dry.lua war nachzuziehen: die Zielsatz-Auswertung fragt jetzt F.IndikatorAktiv. Der Lauf schneidet die echte Funktion aus Utils.lua, statt sie nachzubilden -- eine Attrappe, die dasselbe erraten müsste, wäre die zweite Stelle mit derselben Regel.</p>
+        <br/>
         <h1>f1.54.0</h1>
         <p>### Rahmen-Indikatoren folgen den abgerundeten Ecken</p>
         <p>Bisher blieb jeder Rahmen-Indikator eckig, auch wenn Aussehen &gt; Effekte &gt; Abgerundete Ecken an war -- der grüne Rahmen des neuen Indikators „Zauber bereit“ saß also mit spitzen Ecken auf einem runden Knopf.</p>

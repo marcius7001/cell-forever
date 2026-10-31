@@ -347,6 +347,20 @@ nachgemessen ist es auf Midnight.
   zweite Maske nicht angenommen. Prüfen mit:
   `/run local t=UIParent:CreateTexture() local a,b=UIParent:CreateMaskTexture(),UIParent:CreateMaskTexture() t:AddMaskTexture(a) t:AddMaskTexture(b) print(pcall(a.SetTextureSliceMargins,a,4,4,4,4))`
 
+### Haken „Allein ausblenden“ (f1.55.0)
+
+Der Haken hängt an `Cell.vars.groupType` und am Callback
+`GroupTypeChanged` -- beides Cells eigene Mechanik, auf Forever aber nicht
+nachgemessen.
+
+- Bei einem eigenen Indikator **Allein ausblenden** setzen, allein sein: ist
+  er aus? Dann in eine Gruppe eintreten, ohne neu zu laden: kommt er von
+  selbst wieder?
+- Gruppe verlassen: verschwindet er wieder, auch wenn er gerade sichtbar war?
+  Bleibt ein Rahmen stehen, hat `I.SoloNeuBewerten` nicht gegriffen.
+- Prüfen, was der Client meldet:
+  `/run print(Cell.vars.groupType, IsInGroup(), IsInRaid())`
+
 ## Was der Forever-Quellcode schon beantwortet
 
 Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für
