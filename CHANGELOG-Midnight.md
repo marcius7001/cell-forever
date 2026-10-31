@@ -469,3 +469,18 @@ sie verschiebt.
 
 Die vier alten Seiten bleiben unverändert; ohne sichtbaren eigenen
 Gruppenknopf fällt er auf die Verankerung am Block zurück.
+
+## m1.20.0
+
+Übernahme von **f1.54.0**: Rahmen-Indikatoren folgen den abgerundeten Ecken.
+
+Cells Auren-Rahmen ist längst ein Ring aus zwei Flächen -- der farbigen und
+einer schwarzen darunter --, deren Mitte je eine Maske ausschneidet; eckig
+ist daran nur die Maske. Für runde Ecken bekommt jede Fläche stattdessen
+zwei eigene Masken aus `Media/Rund`: `Rund` schneidet die Außenecken ab,
+`Loch` das Innere. Farbe, schwarze Innenkante und das Ein- und Ausblenden
+über `SetAlphaFromBoolean` bleiben unberührt. Das gilt für jeden
+Rahmen-Indikator, also auch für den grünen Rahmen von „Zauber bereit“.
+
+Einzelheiten und die Prüfungen des Trockenlaufs stehen im
+Forever-Changelog unter f1.54.0.

@@ -1,6 +1,6 @@
 ## Interface: 120005
 ## Title: Cell
-## Version: r277-beta-m1.19.1
+## Version: r277-beta-m1.20.0
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup, CellProfiles
@@ -27,7 +27,8 @@ Defaults\LoadDefaults.xml
 HideBlizzard.lua
 
 Indicators\Base.lua
-Indicators\Built-in.lua
+Indicators\Built-in.lua
+
 Indicators\Faehigkeitenbalken.lua
 Indicators\Einheitenangaben.lua
 Indicators\StatusIcon.lua
@@ -56,6 +57,7 @@ RaidFrames\Groups\RaidFrame.lua
 RaidFrames\Groups\PetFrame.lua
 RaidFrames\Groups\NPCFrame.lua
 RaidFrames\Groups\SpotlightFrame.lua
-RaidFrames\Groups\TargetFrame.lua
+RaidFrames\Groups\TargetFrame.lua
+
 
 Supporters.lua

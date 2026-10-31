@@ -41,6 +41,8 @@ local _, Cell = ...
 local B = Cell.bFuncs
 ---@type PixelPerfectFuncs
 local P = Cell.pixelPerfectFuncs
+---@class CellIndicatorFuncs
+local I = Cell.iFuncs
 
 local ORDNER = "Interface\\AddOns\\Cell\\Media\\Rund\\"
 local RADIUS_MAX = 16       -- groesster Radius mit eigener Datei (RundNN, LochNN)
@@ -267,6 +269,115 @@ hooksecurefunc(B, "SetTexture", Knopf)
 hooksecurefunc(B, "UpdateHighlightSize", Hervorhebung)
 hooksecurefunc(B, "UpdateHighlightColor", Hervorhebung)
 
+-------------------------------------------------
+-- Rahmen-Indikatoren
+-------------------------------------------------
+-- Cells Auren-Rahmen (I.CreateAura_Border) ist schon ein Ring: zwei
+-- Flaechen uebereinander -- die farbige und eine schwarze darunter, die um
+-- CELL_BORDER_SIZE breiter ist --, deren Mitte je eine Maske ausschneidet.
+-- Eckig ist daran nur die Maske (Cell.vars.emptyTexture mit CLAMPTOWHITE).
+-- Fuer runde Ecken bekommt jede Flaeche stattdessen zwei eigene Masken:
+-- Rund schneidet die Aussenecken ab, Loch das Innere. Die eigenen
+-- Lochmasken haengen an Cells Masken, folgen also Border_SetThickness von
+-- selbst; nur der Radius braucht die Dicke, darum wird sie gemerkt.
+-- Das gilt fuer jeden Rahmen-Indikator, auch den Typ spellReady.
+local rahmen = setmetatable({}, {__mode = "k"})
+
+-- Die beiden Flaechen eines Rahmens. Die schwarze merkt sich
+-- CreateAura_Border nicht, darum ueber die Regionen: Masken haben kein
+-- AddMaskTexture, Flaechen schon.
+local function Flaechen(border)
+    if not border._rundFlaechen then
+        local t = {}
+        for _, region in ipairs({border:GetRegions()}) do
+            if region ~= border.mask and region ~= border.mask2 and region.AddMaskTexture then
+                t[#t+1] = region
+            end
+        end
+        border._rundFlaechen = t
+    end
+    return border._rundFlaechen
+end
+
+-- Eigene Masken, beim ersten Bedarf angelegt. Die Lochmasken liegen eine
+-- UI-Einheit groesser als Cells Masken, denn LochNN.tga hat einen deckenden
+-- Rand von einem Texel.
+local function RahmenTeile(border)
+    if border._rundTeile then return border._rundTeile end
+    local t = {}
+    t.aussen = border:CreateMaskTexture()
+    t.aussen:SetAllPoints(border)
+    t.loch = border:CreateMaskTexture()
+    t.loch2 = border:CreateMaskTexture()
+    for eigen, cell in pairs({[t.loch] = border.mask, [t.loch2] = border.mask2}) do
+        P.Point(eigen, "TOPLEFT", cell, "TOPLEFT", -1, 1)
+        P.Point(eigen, "BOTTOMRIGHT", cell, "BOTTOMRIGHT", 1, -1)
+    end
+    border._rundTeile = t
+    return t
+end
+
+-- Wie Maskieren, aber mehrere Masken je Flaeche: je Schluessel ein Merker.
+-- Cells eigene Maske haengt beim Anlegen schon dran und steht unter "cell",
+-- damit sie fuer runde Ecken wieder abgenommen werden kann.
+local function Maske(tex, schluessel, maske, an)
+    local ist = tex._rundMasken[schluessel]
+    if an and ist ~= maske then
+        if ist then tex:RemoveMaskTexture(ist) end
+        tex:AddMaskTexture(maske)
+        tex._rundMasken[schluessel] = maske
+    elseif not an and ist then
+        tex:RemoveMaskTexture(ist)
+        tex._rundMasken[schluessel] = nil
+    end
+end
+
+local function RahmenFormen(border)
+    local dicke = border._rundDicke
+    local rund = CellDB["appearance"]["roundedCorners"] and dicke and dicke > 0
+    -- Solange der Schalter aus ist und noch nichts gerundet wurde, bleibt
+    -- der Rahmen genau wie bisher; es wird nichts angelegt.
+    if not (rund or border._rundTeile) then return end
+    local t = RahmenTeile(border)
+
+    local rand = CELL_BORDER_SIZE == 0 and 0 or P.Scale(CELL_BORDER_SIZE)
+    -- Der Rahmen sitzt CELL_BORDER_SIZE innerhalb des Knopfes, seine
+    -- Aussenkante ist also um diesen Betrag weniger gerundet.
+    local aussen = Radius(math.floor(KnopfRadius() - rand + 0.5))
+    if rund then
+        local innen = Radius(math.floor(aussen - P.Scale(dicke) + 0.5))
+        local innen2 = Radius(math.floor(innen - rand + 0.5))
+        MaskeFormen(t.aussen, "Rund", aussen, aussen)
+        MaskeFormen(t.loch, "Loch", innen, innen + 1)
+        MaskeFormen(t.loch2, "Loch", innen2, innen2 + 1)
+    end
+    for _, tex in ipairs(Flaechen(border)) do
+        local farbig = tex == border.tex
+        local cell = farbig and border.mask or border.mask2
+        tex._rundMasken = tex._rundMasken or {cell = cell}
+        Maske(tex, "aussen", t.aussen, rund)
+        Maske(tex, "loch", farbig and t.loch or t.loch2, rund)
+        Maske(tex, "cell", cell, not rund)
+    end
+end
+
+-- Border_SetThickness ist eine lokale Funktion in Indicators/Base.lua,
+-- liegt aber als Feld am Rahmen.
+local function DickeGesetzt(border, dicke)
+    border._rundDicke = dicke
+    RahmenFormen(border)
+end
+
+-- Jeder neue Rahmen-Indikator wird eingetragen; hooksecurefunc gibt den
+-- erzeugten Rahmen nicht heraus, darum die Funktion umwickeln.
+local RahmenErzeugen = I.CreateAura_Border
+I.CreateAura_Border = function(...)
+    local border = RahmenErzeugen(...)
+    rahmen[border] = true
+    hooksecurefunc(border, "SetThickness", DickeGesetzt)
+    return border
+end
+
 -- Schalter in den Einstellungen und "Alles zuruecksetzen": Cells eigene
 -- Funktionen setzen Rahmen und Farben zurueck, die Hooks oben runden danach.
 -- Rahmenfarbe und -staerke aus den Einstellungen (Aussehen > Effekte,
@@ -371,5 +482,8 @@ Cell.RegisterCallback("UpdateAppearance", "Rundung_UpdateAppearance", function(w
     end
     for block in pairs(vorschau) do
         VorschauFormen(block)
+    end
+    for b in pairs(rahmen) do
+        RahmenFormen(b)
     end
 end)
