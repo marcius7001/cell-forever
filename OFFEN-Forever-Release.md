@@ -360,6 +360,8 @@ nachgemessen.
   Bleibt ein Rahmen stehen, hat `I.SoloNeuBewerten` nicht gegriffen.
 - Prüfen, was der Client meldet:
   `/run print(Cell.vars.groupType, IsInGroup(), IsInRaid())`
+- Gilt auch für den Typ **Zauber bereit** (eigener Takt) und für die nativen
+  Aurencontainer -- beide hingen zuerst daran vorbei (f1.55.1).
 
 ## Was der Forever-Quellcode schon beantwortet
 

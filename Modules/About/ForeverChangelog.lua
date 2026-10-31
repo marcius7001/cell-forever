@@ -7,6 +7,21 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.55.1</h1>
+        <p>### Der Haken griff beim Typ „Zauber bereit“ nicht</p>
+        <p>Gemeldet: der Indikator blieb allein sichtbar und verschwand nur während des Wirkens -- also genau sein normales Abklingzeit-Verhalten, der Haken wirkte gar nicht.</p>
+        <p>Der Grund: dieser Typ hat einen eigenen Takt (Indicators/Zauberbereit.lua, alle 0,25 s plus SPELL_UPDATE_COOLDOWN). Er läuft über die Layout-Liste und fragte dort t["enabled"] -- Cells enabledIndicators, wo der Haken greift, sieht er nie. I.SoloNeuBewerten versteckte den Rahmen beim Gruppenwechsel also korrekt, und 0,25 s später holte ihn der eigene Takt zurück.</p>
+        <p>• Beide Stellen im Takt fragen jetzt F.IndikatorAktiv(t).</p>
+        <p>• Dieselbe Lücke hatten die nativen Aurencontainer (RaidFrames/AuraNative.lua): ihre Schranke steht auf t["enabled"] == false, weil sie fehlende Felder durchlassen muss. Sie fragt jetzt zusätzlich F.SoloVersteckt(t).</p>
+        <p>• Dafür ist die Regel aufgeteilt: F.SoloVersteckt(t) beantwortet allein „greift der Haken gerade?“, und F.IndikatorAktiv(t) stützt sich darauf. So steht die Gruppenart-Prüfung weiterhin an einer Stelle, auch dort, wo nur die halbe Antwort gebraucht wird.</p>
+        <p>### Was der Trockenlauf nicht gesehen hat</p>
+        <p>solo_dry.lua prüfte, dass keine Schranke mehr direkt an enabled hängt -- aber nur an den Stellen, die enabledIndicators füllen. Ein eigener Takt, der diese Tabelle gar nicht benutzt, fiel durch das Raster. Drei Prüfungen mehr:</p>
+        <p>• In Zauberbereit.lua darf t["enabled"] nicht mehr vorkommen, und F.IndikatorAktiv muss vorkommen.</p>
+        <p>• AuraNative.lua muss F.SoloVersteckt fragen.</p>
+        <p>• **Keine Datei außer Utils.lua darf groupType == "solo" selbst prüfen** -- das fängt künftig jede weitere Stelle, die die Regel nachbaut.</p>
+        <p>zauberbereit_dry.lua prüft den Fall jetzt am Verhalten: mit Haken und allein versteckt der Durchlauf den Rahmen und stellt ihn nicht; in der Gruppe stellt er ihn; ohne Haken bleibt alles wie zuvor. Die Gegenprobe -- der Takt filtert wieder über enabled -- lässt beide Läufe fehlschlagen.</p>
+        <p>aktiv_dry.lua schneidet jetzt beide Helfer aus Utils.lua.</p>
+        <br/>
         <h1>f1.55.0</h1>
         <p>### Haken „Allein ausblenden“ für eigene Indikatoren</p>
         <p>Jeder selbst angelegte Indikator hat jetzt unter Indikatoren einen Haken Allein ausblenden. Ist er gesetzt, gilt der Indikator nur in Gruppe und Schlachtzug; solange man allein unterwegs ist, bleibt er aus. Vorbild sind Cells eigene Haken „Im Kampf ausblenden“ und „Nur wenn ich nicht im Kampf bin“ -- gleicher Weg, gleiche Mechanik.</p>

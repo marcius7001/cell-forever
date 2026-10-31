@@ -818,10 +818,19 @@ end
 -- der Haken "hideSolo" nimmt sie zurueck, solange man allein ist
 -- (Cell.vars.groupType ist "solo", "party" oder "raid"). Eingebaute
 -- Indikatoren haben das Feld nicht und verhalten sich unveraendert.
+-- Nimmt der Haken "Allein ausblenden" den Indikator gerade zurueck? Eigene
+-- Funktion, weil zwei Durchlaeufe nur diese Haelfte brauchen: der Takt in
+-- Indicators/Zauberbereit.lua und die nativen Container in
+-- RaidFrames/AuraNative.lua, deren Schranke auf "enabled == false" steht und
+-- fehlende Felder durchlassen muss.
+function F.SoloVersteckt(t)
+    if not t or not t["hideSolo"] then return false end
+    return Cell.vars.groupType == "solo"
+end
+
 function F.IndikatorAktiv(t)
     if not t or not t["enabled"] then return false end
-    if t["hideSolo"] and Cell.vars.groupType == "solo" then return false end
-    return true
+    return not F.SoloVersteckt(t)
 end
 
 local snippetsGemessen

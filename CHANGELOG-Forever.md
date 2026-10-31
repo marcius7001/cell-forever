@@ -3498,3 +3498,48 @@ Verstecken ausgelassen, Dispatch-Zweig entfernt, Schranke wieder direkt an
 `F.IndikatorAktiv`. Der Lauf schneidet die echte Funktion aus `Utils.lua`,
 statt sie nachzubilden -- eine Attrappe, die dasselbe erraten müsste, wäre
 die zweite Stelle mit derselben Regel.
+
+## f1.55.1
+
+### Der Haken griff beim Typ „Zauber bereit“ nicht
+
+Gemeldet: der Indikator blieb allein sichtbar und verschwand nur während des
+Wirkens -- also genau sein normales Abklingzeit-Verhalten, der Haken wirkte
+gar nicht.
+
+Der Grund: dieser Typ hat einen **eigenen Takt**
+(`Indicators/Zauberbereit.lua`, alle 0,25 s plus
+`SPELL_UPDATE_COOLDOWN`). Er läuft über die Layout-Liste und fragte dort
+`t["enabled"]` -- Cells `enabledIndicators`, wo der Haken greift, sieht er
+nie. `I.SoloNeuBewerten` versteckte den Rahmen beim Gruppenwechsel also
+korrekt, und 0,25 s später holte ihn der eigene Takt zurück.
+
+- Beide Stellen im Takt fragen jetzt `F.IndikatorAktiv(t)`.
+- Dieselbe Lücke hatten die **nativen Aurencontainer**
+  (`RaidFrames/AuraNative.lua`): ihre Schranke steht auf
+  `t["enabled"] == false`, weil sie fehlende Felder durchlassen muss. Sie
+  fragt jetzt zusätzlich `F.SoloVersteckt(t)`.
+- Dafür ist die Regel aufgeteilt: `F.SoloVersteckt(t)` beantwortet allein
+  „greift der Haken gerade?“, und `F.IndikatorAktiv(t)` stützt sich darauf.
+  So steht die Gruppenart-Prüfung weiterhin an **einer** Stelle, auch dort,
+  wo nur die halbe Antwort gebraucht wird.
+
+### Was der Trockenlauf nicht gesehen hat
+
+`solo_dry.lua` prüfte, dass keine Schranke mehr direkt an `enabled` hängt --
+aber nur an den Stellen, die `enabledIndicators` füllen. Ein eigener Takt,
+der diese Tabelle gar nicht benutzt, fiel durch das Raster. Drei Prüfungen
+mehr:
+
+- In `Zauberbereit.lua` darf `t["enabled"]` nicht mehr vorkommen, und
+  `F.IndikatorAktiv` muss vorkommen.
+- `AuraNative.lua` muss `F.SoloVersteckt` fragen.
+- **Keine Datei außer `Utils.lua` darf `groupType == "solo"` selbst prüfen**
+  -- das fängt künftig jede weitere Stelle, die die Regel nachbaut.
+
+`zauberbereit_dry.lua` prüft den Fall jetzt am Verhalten: mit Haken und
+allein versteckt der Durchlauf den Rahmen und stellt ihn nicht; in der Gruppe
+stellt er ihn; ohne Haken bleibt alles wie zuvor. Die Gegenprobe -- der Takt
+filtert wieder über `enabled` -- lässt beide Läufe fehlschlagen.
+
+`aktiv_dry.lua` schneidet jetzt beide Helfer aus `Utils.lua`.

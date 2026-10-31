@@ -1435,6 +1435,8 @@ end
 function A.AnlegenFuer(button, indicator, t)
     if not (button and indicator and t) then return nil end
     if t["enabled"] == false then return nil end
+    -- Haken "Allein ausblenden": kein Container, solange er greift.
+    if F.SoloVersteckt(t) then return nil end
     local name = t["indicatorName"]
     if name == "debuffs" then
         return A.AnlegenDebuffs(button, indicator, t)

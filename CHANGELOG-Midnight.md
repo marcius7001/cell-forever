@@ -498,3 +498,14 @@ Vorschau im Einstellungsfenster bleibt sichtbar.
 
 Einzelheiten und die Prüfungen der Trockenläufe stehen im Forever-Changelog
 unter f1.55.0.
+
+## m1.21.1
+
+Übernahme von **f1.55.1**: Der Haken **Allein ausblenden** griff beim
+Indikatortyp „Zauber bereit“ nicht.
+
+Dieser Typ hat einen eigenen Takt und lief über `t["enabled"]` -- Cells
+`enabledIndicators`, wo der Haken greift, sieht er nie. Der Rahmen wurde beim
+Gruppenwechsel also versteckt und 0,25 s später vom eigenen Takt
+zurückgeholt. Dieselbe Lücke hatten die nativen Aurencontainer. Beide fragen
+jetzt die Regel, die weiterhin nur in `Utils.lua` steht.
