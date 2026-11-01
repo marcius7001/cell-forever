@@ -394,6 +394,22 @@ das nicht.
 - Das Zusatzmodul Cell_UnitFrames gibt es für Forever nicht; die beiden
   angebotenen Namen stören dort niemanden, sie werden nur nicht gelesen.
 
+### Einheitenrahmen (f1.58.0)
+
+Drei neue Rahmen auf feste Einheiten, ein dritter Indikatorensatz und eine
+neue Layout-Struktur (`unitFrames`, `unitIndicators`) -- alles nur auf
+Midnight gesehen.
+
+- `/cell einheiten player` einschalten: erscheint der Rahmen, zeigt er
+  Leben, Namen und die Indikatoren des dritten Satzes?
+- `/cell einheiten frei`: lässt er sich ziehen, und steht er nach
+  `/reload` noch an derselben Stelle?
+- **Fokus**: Forever kennt ihn nicht. `/cell einheiten` darf ihn gar nicht
+  erst auflisten. Tut es das doch, ist die Prüfung zu großzügig:
+  `/run print(C_EventUtils and C_EventUtils.IsEventValid("PLAYER_FOCUS_CHANGED"))`
+- Gespeicherte Layouts bekommen die neuen Abschnitte über `Revise.lua`
+  nachgereicht -- prüfen, ob das auch bei einem gewachsenen Profil greift.
+
 ## Was der Forever-Quellcode schon beantwortet
 
 Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für

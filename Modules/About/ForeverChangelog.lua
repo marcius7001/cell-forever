@@ -7,6 +7,24 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.58.0</h1>
+        <p>### Einheitenrahmen: Spieler, Fokus und Ziel des Ziels</p>
+        <p>Erster Schritt der eigenen Unit-Frames. Drei einzelne Rahmen, gebaut wie der Zielrahmen: ein Unit-Knopf aus CellUnitButtonTemplate, Sichtbarkeit über RegisterUnitWatch (ein Lua-Show/Hide auf einem geschützten Knopf wäre im Kampf verboten), frei im Bild positionierbar, Größe und Ressourcenhöhe je Rahmen.</p>
+        <p>Damit greifen alle Indikatoren unverändert -- auch Kopfleiste, „Zauber bereit“, die nativen Aurencontainer und die runden Ecken. Das ist der Grund, warum das ohne ein eigenes Widget-System auskommt.</p>
+        <p>Fokus gibt es nicht auf jedem Client. Statt aus der Version zu schließen, fragt die Datei C_EventUtils.IsEventValid("PLAYER_FOCUS_CHANGED") und legt den Rahmen nur an, wenn der Client ihn kennt.</p>
+        <p>### Ein dritter Indikatorensatz</p>
+        <p>Die drei teilen sich eine eigene Liste, ["unitIndicators"], neben Gruppe und Ziel. Ihre Knöpfe tragen dafür satzName = "einheiten".</p>
+        <p>Die Einleseroutine des Zielsatzes war dafür zu verallgemeinern: aus ZielWerteLesen wurde B._SatzWerteLesen(listenName, …) mit zwei dünnen Aufrufern. Aktiv, Schalter, Farben und Eigene kennen jetzt drei Sätze. Die Regel von f1.56.0 gilt weiter: was ein Rahmen anzeigt, sagt seine eigene Liste, nicht enabledIndicators -- das ist die Vereinigung aller Sätze.</p>
+        <p>### Die 200-Locals-Grenze</p>
+        <p>Die neuen Namen in RaidFrames/UnitButton.lua sind Felder, keine Locals. Grund: Eine Lua-Datei darf im Hauptteil nur 200 lokale Namen haben, und diese Datei stand schon dicht davor. Mit vier weiteren Locals brach luac5.1 -p mit „main function has more than 200 local variables“ ab -- das Addon hätte gar nicht geladen. Gefunden hat es die Syntaxprüfung über den ganzen Baum, bevor etwas ausgeliefert wurde.</p>
+        <p>### Bedienung -- vorläufig über einen Befehl</p>
+        <p>Die Seite im Layouts-Reiter kommt im nächsten Schritt. Bis dahin:</p>
+        <p>/cell einheiten            zeigt, welcher Rahmen an ist /cell einheiten player     schaltet diesen Rahmen um /cell einheiten frei       Verschiebemodus an und aus</p>
+        <p>Im Verschiebemodus werden alle Rahmen eingeblendet und lassen sich ziehen; beim Loslassen wird die Position im Layout gespeichert. Die Indikatoren stellst du unter Indikatoren ein, sobald der dritte Satz dort auswählbar ist -- auch das kommt im nächsten Schritt.</p>
+        <p>### Trockenlauf</p>
+        <p>einheitenrahmen_dry.lua prüft die Ladereihenfolge in beiden .toc (die Datei legt ihre Knöpfe im Hauptteil an und braucht UnitButton.lua vorher), den dritten Satz an allen vier Stellen, dass jeder Aufruf von ZielWerteLesen von dem des dritten Satzes begleitet wird, dass in UnitButton.lua keine neuen Locals dazukommen, die Vorgaben (drei Rahmen, alle aus, mit Größe, Ressourcenhöhe und Position), die Nachrüstung in Revise.lua und den Slash-Befehl. Dazu das Verhalten an Attrappen: aus versteckt Halter und Knopf und nimmt UnitWatch ab, an zeigt und registriert, Größe und Ressourcenhöhe kommen aus dem Layout, eine leere Position wird nicht geladen, eine gespeicherte schon, eine versteckte Oberfläche schaltet alles ab, ein unbekannter Rahmen stürzt nicht ab.</p>
+        <p>Fünf Gegenproben schlagen fehl: Satz bei den Farben entfernt, Einlesen an einer Stelle weggelassen, Ladereihenfolge vertauscht, ein Rahmen in der Vorgabe eingeschaltet, Verstecken beim Ausschalten ausgelassen. Die zweite davon hat zuerst nicht angeschlagen -- die Prüfung zählte nur Aufrufe, statt sie einander zuzuordnen. Sie ist jetzt genau.</p>
+        <br/>
         <h1>f1.57.0</h1>
         <p>### Zusammenspiel mit dem Zusatzmodul Cell_UnitFrames</p>
         <p>Das Modul (CUF) bringt eine eigene Flickschicht mit, die Cell für Midnight nachrüstet -- und sie greift tief: sie umwickelt F.IsInRange, ersetzt die Taktfunktion der Reichweite und schreibt dafür mit debug.setupvalue in Cells Closures. Nötig ist das beim unveränderten Cell; bei uns kommt es zu den Umbauten hinzu, die wir an denselben Stellen längst gemacht haben.</p>

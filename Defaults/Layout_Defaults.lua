@@ -103,6 +103,29 @@ Cell.defaults.layout = {
     -- Forever: Zielrahmen. Derselbe Schluesselsatz wie ["spotlight"], damit die
     -- Seitenlogik im Layout-Reiter (LoadPageDB) unveraendert damit umgehen kann;
     -- Anordnung und Abstaende sind bei einem einzelnen Knopf ohne Wirkung.
+    -- Forever: eigene Rahmen fuer einzelne Einheiten. Jeder haengt an seiner
+    -- festen Einheit (RegisterUnitWatch), steht frei im Bild und hat eigene
+    -- Groesse; die Indikatoren kommen aus ["unitIndicators"]. Alles aus.
+    ["unitFrames"] = {
+        ["player"] = {
+            ["enabled"] = false,
+            ["size"] = {160, 46},
+            ["powerSize"] = 2,
+            ["position"] = {},
+        },
+        ["focus"] = {
+            ["enabled"] = false,
+            ["size"] = {160, 46},
+            ["powerSize"] = 2,
+            ["position"] = {},
+        },
+        ["targettarget"] = {
+            ["enabled"] = false,
+            ["size"] = {120, 36},
+            ["powerSize"] = 2,
+            ["position"] = {},
+        },
+    },
     ["target"] = {
         ["enabled"] = false,
         ["sameSizeAsMain"] = false,
@@ -657,6 +680,15 @@ for i, t in ipairs(Cell.defaults.layout["indicators"]) do
     local kopie = TiefeKopie(t)
     kopie["enabled"] = false
     Cell.defaults.layout["targetIndicators"][i] = kopie
+end
+
+-- Forever: dritte Liste, fuer die Einheitenrahmen (Spieler, Fokus, Ziel des
+-- Ziels). Gleicher Aufbau, gleiche Reihenfolge, alles aus.
+Cell.defaults.layout["unitIndicators"] = {}
+for i, t in ipairs(Cell.defaults.layout["indicators"]) do
+    local kopie = TiefeKopie(t)
+    kopie["enabled"] = false
+    Cell.defaults.layout["unitIndicators"][i] = kopie
 end
 
 Cell.defaults.layoutAutoSwitch = {

@@ -3499,6 +3499,28 @@ function F.Revise()
         end
     end
 
+    -- Forever: dasselbe fuer die Einheitenrahmen (Spieler, Fokus, Ziel des
+    -- Ziels). Jeder Rahmen hat einen eigenen Unterabschnitt; fehlt einer,
+    -- wird er aus den Vorgaben nachgezogen.
+    for _, layout in pairs(CellDB["layouts"]) do
+        if type(layout["unitFrames"]) ~= "table" then
+            layout["unitFrames"] = F.Copy(Cell.defaults.layout["unitFrames"])
+        else
+            for rahmen, vorgabe in pairs(Cell.defaults.layout["unitFrames"]) do
+                if type(layout["unitFrames"][rahmen]) ~= "table" then
+                    layout["unitFrames"][rahmen] = F.Copy(vorgabe)
+                else
+                    for schluessel, wert in pairs(vorgabe) do
+                        if type(layout["unitFrames"][rahmen][schluessel]) ~= type(wert) then
+                            layout["unitFrames"][rahmen][schluessel] =
+                                type(wert) == "table" and F.Copy(wert) or wert
+                        end
+                    end
+                end
+            end
+        end
+    end
+
     -- Forever: Zielrahmen ergaenzt den Layouts einen neuen Abschnitt. Fehlt er
     -- (Layout aus einer aelteren Version oder importiert), wird er aus den
     -- Vorgaben nachgezogen -- sonst greift LoadPageDB daneben.
@@ -3539,6 +3561,32 @@ function F.Revise()
                 end
             end
             layout["targetIndicators"] = temp
+        end
+    end
+
+    -- Forever: dasselbe fuer die Liste der Einheitenrahmen (Spieler, Fokus,
+    -- Ziel des Ziels). Fehlt sie, wird sie aus den Vorgaben angelegt.
+    for _, layout in pairs(CellDB["layouts"]) do
+        if type(layout["unitIndicators"]) ~= "table" then
+            layout["unitIndicators"] = F.Copy(Cell.defaults.layout["unitIndicators"])
+        else
+            local temp = {}
+            for i = 1, Cell.defaults.builtIns do
+                local vorgabe = Cell.defaults.layout["unitIndicators"][i]
+                local vorhanden = layout["unitIndicators"][i]
+                if type(vorhanden) == "table" and vorhanden["indicatorName"] == vorgabe["indicatorName"] then
+                    temp[i] = vorhanden
+                else
+                    temp[i] = F.Copy(vorgabe)
+                end
+            end
+            -- eigene Indikatoren hinten anhaengen
+            for _, t in pairs(layout["unitIndicators"]) do
+                if type(t) == "table" and t["type"] ~= "built-in" then
+                    tinsert(temp, t)
+                end
+            end
+            layout["unitIndicators"] = temp
         end
     end
 

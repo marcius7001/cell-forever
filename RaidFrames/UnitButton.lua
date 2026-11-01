@@ -161,7 +161,16 @@ local zielEnabled = {}
 -- "Stufe und Art"). Die reine Gruppenliste steht hier.
 local gruppeEnabled = {}
 
+-- Forever: Dritter Satz fuer die Einheitenrahmen (Spieler, Fokus, Ziel des
+-- Ziels). Gleiche Mechanik wie beim Zielsatz, eigene Liste im Layout
+-- (["unitIndicators"]). Die Knoepfe tragen satzName = "einheiten".
+-- Felder statt Locals: eine Lua-Datei darf im Hauptteil nur 200 lokale
+-- Namen haben, und diese hier stand schon dicht davor -- drei weitere
+-- haben sie gesprengt (luac5.1: "more than 200 local variables").
+B._einheiten = {enabled = {}, booleans = {}, colors = {}, customs = {}, knoepfe = {}}
+
 local function Aktiv(b, name)
+    if b.satzName == "einheiten" then return B._einheiten.enabled[name] end
     if b.istZielSatz then return zielEnabled[name] end
     return gruppeEnabled[name]
 end
@@ -175,12 +184,15 @@ I.IndikatorAktiv = Aktiv
 -- Rahmen neben den Gruppenknoepfen. Beide tragen istZielSatz; alles Weitere
 -- unterscheidet nicht mehr zwischen ihnen.
 local function Schalter(b)
+    if b.satzName == "einheiten" then return B._einheiten.booleans end
     return b.istZielSatz and zielBooleans or indicatorBooleans
 end
 local function Farben(b)
+    if b.satzName == "einheiten" then return B._einheiten.colors end
     return b.istZielSatz and zielColors or indicatorColors
 end
 local function Eigene(b)
+    if b.satzName == "einheiten" then return B._einheiten.customs end
     return b.istZielSatz and zielCustoms or indicatorCustoms
 end
 
@@ -209,21 +221,21 @@ end
 -- was seine eigene Liste sagt. Die gemeinsamen Schalter (ob ein Indikator
 -- ueberhaupt versorgt wird) werden dabei nur EINgeschaltet; sichtbar wird er
 -- trotzdem nur, wo seine eigene Liste es sagt (b._config).
-local function ZielWerteLesen()
-    wipe(zielBooleans)
-    wipe(zielColors)
-    wipe(zielCustoms)
-    wipe(zielEnabled)
-    for k, v in pairs(indicatorBooleans) do zielBooleans[k] = v end
-    for k, v in pairs(indicatorColors) do zielColors[k] = v end
-    for k, v in pairs(indicatorCustoms) do zielCustoms[k] = v end
+function B._SatzWerteLesen(listenName, satzEnabled, satzBooleans, satzColors, satzCustoms)
+    wipe(satzBooleans)
+    wipe(satzColors)
+    wipe(satzCustoms)
+    wipe(satzEnabled)
+    for k, v in pairs(indicatorBooleans) do satzBooleans[k] = v end
+    for k, v in pairs(indicatorColors) do satzColors[k] = v end
+    for k, v in pairs(indicatorCustoms) do satzCustoms[k] = v end
 
-    -- Fehlt die eigene Liste, verhaelt sich der Zielrahmen wie die Gruppe --
+    -- Fehlt die eigene Liste, verhaelt sich der Satz wie die Gruppe --
     -- besser als ein Rahmen, der nichts mehr zeigt.
     local liste = type(Cell.vars.currentLayoutTable) == "table"
-        and Cell.vars.currentLayoutTable["targetIndicators"]
+        and Cell.vars.currentLayoutTable[listenName]
     if type(liste) ~= "table" then
-        for k, v in pairs(gruppeEnabled) do zielEnabled[k] = v end
+        for k, v in pairs(gruppeEnabled) do satzEnabled[k] = v end
         return
     end
 
@@ -240,7 +252,7 @@ local function ZielWerteLesen()
         local name = t["indicatorName"]
 
         if F.IndikatorAktiv(t) then
-            zielEnabled[name] = true
+            satzEnabled[name] = true
             if not enabledIndicators[name] then
                 enabledIndicators[name] = true
                 if einschalten[name] then einschalten[name](true) end
@@ -251,33 +263,42 @@ local function ZielWerteLesen()
         end
 
         if name == "nameText" or name == "powerText" then
-            zielColors[name] = t["color"]
+            satzColors[name] = t["color"]
         end
         if name == "powerText" then
-            zielCustoms[name] = t["filters"]
+            satzCustoms[name] = t["filters"]
         end
         if name == "nameText" then
-            zielCustoms["nameClassColors"] = t["nameClassColors"]
+            satzCustoms["nameClassColors"] = t["nameClassColors"]
         end
         if name == "dispels" then
-            zielBooleans["dispels"] = t["filters"]
+            satzBooleans["dispels"] = t["filters"]
         end
         if t["dispellableByMe"] ~= nil then
-            zielBooleans[name] = t["dispellableByMe"]
+            satzBooleans[name] = t["dispellableByMe"]
         end
         if t["onlyShowTopGlow"] ~= nil then
-            zielBooleans[name] = t["onlyShowTopGlow"]
+            satzBooleans[name] = t["onlyShowTopGlow"]
         end
         if t["hideInCombat"] ~= nil then
-            zielBooleans[name] = t["hideInCombat"]
+            satzBooleans[name] = t["hideInCombat"]
         end
         if t["onlyEnableNotInCombat"] ~= nil then
-            zielBooleans[name] = t["onlyEnableNotInCombat"]
+            satzBooleans[name] = t["onlyEnableNotInCombat"]
         end
         if t["onlyShowOvershields"] ~= nil then
-            zielBooleans[name] = t["onlyShowOvershields"]
+            satzBooleans[name] = t["onlyShowOvershields"]
         end
     end
+end
+
+local function ZielWerteLesen()
+    B._SatzWerteLesen("targetIndicators", zielEnabled, zielBooleans, zielColors, zielCustoms)
+end
+
+function B._EinheitenWerteLesen()
+    local e = B._einheiten
+    B._SatzWerteLesen("unitIndicators", e.enabled, e.booleans, e.colors, e.customs)
 end
 
 local function ResetIndicators()
@@ -360,6 +381,7 @@ local function ResetIndicators()
     end
 
     ZielWerteLesen()
+    B._EinheitenWerteLesen()
 end
 
 local function HandleIndicators(b)
@@ -693,6 +715,7 @@ local function ZielNeuAufbauen()
     if type(Cell.vars.currentLayoutTable) ~= "table" then return end
     local etwas
     ZielWerteLesen()
+    B._EinheitenWerteLesen()
     for b in pairs(zielKnoepfe) do
         AddToInitQueue(b)
         etwas = true
@@ -706,6 +729,32 @@ function B.ZielKnopfAnmelden(b)
     b.istZielSatz = true
     zielKnoepfe[b] = true
     ZielNeuAufbauen()
+end
+
+-- Forever: dasselbe fuer die Einheitenrahmen (Spieler, Fokus, Ziel des
+-- Ziels). Sie tragen satzName statt istZielSatz und holen ihre Indikatoren
+-- aus ["unitIndicators"].
+
+
+function B.EinheitenKnopfAnmelden(b)
+    b.satzName = "einheiten"
+    B._einheiten.knoepfe[b] = true
+    B._EinheitenWerteLesen()
+    AddToInitQueue(b)
+    updater:Show()
+end
+
+-- Nach einer Aenderung an der Liste: alle Einheitenrahmen neu aufbauen.
+function B.EinheitenNeuAufbauen()
+    if Cell.vars.isHidden then return end
+    if type(Cell.vars.currentLayoutTable) ~= "table" then return end
+    B._EinheitenWerteLesen()
+    local etwas
+    for b in pairs(B._einheiten.knoepfe) do
+        AddToInitQueue(b)
+        etwas = true
+    end
+    if etwas then updater:Show() end
 end
 
 local function AddToUpdateQueue(b)
