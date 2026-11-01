@@ -2030,6 +2030,16 @@ Cell.vars.texture = "Interface\\AddOns\\Cell\\Media\\statusbar.tga"
 Cell.vars.emptyTexture = "Interface\\AddOns\\Cell\\Media\\empty.tga"
 Cell.vars.whiteTexture = "Interface\\AddOns\\Cell\\Media\\white.tga"
 
+-- Das Zusatzmodul Cell_UnitFrames erkennt daran, dass der Kern die
+-- Midnight-Faelle selbst abfaengt, und laesst dann seine eigenen Flicken
+-- weg -- darunter ein Umwickeln von F.IsInRange und ein Austausch unserer
+-- Taktfunktion per debug.setupvalue. Die Zusage, die hier gegeben wird:
+-- F.IsInRange liefert einen klaren Wahrheitswert, und
+-- Cell.__cufUnitButtonUpdateInRange (RaidFrames/UnitButton.lua) frischt
+-- einen Knopf vollstaendig auf.
+Cell.vars.cufForkVersion = (C_AddOns and C_AddOns.GetAddOnMetadata
+    and C_AddOns.GetAddOnMetadata("Cell", "Version")) or "Cell-Forever"
+
 local LSM = LibStub("LibSharedMedia-3.0", true)
 LSM:Register("statusbar", "Cell ".._G.DEFAULT, Cell.vars.texture)
 -- Forever: fast flache Balkentextur (Media/Rund/Grafiken_erzeugen.py)
@@ -3056,7 +3066,13 @@ function F.KlarerBool(wert, vorgabe)
     return vorgabe
 end
 
-function F.IsInRange(unit, check)
+-- Forever: Der Rumpf reicht an mehreren Stellen durch, was die
+-- Client-Funktionen liefern (UnitInRange, UnitInSpellRange,
+-- CheckInteractDistance, IsItemInRange). Auf Midnight kann das ein
+-- Geheimwert sein, und die Aufrufer vergleichen das Ergebnis mit nil oder
+-- testen es boolesch -- beides wirft. Darum laeuft jedes Ergebnis durch den
+-- Mantel F.IsInRange darunter; der Rumpf selbst bleibt unveraendert.
+local function IsInRangeIntern(unit, check)
     -- Forever: UnitIsVisible kann einen Geheimwert liefern, und ein "not"
     -- darauf wirft. Nur ausblenden, wenn die Einheit NACHWEISLICH unsichtbar
     -- ist -- im Zweifel weitermachen und die echten Reichweitenpruefungen
@@ -3133,6 +3149,21 @@ function F.IsInRange(unit, check)
         return true
     end
 end
+
+-- Immer ein klarer Wahrheitswert, nie ein geheimer und nie nil. Vorgabe ist
+-- "in Reichweite": ein grauer Rahmen ohne Not ist schlimmer als eine
+-- Anzeige, die einmal zu wohlwollend ist.
+function F.IsInRange(unit, check)
+    local ok, wert = pcall(IsInRangeIntern, unit, check)
+    if not ok then return true end
+    -- Erst die Lesbarkeit, dann der Test: auf einem geheimen Wert wirft
+    -- schon der Vergleich mit nil. Beide unklaren Faelle -- geheim und
+    -- fehlend -- gelten als "in Reichweite".
+    if not F.IsValueNonSecret(wert) then return true end
+    if wert == nil then return true end
+    return wert and true or false
+end
+
 
 -------------------------------------------------
 -- RangeCheck debug

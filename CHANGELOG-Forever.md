@@ -3597,3 +3597,66 @@ Absturz ohne Leiste, und ohne `I.IndikatorAktiv` bleibt sie aus statt
 Sechs Gegenproben schlagen fehl: Zähler nicht erhöht, Breite nicht
 nachgezogen, Vereinigung statt eigener Liste gefragt, Deckkraft verschluckt,
 Einstellungsliste nur in einem Block, Umschalt-Zweig entfernt.
+
+## f1.57.0
+
+### Zusammenspiel mit dem Zusatzmodul Cell_UnitFrames
+
+Das Modul (CUF) bringt eine eigene Flickschicht mit, die Cell für Midnight
+nachrüstet -- und sie greift tief: sie umwickelt `F.IsInRange`, ersetzt die
+Taktfunktion der Reichweite und schreibt dafür mit `debug.setupvalue` in
+Cells Closures. Nötig ist das beim unveränderten Cell; bei uns kommt es zu
+den Umbauten hinzu, die wir an denselben Stellen längst gemacht haben.
+
+CUF prüft selbst, ob der Kern die Fälle schon abfängt, und lässt seine
+Flicken dann weg. Es fragt zwei Namen ab (CUF v1.6.11, `Util/Compat.lua`):
+
+- `Cell.vars.cufForkVersion` -- der Marker. Ist er gesetzt, bleibt
+  `F.IsInRange` unangetastet.
+- `Cell.__cufUnitButtonUpdateInRange` -- eine Funktion, die CUF im eigenen
+  Takt ruft, statt eine Nachbildung zu benutzen.
+
+Beides bietet der Fork jetzt an. Der Marker trägt unsere Version aus der
+Ladedatei, die Funktion ist **dieselbe**, die unser eigener Takt ruft --
+kein zweiter Nachbau, der beim nächsten Umbau auseinanderläuft.
+
+### Die Zusage dahinter: F.IsInRange liefert einen klaren Wahrheitswert
+
+Der Marker ist ein Versprechen, und das war vorher nicht gedeckt.
+`F.IsInRange` sichert zwar jede einzelne Abfrage ab, reicht aber an fünf
+Stellen durch, was der Client liefert (`UnitInRange`, `UnitInSpellRange`,
+`CheckInteractDistance`, `IsItemInRange`). Auf Midnight kann das ein
+Geheimwert sein -- und `UnitButton_UpdateInRange` vergleicht das Ergebnis
+mit `nil` und testet es dann boolesch. Beides wirft. Eine latente Lücke,
+unabhängig vom Zusatzmodul.
+
+Der Rumpf heißt jetzt `IsInRangeIntern` und bleibt unverändert;
+`F.IsInRange` ist ein Mantel darüber:
+
+- `pcall` um den Rumpf -- wirft er, gilt „in Reichweite“.
+- Erst `F.IsValueNonSecret`, dann der Test: auf einem geheimen Wert wirft
+  schon der Vergleich mit `nil`.
+- Geheim oder fehlend → „in Reichweite“. Ein grauer Rahmen ohne Not ist
+  schlimmer als eine Anzeige, die einmal zu wohlwollend ist.
+- `false` bleibt `false`: die Vorgabe gilt nur für unklare Fälle.
+
+Die erste Fassung des Mantels führte das Ergebnis durch `F.KlarerBool(wert,
+true)` -- und `KlarerBool(nil, true)` liefert `false`, weil `nil` lesbar
+ist. Ein fehlendes Ergebnis hätte damit ausgeblendet. Der Trockenlauf hat
+das vor der Auslieferung gefunden.
+
+### Trockenläufe
+
+`cufschnitt_dry.lua` ist neu und bewacht die Schnittstelle: der Marker wird
+im Hauptteil von `Utils.lua` gesetzt und hat einen Rückfall; die Zuweisung
+von `Cell.__cufUnitButtonUpdateInRange` steht **hinter** der Funktion (davor
+wäre sie `nil`); unser Takt ruft dieselbe Funktion; der Mantel ruft den
+Rumpf über `pcall` und prüft die Lesbarkeit **vor** jedem Test. Dazu das
+Verhalten an Attrappen: true, false, nil, geheim, werfender Rumpf, und dass
+immer ein Wahrheitswert herauskommt. Vier Gegenproben schlagen fehl --
+Marker entfernt, Zuweisung vor die Funktion geschoben, Lesbarkeitsprüfung
+hinter den nil-Test gesetzt, Mantel entfernt.
+
+`reichweite_dry.lua` war nachzuziehen (der Rumpf heißt jetzt anders) und
+prüft zusätzlich den Mantel: vier Fälle auf „immer ein klarer
+Wahrheitswert“, `false` bleibt `false`, werfender Rumpf ergibt `true`.

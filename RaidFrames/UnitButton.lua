@@ -3243,6 +3243,12 @@ local function UnitButton_UpdateInRange(self, ir)
     end
 end
 
+-- Forever: Dieselbe Funktion, die unser Takt ruft, bietet der Fork dem
+-- Zusatzmodul Cell_UnitFrames an (siehe Cell.vars.cufForkVersion in
+-- Utils.lua). Sonst ersetzt es sie durch eine eigene Nachbildung und
+-- schreibt mit debug.setupvalue in unsere Closures.
+Cell.__cufUnitButtonUpdateInRange = UnitButton_UpdateInRange
+
 local function UnitButton_UpdateVehicleStatus(self)
     local unit = self.states.unit
     if not unit then return end

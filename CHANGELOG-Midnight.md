@@ -546,3 +546,23 @@ Anlegen **jedes** Knopfes ab. Alle Indikatoren danach -- `healthThresholds`,
 Beide Ladedateien haben den Eintrag jetzt. Geprüft ist es mit einem
 Vergleich, der ab sofort zu jeder Übernahme gehört: beide `.toc` beider
 Zweige, ohne die Versionszeile, müssen Zeile für Zeile gleich sein.
+
+## m1.23.0
+
+Übernahme von **f1.57.0**: Zusammenspiel mit dem Zusatzmodul
+**Cell_UnitFrames** (CUF).
+
+Das Modul flickt Cell für Midnight -- es umwickelt `F.IsInRange` und
+schreibt mit `debug.setupvalue` in Cells Closures. Beides lässt es weg, wenn
+der Kern sich als gepatcht ausweist. Der Fork setzt dafür jetzt
+`Cell.vars.cufForkVersion` und bietet `Cell.__cufUnitButtonUpdateInRange`
+an -- dieselbe Funktion, die unser eigener Takt ruft.
+
+Dazu war die Zusage erst zu decken: `F.IsInRange` reichte an fünf Stellen
+Rohwerte des Clients durch, die auf Midnight geheim sein können, und
+`UnitButton_UpdateInRange` vergleicht das Ergebnis mit `nil`. Der Rumpf
+heißt jetzt `IsInRangeIntern`, der Mantel darüber prüft erst die
+Lesbarkeit und liefert immer einen klaren Wahrheitswert; unklar heißt „in
+Reichweite“.
+
+Einzelheiten im Forever-Changelog unter f1.57.0.
