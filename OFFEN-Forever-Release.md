@@ -378,6 +378,22 @@ mit einem gewachsenen Profil nicht nachgemessen.
 - Fehlt sie in der Liste, hat die Nachrüstung nicht gegriffen. Prüfen mit:
   `/run print(#Cell.vars.currentLayoutTable.indicators, Cell.defaults.builtIns, CellDB.revise, Cell.version)`
 
+### Reichweite und das Zusatzmodul (f1.57.0)
+
+`F.IsInRange` liefert jetzt immer einen klaren Wahrheitswert; die Vorgabe
+für unklare Fälle ist „in Reichweite“. Auf Forever sind die Werte
+voraussichtlich lesbar, der Mantel fällt dort also nie ein -- geprüft ist
+das nicht.
+
+- Mit einem Gruppenmitglied außer Reichweite laufen: wird der Rahmen noch
+  ausgeblendet (Aussehen > Deckkraft außer Reichweite)?
+- Bleiben Rahmen dauerhaft hell, obwohl jemand weit weg ist, fällt der
+  Mantel zu oft auf „in Reichweite“ zurück. Prüfen mit:
+  `/run local r = Cell.funcs.IsInRange("party1") print(type(r), r)`
+  -- `boolean` muss stehen, nicht `nil` und nichts anderes.
+- Das Zusatzmodul Cell_UnitFrames gibt es für Forever nicht; die beiden
+  angebotenen Namen stören dort niemanden, sie werden nur nicht gelesen.
+
 ## Was der Forever-Quellcode schon beantwortet
 
 Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für
