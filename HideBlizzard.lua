@@ -105,7 +105,8 @@ end
 -- Einheitenrahmen von Blizzard
 -------------------------------------------------
 --[[
-Spieler, Ziel, Ziel des Ziels und Fokus. Gerufen von den Cell-Einheiten-
+Spieler, Ziel, Ziel des Ziels, Begleiter und Fokus. Gerufen von den
+Cell-Einheiten-
 rahmen (RaidFrames/Groups/Einheitenrahmen.lua), sobald einer davon steht.
 
 Hier wird bewusst kein frame:Hide() gerufen. Ein Lua-Hide auf einem
@@ -128,6 +129,7 @@ local EINHEITENRAHMEN = {
     ["player"] = function() return _G.PlayerFrame end,
     ["target"] = function() return _G.TargetFrame end,
     ["targettarget"] = function() return _G.TargetFrameToT end,
+    ["pet"] = function() return _G.PetFrame end,
     ["focus"] = function() return _G.FocusFrame end,
 }
 

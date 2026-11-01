@@ -7,6 +7,17 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.63.0</h1>
+        <p>### Begleiter als fünfter Einheitenrahmen</p>
+        <p>Damit ist der Bereich der Einheitenrahmen beisammen: Spieler, Ziel, Ziel des Ziels, Begleiter und Fokus. Was es bisher gab, war etwas anderes -- der Begleiter klebte allein stehend neben dem Spielerknopf des Solo-Rahmens und steckte in Gruppe und Schlachtzug im Begleiterblock. Ein frei platzierbarer Rahmen mit eigenen Indikatoren war das nicht.</p>
+        <p>Er ist ein Eintrag mehr in derselben Liste, mit allem, was die anderen vier haben: Größe, freie Position, Klick-Zaubern, Sichtbarkeitsregel, Ausrichtung, Textur und dem Haken Standardrahmen ausblenden, der jetzt auch Blizzards PetFrame kennt.</p>
+        <p>Ein eigenes Ereignis braucht er nicht: die Einheitenwache blendet ihn aus, sobald es keinen Begleiter gibt, und beim Rufen wieder ein -- der Rahmen baut beim Zeigen ohnehin neu auf. Das Merkmal zielWechsel trägt er bewusst nicht; sonst würde er bei jedem Zielwechsel sinnlos neu aufbauen.</p>
+        <p>### Was damit abgedeckt ist</p>
+        <p>Das Zusatzmodul kennt sechs Einheiten. Fünf davon sind jetzt hier eingebaut, die sechste (boss) deckt der NSC-Rahmen ab. Bei den Widgets fehlen noch vier Bausteine (Klassenressourcenleiste, eigene Textmarken, Kampftext, zweite Ressourcenleiste), zwei Verhaltensteile (Fader, Totems) und zwölf Statussymbole.</p>
+        <p>### Trockenlauf</p>
+        <p>einheitenrahmen_dry.lua prüft den Begleiter in der Rahmenliste und in den Vorgaben, dass er kein zielWechsel trägt, und dass alle fünf Standardrahmen von Blizzard in der Zuordnung stehen.</p>
+        <p>Vier Gegenproben schlagen fehl: Begleiter nicht in der Rahmenliste, Begleiter mit zielWechsel, PetFrame nicht zugeordnet, Vorgabe fehlt.</p>
+        <br/>
         <h1>f1.62.0</h1>
         <p>### Porträt: der Kopf der Einheit im Rahmen</p>
         <p>Der 35. eingebaute Indikator. Er zeigt das Bild der Einheit -- den Kopf, den Blizzards Standardrahmen oben links trägt.</p>

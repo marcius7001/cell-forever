@@ -4040,3 +4040,43 @@ Klassenmarke entfernt, Vorschau ohne Spieler, Ereignis ungenutzt,
 die eigentliche Aussage nicht -- sie lautet: die Kopfleiste ist die 34,
 und Zähler, höchster Index und Anzahl passen zusammen. Genau das prüft
 er jetzt, und er bleibt beim nächsten neuen Indikator stehen.
+
+## f1.63.0
+
+### Begleiter als fünfter Einheitenrahmen
+
+Damit ist der Bereich der Einheitenrahmen beisammen: Spieler, Ziel, Ziel
+des Ziels, **Begleiter** und Fokus. Was es bisher gab, war etwas
+anderes -- der Begleiter klebte allein stehend neben dem Spielerknopf
+des Solo-Rahmens und steckte in Gruppe und Schlachtzug im
+Begleiterblock. Ein frei platzierbarer Rahmen mit eigenen Indikatoren
+war das nicht.
+
+Er ist ein Eintrag mehr in derselben Liste, mit allem, was die anderen
+vier haben: Größe, freie Position, Klick-Zaubern, Sichtbarkeitsregel,
+Ausrichtung, Textur und dem Haken **Standardrahmen ausblenden**, der
+jetzt auch Blizzards `PetFrame` kennt.
+
+Ein eigenes Ereignis braucht er nicht: die Einheitenwache blendet ihn
+aus, sobald es keinen Begleiter gibt, und beim Rufen wieder ein -- der
+Rahmen baut beim Zeigen ohnehin neu auf. Das Merkmal `zielWechsel`
+trägt er bewusst **nicht**; sonst würde er bei jedem Zielwechsel
+sinnlos neu aufbauen.
+
+### Was damit abgedeckt ist
+
+Das Zusatzmodul kennt sechs Einheiten. Fünf davon sind jetzt hier
+eingebaut, die sechste (`boss`) deckt der NSC-Rahmen ab. Bei den
+Widgets fehlen noch vier Bausteine (Klassenressourcenleiste, eigene
+Textmarken, Kampftext, zweite Ressourcenleiste), zwei Verhaltensteile
+(Fader, Totems) und zwölf Statussymbole.
+
+### Trockenlauf
+
+`einheitenrahmen_dry.lua` prüft den Begleiter in der Rahmenliste und in
+den Vorgaben, dass er **kein** `zielWechsel` trägt, und dass alle fünf
+Standardrahmen von Blizzard in der Zuordnung stehen.
+
+Vier Gegenproben schlagen fehl: Begleiter nicht in der Rahmenliste,
+Begleiter mit `zielWechsel`, `PetFrame` nicht zugeordnet, Vorgabe
+fehlt.
