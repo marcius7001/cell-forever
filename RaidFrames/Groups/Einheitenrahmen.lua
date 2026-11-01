@@ -1,5 +1,6 @@
 --[[
-Einheitenrahmen (Forever): Spieler, Ziel, Ziel des Ziels und Fokus.
+Einheitenrahmen (Forever): Spieler, Ziel, Ziel des Ziels, Begleiter
+und Fokus.
 
 Jeder ist ein einzelner Unit-Knopf aus CellUnitButtonTemplate -- gebaut wie
 der Zielrahmen, damit alle Indikatoren, Aussehens- und Layouteinstellungen
@@ -40,6 +41,10 @@ local RAHMEN = {
         zielWechsel = true},
     {schluessel = "targettarget", einheit = "targettarget", name = "TargetTarget",
         zielWechsel = true},
+    -- Der Begleiter braucht kein eigenes Ereignis: die Einheitenwache
+    -- blendet ihn aus, sobald es keinen gibt, und beim Rufen wieder ein --
+    -- OnShow baut den Rahmen dann ohnehin neu auf.
+    {schluessel = "pet",          einheit = "pet",          name = "Pet"},
 }
 if FokusMoeglich() then
     tinsert(RAHMEN, {schluessel = "focus", einheit = "focus", name = "Focus",

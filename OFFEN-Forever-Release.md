@@ -474,6 +474,16 @@ Auf Forever ungeprüft: das Ausblenden greift in geschützte Rahmen ein.
   Bild stehen statt zu flackern?
 - Ziel wechseln: wechselt das Bild mit?
 
+### Begleiterrahmen (f1.63.0)
+
+- **Layouts > Einheiten**, Rahmen *Begleiter* aktivieren: erscheint er,
+  sobald ein Begleiter da ist, und verschwindet er beim Entlassen?
+- Haken **Standardrahmen ausblenden**: ist Blizzards Begleiterrahmen
+  weg?
+- Neuen Begleiter rufen: zeigt der Rahmen den neuen, nicht den alten?
+- In einer Gruppe: bleibt der Begleiterblock (Layouts > Begleiter)
+  davon unberührt?
+
 ## Was der Forever-Quellcode schon beantwortet
 
 Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für

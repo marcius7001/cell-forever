@@ -668,3 +668,19 @@ Klassensymbol. Ist die Klassenmarke im Kampf ein Geheimwert, fällt das
 Symbol auf das Einheitenbild zurück, statt leer zu bleiben.
 
 Einzelheiten im Forever-Changelog unter f1.62.0.
+
+## m1.29.0
+
+Übernahme von f1.63.0.
+
+### Begleiter als fünfter Einheitenrahmen
+
+Spieler, Ziel, Ziel des Ziels, **Begleiter** und Fokus -- der Bereich
+der Einheitenrahmen ist damit beisammen. Der Begleiterrahmen hat alles,
+was die anderen vier haben, und der Haken *Standardrahmen ausblenden*
+kennt jetzt auch Blizzards `PetFrame`.
+
+Der Begleiterblock unter *Layouts > Begleiter* (die Begleiter der
+Gruppe) bleibt davon unberührt.
+
+Einzelheiten im Forever-Changelog unter f1.63.0.
