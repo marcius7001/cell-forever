@@ -97,9 +97,27 @@ local function RahmenAnwenden(t, which)
         P.Size(t.halter, w, h)
     end
 
-    if not which or which == "barOrientation" then
+    -- Eigene Ausrichtung schlaegt die des Layouts; leer heisst "wie das
+    -- Layout".
+    if not which or which == "barOrientation" or strfind(which or "", "unitFrames") then
         local o = Cell.vars.currentLayoutTable["barOrientation"]
-        if o then B.SetOrientation(t.knopf, o[1], o[2]) end
+        local eigen = e["barOrientation"]
+        if eigen and eigen ~= "" then
+            B.SetOrientation(t.knopf, eigen, o and o[2] or false)
+        elseif o then
+            B.SetOrientation(t.knopf, o[1], o[2])
+        end
+    end
+
+    -- Eigene Balkentextur; ohne Haken gilt die des Aussehens.
+    if not which or strfind(which or "", "unitFrames") or which == "texture" then
+        local tex = Cell.vars.texture
+        if e["useTexture"] and e["texture"] then
+            local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
+            local eigene = LSM and LSM:Fetch("statusbar", e["texture"], true)
+            if eigene then tex = eigene end
+        end
+        if tex then B.SetTexture(t.knopf, tex) end
     end
 
     if not which or strfind(which, "power$") or which == "barOrientation" or which == "powerFilter" then
@@ -113,12 +131,26 @@ local function RahmenAnwenden(t, which)
     end
 
     if Cell.vars.isHidden or not e["enabled"] then
+        UnregisterAttributeDriver(t.knopf, "state-visibility")
         UnregisterUnitWatch(t.knopf)
         t.knopf:Hide()
         t.halter:Hide()
     else
         t.halter:Show()
-        RegisterUnitWatch(t.knopf)
+        -- Eigene Sichtbarkeitsregel (Makro-Bedingung) schlaegt die
+        -- Einheitenwache. Die Wache selbst bleibt die Vorgabe: sichtbar,
+        -- solange es die Einheit gibt. Bei gesetzter Regel wird die
+        -- Nichtexistenz vorangestellt, damit kein leerer Rahmen stehen
+        -- bleibt -- so macht es auch Cell_UnitFrames.
+        local regel = e["visibility"]
+        if type(regel) == "string" and regel ~= "" then
+            UnregisterUnitWatch(t.knopf)
+            RegisterAttributeDriver(t.knopf, "state-visibility",
+                "[@" .. t.eintrag.einheit .. ",noexists]hide;" .. regel)
+        else
+            UnregisterAttributeDriver(t.knopf, "state-visibility")
+            RegisterUnitWatch(t.knopf)
+        end
     end
 end
 

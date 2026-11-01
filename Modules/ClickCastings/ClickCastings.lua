@@ -749,8 +749,24 @@ function F.UpdateClickCastings(noReload, onlyqueued)
     end
 
     -- Gruppenrahmen und alles Uebrige
+    -- Forever: Die Einheitenrahmen nehmen den Gruppensatz, aber nur, wenn
+    -- ihr Haken "Klickzauber" gesetzt ist -- sonst bleibt der Rahmen eine
+    -- reine Anzeige.
+    local function KlickErlaubt(b)
+        if b.satzName ~= "einheiten" then return true end
+        local layout = Cell.vars.currentLayoutTable
+        local alle = layout and layout["unitFrames"]
+        for schluessel, knopf in pairs(Cell.unitButtons.einheiten or {}) do
+            if knopf == b then
+                local e = type(alle) == "table" and alle[schluessel]
+                return not e or e["clickCast"] ~= false
+            end
+        end
+        return true
+    end
+
     F.IterateAllUnitButtons(function(b)
-        if not b.istZielSatz then
+        if not b.istZielSatz and KlickErlaubt(b) then
             F.UpdateClickCastOnFrame(b, snippet, gruppe, zuLoeschen)
         end
     end, false, true)

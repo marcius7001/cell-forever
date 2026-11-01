@@ -603,3 +603,14 @@ Anmeldung kam vor dem ersten Layout. Dazu zwei Nachbesserungen an der neuen
 Seite.
 
 Einzelheiten im Forever-Changelog unter f1.59.1.
+
+## m1.26.0
+
+Übernahme von **f1.60.0**: vier Rahmen-Einstellungen aus Cell_UnitFrames.
+
+In **Layouts > Einheiten** je Rahmen: **Klick-Zaubern** (abschaltbar),
+**Sichtbarkeit** als Makro-Bedingung, **Leisten Ausrichtung** und eine
+eigene **Textur**. Vier weitere Einstellungen des Moduls (Farbtypen,
+getrennte Texturen, umgekehrte Füllrichtung) folgen als eigener Schritt.
+
+Einzelheiten im Forever-Changelog unter f1.60.0.
