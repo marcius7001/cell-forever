@@ -523,3 +523,26 @@ Sätzen, getrennt einstellbar.
 Die Anzahl der eingebauten Indikatoren steigt damit von 33 auf 34;
 gespeicherte Layouts bekommen den Eintrag beim ersten Start nachgereicht.
 Einzelheiten im Forever-Changelog unter f1.56.0.
+
+## m1.22.1
+
+### Die Kopfleiste fehlte in beiden Ladedateien
+
+      UnitButton.lua:5424: attempt to call a nil value
+
+Mein Fehler beim Merge. Die beiden `.toc` kollidieren bei jeder Übernahme --
+sie tragen verschiedene Versionszeilen -- und ich löse das seit jeher mit
+`git checkout --ours`, also mit dem Midnight-Stand. Das geht gut, solange
+sich nur die Version unterscheidet. f1.56.0 hat aber eine **neue Datei**
+eingetragen: `Indicators\Kopfleiste.lua`. Die Datei kam mit dem Merge
+herüber, ihr Eintrag in den Ladedateien nicht.
+
+Damit war `I.CreateKopfleiste` nicht vorhanden, und der Aufruf brach das
+Anlegen **jedes** Knopfes ab. Alle Indikatoren danach -- `healthThresholds`,
+`targetedSpells`, `srIcon`, `drText` -- fehlten, daher die Folgefehler in
+`UpdateLayout`, `UpdateIndicators`, `UpdateRequests` und
+`UpdatePixelPerfect`.
+
+Beide Ladedateien haben den Eintrag jetzt. Geprüft ist es mit einem
+Vergleich, der ab sofort zu jeder Übernahme gehört: beide `.toc` beider
+Zweige, ohne die Versionszeile, müssen Zeile für Zeile gleich sein.
