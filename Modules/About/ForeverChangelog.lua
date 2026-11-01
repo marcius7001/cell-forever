@@ -7,6 +7,20 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.59.1</h1>
+        <p>### Der Spielerrahmen erschien nicht</p>
+        <p>Gemeldet mit Bild: Die Seite Layouts &gt; Einheiten war da, der Haken ließ sich setzen -- es kam kein Rahmen.</p>
+        <p>Drei Dinge fehlten, und alle drei liegen in derselben Kette: wie ein Knopf versorgt wird.</p>
+        <p>• Der Verteiler kannte den dritten Satz nicht. KonfigFuer(b) in UnitButton.lua entscheidet, aus welcher Liste ein Knopf seine Indikatoren nimmt -- er fragte nur istZielSatz. Die Einheitenrahmen bekamen damit die Gruppenliste. Jetzt kennt er satzName == "einheiten" und liest ["unitIndicators"].</p>
+        <p>• **Die Rahmen standen nicht in Cell.unitButtons.** Ohne Eintrag dort erreicht F.IterateAllUnitButtons sie nicht -- und damit weder Aussehen noch Schrift noch Textur. Genau dieselbe Lehre stand schon im Kommentar bei den Zielrahmen der Mitglieder; ich habe sie beim Bauen übersehen.</p>
+        <p>• Die Anmeldung kam zu früh. Die Rahmen entstehen beim Laden der Datei, lange vor dem ersten Layout. B.EinheitenKnopfAnmelden stellte den Knopf sofort in die Warteschlange, wo der Verteiler auf ein Layout zugriff, das es noch nicht gab. Die Anmeldung trägt jetzt nur ein; versorgt werden die Rahmen beim ersten UpdateLayout über B.EinheitenNeuAufbauen.</p>
+        <p>Dazu ist KonfigFuer nil-sicher geworden: kein Layout, keine Liste.</p>
+        <p>### Oberfläche</p>
+        <p>Das Auswahlfeld saß zu hoch -- seine Beschriftung lief in die Überschrift der Karte. Und „Position zurücksetzen“ passte nicht auf den Knopf; die Beschriftung heißt jetzt „Zurücksetzen“.</p>
+        <p>### Was der Trockenlauf nicht gesehen hat</p>
+        <p>Er prüfte, dass die Rahmen angelegt werden -- nicht, dass sie versorgt werden. Fünf Prüfungen mehr, die genau diese Kette abdecken: der Verteiler kennt den dritten Satz und liest die richtige Liste, er fängt ein fehlendes Layout ab, Cell.unitButtons hat ein Fach, die Iteration geht es durch, die Rahmen tragen sich ein, die Anmeldung stellt nichts in die Warteschlange, und nach dem Layout wird neu aufgebaut.</p>
+        <p>Vier Gegenproben schlagen fehl, darunter der gemeldete Fehler selbst.</p>
+        <br/>
         <h1>f1.59.0</h1>
         <p>### Die Einheitenrahmen haben jetzt eine Oberfläche</p>
         <p>Der Slash-Befehl bleibt, gebraucht wird er nicht mehr.</p>

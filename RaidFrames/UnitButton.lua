@@ -688,11 +688,19 @@ end
 -- bekommt, entscheidet sich hier -- der ganze uebrige Ablauf liest nur noch
 -- b._config und bleibt dadurch unveraendert.
 local function KonfigFuer(b)
-    if b.istZielSatz then
-        local eigene = Cell.vars.currentLayoutTable["targetIndicators"]
+    local layout = Cell.vars.currentLayoutTable
+    -- Beim Anlegen eines Knopfes steht noch kein Layout; dann gibt es auch
+    -- nichts zu verteilen.
+    if type(layout) ~= "table" then return nil end
+    if b.satzName == "einheiten" then
+        local eigene = layout["unitIndicators"]
         if type(eigene) == "table" then return eigene end
     end
-    return Cell.vars.currentLayoutTable["indicators"]
+    if b.istZielSatz then
+        local eigene = layout["targetIndicators"]
+        if type(eigene) == "table" then return eigene end
+    end
+    return layout["indicators"]
 end
 
 local function AddToInitQueue(b)
@@ -742,12 +750,12 @@ end
 -- aus ["unitIndicators"].
 
 
+-- Nur eintragen: die Rahmen entstehen beim Laden der Datei, da steht noch
+-- kein Layout. Versorgt werden sie beim ersten UpdateLayout ueber
+-- B.EinheitenNeuAufbauen.
 function B.EinheitenKnopfAnmelden(b)
     b.satzName = "einheiten"
     B._einheiten.knoepfe[b] = true
-    B._EinheitenWerteLesen()
-    AddToInitQueue(b)
-    updater:Show()
 end
 
 -- Nach einer Aenderung an der Liste: alle Einheitenrahmen neu aufbauen.

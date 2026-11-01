@@ -3785,3 +3785,47 @@ Namensraum `uindicator` an beiden Stellen in `Custom.lua` und der Empfänger
 von `UpdateUnitIndicators`. Vier Gegenproben schlagen fehl: Baustein aus
 `GEMEINSAM` entfernt, `LoadPageDB` steigt nicht aus, Meldung weggelassen,
 Namensraum zurückgedreht.
+
+## f1.59.1
+
+### Der Spielerrahmen erschien nicht
+
+Gemeldet mit Bild: Die Seite **Layouts > Einheiten** war da, der Haken ließ
+sich setzen -- es kam kein Rahmen.
+
+Drei Dinge fehlten, und alle drei liegen in derselben Kette: **wie ein Knopf
+versorgt wird**.
+
+- **Der Verteiler kannte den dritten Satz nicht.** `KonfigFuer(b)` in
+  `UnitButton.lua` entscheidet, aus welcher Liste ein Knopf seine
+  Indikatoren nimmt -- er fragte nur `istZielSatz`. Die Einheitenrahmen
+  bekamen damit die Gruppenliste. Jetzt kennt er `satzName == "einheiten"`
+  und liest `["unitIndicators"]`.
+- **Die Rahmen standen nicht in `Cell.unitButtons`.** Ohne Eintrag dort
+  erreicht `F.IterateAllUnitButtons` sie nicht -- und damit weder Aussehen
+  noch Schrift noch Textur. Genau dieselbe Lehre stand schon im Kommentar
+  bei den Zielrahmen der Mitglieder; ich habe sie beim Bauen übersehen.
+- **Die Anmeldung kam zu früh.** Die Rahmen entstehen beim Laden der Datei,
+  lange vor dem ersten Layout. `B.EinheitenKnopfAnmelden` stellte den Knopf
+  sofort in die Warteschlange, wo der Verteiler auf ein Layout zugriff, das
+  es noch nicht gab. Die Anmeldung trägt jetzt nur ein; versorgt werden die
+  Rahmen beim ersten `UpdateLayout` über `B.EinheitenNeuAufbauen`.
+
+Dazu ist `KonfigFuer` nil-sicher geworden: kein Layout, keine Liste.
+
+### Oberfläche
+
+Das Auswahlfeld saß zu hoch -- seine Beschriftung lief in die Überschrift
+der Karte. Und „Position zurücksetzen“ passte nicht auf den Knopf; die
+Beschriftung heißt jetzt „Zurücksetzen“.
+
+### Was der Trockenlauf nicht gesehen hat
+
+Er prüfte, dass die Rahmen **angelegt** werden -- nicht, dass sie **versorgt**
+werden. Fünf Prüfungen mehr, die genau diese Kette abdecken: der Verteiler
+kennt den dritten Satz und liest die richtige Liste, er fängt ein fehlendes
+Layout ab, `Cell.unitButtons` hat ein Fach, die Iteration geht es durch, die
+Rahmen tragen sich ein, die Anmeldung stellt nichts in die Warteschlange,
+und nach dem Layout wird neu aufgebaut.
+
+Vier Gegenproben schlagen fehl, darunter der gemeldete Fehler selbst.

@@ -1162,6 +1162,11 @@ function F.IterateAllUnitButtons(func, updateCurrentGroupOnly, updateQuickAssist
         for _, b in ipairs(Cell.unitButtons.memberTarget) do
             func(b)
         end
+
+        -- Forever: Einheitenrahmen (Spieler, Fokus, Ziel des Ziels)
+        for _, b in pairs(Cell.unitButtons.einheiten) do
+            func(b)
+        end
     end
 
     if Cell.isRetail and updateQuickAssists then
