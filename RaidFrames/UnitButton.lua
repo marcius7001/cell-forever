@@ -3922,6 +3922,11 @@ local function UnitButton_RegisterEvents(self)
     reg("PLAYER_REGEN_DISABLED")
 
     reg("PLAYER_TARGET_CHANGED")
+    -- Fokus gibt es nicht auf jedem Client: erst fragen, dann anmelden.
+    if C_EventUtils and C_EventUtils.IsEventValid
+        and C_EventUtils.IsEventValid("PLAYER_FOCUS_CHANGED") then
+        reg("PLAYER_FOCUS_CHANGED")
+    end
 
     if Cell.loaded then
         if enabledIndicators["playerRaidIcon"] then
@@ -4132,6 +4137,15 @@ local function UnitButton_EreignisRoh(self, event, unit, arg)
             -- ohne einen erzwungenen Durchlauf blieben die Indikatoren nach
             -- Kampfende dauerhaft leer (ResetCustomIndicators blendet zuerst aus).
             UnitButton_UpdateAuras(self)
+
+        elseif event == "PLAYER_FOCUS_CHANGED" then
+            -- Wie beim Zielwechsel: nur der Rahmen, dessen Inhalt daran
+            -- haengt, baut neu auf.
+            if self:GetAttribute("updateOnFocusChanged") then
+                self._updateRequired = 1
+                self.states.class = nil
+                UnitButton_UpdateAll(self)
+            end
 
         elseif event == "PLAYER_TARGET_CHANGED" then
             UnitButton_UpdateTarget(self)

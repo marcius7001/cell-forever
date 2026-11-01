@@ -106,51 +106,62 @@ Cell.defaults.layout = {
     -- Forever: eigene Rahmen fuer einzelne Einheiten. Jeder haengt an seiner
     -- festen Einheit (RegisterUnitWatch), steht frei im Bild und hat eigene
     -- Groesse; die Indikatoren kommen aus ["unitIndicators"]. Alles aus.
+    -- Einheitenrahmen (Forever): Spieler, Ziel, Ziel des Ziels, Fokus --
+    -- je ein freier Rahmen, der den Standardrahmen ersetzt.
+    --   clickCast     Klickzauber des Gruppensatzes auch hier
+    --   visibility    Makro-Bedingung wie "[petbattle] hide;show"; leer
+    --                 heisst: sichtbar, solange es die Einheit gibt
+    --   barOrientation leer heisst: die Ausrichtung des Layouts gilt
+    --   hideBlizzard  blendet den Standardrahmen aus, solange dieser
+    --                 Rahmen wirklich steht
     ["unitFrames"] = {
         ["player"] = {
             ["enabled"] = false,
             ["size"] = {160, 46},
             ["powerSize"] = 2,
             ["position"] = {},
-            -- Klickzauber des Gruppensatzes auch auf diesem Rahmen
             ["clickCast"] = true,
-            -- Makro-Bedingung wie "[petbattle] hide;show"; leer heisst:
-            -- sichtbar, solange es die Einheit gibt (RegisterUnitWatch)
             ["visibility"] = "",
-            -- leer heisst: die Ausrichtung des Layouts gilt
             ["barOrientation"] = "",
             ["useTexture"] = false,
             ["texture"] = "Cell " .. _G.DEFAULT,
+            ["hideBlizzard"] = true,
         },
-        ["focus"] = {
+        ["target"] = {
             ["enabled"] = false,
             ["size"] = {160, 46},
             ["powerSize"] = 2,
             ["position"] = {},
-            -- Klickzauber des Gruppensatzes auch auf diesem Rahmen
             ["clickCast"] = true,
-            -- Makro-Bedingung wie "[petbattle] hide;show"; leer heisst:
-            -- sichtbar, solange es die Einheit gibt (RegisterUnitWatch)
             ["visibility"] = "",
-            -- leer heisst: die Ausrichtung des Layouts gilt
             ["barOrientation"] = "",
             ["useTexture"] = false,
             ["texture"] = "Cell " .. _G.DEFAULT,
+            ["hideBlizzard"] = true,
         },
         ["targettarget"] = {
             ["enabled"] = false,
             ["size"] = {120, 36},
             ["powerSize"] = 2,
             ["position"] = {},
-            -- Klickzauber des Gruppensatzes auch auf diesem Rahmen
             ["clickCast"] = true,
-            -- Makro-Bedingung wie "[petbattle] hide;show"; leer heisst:
-            -- sichtbar, solange es die Einheit gibt (RegisterUnitWatch)
             ["visibility"] = "",
-            -- leer heisst: die Ausrichtung des Layouts gilt
             ["barOrientation"] = "",
             ["useTexture"] = false,
             ["texture"] = "Cell " .. _G.DEFAULT,
+            ["hideBlizzard"] = true,
+        },
+        ["focus"] = {
+            ["enabled"] = false,
+            ["size"] = {160, 46},
+            ["powerSize"] = 2,
+            ["position"] = {},
+            ["clickCast"] = true,
+            ["visibility"] = "",
+            ["barOrientation"] = "",
+            ["useTexture"] = false,
+            ["texture"] = "Cell " .. _G.DEFAULT,
+            ["hideBlizzard"] = true,
         },
     },
     ["target"] = {

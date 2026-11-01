@@ -3868,3 +3868,77 @@ Einheitenwache, und die Klickzauber-Verteilung liest den Haken.
 
 Vier Gegenproben schlagen fehl: `noexists` weggelassen, eigene Ausrichtung
 ignoriert, Regel gar nicht ausgewertet, Haken nicht gelesen.
+
+## f1.61.0
+
+### Die Standardrahmen ersetzen
+
+Bisher waren die Einheitenrahmen eine Zugabe neben dem, was Blizzard
+anzeigt. Jetzt sind sie das, wofür sie gedacht waren: der **Ersatz** für
+Spieler-, Ziel-, Ziel-des-Ziels- und Fokusrahmen.
+
+#### Das Ziel als vierter Rahmen
+
+`RAHMEN` in `RaidFrames/Groups/Einheitenrahmen.lua` kennt jetzt vier
+Einträge. Der neue heißt `target` und ist ein freier Rahmen wie die
+anderen drei -- eigene Position, eigene Größe, Indikatoren aus
+`["unitIndicators"]`.
+
+Er tritt **neben** den älteren Zielrahmen aus
+`RaidFrames/Groups/TargetFrame.lua`, der am Gruppenblock hängt und den
+Zielsatz der Indikatoren benutzt. Beide haben ihren eigenen Haken; wer
+den neuen nimmt, lässt den alten aus. Zusammengelegt wurden sie nicht:
+der alte versorgt auch die Zielrahmen der Gruppenmitglieder, und der
+hängt an einer anderen Ankerlogik.
+
+Wessen Inhalt sich beim Zielwechsel ändert, muss neu aufbauen. Das stand
+bisher an der Einheit (`einheit == "targettarget"`), jetzt an einem
+Merkmal des Eintrags (`zielWechsel`) -- Ziel und Ziel des Ziels tragen
+es. Dasselbe für den Fokus: `fokusWechsel` setzt
+`updateOnFocusChanged`, und `UnitButton.lua` meldet dafür
+`PLAYER_FOCUS_CHANGED` an -- aber nur, wenn `C_EventUtils.IsEventValid`
+das Ereignis auf diesem Client kennt. Vorher blieb ein stehender
+Fokusrahmen beim Wechsel auf dem alten Inhalt.
+
+#### Haken „Standardrahmen ausblenden“
+
+Je Rahmen, Vorgabe **an**, unter **Layouts > Einheiten**. Er wirkt nur,
+solange der Cell-Rahmen wirklich steht: ist der Rahmen aus oder die
+Oberfläche versteckt, kommt der Blizzard-Rahmen zurück. Sonst stünde für
+die Einheit gar keiner mehr da.
+
+Das Ausblenden steht in `HideBlizzard.lua` neben dem, was Cell schon für
+Gruppe und Schlachtzug tut, und nimmt den Weg, den Cell_UnitFrames geht:
+
+- **kein `frame:Hide()`** -- ein Lua-Hide auf einem geschützten Rahmen
+  verdirbt den Rahmenbaum, und die geschützten Aurenköpfe melden dann
+  beim Kampfbeginn `ADDON_ACTION_BLOCKED`;
+- `RegisterStateDriver(... "visibility", "hide")` als sicherer Weg;
+- `SetParent` auf den versteckten Halter, damit es auch dann wirkt, wenn
+  Blizzard den Rahmen selbst wieder zeigt, plus `hooksecurefunc` auf
+  `SetParent`, damit er dort bleibt.
+
+Beides ist im Kampf verboten. Darum wird aufgeschoben und bei
+`PLAYER_REGEN_ENABLED` nachgeholt.
+
+Umkehrbar ist es, weil die Ereignisse des Rahmens angemeldet bleiben
+(kein `UnregisterAllEvents`): zum Zurückholen genügen der alte
+Elternrahmen und `Show()`.
+
+### Trockenlauf
+
+`einheitenrahmen_dry.lua` ist um zwei Abschnitte gewachsen. **5c** prüft
+die Rahmenliste und die beiden Merkmale samt Gegenstück in
+`UnitButton.lua`. **9** schneidet den neuen Abschnitt aus
+`HideBlizzard.lua` und fährt ihn an Attrappen: ausblenden hängt an den
+versteckten Halter und setzt den Zustandstreiber, zurückholen stellt den
+alten Elternrahmen wieder her, ein zweiter Durchgang hängt keinen
+zweiten Haken, im Kampf geschieht nichts und danach das Aufgeschobene.
+Dazu die Weiche im Rahmen selbst: Rahmen an und Haken an -> aus, Haken
+ab, Rahmen aus oder Oberfläche versteckt -> zurück.
+
+Acht Gegenproben schlagen fehl: Kampfaufschub entfernt, `Hide()` statt
+Zustandstreiber, Haken-Sperre weg, doppeltes Ausblenden merkt den
+falschen Elternrahmen, `hideBlizzard` in der Bedingung ignoriert, Ziel
+nicht in der Rahmenliste, Haken wird beim Seitenwechsel nicht geladen,
+Weiche gar nicht gerufen.

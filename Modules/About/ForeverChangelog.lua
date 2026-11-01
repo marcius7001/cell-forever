@@ -7,6 +7,25 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.61.0</h1>
+        <p>### Die Standardrahmen ersetzen</p>
+        <p>Bisher waren die Einheitenrahmen eine Zugabe neben dem, was Blizzard anzeigt. Jetzt sind sie das, wofür sie gedacht waren: der Ersatz für Spieler-, Ziel-, Ziel-des-Ziels- und Fokusrahmen.</p>
+        <p>#### Das Ziel als vierter Rahmen</p>
+        <p>RAHMEN in RaidFrames/Groups/Einheitenrahmen.lua kennt jetzt vier Einträge. Der neue heißt target und ist ein freier Rahmen wie die anderen drei -- eigene Position, eigene Größe, Indikatoren aus ["unitIndicators"].</p>
+        <p>Er tritt neben den älteren Zielrahmen aus RaidFrames/Groups/TargetFrame.lua, der am Gruppenblock hängt und den Zielsatz der Indikatoren benutzt. Beide haben ihren eigenen Haken; wer den neuen nimmt, lässt den alten aus. Zusammengelegt wurden sie nicht: der alte versorgt auch die Zielrahmen der Gruppenmitglieder, und der hängt an einer anderen Ankerlogik.</p>
+        <p>Wessen Inhalt sich beim Zielwechsel ändert, muss neu aufbauen. Das stand bisher an der Einheit (einheit == "targettarget"), jetzt an einem Merkmal des Eintrags (zielWechsel) -- Ziel und Ziel des Ziels tragen es. Dasselbe für den Fokus: fokusWechsel setzt updateOnFocusChanged, und UnitButton.lua meldet dafür PLAYER_FOCUS_CHANGED an -- aber nur, wenn C_EventUtils.IsEventValid das Ereignis auf diesem Client kennt. Vorher blieb ein stehender Fokusrahmen beim Wechsel auf dem alten Inhalt.</p>
+        <p>#### Haken „Standardrahmen ausblenden“</p>
+        <p>Je Rahmen, Vorgabe an, unter Layouts &gt; Einheiten. Er wirkt nur, solange der Cell-Rahmen wirklich steht: ist der Rahmen aus oder die Oberfläche versteckt, kommt der Blizzard-Rahmen zurück. Sonst stünde für die Einheit gar keiner mehr da.</p>
+        <p>Das Ausblenden steht in HideBlizzard.lua neben dem, was Cell schon für Gruppe und Schlachtzug tut, und nimmt den Weg, den Cell_UnitFrames geht:</p>
+        <p>• **kein frame:Hide()** -- ein Lua-Hide auf einem geschützten Rahmen verdirbt den Rahmenbaum, und die geschützten Aurenköpfe melden dann beim Kampfbeginn ADDON_ACTION_BLOCKED;</p>
+        <p>• RegisterStateDriver(... "visibility", "hide") als sicherer Weg;</p>
+        <p>• SetParent auf den versteckten Halter, damit es auch dann wirkt, wenn Blizzard den Rahmen selbst wieder zeigt, plus hooksecurefunc auf SetParent, damit er dort bleibt.</p>
+        <p>Beides ist im Kampf verboten. Darum wird aufgeschoben und bei PLAYER_REGEN_ENABLED nachgeholt.</p>
+        <p>Umkehrbar ist es, weil die Ereignisse des Rahmens angemeldet bleiben (kein UnregisterAllEvents): zum Zurückholen genügen der alte Elternrahmen und Show().</p>
+        <p>### Trockenlauf</p>
+        <p>einheitenrahmen_dry.lua ist um zwei Abschnitte gewachsen. 5c prüft die Rahmenliste und die beiden Merkmale samt Gegenstück in UnitButton.lua. 9 schneidet den neuen Abschnitt aus HideBlizzard.lua und fährt ihn an Attrappen: ausblenden hängt an den versteckten Halter und setzt den Zustandstreiber, zurückholen stellt den alten Elternrahmen wieder her, ein zweiter Durchgang hängt keinen zweiten Haken, im Kampf geschieht nichts und danach das Aufgeschobene. Dazu die Weiche im Rahmen selbst: Rahmen an und Haken an -&gt; aus, Haken ab, Rahmen aus oder Oberfläche versteckt -&gt; zurück.</p>
+        <p>Acht Gegenproben schlagen fehl: Kampfaufschub entfernt, Hide() statt Zustandstreiber, Haken-Sperre weg, doppeltes Ausblenden merkt den falschen Elternrahmen, hideBlizzard in der Bedingung ignoriert, Ziel nicht in der Rahmenliste, Haken wird beim Seitenwechsel nicht geladen, Weiche gar nicht gerufen.</p>
+        <br/>
         <h1>f1.60.0</h1>
         <p>### Rahmen-Einstellungen aus dem Zusatzmodul übernommen</p>
         <p>Das Modul Cell_UnitFrames kennt acht Einstellungen je Rahmen, die über Größe und Position hinausgehen. Vier davon sind jetzt da, und zwar an der Stelle, an der sie bei uns hingehören -- Layouts &gt; Einheiten:</p>

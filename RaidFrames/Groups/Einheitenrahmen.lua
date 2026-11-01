@@ -1,5 +1,5 @@
 --[[
-Einheitenrahmen (Forever): Spieler, Fokus und Ziel des Ziels.
+Einheitenrahmen (Forever): Spieler, Ziel, Ziel des Ziels und Fokus.
 
 Jeder ist ein einzelner Unit-Knopf aus CellUnitButtonTemplate -- gebaut wie
 der Zielrahmen, damit alle Indikatoren, Aussehens- und Layouteinstellungen
@@ -36,10 +36,14 @@ end
 
 local RAHMEN = {
     {schluessel = "player",       einheit = "player",       name = "Player"},
-    {schluessel = "targettarget", einheit = "targettarget", name = "TargetTarget"},
+    {schluessel = "target",       einheit = "target",       name = "Target",
+        zielWechsel = true},
+    {schluessel = "targettarget", einheit = "targettarget", name = "TargetTarget",
+        zielWechsel = true},
 }
 if FokusMoeglich() then
-    tinsert(RAHMEN, {schluessel = "focus", einheit = "focus", name = "Focus"})
+    tinsert(RAHMEN, {schluessel = "focus", einheit = "focus", name = "Focus",
+        fokusWechsel = true})
 end
 
 local rahmen = {}   -- schluessel -> {halter, knopf}
@@ -68,8 +72,13 @@ local function Anlegen(eintrag)
     Cell.unitButtons.einheiten[eintrag.schluessel] = knopf
     B.EinheitenKnopfAnmelden(knopf)
     knopf:SetAttribute("unit", eintrag.einheit)
-    if eintrag.einheit == "targettarget" then
+    -- Wessen Inhalt sich beim Zielwechsel aendert, muss neu aufgebaut
+    -- werden -- sonst bliebe die Stufe des alten Ziels stehen.
+    if eintrag.zielWechsel then
         knopf:SetAttribute("updateOnTargetChanged", true)
+    end
+    if eintrag.fokusWechsel then
+        knopf:SetAttribute("updateOnFocusChanged", true)
     end
 
     local t = {halter = halter, knopf = knopf, eintrag = eintrag}
@@ -151,6 +160,15 @@ local function RahmenAnwenden(t, which)
             UnregisterAttributeDriver(t.knopf, "state-visibility")
             RegisterUnitWatch(t.knopf)
         end
+    end
+
+    -- Der Standardrahmen von Blizzard verschwindet nur, solange dieser
+    -- Rahmen wirklich steht -- sonst bliebe fuer die Einheit gar keiner
+    -- uebrig.
+    if F.BlizzardEinheitenrahmen then
+        local aus = not Cell.vars.isHidden and e["enabled"]
+            and e["hideBlizzard"] ~= false
+        F.BlizzardEinheitenrahmen(t.eintrag.schluessel, aus and true or false)
     end
 end
 
