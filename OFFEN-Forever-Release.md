@@ -422,6 +422,20 @@ auf Forever ungeprüft.
   erscheint das Eingestellte an den Rahmen statt an der Gruppe?
 - Auf Forever fehlt der Fokus: das Auswahlfeld darf ihn nicht anbieten.
 
+### Rahmen-Einstellungen der Einheitenrahmen (f1.60.0)
+
+Vier neue Einstellungen je Rahmen, nur auf Midnight gesehen.
+
+- **Sichtbarkeit**: `[petbattle] hide;show` eintragen und ein Haustierduell
+  beginnen -- verschwindet der Rahmen? Leert man das Feld, muss er wieder
+  der Einheitenwache folgen.
+- **Leisten Ausrichtung** auf senkrecht: dreht sich der Balken nur an
+  diesem Rahmen?
+- **Textur**: Haken setzen und eine andere wählen -- ändert sich nur dieser
+  Rahmen, nicht die Gruppe?
+- **Klick-Zaubern** abwählen: bleibt ein Klick auf den Rahmen wirkungslos,
+  ohne dass die Gruppenrahmen etwas verlieren?
+
 ## Was der Forever-Quellcode schon beantwortet
 
 Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für

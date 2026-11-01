@@ -112,18 +112,45 @@ Cell.defaults.layout = {
             ["size"] = {160, 46},
             ["powerSize"] = 2,
             ["position"] = {},
+            -- Klickzauber des Gruppensatzes auch auf diesem Rahmen
+            ["clickCast"] = true,
+            -- Makro-Bedingung wie "[petbattle] hide;show"; leer heisst:
+            -- sichtbar, solange es die Einheit gibt (RegisterUnitWatch)
+            ["visibility"] = "",
+            -- leer heisst: die Ausrichtung des Layouts gilt
+            ["barOrientation"] = "",
+            ["useTexture"] = false,
+            ["texture"] = "Cell " .. _G.DEFAULT,
         },
         ["focus"] = {
             ["enabled"] = false,
             ["size"] = {160, 46},
             ["powerSize"] = 2,
             ["position"] = {},
+            -- Klickzauber des Gruppensatzes auch auf diesem Rahmen
+            ["clickCast"] = true,
+            -- Makro-Bedingung wie "[petbattle] hide;show"; leer heisst:
+            -- sichtbar, solange es die Einheit gibt (RegisterUnitWatch)
+            ["visibility"] = "",
+            -- leer heisst: die Ausrichtung des Layouts gilt
+            ["barOrientation"] = "",
+            ["useTexture"] = false,
+            ["texture"] = "Cell " .. _G.DEFAULT,
         },
         ["targettarget"] = {
             ["enabled"] = false,
             ["size"] = {120, 36},
             ["powerSize"] = 2,
             ["position"] = {},
+            -- Klickzauber des Gruppensatzes auch auf diesem Rahmen
+            ["clickCast"] = true,
+            -- Makro-Bedingung wie "[petbattle] hide;show"; leer heisst:
+            -- sichtbar, solange es die Einheit gibt (RegisterUnitWatch)
+            ["visibility"] = "",
+            -- leer heisst: die Ausrichtung des Layouts gilt
+            ["barOrientation"] = "",
+            ["useTexture"] = false,
+            ["texture"] = "Cell " .. _G.DEFAULT,
         },
     },
     ["target"] = {

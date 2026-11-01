@@ -55,6 +55,7 @@ select(2, ...).L = setmetatable({
     ["hideSolo"] = "Hide when solo",
     ["Header Bar"] = "Header Bar",
     ["Unit Frames"] = "Unit Frames",
+    ["Click Castings"] = "Click Castings",
     ["Move"] = "Move",
     ["Done"] = "Done",
     ["Reset Position"] = "Reset Position",

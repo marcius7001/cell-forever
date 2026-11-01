@@ -3829,3 +3829,42 @@ Rahmen tragen sich ein, die Anmeldung stellt nichts in die Warteschlange,
 und nach dem Layout wird neu aufgebaut.
 
 Vier Gegenproben schlagen fehl, darunter der gemeldete Fehler selbst.
+
+## f1.60.0
+
+### Rahmen-Einstellungen aus dem Zusatzmodul übernommen
+
+Das Modul Cell_UnitFrames kennt acht Einstellungen je Rahmen, die über
+Größe und Position hinausgehen. Vier davon sind jetzt da, und zwar an der
+Stelle, an der sie bei uns hingehören -- **Layouts > Einheiten**:
+
+- **Klick-Zaubern** (Haken): Der Rahmen nimmt den Klickzauber-Satz der
+  Gruppe. Das lief schon von selbst, seit die Rahmen in
+  `Cell.unitButtons` stehen -- neu ist, dass man es **abschalten** kann und
+  der Rahmen dann eine reine Anzeige ist.
+- **Sichtbarkeit**: eine Makro-Bedingung wie `[petbattle] hide;show`. Ist
+  sie gesetzt, tritt ein `state-visibility`-Treiber an die Stelle der
+  Einheitenwache. Davor steht immer `[@<einheit>,noexists]hide` -- sonst
+  bliebe ein leerer Rahmen stehen, wenn es die Einheit gar nicht gibt. So
+  macht es das Modul auch.
+- **Leisten Ausrichtung** je Rahmen: leer heißt „wie das Layout“,
+  andernfalls gilt die eigene Wahl.
+- **Textur** je Rahmen (Haken plus Auswahl): ohne Haken gilt die aus
+  **Aussehen**. Die Liste kommt aus LibSharedMedia, wie die Texturauswahl
+  im Aussehen-Reiter.
+
+Vier weitere hat das Modul noch: Farbtyp für Lebensbalken und Verlust,
+eigene Texturen getrennt für Verlust und Ressource und die umgekehrte
+Füllrichtung. Die hängen an Cells Farb- und Balkenlogik, die bisher für
+alle Knöpfe gemeinsam gilt -- das wird ein eigener Schritt, kein Anhängsel.
+
+### Trockenlauf
+
+`einheitenrahmen_dry.lua` prüft die vier an Attrappen: die eigene
+Ausrichtung schlägt die des Layouts und eine leere fällt darauf zurück, die
+Textur nur mit Haken, eine gesetzte Sichtbarkeitsregel schaltet auf den
+Treiber um (mit vorangestelltem `noexists`) und eine leere zurück auf die
+Einheitenwache, und die Klickzauber-Verteilung liest den Haken.
+
+Vier Gegenproben schlagen fehl: `noexists` weggelassen, eigene Ausrichtung
+ignoriert, Regel gar nicht ausgewertet, Haken nicht gelesen.

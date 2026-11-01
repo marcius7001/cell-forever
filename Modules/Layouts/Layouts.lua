@@ -2455,8 +2455,9 @@ local SEITEN_HOEHE = {
     ["npc"] = 299,
     ["spotlight"] = 299,
     ["target"] = 260,
-    -- Wahl, Haken, zwei Reglerreihen und die beiden Knoepfe rechts
-    ["einheiten"] = 230,
+    -- Wahl, Haken, zwei Reglerreihen, Ausrichtung/Textur und die
+    -- Sichtbarkeitsregel
+    ["einheiten"] = 330,
 }
 
 local function CreateLayoutSetupPane()
@@ -3009,6 +3010,12 @@ local function CreateLayoutSetupPane()
         E.breite:SetValue(t["size"][1])
         E.hoehe:SetValue(t["size"][2])
         E.ressource:SetValue(t["powerSize"])
+        E.klickCB:SetChecked(t["clickCast"] ~= false)
+        E.sicht:SetText(t["visibility"] or "")
+        E.ausrichtung:SetSelectedValue(t["barOrientation"] or "")
+        E.texturCB:SetChecked(t["useTexture"])
+        E.textur:SetSelected(t["texture"] or ("Cell " .. _G.DEFAULT))
+        E.textur:SetEnabled(t["useTexture"] and true or false)
     end
 
     E.wahl = Cell.CreateDropdown(pages.einheiten, 117)
@@ -3066,6 +3073,86 @@ local function CreateLayoutSetupPane()
         if not t then return end
         wipe(t["position"])
         EinheitenAnwenden("unitFrames-position")
+    end)
+
+    -- Klickzauber: der Rahmen nimmt den Gruppensatz; ohne Haken bleibt er
+    -- eine reine Anzeige.
+    E.klickCB = Cell.CreateCheckButton(pages.einheiten, L["Click Castings"], function(checked)
+        local t = EinheitenTabelle()
+        if not t then return end
+        t["clickCast"] = checked
+        Cell.Fire("UpdateClickCastings")
+    end)
+    E.klickCB:SetPoint("TOPLEFT", E.anCB, "TOPLEFT", 0, -22)
+
+    -- Eigene Ausrichtung; leer heisst "wie das Layout"
+    E.ausrichtung = Cell.CreateDropdown(pages.einheiten, 117)
+    E.ausrichtung:SetPoint("TOPLEFT", E.ressource, 0, -55)
+    local ausrichtungText = pages.einheiten:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS")
+    ausrichtungText:SetPoint("BOTTOMLEFT", E.ausrichtung, "TOPLEFT", 0, 1)
+    ausrichtungText:SetText(L["Bar Orientation"])
+    E.ausrichtung:SetItems({
+        {["text"] = L["Default"], ["value"] = "", ["onClick"] = function()
+            local t = EinheitenTabelle(); if not t then return end
+            t["barOrientation"] = ""; EinheitenAnwenden("unitFrames-orientation")
+        end},
+        {["text"] = L["Horizontal"], ["value"] = "horizontal", ["onClick"] = function()
+            local t = EinheitenTabelle(); if not t then return end
+            t["barOrientation"] = "horizontal"; EinheitenAnwenden("unitFrames-orientation")
+        end},
+        {["text"] = L["Vertical"], ["value"] = "vertical", ["onClick"] = function()
+            local t = EinheitenTabelle(); if not t then return end
+            t["barOrientation"] = "vertical"; EinheitenAnwenden("unitFrames-orientation")
+        end},
+    })
+
+    -- Eigene Balkentextur
+    E.texturCB = Cell.CreateCheckButton(pages.einheiten, L["Texture"], function(checked)
+        local t = EinheitenTabelle()
+        if not t then return end
+        t["useTexture"] = checked
+        E.textur:SetEnabled(checked)
+        EinheitenAnwenden("unitFrames-texture")
+    end)
+    E.texturCB:SetPoint("TOPLEFT", E.ausrichtung, "TOPRIGHT", 30, -3)
+
+    E.textur = Cell.CreateDropdown(pages.einheiten, 117)
+    E.textur:SetPoint("TOPLEFT", E.texturCB, "BOTTOMLEFT", 0, -8)
+    do
+        local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
+        local namen = LSM and LSM:List("statusbar") or {"Cell " .. _G.DEFAULT}
+        local eintraege = {}
+        for _, name in ipairs(namen) do
+            eintraege[#eintraege + 1] = {
+                ["text"] = name,
+                ["texture"] = LSM and LSM:Fetch("statusbar", name, true),
+                ["onClick"] = function()
+                    local t = EinheitenTabelle(); if not t then return end
+                    t["texture"] = name
+                    EinheitenAnwenden("unitFrames-texture")
+                end,
+            }
+        end
+        E.textur:SetItems(eintraege)
+    end
+
+    -- Sichtbarkeitsregel als Makro-Bedingung
+    E.sicht = Cell.CreateEditBox(pages.einheiten, 264, 20)
+    E.sicht:SetPoint("TOPLEFT", E.ausrichtung, 0, -55)
+    local sichtText = pages.einheiten:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS")
+    sichtText:SetPoint("BOTTOMLEFT", E.sicht, "TOPLEFT", 0, 1)
+    sichtText:SetText(L["Visibility"])
+    E.sicht:SetScript("OnEnterPressed", function(self)
+        local t = EinheitenTabelle()
+        if not t then self:ClearFocus() return end
+        t["visibility"] = strtrim(self:GetText() or "")
+        self:ClearFocus()
+        EinheitenAnwenden("unitFrames-visibility")
+    end)
+    E.sicht:SetScript("OnEscapePressed", function(self)
+        local t = EinheitenTabelle()
+        self:SetText(t and t["visibility"] or "")
+        self:ClearFocus()
     end)
 
     do

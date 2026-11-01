@@ -7,6 +7,18 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.60.0</h1>
+        <p>### Rahmen-Einstellungen aus dem Zusatzmodul übernommen</p>
+        <p>Das Modul Cell_UnitFrames kennt acht Einstellungen je Rahmen, die über Größe und Position hinausgehen. Vier davon sind jetzt da, und zwar an der Stelle, an der sie bei uns hingehören -- Layouts &gt; Einheiten:</p>
+        <p>• Klick-Zaubern (Haken): Der Rahmen nimmt den Klickzauber-Satz der Gruppe. Das lief schon von selbst, seit die Rahmen in Cell.unitButtons stehen -- neu ist, dass man es abschalten kann und der Rahmen dann eine reine Anzeige ist.</p>
+        <p>• Sichtbarkeit: eine Makro-Bedingung wie [petbattle] hide;show. Ist sie gesetzt, tritt ein state-visibility-Treiber an die Stelle der Einheitenwache. Davor steht immer [@&lt;einheit&gt;,noexists]hide -- sonst bliebe ein leerer Rahmen stehen, wenn es die Einheit gar nicht gibt. So macht es das Modul auch.</p>
+        <p>• Leisten Ausrichtung je Rahmen: leer heißt „wie das Layout“, andernfalls gilt die eigene Wahl.</p>
+        <p>• Textur je Rahmen (Haken plus Auswahl): ohne Haken gilt die aus Aussehen. Die Liste kommt aus LibSharedMedia, wie die Texturauswahl im Aussehen-Reiter.</p>
+        <p>Vier weitere hat das Modul noch: Farbtyp für Lebensbalken und Verlust, eigene Texturen getrennt für Verlust und Ressource und die umgekehrte Füllrichtung. Die hängen an Cells Farb- und Balkenlogik, die bisher für alle Knöpfe gemeinsam gilt -- das wird ein eigener Schritt, kein Anhängsel.</p>
+        <p>### Trockenlauf</p>
+        <p>einheitenrahmen_dry.lua prüft die vier an Attrappen: die eigene Ausrichtung schlägt die des Layouts und eine leere fällt darauf zurück, die Textur nur mit Haken, eine gesetzte Sichtbarkeitsregel schaltet auf den Treiber um (mit vorangestelltem noexists) und eine leere zurück auf die Einheitenwache, und die Klickzauber-Verteilung liest den Haken.</p>
+        <p>Vier Gegenproben schlagen fehl: noexists weggelassen, eigene Ausrichtung ignoriert, Regel gar nicht ausgewertet, Haken nicht gelesen.</p>
+        <br/>
         <h1>f1.59.1</h1>
         <p>### Der Spielerrahmen erschien nicht</p>
         <p>Gemeldet mit Bild: Die Seite Layouts &gt; Einheiten war da, der Haken ließ sich setzen -- es kam kein Rahmen.</p>
