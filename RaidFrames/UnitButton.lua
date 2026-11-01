@@ -421,6 +421,10 @@ local function HandleIndicators(b)
         if t["anchor"] then
             indicator:SetAnchor(t["anchor"])
         end
+        -- Forever: Art des Portraets
+        if t["portraitType"] and indicator.SetPortraitType then
+            indicator:SetPortraitType(t["portraitType"])
+        end
         -- update frameLevel
         if t["frameLevel"] then
             indicator:SetFrameLevel(indicator:GetParent():GetFrameLevel()+t["frameLevel"])
@@ -877,6 +881,12 @@ local function UpdateIndicatorsIntern(layout, indicatorName, setting, value, val
                 F.IterateAllUnitButtons(function(b)
                     I.UpdateKopfleiste(b)
                 end, true)
+            elseif indicatorName == "portrait" then
+                -- Forever: wie die Kopfleiste an keinem Ereignis; ohne das
+                -- bliebe das Bild bis zum naechsten Auffrischen stehen.
+                F.IterateAllUnitButtons(function(b)
+                    I.UpdatePortrait(b)
+                end, true)
             elseif indicatorName == "aoeHealing" then
                 I.EnableAoEHealing(value)
             elseif indicatorName == "targetCounter" then
@@ -1038,6 +1048,13 @@ local function UpdateIndicatorsIntern(layout, indicatorName, setting, value, val
                 local indicator = b.indicators[indicatorName]
                 if not indicator then return end
                 P.Height(indicator, value)
+            end, true)
+        elseif setting == "portraitType" then
+            F.IterateAllUnitButtons(function(b)
+                local indicator = b.indicators[indicatorName]
+                if not indicator or not indicator.SetPortraitType then return end
+                indicator:SetPortraitType(value)
+                I.UpdatePortrait(b)
             end, true)
         elseif setting == "textWidth" then
             F.IterateAllUnitButtons(function(b)
@@ -3790,6 +3807,8 @@ UnitButton_UpdateAll = function(self)
     I.UpdateClassification(self) -- Forever: Elite-Abzeichen
     self._laufStand = "Kopfleiste"
     I.UpdateKopfleiste(self) -- Forever: Hintergrundleiste
+    self._laufStand = "Portraet"
+    I.UpdatePortrait(self) -- Forever: Bild der Einheit
     self._laufStand = "LP-Textfarbe"
     UnitButton_UpdateHealthTextColor(self)
     self._laufStand = "LP-Max"
@@ -4117,6 +4136,7 @@ local function UnitButton_EreignisRoh(self, event, unit, arg)
                 self._updateRequired = 1
                 self._powerUpdateRequired = 1
             end
+            I.UpdatePortrait(self) -- Forever: das Bild hat sich geaendert
         end
 
     else
@@ -5505,6 +5525,7 @@ function CellUnitButton_OnLoad(button)
     I.CreateCastBar(button) -- Forever: Faehigkeitenbalken
     I.CreateUnitInfo(button) -- Forever: Stufe und Art
     I.CreateKopfleiste(button) -- Forever: Hintergrundleiste
+    I.CreatePortrait(button) -- Forever: Bild der Einheit
     I.CreateClassification(button) -- Forever: Elite-Abzeichen
     I.CreateNameText(button)
     I.CreateStatusText(button)

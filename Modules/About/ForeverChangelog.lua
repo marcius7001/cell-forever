@@ -7,6 +7,22 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.62.0</h1>
+        <p>### Porträt: der Kopf der Einheit im Rahmen</p>
+        <p>Der 35. eingebaute Indikator. Er zeigt das Bild der Einheit -- den Kopf, den Blizzards Standardrahmen oben links trägt.</p>
+        <p>Als Indikator, nicht als Baustein eines einzelnen Rahmens: so ist er in jedem der drei Sätze getrennt einstellbar (am Spielerrahmen an, in der Gruppe aus) und nimmt Lage, Größe und Ebene aus der gewohnten Oberfläche. Das ist derselbe Weg wie bei der Kopfleiste und spart eine zweite Einstellwelt.</p>
+        <p>Zwei Arten, wie im Zusatzmodul:</p>
+        <p>• Bild der Einheit (SetPortraitTexture) -- das Gesicht. Gibt es den Aufruf auf dem Client nicht oder wirft er bei einer unbekannten Einheit, bleibt die Rückfalltextur stehen, die vorher gesetzt wird.</p>
+        <p>• Klassensymbol -- der runde Klassenkreis. Die Klassenmarke kann im Kampf ein Geheimwert sein; der Knopf führt in states.class nur mit, was lesbar war. Fehlt sie, fällt das Porträt auf das Einheitenbild zurück, statt leer zu bleiben.</p>
+        <p>Es ist eine Textur, kein 3D-Modell. Ein PlayerModel wäre ein eigener Rahmentyp mit eigenem Takt; für einen Kopf im Rahmen reicht die Textur und kostet nichts.</p>
+        <p>UNIT_PORTRAIT_UPDATE war längst angemeldet (Cell nutzte es bisher nur für weit entfernte Begleiter) -- jetzt frischt es auch das Bild auf. Ein- und Ausschalten wirkt sofort, wie bei der Kopfleiste, weil der Indikator an keinem eigenen Takt hängt.</p>
+        <p>### Zu finden unter</p>
+        <p>Indikatoren, Satz Gruppe / Ziel / Einheiten, Eintrag Porträt. Einstellbar: Art, Größe (quadratisch), Lage und Ebene.</p>
+        <p>### Trockenlauf</p>
+        <p>Neu: portrait_dry.lua (46 Durchläufe insgesamt). Er prüft die Einbindung -- Zähler builtIns, Index, Vorgabeeintrag, die drei Einstellungslisten, der Wähler für die Art, die fünf Stellen in UnitButton.lua -- und das Verhalten an Attrappen: aus heißt versteckt, keine Einheit heißt versteckt, das Bild folgt der angezeigten Einheit, das Klassensymbol kommt nur mit lesbarer Marke und fällt sonst zurück, die Vorschau nimmt den Spieler.</p>
+        <p>Sechs Gegenproben schlagen fehl: Aktiv-Prüfung entfernt, Rückfall ohne Klassenmarke entfernt, Vorschau ohne Spieler, Ereignis ungenutzt, builtIns nicht hochgezählt, Art beim Auslegen nicht übernommen.</p>
+        <p>kopfleiste_dry.lua prüfte bisher builtIns == 34. Die feste Zahl war die eigentliche Aussage nicht -- sie lautet: die Kopfleiste ist die 34, und Zähler, höchster Index und Anzahl passen zusammen. Genau das prüft er jetzt, und er bleibt beim nächsten neuen Indikator stehen.</p>
+        <br/>
         <h1>f1.61.1</h1>
         <p>### Verschieben der Einheitenrahmen</p>
         <p>Der Knopf Verschieben tat nichts. Zwei Gründe, beide inzwischen im Fork schon einmal dagewesen:</p>

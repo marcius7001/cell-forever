@@ -450,6 +450,41 @@ local function CreateSetting_Anchor(parent)
     return widget
 end
 
+-- Forever: Art des Portraets -- Bild der Einheit oder Klassensymbol.
+local function CreateSetting_PortraitType(parent)
+    local widget = settingWidgets["portraitType"]
+
+    if not widget then
+        widget = Cell.CreateFrame("CellIndicatorSettings_PortraitType", parent, FELD, 50)
+        settingWidgets["portraitType"] = widget
+
+        widget.art = Cell.CreateDropdown(widget, 170)
+        widget.art:SetPoint("TOPLEFT", RAND, -20)
+        widget.art:SetItems({
+            {
+                ["text"] = L["Unit Picture"],
+                ["value"] = "unit",
+                ["onClick"] = function() widget.func("unit") end,
+            },
+            {
+                ["text"] = L["Class Icon"],
+                ["value"] = "class",
+                ["onClick"] = function() widget.func("class") end,
+            },
+        })
+
+        widget.artText = widget:CreateFontString(nil, "OVERLAY", font_name)
+        widget.artText:SetText(L["Portrait Type"])
+        widget.artText:SetPoint("BOTTOMLEFT", widget.art, "TOPLEFT", 0, 1)
+
+        function widget:SetFunc(func) widget.func = func end
+        function widget:SetDBValue(art) widget.art:SetSelectedValue(art or "unit") end
+    end
+
+    widget:Show()
+    return widget
+end
+
 local function CreateSetting_FrameLevel(parent)
     local widget
 
@@ -6974,7 +7009,7 @@ local function Einordnen(gruppe, namen)
 end
 Einordnen("verhalten", {"durationVisibility", "orientation", "barOrientation",
     "highlightType", "shape", "iconStyle", "glowOptions", "targetedSpellsGlow",
-    "privateAuraOptions", "castBy", "aggroEffect"})
+    "privateAuraOptions", "castBy", "aggroEffect", "portraitType"})
 Einordnen("farben", {"color", "color-alpha", "color-class", "color-power",
     "colors", "castBarColors", "blockColors", "overlayColors", "customColors",
     "statusColors", "nameClassColors"})
@@ -7114,6 +7149,7 @@ local builders = {
     ["statusPosition"] = CreateSetting_StatusPosition,
     ["shieldBarPosition"] = CreateSetting_ShieldBarPosition,
     ["anchor"] = CreateSetting_Anchor,
+    ["portraitType"] = CreateSetting_PortraitType,
     ["size"] = CreateSetting_Size,
     ["size-normal-big"] = CreateSetting_SizeNormalBig,
     ["size-square"] = CreateSetting_SizeSquare,

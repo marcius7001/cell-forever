@@ -3984,3 +3984,59 @@ geschieht nichts.
 Fünf Gegenproben schlagen fehl: ohne `BackdropTemplate`, Griff unter dem
 Knopf, Rückfall entfernt, Kampfsperre entfernt, Position nicht
 gespeichert.
+
+## f1.62.0
+
+### Porträt: der Kopf der Einheit im Rahmen
+
+Der 35. eingebaute Indikator. Er zeigt das Bild der Einheit -- den Kopf,
+den Blizzards Standardrahmen oben links trägt.
+
+Als **Indikator**, nicht als Baustein eines einzelnen Rahmens: so ist er
+in jedem der drei Sätze getrennt einstellbar (am Spielerrahmen an, in
+der Gruppe aus) und nimmt Lage, Größe und Ebene aus der gewohnten
+Oberfläche. Das ist derselbe Weg wie bei der Kopfleiste und spart eine
+zweite Einstellwelt.
+
+Zwei Arten, wie im Zusatzmodul:
+
+- **Bild der Einheit** (`SetPortraitTexture`) -- das Gesicht. Gibt es den
+  Aufruf auf dem Client nicht oder wirft er bei einer unbekannten
+  Einheit, bleibt die Rückfalltextur stehen, die vorher gesetzt wird.
+- **Klassensymbol** -- der runde Klassenkreis. Die Klassenmarke kann im
+  Kampf ein Geheimwert sein; der Knopf führt in `states.class` nur mit,
+  was lesbar war. Fehlt sie, fällt das Porträt auf das Einheitenbild
+  zurück, statt leer zu bleiben.
+
+Es ist eine Textur, kein 3D-Modell. Ein `PlayerModel` wäre ein eigener
+Rahmentyp mit eigenem Takt; für einen Kopf im Rahmen reicht die Textur
+und kostet nichts.
+
+`UNIT_PORTRAIT_UPDATE` war längst angemeldet (Cell nutzte es bisher nur
+für weit entfernte Begleiter) -- jetzt frischt es auch das Bild auf.
+Ein- und Ausschalten wirkt sofort, wie bei der Kopfleiste, weil der
+Indikator an keinem eigenen Takt hängt.
+
+### Zu finden unter
+
+**Indikatoren**, Satz *Gruppe* / *Ziel* / *Einheiten*, Eintrag
+**Porträt**. Einstellbar: Art, Größe (quadratisch), Lage und Ebene.
+
+### Trockenlauf
+
+Neu: `portrait_dry.lua` (46 Durchläufe insgesamt). Er prüft die
+Einbindung -- Zähler `builtIns`, Index, Vorgabeeintrag, die drei
+Einstellungslisten, der Wähler für die Art, die fünf Stellen in
+`UnitButton.lua` -- und das Verhalten an Attrappen: aus heißt versteckt,
+keine Einheit heißt versteckt, das Bild folgt der angezeigten Einheit,
+das Klassensymbol kommt nur mit lesbarer Marke und fällt sonst zurück,
+die Vorschau nimmt den Spieler.
+
+Sechs Gegenproben schlagen fehl: Aktiv-Prüfung entfernt, Rückfall ohne
+Klassenmarke entfernt, Vorschau ohne Spieler, Ereignis ungenutzt,
+`builtIns` nicht hochgezählt, Art beim Auslegen nicht übernommen.
+
+`kopfleiste_dry.lua` prüfte bisher `builtIns == 34`. Die feste Zahl war
+die eigentliche Aussage nicht -- sie lautet: die Kopfleiste ist die 34,
+und Zähler, höchster Index und Anzahl passen zusammen. Genau das prüft
+er jetzt, und er bleibt beim nächsten neuen Indikator stehen.
