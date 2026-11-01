@@ -566,3 +566,18 @@ Lesbarkeit und liefert immer einen klaren Wahrheitswert; unklar heißt „in
 Reichweite“.
 
 Einzelheiten im Forever-Changelog unter f1.57.0.
+
+## m1.24.0
+
+Übernahme von **f1.58.0**: eigene **Einheitenrahmen** für Spieler, Fokus und
+Ziel des Ziels.
+
+Drei einzelne Rahmen, gebaut wie der Zielrahmen -- damit greifen alle
+Indikatoren unverändert, auch Kopfleiste, „Zauber bereit“, die nativen
+Aurencontainer und die runden Ecken. Sie teilen sich einen dritten
+Indikatorensatz (`unitIndicators`) neben Gruppe und Ziel.
+
+Bedienung vorläufig über `/cell einheiten` (Stand, Umschalten,
+Verschiebemodus); die Seite im Layouts-Reiter folgt im nächsten Schritt.
+
+Einzelheiten im Forever-Changelog unter f1.58.0.

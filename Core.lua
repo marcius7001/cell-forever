@@ -1117,6 +1117,39 @@ function SlashCmdList.CELL(msg, editbox)
             print("Cell: native Aurenanzeige nicht geladen.")
         end
 
+    -- Forever: Einheitenrahmen (Spieler, Fokus, Ziel des Ziels), solange die
+    -- Seite im Layouts-Reiter fehlt.
+    --   /cell einheiten            Stand
+    --   /cell einheiten player     diesen Rahmen umschalten
+    --   /cell einheiten frei       Verschiebemodus an/aus
+    elseif command == "einheiten" or command == "units" then
+        if not Cell.EinheitenListe then
+            print("Cell: Einheitenrahmen nicht geladen.")
+        elseif rest == "frei" or rest == "move" then
+            local an = Cell.EinheitenVerschieben(not Cell.vars.einheitenFrei)
+            Cell.vars.einheitenFrei = an
+            print("Cell: Verschiebemodus ist " .. (an and "an -- ziehen und loslassen" or "aus"))
+        elseif rest and rest ~= "" then
+            local neu = Cell.EinheitenSchalten(rest, not (Cell.vars.currentLayoutTable
+                and Cell.vars.currentLayoutTable["unitFrames"]
+                and Cell.vars.currentLayoutTable["unitFrames"][rest]
+                and Cell.vars.currentLayoutTable["unitFrames"][rest]["enabled"]))
+            if neu == nil then
+                print("Cell: kein Rahmen namens " .. rest .. ". Moeglich: "
+                    .. table.concat(Cell.EinheitenListe(), ", "))
+            else
+                print("Cell: Rahmen " .. rest .. " ist " .. (neu and "an" or "aus"))
+            end
+        else
+            for _, schluessel in ipairs(Cell.EinheitenListe()) do
+                local e = Cell.vars.currentLayoutTable
+                    and Cell.vars.currentLayoutTable["unitFrames"]
+                    and Cell.vars.currentLayoutTable["unitFrames"][schluessel]
+                print("Cell: " .. schluessel .. " = " .. ((e and e["enabled"]) and "an" or "aus"))
+            end
+            print("Cell: /cell einheiten <name> schaltet um, /cell einheiten frei verschiebt.")
+        end
+
     elseif command == "healers" then
         F.FirstRun()
 
