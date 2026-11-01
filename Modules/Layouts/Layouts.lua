@@ -2435,6 +2435,7 @@ local function CreateSatzLeiste()
         {id = "npc", text = "NPC", breite = 44},
         {id = "spotlight", text = L["Spotlight"], breite = 76},
         {id = "target", text = L["Target"], breite = 48},
+        {id = "einheiten", text = L["Unit Frames"], breite = 86},
     }, function(id)
         if SeiteWaehlen then SeiteWaehlen(id) end
     end)
@@ -2454,6 +2455,8 @@ local SEITEN_HOEHE = {
     ["npc"] = 299,
     ["spotlight"] = 299,
     ["target"] = 260,
+    -- Wahl, Haken, zwei Reglerreihen und die beiden Knoepfe rechts
+    ["einheiten"] = 230,
 }
 
 local function CreateLayoutSetupPane()
@@ -2975,6 +2978,113 @@ local function CreateLayoutSetupPane()
     end)
     memberYSlider:SetPoint("TOPLEFT", memberXSlider, 0, -55)
 
+    --* einheiten --------------------------------
+    -- Forever: Spieler, Fokus und Ziel des Ziels. Ein Dropdown waehlt den
+    -- Rahmen, darunter stehen seine Werte -- drei eigene Seiten waeren in
+    -- der Satzleiste zu breit geworden. Alle Bausteine liegen in EINER
+    -- Tabelle: diese Funktion ist nahe an den 60 Upvalues, die Lua 5.1 je
+    -- Funktion erlaubt.
+    pages.einheiten = CreateFrame("Frame", nil, layoutsTab)
+    pages.einheiten:SetAllPoints(layoutSetupPane)
+    pages.einheiten:Hide()
+
+    local E = {rahmen = "player"}
+    Cell.frames.layoutsTab.einheitenSeite = E
+
+    local function EinheitenTabelle()
+        local alle = selectedLayoutTable and selectedLayoutTable["unitFrames"]
+        return type(alle) == "table" and alle[E.rahmen] or nil
+    end
+
+    local function EinheitenAnwenden(was)
+        if selectedLayout == Cell.vars.currentLayout then
+            Cell.Fire("UpdateLayout", selectedLayout, was)
+        end
+    end
+
+    E.laden = function()
+        local t = EinheitenTabelle()
+        if not t then return end
+        E.anCB:SetChecked(t["enabled"])
+        E.breite:SetValue(t["size"][1])
+        E.hoehe:SetValue(t["size"][2])
+        E.ressource:SetValue(t["powerSize"])
+    end
+
+    E.wahl = Cell.CreateDropdown(pages.einheiten, 117)
+    E.wahl:SetPoint("TOPLEFT", 5, -27)
+    local wahlText = pages.einheiten:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS")
+    wahlText:SetPoint("BOTTOMLEFT", E.wahl, "TOPLEFT", 0, 1)
+    wahlText:SetText(L["Unit Frames"])
+
+    E.anCB = Cell.CreateCheckButton(pages.einheiten, L["Enable"], function(checked)
+        local t = EinheitenTabelle()
+        if not t then return end
+        t["enabled"] = checked
+        EinheitenAnwenden("unitFrames")
+    end)
+    E.anCB:SetPoint("TOPLEFT", E.wahl, "TOPRIGHT", 30, -3)
+
+    E.breite = Cell.CreateSlider(L["Width"], pages.einheiten, 20, 500, 117, 1, function(value)
+        local t = EinheitenTabelle()
+        if not t then return end
+        t["size"][1] = value
+        EinheitenAnwenden("unitFrames-size")
+    end)
+    E.breite:SetPoint("TOPLEFT", E.wahl, 0, -55)
+
+    E.hoehe = Cell.CreateSlider(L["Height"], pages.einheiten, 20, 500, 117, 1, function(value)
+        local t = EinheitenTabelle()
+        if not t then return end
+        t["size"][2] = value
+        EinheitenAnwenden("unitFrames-size")
+    end)
+    E.hoehe:SetPoint("TOPLEFT", E.breite, "TOPRIGHT", 30, 0)
+
+    E.ressource = Cell.CreateSlider(L["Power Size"], pages.einheiten, 0, 100, 117, 1, function(value)
+        local t = EinheitenTabelle()
+        if not t then return end
+        t["powerSize"] = value
+        EinheitenAnwenden("unitFrames-power")
+    end)
+    E.ressource:SetPoint("TOPLEFT", E.breite, 0, -55)
+
+    -- Verschieben: derselbe Modus wie "/cell einheiten frei". Er gilt fuer
+    -- alle drei Rahmen gleichzeitig, darum sagt der Knopf es auch so.
+    E.frei = Cell.CreateButton(pages.einheiten, L["Move"], "accent-hover", {117, 20})
+    E.frei:SetPoint("TOPLEFT", E.ressource, "TOPRIGHT", 30, -20)
+    E.frei:SetScript("OnClick", function()
+        if not Cell.EinheitenVerschieben then return end
+        Cell.vars.einheitenFrei = Cell.EinheitenVerschieben(not Cell.vars.einheitenFrei)
+        E.frei:SetText(Cell.vars.einheitenFrei and L["Done"] or L["Move"])
+    end)
+
+    E.zurueck = Cell.CreateButton(pages.einheiten, L["Reset Position"], "accent-hover", {117, 20})
+    E.zurueck:SetPoint("TOPLEFT", E.frei, 0, -25)
+    E.zurueck:SetScript("OnClick", function()
+        local t = EinheitenTabelle()
+        if not t then return end
+        wipe(t["position"])
+        EinheitenAnwenden("unitFrames-position")
+    end)
+
+    do
+        local eintraege = {}
+        for _, schluessel in ipairs(Cell.EinheitenListe and Cell.EinheitenListe()
+            or {"player", "targettarget"}) do
+            eintraege[#eintraege + 1] = {
+                ["text"] = L[schluessel] or schluessel,
+                ["value"] = schluessel,
+                ["onClick"] = function()
+                    E.rahmen = schluessel
+                    E.laden()
+                end,
+            }
+        end
+        E.wahl:SetItems(eintraege)
+        E.wahl:SetSelectedValue(E.rahmen)
+    end
+
 
     -- spotlight orientation
     spotlightOrientationDropdown = Cell.CreateDropdown(pages.spotlight, 117)
@@ -3027,8 +3137,35 @@ local function CreateLayoutSetupPane()
     end)
 
     -- Was beim Wechsel der Seite geschieht. Gerufen von der Satzleiste.
+    -- Forever: Diese Bausteine liegen auf der Karte, nicht in den Seiten --
+    -- sie muessen auf der Einheitenseite von Hand verschwinden. Geprueft von
+    -- einheitenrahmen_dry.lua: jeder Baustein, den SeiteWaehlen irgendwo
+    -- zeigt, muss hier stehen.
+    local GEMEINSAM = {
+        sameSizeAsMainCB, sameArrangementAsMainCB, widthSlider, heightSlider,
+        powerSizeSlider, anchorDropdown, spacingXSlider, spacingYSlider,
+        orientationDropdown, spotlightOrientationDropdown,
+    }
+
     SeiteWaehlen = function(tab)
         selectedPage = tab
+
+        if tab == "einheiten" then
+            for _, w in ipairs(GEMEINSAM) do if w then w:Hide() end end
+            local E = Cell.frames.layoutsTab.einheitenSeite
+            if E and E.laden then E.laden() end
+            local hoehe = SEITEN_HOEHE["einheiten"]
+            P.Height(layoutSetupPane, hoehe)
+            if Cell.ReiterHoeheSetzen then
+                Cell.ReiterHoeheSetzen("layouts", 149 + hoehe + 130)
+            end
+            for name, page in pairs(pages) do
+                if name == tab then page:Show() else page:Hide() end
+            end
+            return
+        end
+
+        for _, w in ipairs(GEMEINSAM) do if w then w:Show() end end
 
         -- load
         LoadPageDB(tab)
@@ -3216,6 +3353,11 @@ end
 local init
 
 LoadPageDB = function(page)
+    -- Forever: Die Einheitenseite liest ihre Werte selbst (E.laden) -- sie
+    -- stehen unter ["unitFrames"][<rahmen>] und nicht wie bei den anderen
+    -- Seiten direkt unter dem Seitennamen.
+    if page == "einheiten" then return end
+
     -- Vorschauknopf auf die Seite stellen, deren Werte gerade geladen werden
     if previewButton then UpdatePreviewButton() end
 

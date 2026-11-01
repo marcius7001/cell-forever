@@ -152,7 +152,7 @@ function I.RemoveAllCustomIndicators(parent)
     -- end
 
     for indicatorName, indicator in pairs(parent.indicators) do
-        if string.find(indicatorName, "^t?indicator") then
+        if string.find(indicatorName, "^[tu]?indicator") then
             indicator:ClearAllPoints()
             indicator:Hide()
             indicator:SetParent(nil)
@@ -241,7 +241,7 @@ end)
 local function UpdateCustomIndicators(layout, indicatorName, setting, value, value2)
     if layout and layout ~= Cell.vars.currentLayout then return end
 
-    if not indicatorName or not string.find(indicatorName, "^t?indicator") then return end
+    if not indicatorName or not string.find(indicatorName, "^[tu]?indicator") then return end
 
     if setting == "enabled" then
         if value then

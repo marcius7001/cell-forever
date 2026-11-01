@@ -7,6 +7,19 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.59.0</h1>
+        <p>### Die Einheitenrahmen haben jetzt eine Oberfläche</p>
+        <p>Der Slash-Befehl bleibt, gebraucht wird er nicht mehr.</p>
+        <p>Layouts &gt; Einheiten (neuer Knopf in der Satzleiste): ein Auswahlfeld für den Rahmen -- Spieler, Ziel des Ziels, auf passenden Clients auch Fokus --, darunter Anzeigen, Breite, Höhe und Ressourcenhöhe, rechts daneben Verschieben und Position zurücksetzen. Der Verschiebemodus blendet alle Rahmen ein und lässt sie ziehen; beim Loslassen wird die Position im Layout gespeichert.</p>
+        <p>Drei eigene Seiten (eine je Rahmen) wären in der Satzleiste zu breit geworden, darum das Auswahlfeld. Die Seite liest ihre Werte selbst: LoadPageDB steigt für sie aus, weil die Werte unter ["unitFrames"][&lt;rahmen&gt;] stehen und nicht wie bei den anderen Seiten direkt unter dem Seitennamen.</p>
+        <p>Indikatoren &gt; Einheiten: der dritte Satz ist dort auswählbar. Damit stellst du ein, was die drei Rahmen zeigen -- unabhängig von Gruppe und Zielrahmen. Eigene Indikatoren bekommen in diesem Satz den Namensraum uindicatorN, damit sie den beiden anderen nicht in die Quere kommen; Custom.lua erkennt ihn mit.</p>
+        <p>Geändert wird dort über einen eigenen Meldeweg (UpdateUnitIndicators), der nur die Einheitenrahmen neu aufbaut -- die gemeinsame Verteilung hängt an den Gruppenrahmen und hätte alles andere mitgerissen.</p>
+        <p>### Ein Vertrag, der sich prüfen lässt</p>
+        <p>Die Bausteine der Karte „Layout Setup“ -- Haken, Regler, Auswahlfelder -- liegen nicht in den Seiten, sondern auf der Karte selbst; sie werden je Seite ein- und ausgeblendet. Auf der Einheitenseite müssen sie von Hand verschwinden, sonst stehen sie dort herum.</p>
+        <p>Darum stehen sie in einer Liste GEMEINSAM, und der Trockenlauf prüft deren Vollständigkeit: jeder Baustein, den SeiteWaehlen irgendwo mit :Show() zeigt, muss darin vorkommen. Fehlt einer, meldet der Lauf ihn namentlich. Die Prüfung sucht nach ganzen Wörtern -- die erste Fassung fiel auf Teilzeichenketten herein (w steckt in widthSlider) und hätte die Lücke durchgelassen.</p>
+        <p>### Trockenlauf</p>
+        <p>einheitenrahmen_dry.lua deckt jetzt auch die Oberfläche ab: Satzleisten in beiden Reitern, SEITEN_HOEHE, der Ausstieg in LoadPageDB, die Liste GEMEINSAM, die Listenwahl und der Meldeweg im Indikatoren-Reiter, der Namensraum uindicator an beiden Stellen in Custom.lua und der Empfänger von UpdateUnitIndicators. Vier Gegenproben schlagen fehl: Baustein aus GEMEINSAM entfernt, LoadPageDB steigt nicht aus, Meldung weggelassen, Namensraum zurückgedreht.</p>
+        <br/>
         <h1>f1.58.0</h1>
         <p>### Einheitenrahmen: Spieler, Fokus und Ziel des Ziels</p>
         <p>Erster Schritt der eigenen Unit-Frames. Drei einzelne Rahmen, gebaut wie der Zielrahmen: ein Unit-Knopf aus CellUnitButtonTemplate, Sichtbarkeit über RegisterUnitWatch (ein Lua-Show/Hide auf einem geschützten Knopf wäre im Kampf verboten), frei im Bild positionierbar, Größe und Ressourcenhöhe je Rahmen.</p>

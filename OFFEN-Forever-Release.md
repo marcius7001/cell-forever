@@ -410,6 +410,18 @@ Midnight gesehen.
 - Gespeicherte Layouts bekommen die neuen Abschnitte über `Revise.lua`
   nachgereicht -- prüfen, ob das auch bei einem gewachsenen Profil greift.
 
+### Oberfläche der Einheitenrahmen (f1.59.0)
+
+Zwei neue Knöpfe in den Satzleisten und eine neue Seite im Layouts-Reiter --
+auf Forever ungeprüft.
+
+- **Layouts > Einheiten**: erscheint die Seite, und stehen keine Regler der
+  Gruppenseite mehr darauf?
+- Rahmen umschalten, Breite und Höhe ziehen: wirkt es sofort am Rahmen?
+- **Indikatoren > Einheiten**: lässt sich der dritte Satz wählen, und
+  erscheint das Eingestellte an den Rahmen statt an der Gruppe?
+- Auf Forever fehlt der Fokus: das Auswahlfeld darf ihn nicht anbieten.
+
 ## Was der Forever-Quellcode schon beantwortet
 
 Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für

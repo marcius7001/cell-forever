@@ -724,6 +724,12 @@ local function ZielNeuAufbauen()
 end
 Cell.RegisterCallback("UpdateTargetIndicators", "UnitButton_UpdateTargetIndicators", ZielNeuAufbauen)
 
+-- Forever: dasselbe fuer die Einheitenrahmen. Die Huelle, weil
+-- B.EinheitenNeuAufbauen erst weiter unten entsteht.
+Cell.RegisterCallback("UpdateUnitIndicators", "UnitButton_UpdateUnitIndicators", function()
+    if B.EinheitenNeuAufbauen then B.EinheitenNeuAufbauen() end
+end)
+
 -- Neuer Knopf des Zielsatzes: merken und gleich mit der Zielliste versorgen.
 function B.ZielKnopfAnmelden(b)
     b.istZielSatz = true

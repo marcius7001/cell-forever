@@ -3732,3 +3732,56 @@ einer Stelle weggelassen, Ladereihenfolge vertauscht, ein Rahmen in der
 Vorgabe eingeschaltet, Verstecken beim Ausschalten ausgelassen. Die zweite
 davon hat zuerst **nicht** angeschlagen -- die Prüfung zählte nur Aufrufe,
 statt sie einander zuzuordnen. Sie ist jetzt genau.
+
+## f1.59.0
+
+### Die Einheitenrahmen haben jetzt eine Oberfläche
+
+Der Slash-Befehl bleibt, gebraucht wird er nicht mehr.
+
+**Layouts > Einheiten** (neuer Knopf in der Satzleiste): ein Auswahlfeld für
+den Rahmen -- Spieler, Ziel des Ziels, auf passenden Clients auch Fokus --,
+darunter **Anzeigen**, **Breite**, **Höhe** und **Ressourcenhöhe**, rechts
+daneben **Verschieben** und **Position zurücksetzen**. Der Verschiebemodus
+blendet alle Rahmen ein und lässt sie ziehen; beim Loslassen wird die
+Position im Layout gespeichert.
+
+Drei eigene Seiten (eine je Rahmen) wären in der Satzleiste zu breit
+geworden, darum das Auswahlfeld. Die Seite liest ihre Werte selbst:
+`LoadPageDB` steigt für sie aus, weil die Werte unter
+`["unitFrames"][<rahmen>]` stehen und nicht wie bei den anderen Seiten
+direkt unter dem Seitennamen.
+
+**Indikatoren > Einheiten**: der dritte Satz ist dort auswählbar. Damit
+stellst du ein, was die drei Rahmen zeigen -- unabhängig von Gruppe und
+Zielrahmen. Eigene Indikatoren bekommen in diesem Satz den Namensraum
+`uindicatorN`, damit sie den beiden anderen nicht in die Quere kommen;
+`Custom.lua` erkennt ihn mit.
+
+Geändert wird dort über einen eigenen Meldeweg (`UpdateUnitIndicators`), der
+nur die Einheitenrahmen neu aufbaut -- die gemeinsame Verteilung hängt an
+den Gruppenrahmen und hätte alles andere mitgerissen.
+
+### Ein Vertrag, der sich prüfen lässt
+
+Die Bausteine der Karte „Layout Setup“ -- Haken, Regler, Auswahlfelder --
+liegen nicht in den Seiten, sondern auf der Karte selbst; sie werden je
+Seite ein- und ausgeblendet. Auf der Einheitenseite müssen sie von Hand
+verschwinden, sonst stehen sie dort herum.
+
+Darum stehen sie in einer Liste `GEMEINSAM`, und der Trockenlauf prüft deren
+**Vollständigkeit**: jeder Baustein, den `SeiteWaehlen` irgendwo mit
+`:Show()` zeigt, muss darin vorkommen. Fehlt einer, meldet der Lauf ihn
+namentlich. Die Prüfung sucht nach ganzen Wörtern -- die erste Fassung fiel
+auf Teilzeichenketten herein (`w` steckt in `widthSlider`) und hätte die
+Lücke durchgelassen.
+
+### Trockenlauf
+
+`einheitenrahmen_dry.lua` deckt jetzt auch die Oberfläche ab: Satzleisten in
+beiden Reitern, `SEITEN_HOEHE`, der Ausstieg in `LoadPageDB`, die Liste
+`GEMEINSAM`, die Listenwahl und der Meldeweg im Indikatoren-Reiter, der
+Namensraum `uindicator` an beiden Stellen in `Custom.lua` und der Empfänger
+von `UpdateUnitIndicators`. Vier Gegenproben schlagen fehl: Baustein aus
+`GEMEINSAM` entfernt, `LoadPageDB` steigt nicht aus, Meldung weggelassen,
+Namensraum zurückgedreht.
