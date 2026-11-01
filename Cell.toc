@@ -1,6 +1,6 @@
 ## Interface: 120005
 ## Title: Cell
-## Version: r277-beta-f1.61.0
+## Version: r277-beta-f1.61.1
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup, CellProfiles

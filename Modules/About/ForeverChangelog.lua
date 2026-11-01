@@ -7,6 +7,16 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.61.1</h1>
+        <p>### Verschieben der Einheitenrahmen</p>
+        <p>Der Knopf Verschieben tat nichts. Zwei Gründe, beide inzwischen im Fork schon einmal dagewesen:</p>
+        <p>1. Cell.StylizeFrame ruft SetBackdrop, und das gibt es nur auf einem Rahmen mit BackdropTemplate. Der Halter war mit "SecureFrameTemplate" allein angelegt -- der Aufruf warf, und der Verschiebemodus brach gleich im ersten Rahmen ab. Jetzt "SecureFrameTemplate,BackdropTemplate". 2. Der Unit-Knopf füllt den Halter vollständig aus und nimmt die Maus entgegen. RegisterForDrag auf dem Halter erreichte den Zeiger also nie. Jetzt liegt im Verschiebemodus ein eigener Ziehgriff darüber -- derselbe Kniff wie der unsichtbare Knopf über dem Anker des Begleiterblocks (RaidFrames/Groups/PetFrame.lua).</p>
+        <p>Dazu die Rückfallebene aus RaidFrames/MainFrame.lua: StartMoving ist eine geschützte Methode. Wird sie abgelehnt, bewegt sich nichts und es gibt keinen Lua-Fehler -- der Rahmen klebt einfach fest. Darum pcall, und wenn es nicht greift, hängt sich der Halter über OnUpdate selbst an den Cursor. Gespeichert wird in beiden Fällen über P.SavePosition.</p>
+        <p>Im Kampf wird der Modus nicht mehr umgestellt; Verschieben gibt dann den bisherigen Zustand zurück, damit die Beschriftung des Knopfes nicht auseinanderläuft.</p>
+        <p>### Trockenlauf</p>
+        <p>Abschnitt 10 in einheitenrahmen_dry.lua fährt den Verschiebemodus an Attrappen: Griff angelegt, sichtbar, auf der linken Maustaste und über dem Unit-Knopf; Ziehen ruft StartMoving, Loslassen speichert; wird StartMoving abgelehnt, greift der Rückfall und speichert ebenfalls; Abschalten räumt Griff, Skripte und Hintergrund ab; im Kampf geschieht nichts.</p>
+        <p>Fünf Gegenproben schlagen fehl: ohne BackdropTemplate, Griff unter dem Knopf, Rückfall entfernt, Kampfsperre entfernt, Position nicht gespeichert.</p>
+        <br/>
         <h1>f1.61.0</h1>
         <p>### Die Standardrahmen ersetzen</p>
         <p>Bisher waren die Einheitenrahmen eine Zugabe neben dem, was Blizzard anzeigt. Jetzt sind sie das, wofür sie gedacht waren: der Ersatz für Spieler-, Ziel-, Ziel-des-Ziels- und Fokusrahmen.</p>

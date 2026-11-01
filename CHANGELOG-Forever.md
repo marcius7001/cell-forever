@@ -3942,3 +3942,45 @@ Zustandstreiber, Haken-Sperre weg, doppeltes Ausblenden merkt den
 falschen Elternrahmen, `hideBlizzard` in der Bedingung ignoriert, Ziel
 nicht in der Rahmenliste, Haken wird beim Seitenwechsel nicht geladen,
 Weiche gar nicht gerufen.
+
+## f1.61.1
+
+### Verschieben der Einheitenrahmen
+
+Der Knopf **Verschieben** tat nichts. Zwei Gründe, beide inzwischen im
+Fork schon einmal dagewesen:
+
+1. `Cell.StylizeFrame` ruft `SetBackdrop`, und das gibt es nur auf einem
+   Rahmen mit `BackdropTemplate`. Der Halter war mit
+   `"SecureFrameTemplate"` allein angelegt -- der Aufruf warf, und der
+   Verschiebemodus brach gleich im ersten Rahmen ab. Jetzt
+   `"SecureFrameTemplate,BackdropTemplate"`.
+2. Der Unit-Knopf füllt den Halter vollständig aus und nimmt die Maus
+   entgegen. `RegisterForDrag` auf dem Halter erreichte den Zeiger also
+   nie. Jetzt liegt im Verschiebemodus ein eigener Ziehgriff darüber --
+   derselbe Kniff wie der unsichtbare Knopf über dem Anker des
+   Begleiterblocks (`RaidFrames/Groups/PetFrame.lua`).
+
+Dazu die Rückfallebene aus `RaidFrames/MainFrame.lua`: `StartMoving` ist
+eine geschützte Methode. Wird sie abgelehnt, bewegt sich nichts und es
+gibt **keinen** Lua-Fehler -- der Rahmen klebt einfach fest. Darum
+`pcall`, und wenn es nicht greift, hängt sich der Halter über `OnUpdate`
+selbst an den Cursor. Gespeichert wird in beiden Fällen über
+`P.SavePosition`.
+
+Im Kampf wird der Modus nicht mehr umgestellt; `Verschieben` gibt dann
+den bisherigen Zustand zurück, damit die Beschriftung des Knopfes nicht
+auseinanderläuft.
+
+### Trockenlauf
+
+Abschnitt **10** in `einheitenrahmen_dry.lua` fährt den Verschiebemodus
+an Attrappen: Griff angelegt, sichtbar, auf der linken Maustaste und
+über dem Unit-Knopf; Ziehen ruft `StartMoving`, Loslassen speichert;
+wird `StartMoving` abgelehnt, greift der Rückfall und speichert
+ebenfalls; Abschalten räumt Griff, Skripte und Hintergrund ab; im Kampf
+geschieht nichts.
+
+Fünf Gegenproben schlagen fehl: ohne `BackdropTemplate`, Griff unter dem
+Knopf, Rückfall entfernt, Kampfsperre entfernt, Position nicht
+gespeichert.
