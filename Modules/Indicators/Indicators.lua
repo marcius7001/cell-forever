@@ -1748,6 +1748,7 @@ if Cell.isRetail or Cell.isMists then
         ["unitInfo"] = {"|cffb7b7b7"..L["Shows level and creature type of the unit"], "enabled", "checkbutton:showLevel", "checkbutton2:showType", "checkbutton3:levelDifficultyColor", "color", "position", "frameLevel", "font-noOffset"},
         ["classification"] = {"|cffb7b7b7"..L["Shows a badge for elite, rare and boss units"], "enabled", "size-square", "position", "frameLevel"},
         ["headerBar"] = {"|cffb7b7b7"..L["Full width of the frame -- place name, level and type on it"], "enabled", "color-alpha", "height", "position", "frameLevel"},
+        ["portrait"] = {"|cffb7b7b7"..L["The unit's picture -- the head from the default frame"], "enabled", "portraitType", "size-square", "position", "frameLevel"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 
@@ -1794,6 +1795,7 @@ elseif Cell.isCata or Cell.isWrath then
         ["unitInfo"] = {"|cffb7b7b7"..L["Shows level and creature type of the unit"], "enabled", "checkbutton:showLevel", "checkbutton2:showType", "checkbutton3:levelDifficultyColor", "color", "position", "frameLevel", "font-noOffset"},
         ["classification"] = {"|cffb7b7b7"..L["Shows a badge for elite, rare and boss units"], "enabled", "size-square", "position", "frameLevel"},
         ["headerBar"] = {"|cffb7b7b7"..L["Full width of the frame -- place name, level and type on it"], "enabled", "color-alpha", "height", "position", "frameLevel"},
+        ["portrait"] = {"|cffb7b7b7"..L["The unit's picture -- the head from the default frame"], "enabled", "portraitType", "size-square", "position", "frameLevel"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 elseif Cell.isVanilla or Cell.isTBC then
@@ -1834,6 +1836,7 @@ elseif Cell.isVanilla or Cell.isTBC then
         ["unitInfo"] = {"|cffb7b7b7"..L["Shows level and creature type of the unit"], "enabled", "checkbutton:showLevel", "checkbutton2:showType", "checkbutton3:levelDifficultyColor", "color", "position", "frameLevel", "font-noOffset"},
         ["classification"] = {"|cffb7b7b7"..L["Shows a badge for elite, rare and boss units"], "enabled", "size-square", "position", "frameLevel"},
         ["headerBar"] = {"|cffb7b7b7"..L["Full width of the frame -- place name, level and type on it"], "enabled", "color-alpha", "height", "position", "frameLevel"},
+        ["portrait"] = {"|cffb7b7b7"..L["The unit's picture -- the head from the default frame"], "enabled", "portraitType", "size-square", "position", "frameLevel"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 end

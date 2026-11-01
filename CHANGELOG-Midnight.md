@@ -652,3 +652,19 @@ liegt im Verschiebemodus ein eigener Ziehgriff darüber, mit der
 Rückfallebene aus `MainFrame.lua` für ein abgelehntes `StartMoving`.
 
 Einzelheiten im Forever-Changelog unter f1.61.1.
+
+## m1.28.0
+
+Übernahme von f1.62.0.
+
+### Porträt: der Kopf der Einheit im Rahmen
+
+Der 35. eingebaute Indikator, zu finden unter **Indikatoren** im Satz
+*Gruppe*, *Ziel* oder *Einheiten* als **Porträt**. Einstellbar sind Art,
+Größe, Lage und Ebene.
+
+Zwei Arten: das Bild der Einheit (`SetPortraitTexture`) oder das runde
+Klassensymbol. Ist die Klassenmarke im Kampf ein Geheimwert, fällt das
+Symbol auf das Einheitenbild zurück, statt leer zu bleiben.
+
+Einzelheiten im Forever-Changelog unter f1.62.0.

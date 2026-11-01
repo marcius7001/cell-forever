@@ -1,7 +1,7 @@
 local addonName, Cell = ...
 
 -- number of built-in indicators
-Cell.defaults.builtIns = 34
+Cell.defaults.builtIns = 35
 
 Cell.defaults.indicatorIndices = {
     ["nameText"] = 1,
@@ -38,6 +38,7 @@ Cell.defaults.indicatorIndices = {
     ["unitInfo"] = 32,
     ["classification"] = 33,
     ["headerBar"] = 34,
+    ["portrait"] = 35,
 }
 
 Cell.defaults.layout = {
@@ -694,6 +695,18 @@ Cell.defaults.layout = {
             ["height"] = 14,
             ["color"] = {0, 0, 0, 0.8},
         }, -- 34
+        {
+            -- Forever: das Bild der Einheit -- der Kopf aus Blizzards
+            -- Standardrahmen. Vorgabe links im Rahmen, quadratisch.
+            ["name"] = "Portrait",
+            ["indicatorName"] = "portrait",
+            ["type"] = "built-in",
+            ["enabled"] = false,
+            ["position"] = {"LEFT", "button", "LEFT", 0, 0},
+            ["frameLevel"] = 5,
+            ["size"] = {36, 36},
+            ["portraitType"] = "unit",
+        }, -- 35
     },
 }
 

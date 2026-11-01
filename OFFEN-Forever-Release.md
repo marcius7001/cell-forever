@@ -463,6 +463,17 @@ Auf Forever ungeprüft: das Ausblenden greift in geschützte Rahmen ein.
 - Im Kampf *Verschieben* drücken: bleibt die Beschriftung stehen und
   passiert nichts?
 
+### Porträt (f1.62.0)
+
+- **Indikatoren > Einheiten > Porträt** einschalten, Spielerrahmen an:
+  erscheint das Gesicht links im Rahmen?
+- Art auf *Klassensymbol* umstellen: kommt der runde Klassenkreis?
+- Dasselbe am Zielrahmen mit einem NSC (hat keine Klasse): fällt es auf
+  das Bild der Einheit zurück, statt leer zu bleiben?
+- Im Kampf ein Ziel anvisieren, dessen Klasse geheim ist: bleibt das
+  Bild stehen statt zu flackern?
+- Ziel wechseln: wechselt das Bild mit?
+
 ## Was der Forever-Quellcode schon beantwortet
 
 Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für
