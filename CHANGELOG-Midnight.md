@@ -591,3 +591,15 @@ ein (mit Verschiebemodus), **Indikatoren > Einheiten** den dritten Satz.
 Der Slash-Befehl `/cell einheiten` bleibt, wird aber nicht mehr gebraucht.
 
 Einzelheiten im Forever-Changelog unter f1.59.0.
+
+## m1.25.1
+
+Übernahme von **f1.59.1**: Der Spielerrahmen erschien nicht.
+
+Drei Lücken in derselben Kette: Der Verteiler `KonfigFuer` kannte den
+dritten Satz nicht, die Rahmen standen nicht in `Cell.unitButtons` (damit
+erreichte sie keine der Routinen, die über alle Knöpfe laufen), und ihre
+Anmeldung kam vor dem ersten Layout. Dazu zwei Nachbesserungen an der neuen
+Seite.
+
+Einzelheiten im Forever-Changelog unter f1.59.1.

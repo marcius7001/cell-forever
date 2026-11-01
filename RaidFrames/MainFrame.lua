@@ -24,6 +24,10 @@ Cell.unitButtons = {
     -- muessen hier stehen, damit F.IterateAllUnitButtons sie findet -- sonst
     -- erreicht sie weder Aussehen noch Schrift noch Textur.
     ["memberTarget"] = {},
+    -- Forever: die Einheitenrahmen (Spieler, Fokus, Ziel des Ziels) --
+    -- aus demselben Grund: ohne Eintrag hier erreicht sie keine der
+    -- Routinen, die ueber alle Knoepfe laufen.
+    ["einheiten"] = {},
     ["quickAssist"] = {
         ["units"] = {},
     },

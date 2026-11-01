@@ -3012,7 +3012,7 @@ local function CreateLayoutSetupPane()
     end
 
     E.wahl = Cell.CreateDropdown(pages.einheiten, 117)
-    E.wahl:SetPoint("TOPLEFT", 5, -27)
+    E.wahl:SetPoint("TOPLEFT", 5, -40)
     local wahlText = pages.einheiten:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS")
     wahlText:SetPoint("BOTTOMLEFT", E.wahl, "TOPLEFT", 0, 1)
     wahlText:SetText(L["Unit Frames"])

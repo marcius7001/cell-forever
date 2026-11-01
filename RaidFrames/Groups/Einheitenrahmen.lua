@@ -63,6 +63,9 @@ local function Anlegen(eintrag)
     -- wie Zielrahmen und Spotlight: die Zuordnung guid/name -> unit gehoert
     -- den Gruppenknoepfen, dieser Knopf darf sie nicht ueberschreiben
     knopf.isSpotlight = true
+    -- Ohne Eintrag hier erreicht ihn F.IterateAllUnitButtons nicht -- und
+    -- damit weder Aussehen noch Schrift noch Textur.
+    Cell.unitButtons.einheiten[eintrag.schluessel] = knopf
     B.EinheitenKnopfAnmelden(knopf)
     knopf:SetAttribute("unit", eintrag.einheit)
     if eintrag.einheit == "targettarget" then
@@ -122,6 +125,10 @@ end
 local function UpdateLayout(_, which)
     if type(Cell.vars.currentLayoutTable) ~= "table" then return end
     for _, t in pairs(rahmen) do RahmenAnwenden(t, which) end
+    -- Die Rahmen entstehen beim Laden der Datei, lange vor dem ersten
+    -- Layout. Erst hier gibt es eine Liste, aus der sie sich versorgen
+    -- koennen -- ohne das bleiben sie leer.
+    if B.EinheitenNeuAufbauen then B.EinheitenNeuAufbauen() end
 end
 Cell.RegisterCallback("UpdateLayout", "Einheitenrahmen_UpdateLayout", UpdateLayout)
 
