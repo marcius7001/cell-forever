@@ -53,8 +53,11 @@ Cell.einheitenRahmen = rahmen
 -- Anlegen
 -------------------------------------------------
 local function Anlegen(eintrag)
+    -- BackdropTemplate ist noetig: Cell.StylizeFrame ruft SetBackdrop, und
+    -- das gibt es nur mit dieser Vorlage. Ohne sie brach das Verschieben
+    -- gleich im ersten Rahmen ab.
     local halter = CreateFrame("Frame", "CellUnitFrame" .. eintrag.name,
-        Cell.frames.mainFrame, "SecureFrameTemplate")
+        Cell.frames.mainFrame, "SecureFrameTemplate,BackdropTemplate")
     halter:SetMovable(true)
     halter:SetClampedToScreen(true)
     P.Size(halter, 160, 46)
@@ -191,12 +194,71 @@ end
 Cell.RegisterCallback("UpdatePixelPerfect", "Einheitenrahmen_UpdatePixelPerfect", UpdatePixelPerfect)
 
 -------------------------------------------------
--- Verschieben (vorlaeufig ueber /cell einheiten frei)
+-- Verschieben
 -------------------------------------------------
+--[[
+Zwei Dinge standen dem im Weg:
+
+  * Der Unit-Knopf fuellt den Halter vollstaendig aus und nimmt die Maus
+    entgegen -- ein RegisterForDrag auf dem Halter erreichte den Zeiger
+    nie. Darum liegt beim Verschieben ein eigener Ziehgriff darueber, so
+    wie der unsichtbare Knopf ueber dem Anker des Begleiterblocks.
+  * StartMoving ist eine geschuetzte Methode. Wird sie abgelehnt, bewegt
+    sich nichts und es gibt keinen Lua-Fehler -- der Rahmen klebt fest.
+    Deshalb pcall plus dieselbe Rueckfallebene wie beim Hauptanker
+    (RaidFrames/MainFrame.lua): der Halter haengt sich an den Cursor.
+]]
 local frei = false
 
-local function Loslassen(t)
-    t.halter:StopMovingOrSizing()
+local function ZieherAnlegen(t)
+    if t.zieher then return t.zieher end
+    local z = CreateFrame("Button", nil, t.halter)
+    z:SetAllPoints(t.halter)
+    z:SetFrameStrata("HIGH")
+    z:SetFrameLevel(t.knopf:GetFrameLevel() + 10)
+    z:RegisterForDrag("LeftButton")
+    z:Hide()
+    t.zieher = z
+    return z
+end
+
+local function ZiehenStarten(t)
+    if InCombatLockdown() then return end
+
+    if pcall(t.halter.StartMoving, t.halter) and t.halter:IsMovable() then
+        t.ueberAPI = true
+        return
+    end
+
+    local scale = t.halter:GetEffectiveScale()
+    local left, top = t.halter:GetLeft(), t.halter:GetTop()
+    if not left or not top or scale == 0 then return end
+
+    local cx, cy = GetCursorPosition()
+    local dx, dy = cx / scale - left, cy / scale - top
+
+    t.handZug = true
+    t.halter:SetScript("OnUpdate", function(self)
+        local nx, ny = GetCursorPosition()
+        self:ClearAllPoints()
+        self:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT",
+            nx / scale - dx, ny / scale - dy)
+    end)
+end
+
+local function ZiehenBeenden(t)
+    if InCombatLockdown() then return end
+
+    if t.handZug then
+        t.halter:SetScript("OnUpdate", nil)
+        t.handZug = nil
+    elseif t.ueberAPI then
+        pcall(t.halter.StopMovingOrSizing, t.halter)
+        t.ueberAPI = nil
+    else
+        return
+    end
+
     local e = Einstellung(t.eintrag.schluessel)
     if e then
         e["position"] = e["position"] or {}
@@ -205,20 +267,20 @@ local function Loslassen(t)
 end
 
 function Cell.EinheitenVerschieben(an)
+    if InCombatLockdown() then return frei end
     frei = an and true or false
     for _, t in pairs(rahmen) do
+        local z = ZieherAnlegen(t)
         if frei then
             t.halter:Show()
-            t.halter:EnableMouse(true)
-            t.halter:RegisterForDrag("LeftButton")
-            t.halter:SetScript("OnDragStart", function() t.halter:StartMoving() end)
-            t.halter:SetScript("OnDragStop", function() Loslassen(t) end)
+            z:SetScript("OnDragStart", function() ZiehenStarten(t) end)
+            z:SetScript("OnDragStop", function() ZiehenBeenden(t) end)
+            z:Show()
             Cell.StylizeFrame(t.halter, {0.1, 0.5, 0.9, 0.4})
         else
-            t.halter:EnableMouse(false)
-            t.halter:RegisterForDrag()
-            t.halter:SetScript("OnDragStart", nil)
-            t.halter:SetScript("OnDragStop", nil)
+            z:Hide()
+            z:SetScript("OnDragStart", nil)
+            z:SetScript("OnDragStop", nil)
             if t.halter.SetBackdrop then t.halter:SetBackdrop(nil) end
             RahmenAnwenden(t)
         end

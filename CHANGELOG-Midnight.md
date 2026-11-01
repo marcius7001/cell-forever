@@ -637,3 +637,18 @@ Der Fokusrahmen baut jetzt beim Fokuswechsel neu auf; vorher blieb der
 alte Inhalt stehen.
 
 Einzelheiten im Forever-Changelog unter f1.61.0.
+
+## m1.27.1
+
+Übernahme von f1.61.1.
+
+### Verschieben der Einheitenrahmen
+
+Der Knopf **Verschieben** tat nichts. Der Halter hatte kein
+`BackdropTemplate`, darum warf `Cell.StylizeFrame` und der Modus brach
+im ersten Rahmen ab; und der Unit-Knopf füllt den Halter aus und nahm
+die Maus entgegen, sodass das Ziehen den Halter nie erreichte. Jetzt
+liegt im Verschiebemodus ein eigener Ziehgriff darüber, mit der
+Rückfallebene aus `MainFrame.lua` für ein abgelehntes `StartMoving`.
+
+Einzelheiten im Forever-Changelog unter f1.61.1.

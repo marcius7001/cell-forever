@@ -454,6 +454,15 @@ Auf Forever ungeprüft: das Ausblenden greift in geschützte Rahmen ein.
 - Fokus setzen und wechseln, während der Fokusrahmen steht: ändert sich
   der Inhalt mit, oder bleibt der alte stehen?
 
+### Verschieben der Einheitenrahmen (f1.61.1)
+
+- **Layouts > Einheiten**, Knopf *Verschieben*: lassen sich alle vier
+  Rahmen mit der linken Maustaste ziehen, auch die eingeschalteten (über
+  denen der Unit-Knopf liegt)?
+- Nach *Fertig* und einem Neuladen: stehen sie noch dort?
+- Im Kampf *Verschieben* drücken: bleibt die Beschriftung stehen und
+  passiert nichts?
+
 ## Was der Forever-Quellcode schon beantwortet
 
 Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für
