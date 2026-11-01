@@ -614,3 +614,26 @@ eigene **Textur**. Vier weitere Einstellungen des Moduls (Farbtypen,
 getrennte Texturen, umgekehrte Füllrichtung) folgen als eigener Schritt.
 
 Einzelheiten im Forever-Changelog unter f1.60.0.
+
+## m1.27.0
+
+Übernahme von f1.61.0.
+
+### Die Standardrahmen ersetzen
+
+Das **Ziel** ist jetzt ein vierter Einheitenrahmen: freie Position,
+eigene Größe, Indikatoren aus dem Einheitensatz. Er steht neben dem
+älteren Zielrahmen am Gruppenblock, der den Zielsatz benutzt -- beide
+haben ihren eigenen Haken.
+
+Neu ist der Haken **Standardrahmen ausblenden** je Rahmen (Vorgabe an)
+unter **Layouts > Einheiten**. Er blendet Blizzards Spieler-, Ziel-,
+Ziel-des-Ziels- und Fokusrahmen aus, solange der Cell-Rahmen wirklich
+steht. Kein `Hide()` auf einem geschützten Rahmen -- stattdessen
+Zustandstreiber und Umhängen an einen versteckten Halter, im Kampf
+aufgeschoben.
+
+Der Fokusrahmen baut jetzt beim Fokuswechsel neu auf; vorher blieb der
+alte Inhalt stehen.
+
+Einzelheiten im Forever-Changelog unter f1.61.0.

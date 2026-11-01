@@ -3499,8 +3499,8 @@ function F.Revise()
         end
     end
 
-    -- Forever: dasselbe fuer die Einheitenrahmen (Spieler, Fokus, Ziel des
-    -- Ziels). Jeder Rahmen hat einen eigenen Unterabschnitt; fehlt einer,
+    -- Forever: dasselbe fuer die Einheitenrahmen (Spieler, Ziel, Ziel des
+    -- Ziels, Fokus). Jeder Rahmen hat einen eigenen Unterabschnitt; fehlt einer,
     -- wird er aus den Vorgaben nachgezogen.
     for _, layout in pairs(CellDB["layouts"]) do
         if type(layout["unitFrames"]) ~= "table" then

@@ -3011,6 +3011,7 @@ local function CreateLayoutSetupPane()
         E.hoehe:SetValue(t["size"][2])
         E.ressource:SetValue(t["powerSize"])
         E.klickCB:SetChecked(t["clickCast"] ~= false)
+        E.blizzCB:SetChecked(t["hideBlizzard"] ~= false)
         E.sicht:SetText(t["visibility"] or "")
         E.ausrichtung:SetSelectedValue(t["barOrientation"] or "")
         E.texturCB:SetChecked(t["useTexture"])
@@ -3084,6 +3085,18 @@ local function CreateLayoutSetupPane()
         Cell.Fire("UpdateClickCastings")
     end)
     E.klickCB:SetPoint("TOPLEFT", E.anCB, "TOPLEFT", 0, -22)
+
+    -- Standardrahmen von Blizzard: verschwindet nur, solange dieser
+    -- Rahmen steht. Darum genuegt hier das Setzen des Wertes -- das
+    -- Anwenden macht der Rahmen selbst.
+    E.blizzCB = Cell.CreateCheckButton(pages.einheiten,
+        L["Hide Blizzard Unit Frame"], function(checked)
+        local t = EinheitenTabelle()
+        if not t then return end
+        t["hideBlizzard"] = checked
+        EinheitenAnwenden("unitFrames-hideBlizzard")
+    end)
+    E.blizzCB:SetPoint("TOPLEFT", E.klickCB, "TOPLEFT", 0, -22)
 
     -- Eigene Ausrichtung; leer heisst "wie das Layout"
     E.ausrichtung = Cell.CreateDropdown(pages.einheiten, 117)

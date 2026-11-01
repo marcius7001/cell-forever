@@ -436,6 +436,24 @@ Vier neue Einstellungen je Rahmen, nur auf Midnight gesehen.
 - **Klick-Zaubern** abwählen: bleibt ein Klick auf den Rahmen wirkungslos,
   ohne dass die Gruppenrahmen etwas verlieren?
 
+### Standardrahmen ersetzen (f1.61.0)
+
+Auf Forever ungeprüft: das Ausblenden greift in geschützte Rahmen ein.
+
+- **Layouts > Einheiten**, Rahmen *Ziel* aktivieren: steht ein freier
+  Zielrahmen da, und zeigt er die Indikatoren des Einheitensatzes (nicht
+  die des Zielsatzes)?
+- Haken **Standardrahmen ausblenden** gesetzt lassen: verschwinden
+  Blizzards Spieler-, Ziel-, Ziel-des-Ziels- und Fokusrahmen?
+- Haken abwählen: kommen sie zurück, ohne Neuladen?
+- Im Kampf den Haken umlegen: bleibt alles stehen, und greift es direkt
+  nach Kampfende?
+- Nach Kampfbeginn in `!BugGrabber` nachsehen: kommt ein
+  `ADDON_ACTION_BLOCKED` aus `SecureAuraHeader_Update`? Dann ist das
+  Ausblenden doch zu nah an den Aurenköpfen.
+- Fokus setzen und wechseln, während der Fokusrahmen steht: ändert sich
+  der Inhalt mit, oder bleibt der alte stehen?
+
 ## Was der Forever-Quellcode schon beantwortet
 
 Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für
