@@ -363,6 +363,21 @@ nachgemessen.
 - Gilt auch für den Typ **Zauber bereit** (eigener Takt) und für die nativen
   Aurencontainer -- beide hingen zuerst daran vorbei (f1.55.1).
 
+### Kopfleiste (f1.56.0)
+
+Ein neuer eingebauter Indikator erhöht `builtIns` von 33 auf 34. Gespeicherte
+Layouts bekommen den Eintrag über `Revise.lua` nachgereicht -- das läuft nur,
+wenn `CellDB["revise"]` von der Addon-Version abweicht, und ist auf Forever
+mit einem gewachsenen Profil nicht nachgemessen.
+
+- Erscheint **Kopfleiste** in der Indikatorliste, in beiden Sätzen, ohne dass
+  ein Layout neu angelegt werden musste?
+- Einschalten: liegt die Fläche in voller Breite des Rahmens, und liegen
+  Name und „Stufe und Art“ darauf (ihre Ebene ist höher)?
+- Rahmenbreite im Layout ändern: zieht die Leiste mit?
+- Fehlt sie in der Liste, hat die Nachrüstung nicht gegriffen. Prüfen mit:
+  `/run print(#Cell.vars.currentLayoutTable.indicators, Cell.defaults.builtIns, CellDB.revise, Cell.version)`
+
 ## Was der Forever-Quellcode schon beantwortet
 
 Blizzards Interface-Code liegt je Client auf GitHub gespiegelt; für

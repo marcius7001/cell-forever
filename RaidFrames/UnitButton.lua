@@ -808,6 +808,12 @@ local function UpdateIndicatorsIntern(layout, indicatorName, setting, value, val
                         end
                     end
                 end, true)
+            elseif indicatorName == "headerBar" then
+                -- Forever: haengt an keinem Ereignis; sonst wuerde die
+                -- Leiste erst beim naechsten Auffrischen verschwinden.
+                F.IterateAllUnitButtons(function(b)
+                    I.UpdateKopfleiste(b)
+                end, true)
             elseif indicatorName == "aoeHealing" then
                 I.EnableAoEHealing(value)
             elseif indicatorName == "targetCounter" then
@@ -3713,6 +3719,8 @@ UnitButton_UpdateAll = function(self)
     I.UpdateUnitInfo(self) -- Forever: Stufe und Art
     self._laufStand = "Einstufung"
     I.UpdateClassification(self) -- Forever: Elite-Abzeichen
+    self._laufStand = "Kopfleiste"
+    I.UpdateKopfleiste(self) -- Forever: Hintergrundleiste
     self._laufStand = "LP-Textfarbe"
     UnitButton_UpdateHealthTextColor(self)
     self._laufStand = "LP-Max"
@@ -5413,6 +5421,7 @@ function CellUnitButton_OnLoad(button)
     -- indicators
     I.CreateCastBar(button) -- Forever: Faehigkeitenbalken
     I.CreateUnitInfo(button) -- Forever: Stufe und Art
+    I.CreateKopfleiste(button) -- Forever: Hintergrundleiste
     I.CreateClassification(button) -- Forever: Elite-Abzeichen
     I.CreateNameText(button)
     I.CreateStatusText(button)

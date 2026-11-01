@@ -1,7 +1,7 @@
 local addonName, Cell = ...
 
 -- number of built-in indicators
-Cell.defaults.builtIns = 33
+Cell.defaults.builtIns = 34
 
 Cell.defaults.indicatorIndices = {
     ["nameText"] = 1,
@@ -37,6 +37,7 @@ Cell.defaults.indicatorIndices = {
     ["castBar"] = 31,
     ["unitInfo"] = 32,
     ["classification"] = 33,
+    ["headerBar"] = 34,
 }
 
 Cell.defaults.layout = {
@@ -619,6 +620,19 @@ Cell.defaults.layout = {
             ["frameLevel"] = 10,
             ["size"] = {16, 16},
         }, -- 33
+        {
+            -- Forever: Hintergrundleiste in voller Breite, auf der Name,
+            -- Stufe und Art stehen koennen. Ebene 1, damit die Texte
+            -- (Vorgabe 10) darauf liegen.
+            ["name"] = "Header Bar",
+            ["indicatorName"] = "headerBar",
+            ["type"] = "built-in",
+            ["enabled"] = false,
+            ["position"] = {"TOPLEFT", "button", "TOPLEFT", 0, 0},
+            ["frameLevel"] = 1,
+            ["height"] = 14,
+            ["color"] = {0, 0, 0, 0.8},
+        }, -- 34
     },
 }
 

@@ -7,6 +7,21 @@ Cell.FOREVER_CHANGELOG = [[
         <p>Grundlage: Cell r277-beta von enderneko. Forever = Classic-Plus auf der Midnight-Engine (12.x), Client-Build 1.60.1.70338, Interface 16001, WOW_PROJECT_CAMELOT.</p>
         <p><a href="recent">Änderungen des Original-Cell anzeigen</a></p>
         <br/>
+        <h1>f1.56.0</h1>
+        <p>### Kopfleiste: ein Hintergrundstreifen für Name, Stufe und Art</p>
+        <p>Neuer eingebauter Indikator Kopfleiste. Er zeichnet eine Fläche in voller Breite des Rahmens, auf der Name, Stufe und Art stehen können -- am Zielrahmen also die schwarze Leiste oben, in der alles beisammen steht.</p>
+        <p>• Einstellbar sind Farbe mit Deckkraft (derselbe Wähler wie beim Schildbalken), Höhe, Position und Ebene.</p>
+        <p>• Die Ebene ist der Kniff: die Leiste steht mit Vorgabe auf 1, Namenstext und „Stufe und Art“ auf 10 -- damit liegen die Texte darauf. Wer die Leiste höher setzt als einen Text, deckt ihn zu.</p>
+        <p>• Sie steht in beiden Sätzen zur Verfügung, getrennt einstellbar: am Zielrahmen an, in der Gruppe wie alles andere aus, bis man sie einschaltet.</p>
+        <p>• Vorgabe ist aus, schwarz mit 80 % Deckkraft, 14 Einheiten hoch, oben links am Rahmen.</p>
+        <p>Ein gemeinsamer Streifen statt eines Hintergrunds je Text: zwei Textindikatoren hätten zwei eigene Flächen, und bei Deckkraft unter 100 % wäre die Überlappung dunkler als der Rest.</p>
+        <p>Die Breite folgt dem Rahmen, kann aber kein zweiter Anker sein: Cells Auslegeschleife ruft P.ClearPoints und dann genau ein P.Point aus ["position"] -- ein Anker für die Breite wäre danach weg. Darum SetWidth, nachgezogen an OnSizeChanged des Knopfes.</p>
+        <p>Gezeigt wird sie über I.IndikatorAktiv(knopf, "headerBar"), also nach der Liste dieses Rahmens. enabledIndicators ist die Vereinigung beider Sätze und hätte sie am Zielrahmen erscheinen lassen, sobald sie in der Gruppe an ist -- derselbe Fehler, der schon für „Stufe und Art“ gemeldet war. Beim Umschalten im Optionsfenster frischt ein eigener Zweig sie sofort auf; sie hängt an keinem Spielereignis, das das sonst nachholen würde.</p>
+        <p>### Trockenlauf</p>
+        <p>kopfleiste_dry.lua prüft zuerst, was bei einem neuen eingebauten Indikator auseinanderlaufen kann: Zähler builtIns, höchster Index, Anzahl der Indizes und die Nummer des letzten Vorgabeeintrags müssen alle 34 sein -- weicht eines ab, schiebt Revise.lua gespeicherte Layouts durcheinander. Dazu die Vorgabe selbst (aus, Ebene 1, Farbe mit vier Werten), die Einstellungsliste in allen drei Client-Blöcken, beide Ladedateien, Erzeugung und Auffrischen in UnitButton.lua und der Umschalt-Zweig.</p>
+        <p>Dann das Verhalten an Attrappen: Textur im Hintergrund, Breite vom Knopf, Nachziehen bei Größenänderung, Breite 0 wird ignoriert, Deckkraft übernommen, gezeigt nur nach der eigenen Liste, in der Vorschau immer, kein Absturz ohne Leiste, und ohne I.IndikatorAktiv bleibt sie aus statt überall zu erscheinen.</p>
+        <p>Sechs Gegenproben schlagen fehl: Zähler nicht erhöht, Breite nicht nachgezogen, Vereinigung statt eigener Liste gefragt, Deckkraft verschluckt, Einstellungsliste nur in einem Block, Umschalt-Zweig entfernt.</p>
+        <br/>
         <h1>f1.55.1</h1>
         <p>### Der Haken griff beim Typ „Zauber bereit“ nicht</p>
         <p>Gemeldet: der Indikator blieb allein sichtbar und verschwand nur während des Wirkens -- also genau sein normales Abklingzeit-Verhalten, der Haken wirkte gar nicht.</p>

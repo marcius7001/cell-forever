@@ -509,3 +509,17 @@ Dieser Typ hat einen eigenen Takt und lief über `t["enabled"]` -- Cells
 Gruppenwechsel also versteckt und 0,25 s später vom eigenen Takt
 zurückgeholt. Dieselbe Lücke hatten die nativen Aurencontainer. Beide fragen
 jetzt die Regel, die weiterhin nur in `Utils.lua` steht.
+
+## m1.22.0
+
+Übernahme von **f1.56.0**: neuer eingebauter Indikator **Kopfleiste**.
+
+Eine Fläche in voller Breite des Rahmens, auf der Name, Stufe und Art stehen
+können -- am Zielrahmen also die schwarze Leiste oben. Einstellbar sind Farbe
+mit Deckkraft, Höhe, Position und Ebene; die Vorgabe ist aus, schwarz mit
+80 % Deckkraft, Ebene 1, damit die Texte darauf liegen. Verfügbar in beiden
+Sätzen, getrennt einstellbar.
+
+Die Anzahl der eingebauten Indikatoren steigt damit von 33 auf 34;
+gespeicherte Layouts bekommen den Eintrag beim ersten Start nachgereicht.
+Einzelheiten im Forever-Changelog unter f1.56.0.

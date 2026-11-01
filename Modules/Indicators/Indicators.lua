@@ -1729,6 +1729,7 @@ if Cell.isRetail or Cell.isMists then
         ["castBar"] = {"|cffb7b7b7"..L["Shows what the unit is casting"], "enabled", "castBarColors", "checkbutton:showDuration", "checkbutton2:showInterruptible", "checkbutton3:showDispellable", "checkbutton4:showIcon", "size", "position", "frameLevel", "font-noOffset"},
         ["unitInfo"] = {"|cffb7b7b7"..L["Shows level and creature type of the unit"], "enabled", "checkbutton:showLevel", "checkbutton2:showType", "checkbutton3:levelDifficultyColor", "color", "position", "frameLevel", "font-noOffset"},
         ["classification"] = {"|cffb7b7b7"..L["Shows a badge for elite, rare and boss units"], "enabled", "size-square", "position", "frameLevel"},
+        ["headerBar"] = {"|cffb7b7b7"..L["Full width of the frame -- place name, level and type on it"], "enabled", "color-alpha", "height", "position", "frameLevel"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 
@@ -1774,6 +1775,7 @@ elseif Cell.isCata or Cell.isWrath then
         ["castBar"] = {"|cffb7b7b7"..L["Shows what the unit is casting"], "enabled", "castBarColors", "checkbutton:showDuration", "checkbutton2:showInterruptible", "checkbutton3:showDispellable", "checkbutton4:showIcon", "size", "position", "frameLevel", "font-noOffset"},
         ["unitInfo"] = {"|cffb7b7b7"..L["Shows level and creature type of the unit"], "enabled", "checkbutton:showLevel", "checkbutton2:showType", "checkbutton3:levelDifficultyColor", "color", "position", "frameLevel", "font-noOffset"},
         ["classification"] = {"|cffb7b7b7"..L["Shows a badge for elite, rare and boss units"], "enabled", "size-square", "position", "frameLevel"},
+        ["headerBar"] = {"|cffb7b7b7"..L["Full width of the frame -- place name, level and type on it"], "enabled", "color-alpha", "height", "position", "frameLevel"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 elseif Cell.isVanilla or Cell.isTBC then
@@ -1813,6 +1815,7 @@ elseif Cell.isVanilla or Cell.isTBC then
         ["castBar"] = {"|cffb7b7b7"..L["Shows what the unit is casting"], "enabled", "castBarColors", "checkbutton:showDuration", "checkbutton2:showInterruptible", "checkbutton3:showDispellable", "checkbutton4:showIcon", "size", "position", "frameLevel", "font-noOffset"},
         ["unitInfo"] = {"|cffb7b7b7"..L["Shows level and creature type of the unit"], "enabled", "checkbutton:showLevel", "checkbutton2:showType", "checkbutton3:levelDifficultyColor", "color", "position", "frameLevel", "font-noOffset"},
         ["classification"] = {"|cffb7b7b7"..L["Shows a badge for elite, rare and boss units"], "enabled", "size-square", "position", "frameLevel"},
+        ["headerBar"] = {"|cffb7b7b7"..L["Full width of the frame -- place name, level and type on it"], "enabled", "color-alpha", "height", "position", "frameLevel"},
         ["missingBuffs"] = {"|cffb7b7b7"..(L["%s in Utilities must be enabled to make this indicator work."]:format(Cell.GetAccentColorString()..L["Buff Tracker"].."|r")), "enabled", "size-square", "orientation", "position", "frameLevel"},
     }
 end

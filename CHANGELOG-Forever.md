@@ -3543,3 +3543,57 @@ stellt er ihn; ohne Haken bleibt alles wie zuvor. Die Gegenprobe -- der Takt
 filtert wieder über `enabled` -- lässt beide Läufe fehlschlagen.
 
 `aktiv_dry.lua` schneidet jetzt beide Helfer aus `Utils.lua`.
+
+## f1.56.0
+
+### Kopfleiste: ein Hintergrundstreifen für Name, Stufe und Art
+
+Neuer eingebauter Indikator **Kopfleiste**. Er zeichnet eine Fläche in voller
+Breite des Rahmens, auf der Name, Stufe und Art stehen können -- am
+Zielrahmen also die schwarze Leiste oben, in der alles beisammen steht.
+
+- Einstellbar sind **Farbe mit Deckkraft** (derselbe Wähler wie beim
+  Schildbalken), **Höhe**, **Position** und **Ebene**.
+- Die Ebene ist der Kniff: die Leiste steht mit Vorgabe auf 1, Namenstext und
+  „Stufe und Art“ auf 10 -- damit liegen die Texte darauf. Wer die Leiste
+  höher setzt als einen Text, deckt ihn zu.
+- Sie steht in **beiden Sätzen** zur Verfügung, getrennt einstellbar: am
+  Zielrahmen an, in der Gruppe wie alles andere aus, bis man sie einschaltet.
+- Vorgabe ist aus, schwarz mit 80 % Deckkraft, 14 Einheiten hoch, oben links
+  am Rahmen.
+
+Ein **gemeinsamer** Streifen statt eines Hintergrunds je Text: zwei
+Textindikatoren hätten zwei eigene Flächen, und bei Deckkraft unter 100 %
+wäre die Überlappung dunkler als der Rest.
+
+Die Breite folgt dem Rahmen, kann aber kein zweiter Anker sein: Cells
+Auslegeschleife ruft `P.ClearPoints` und dann genau ein `P.Point` aus
+`["position"]` -- ein Anker für die Breite wäre danach weg. Darum `SetWidth`,
+nachgezogen an `OnSizeChanged` des Knopfes.
+
+Gezeigt wird sie über `I.IndikatorAktiv(knopf, "headerBar")`, also nach der
+Liste **dieses** Rahmens. `enabledIndicators` ist die Vereinigung beider
+Sätze und hätte sie am Zielrahmen erscheinen lassen, sobald sie in der Gruppe
+an ist -- derselbe Fehler, der schon für „Stufe und Art“ gemeldet war. Beim
+Umschalten im Optionsfenster frischt ein eigener Zweig sie sofort auf; sie
+hängt an keinem Spielereignis, das das sonst nachholen würde.
+
+### Trockenlauf
+
+`kopfleiste_dry.lua` prüft zuerst, was bei einem neuen eingebauten Indikator
+auseinanderlaufen kann: Zähler `builtIns`, höchster Index, Anzahl der
+Indizes und die Nummer des letzten Vorgabeeintrags müssen alle 34 sein --
+weicht eines ab, schiebt `Revise.lua` gespeicherte Layouts durcheinander.
+Dazu die Vorgabe selbst (aus, Ebene 1, Farbe mit vier Werten), die
+Einstellungsliste in **allen drei** Client-Blöcken, beide Ladedateien,
+Erzeugung und Auffrischen in `UnitButton.lua` und der Umschalt-Zweig.
+
+Dann das Verhalten an Attrappen: Textur im Hintergrund, Breite vom Knopf,
+Nachziehen bei Größenänderung, Breite 0 wird ignoriert, Deckkraft
+übernommen, gezeigt nur nach der eigenen Liste, in der Vorschau immer, kein
+Absturz ohne Leiste, und ohne `I.IndikatorAktiv` bleibt sie aus statt
+überall zu erscheinen.
+
+Sechs Gegenproben schlagen fehl: Zähler nicht erhöht, Breite nicht
+nachgezogen, Vereinigung statt eigener Liste gefragt, Deckkraft verschluckt,
+Einstellungsliste nur in einem Block, Umschalt-Zweig entfernt.
