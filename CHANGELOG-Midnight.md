@@ -581,3 +581,13 @@ Bedienung vorläufig über `/cell einheiten` (Stand, Umschalten,
 Verschiebemodus); die Seite im Layouts-Reiter folgt im nächsten Schritt.
 
 Einzelheiten im Forever-Changelog unter f1.58.0.
+
+## m1.25.0
+
+Übernahme von **f1.59.0**: Oberfläche für die Einheitenrahmen.
+
+**Layouts > Einheiten** stellt Rahmen, Größe, Ressourcenhöhe und Position
+ein (mit Verschiebemodus), **Indikatoren > Einheiten** den dritten Satz.
+Der Slash-Befehl `/cell einheiten` bleibt, wird aber nicht mehr gebraucht.
+
+Einzelheiten im Forever-Changelog unter f1.59.0.

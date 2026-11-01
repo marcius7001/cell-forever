@@ -32,9 +32,21 @@ local Melden
 -- wird vom Schalter ueber der Vorschau schon beim Aufbau gebraucht
 local UpdateIndicators
 
+-- Forever: drei Saetze -- Gruppe, Zielrahmen und die Einheitenrahmen
+-- (Spieler, Fokus, Ziel des Ziels). Fehlt eine eigene Liste, gilt die der
+-- Gruppe.
+local function SatzName(id)
+    if id == "target" then return L["Target"] end
+    if id == "units" then return L["Unit Frames"] end
+    return L["Group"]
+end
+
+local LISTEN = {["target"] = "targetIndicators", ["units"] = "unitIndicators"}
+
 local function Liste()
-    if satz == "target" and type(currentLayoutTable["targetIndicators"]) == "table" then
-        return currentLayoutTable["targetIndicators"]
+    local name = LISTEN[satz]
+    if name and type(currentLayoutTable[name]) == "table" then
+        return currentLayoutTable[name]
     end
     return currentLayoutTable["indicators"]
 end
@@ -114,8 +126,8 @@ local function CreatePreviewButton()
     -- Welcher Satz bearbeitet wird, steht in der Satzleiste ganz oben im
     -- Reiter -- nicht mehr hier in der Vorschauflaeche. Die Vorschau sagt nur
     -- noch, was sie zeigt.
-    satz = CellDB["indicatorPreview"]["frame"] == "target" and "target" or "main"
-    previewText:SetText(L["Preview"]..": "..(satz == "target" and L["Target"] or L["Group"]))
+    satz = LISTEN[CellDB["indicatorPreview"]["frame"]] and CellDB["indicatorPreview"]["frame"] or "main"
+    previewText:SetText(L["Preview"]..": "..SatzName(satz))
 
     -- preview show all active indicators
     previewShowAllCB = Cell.CreateCheckButton(previewButtonBG, L["Show All"], function(checked)
@@ -1146,7 +1158,10 @@ Cell.RegisterCallback("UpdateIndicators", "PreviewButton_UpdateIndicators", Upda
 -- der Zielrahmen sich aus seiner eigenen Liste neu auf, und die Vorschau im
 -- Reiter wird gleich mitgezogen.
 Melden = function(layout, indicatorName, setting, value, value2)
-    if satz == "target" then
+    if satz == "units" then
+        Cell.Fire("UpdateUnitIndicators")
+        UpdateIndicators(true)
+    elseif satz == "target" then
         Cell.Fire("UpdateTargetIndicators")
         UpdateIndicators(true)
     else
@@ -1166,7 +1181,7 @@ SatzWaehlen = function(id, vonAussen)
     satz = id
     CellDB["indicatorPreview"]["frame"] = id
     if previewText then
-        previewText:SetText(L["Preview"]..": "..(id == "target" and L["Target"] or L["Group"]))
+        previewText:SetText(L["Preview"]..": "..SatzName(id))
     end
     -- Andere Liste: Vorschau, Liste und Einstellungen neu aufbauen -- aber
     -- nur, wenn der Reiter offen ist. UpdateIndicators steigt bei
@@ -1204,6 +1219,7 @@ local function CreateSatzLeiste()
     satzLeiste = Cell.CreateSatzLeiste(indicatorsTab, {
         {id = "main", text = L["Group"], breite = 56},
         {id = "target", text = L["Target"], breite = 48},
+        {id = "units", text = L["Unit Frames"], breite = 86},
     }, function(id)
         SatzWaehlen(id)
     end)
@@ -1580,7 +1596,9 @@ local function CreateListPane()
 
             -- Forever: im Zielsatz eigene Namen, damit sich die beiden Saetze
             -- in den gemeinsamen Zaubertabellen nicht in die Quere kommen.
-            local indicatorName = (satz == "target" and "tindicator" or "indicator") .. index
+            local praefix = satz == "target" and "tindicator"
+                or satz == "units" and "uindicator" or "indicator"
+            local indicatorName = praefix .. index
             last = last + 1
 
             tinsert(Liste(), I.GetDefaultCustomIndicatorTable(name, indicatorName, indicatorType, indicatorAuraType))
